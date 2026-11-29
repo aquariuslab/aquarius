@@ -1,0 +1,394 @@
+{
+  "section": "18.1",
+  "waveguide": {
+    "fluid": "water",
+    "L_m": 1.2,
+    "a_m": 0.055,
+    "C_w": 4.0,
+    "c0_m_s": 1497.0,
+    "c_plus_m_s": 748.5,
+    "f1_plus_Hz": 311.875,
+    "f1_minus_open_Hz": 207.91666666666666,
+    "T_gate_ms": 4.809619238476954,
+    "s_open": 0.625,
+    "s_hold": 4.0,
+    "compliance_ratio": 6.4
+  },
+  "analytic_sensitivity": {
+    "r_open": 0.6666666666666666,
+    "dr_ds_open": -0.2962962962962963,
+    "dr_ds_open_exact": "-8/27",
+    "r_hold": 0.3333333333333333,
+    "dr_ds_hold": -0.037037037037037035,
+    "dr_ds_hold_exact": "-1/27",
+    "abs_sensitivity_reduction_factor": 8.0,
+    "rel_phase_sensitivity_ratio_hold_over_open": 0.8
+  },
+  "modes": [
+    {
+      "mode_n": 1,
+      "f_plus_Hz": 311.875,
+      "f_minus_open_Hz": 207.91666666666666,
+      "f_minus_hold31_Hz": 103.95833333333333,
+      "Q_plus": 1734.264794581124,
+      "Q_minus_open": 1412.270694525405,
+      "Q_minus_hold31": 999.4552607218164,
+      "open_3to2": {
+        "damped_ret_pct": 6.039608297616954e-06,
+        "damped_leak_pct": 99.50705273414687,
+        "damped_diss_zJ": 1.0208682166105605,
+        "lossless_ret_pct": 1.4657938282403195e-29,
+        "lossless_leak_pct": 100.0,
+        "phi_plus_pi": 3.0000000000000004,
+        "phi_minus_pi": 2.0000000000000004
+      },
+      "hold_3to1": {
+        "damped_ret_pct": 99.57206325531726,
+        "damped_leak_pct": 3.2668047822502746e-05,
+        "damped_diss_zJ": 0.8861780032528921,
+        "lossless_ret_pct": 100.0,
+        "lossless_leak_pct": 5.863175312961278e-29,
+        "phi_plus_pi": 3.0000000000000004,
+        "phi_minus_pi": 1.0000000000000002
+      },
+      "hold_lock_a60": {
+        "damped_ret_pct": 99.22862882474763,
+        "damped_leak_pct": 0.23217195898250065,
+        "damped_diss_zJ": 1.1166672881156614,
+        "lossless_ret_pct": 99.76656940429811,
+        "lossless_leak_pct": 0.23343059570189953,
+        "phi_plus_pi": 3.0000000000000004,
+        "phi_minus_pi": 2.969229955832361
+      },
+      "hold_lock_a60_analytic_leak_pct": 0.24076366639015565,
+      "hold_lock_a240": {
+        "damped_ret_pct": 99.44386860071455,
+        "damped_leak_pct": 0.014861281978973588,
+        "damped_diss_zJ": 1.120956069283588,
+        "lossless_ret_pct": 99.98505784181889,
+        "lossless_leak_pct": 0.014942158181115649,
+        "phi_plus_pi": 3.0000000000000004,
+        "phi_minus_pi": 2.992217885724178
+      },
+      "sens_1pct_rel_s": {
+        "open_dphi_rad": 0.01738090551546532,
+        "open_err_pct": 0.007552206786355754,
+        "hold31_dphi_rad": 0.013870233981651221,
+        "hold31_leak_pct": 0.004809507661119486,
+        "abs_ds001_open_err_pct": 0.019494247982281478,
+        "abs_ds001_hold31_leak_pct": 0.0003046171104809261
+      }
+    },
+    {
+      "mode_n": 3,
+      "f_plus_Hz": 935.625,
+      "f_minus_open_Hz": 623.75,
+      "f_minus_hold31_Hz": 311.875,
+      "Q_plus": 3003.373050106835,
+      "Q_minus_open": 2441.0417649615642,
+      "Q_minus_hold31": 1728.568981554665,
+      "open_3to2": {
+        "damped_ret_pct": 1.7745746628461382e-05,
+        "damped_leak_pct": 99.14687166680838,
+        "damped_diss_zJ": 1.7667694191680154,
+        "lossless_ret_pct": 4.962940427036497e-29,
+        "lossless_leak_pct": 100.0,
+        "phi_plus_pi": 9.000000000000002,
+        "phi_minus_pi": 6.000000000000001
+      },
+      "hold_3to1": {
+        "damped_ret_pct": 99.25952563543616,
+        "damped_leak_pct": 9.737435398007071e-05,
+        "damped_diss_zJ": 1.5333011267343728,
+        "lossless_ret_pct": 100.0,
+        "lossless_leak_pct": 1.9851761708145987e-28,
+        "phi_plus_pi": 9.000000000000002,
+        "phi_minus_pi": 3.0000000000000004
+      },
+      "hold_lock_a60": {
+        "damped_ret_pct": 96.99942590950296,
+        "damped_leak_pct": 2.068355169840894,
+        "damped_diss_zJ": 1.9306006808774883,
+        "lossless_ret_pct": 97.91218184965088,
+        "lossless_leak_pct": 2.0878181503491153,
+        "phi_plus_pi": 9.000000000000002,
+        "phi_minus_pi": 8.907689867497085
+      },
+      "hold_lock_a60_analytic_leak_pct": 2.1529832133895557,
+      "hold_lock_a240": {
+        "damped_ret_pct": 98.93103987783589,
+        "damped_leak_pct": 0.13316790171217074,
+        "damped_diss_zJ": 1.9380008900621217,
+        "lossless_ret_pct": 99.86557415537408,
+        "lossless_leak_pct": 0.13442584462592597,
+        "phi_plus_pi": 9.000000000000002,
+        "phi_minus_pi": 8.976653657172536
+      },
+      "sens_1pct_rel_s": {
+        "open_dphi_rad": 0.052142716546395955,
+        "open_err_pct": 0.06795617316783344,
+        "hold31_dphi_rad": 0.041610701944953664,
+        "hold31_leak_pct": 0.043280017600729956,
+        "abs_ds001_open_err_pct": 0.17535703752478302,
+        "abs_ds001_hold31_leak_pct": 0.0027415317243934005
+      }
+    },
+    {
+      "mode_n": 5,
+      "f_plus_Hz": 1559.375,
+      "f_minus_open_Hz": 1039.5833333333333,
+      "f_minus_hold31_Hz": 519.7916666666666,
+      "Q_plus": 3876.851149421896,
+      "Q_minus_open": 3146.8357104821685,
+      "Q_minus_hold31": 2229.31392888901,
+      "open_3to2": {
+        "damped_ret_pct": 2.915652569484138e-05,
+        "damped_leak_pct": 98.89920626212277,
+        "damped_diss_zJ": 2.279654277717617,
+        "lossless_ret_pct": 5.561925845269203e-28,
+        "lossless_leak_pct": 100.0,
+        "phi_plus_pi": 15.000000000000004,
+        "phi_minus_pi": 10.000000000000002
+      },
+      "hold_3to1": {
+        "damped_ret_pct": 99.04469076390436,
+        "damped_leak_pct": 0.0001615844202190351,
+        "damped_diss_zJ": 1.9780854752070423,
+        "lossless_ret_pct": 100.0,
+        "lossless_leak_pct": 8.645894994171603e-28,
+        "phi_plus_pi": 15.000000000000004,
+        "phi_minus_pi": 5.000000000000001
+      },
+      "hold_lock_a60": {
+        "damped_ret_pct": 93.13934556553176,
+        "damped_leak_pct": 5.65865099634206,
+        "damped_diss_zJ": 2.4893172672682056,
+        "lossless_ret_pct": 94.27250439454455,
+        "lossless_leak_pct": 5.727495605455444,
+        "phi_plus_pi": 15.000000000000004,
+        "phi_minus_pi": 14.846149779161806
+      },
+      "hold_lock_a60_analytic_leak_pct": 5.903936782582248,
+      "hold_lock_a240": {
+        "damped_ret_pct": 98.4247897424544,
+        "damped_leak_pct": 0.3686056777777618,
+        "damped_diss_zJ": 2.4988461096778534,
+        "lossless_ret_pct": 99.62689239486426,
+        "lossless_leak_pct": 0.3731076051357505,
+        "phi_plus_pi": 15.000000000000004,
+        "phi_minus_pi": 14.96108942862089
+      },
+      "sens_1pct_rel_s": {
+        "open_dphi_rad": 0.08690452757732658,
+        "open_err_pct": 0.18869112212392042,
+        "hold31_dphi_rad": 0.0693511699082561,
+        "hold31_leak_pct": 0.12019143502978638,
+        "abs_ds001_open_err_pct": 0.48659656292148407,
+        "abs_ds001_hold31_leak_pct": 0.007615242180438039
+      }
+    },
+    {
+      "mode_n": 7,
+      "f_plus_Hz": 2183.125,
+      "f_minus_open_Hz": 1455.4166666666665,
+      "f_minus_hold31_Hz": 727.7083333333333,
+      "Q_plus": 4586.611671632504,
+      "Q_minus_open": 3719.003642109642,
+      "Q_minus_hold31": 2635.5831810872473,
+      "open_3to2": {
+        "damped_ret_pct": 4.0349447770533274e-05,
+        "damped_leak_pct": 98.69807601625395,
+        "damped_diss_zJ": 2.696166506715438,
+        "lossless_ret_pct": 2.401435275455095e-27,
+        "lossless_leak_pct": 100.0,
+        "phi_plus_pi": 21.000000000000007,
+        "phi_minus_pi": 14.0
+      },
+      "hold_3to1": {
+        "damped_ret_pct": 98.87026507956426,
+        "damped_leak_pct": 0.0002254320807368732,
+        "damped_diss_zJ": 2.339184218381754,
+        "lossless_ret_pct": 100.0,
+        "lossless_leak_pct": 3.9039685809564915e-27,
+        "phi_plus_pi": 21.000000000000007,
+        "phi_minus_pi": 7.0
+      },
+      "hold_lock_a60": {
+        "damped_ret_pct": 87.71886295022166,
+        "damped_leak_pct": 10.860312447570635,
+        "damped_diss_zJ": 2.9424900993201857,
+        "lossless_ret_pct": 88.98315765049544,
+        "lossless_leak_pct": 11.01684234950456,
+        "phi_plus_pi": 21.000000000000007,
+        "phi_minus_pi": 20.784609690826528
+      },
+      "hold_lock_a60_analytic_leak_pct": 11.349477331863147,
+      "hold_lock_a240": {
+        "damped_ret_pct": 97.8537433741806,
+        "damped_leak_pct": 0.719999281479998,
+        "damped_diss_zJ": 2.953741164307273,
+        "lossless_ret_pct": 99.26958310232466,
+        "lossless_leak_pct": 0.7304168976753361,
+        "phi_plus_pi": 21.000000000000007,
+        "phi_minus_pi": 20.945525200069245
+      },
+      "sens_1pct_rel_s": {
+        "open_dphi_rad": 0.12166633860825724,
+        "open_err_pct": 0.36961117422442813,
+        "hold31_dphi_rad": 0.09709163787155856,
+        "hold31_leak_pct": 0.23548457782657803,
+        "abs_ds001_open_err_pct": 0.9522422325404213,
+        "abs_ds001_hold31_leak_pct": 0.014925510940843
+      }
+    },
+    {
+      "mode_n": 9,
+      "f_plus_Hz": 2806.875,
+      "f_minus_open_Hz": 1871.25,
+      "f_minus_hold31_Hz": 935.625,
+      "Q_plus": 5200.128278112144,
+      "Q_minus_open": 4212.635267011508,
+      "Q_minus_hold31": 2986.3318199441114,
+      "open_3to2": {
+        "damped_ret_pct": 5.136367730482113e-05,
+        "damped_leak_pct": 98.52428422443984,
+        "damped_diss_zJ": 3.056061891902488,
+        "lossless_ret_pct": 1.5012762311095503e-28,
+        "lossless_leak_pct": 100.0,
+        "phi_plus_pi": 27.000000000000004,
+        "phi_minus_pi": 18.000000000000004
+      },
+      "hold_3to1": {
+        "damped_ret_pct": 98.71957938955683,
+        "damped_leak_pct": 0.00028898609955255503,
+        "damped_diss_zJ": 2.6511186705275804,
+        "lossless_ret_pct": 100.0,
+        "lossless_leak_pct": 6.005104924438201e-28,
+        "phi_plus_pi": 27.000000000000004,
+        "phi_minus_pi": 9.000000000000002
+      },
+      "hold_lock_a60": {
+        "damped_ret_pct": 80.91738692502001,
+        "damped_leak_pct": 17.47290384959827,
+        "damped_diss_zJ": 3.333665148471069,
+        "lossless_ret_pct": 82.24123173023956,
+        "lossless_leak_pct": 17.758768269760434,
+        "phi_plus_pi": 27.000000000000004,
+        "phi_minus_pi": 26.723069602491254
+      },
+      "hold_lock_a60_analytic_leak_pct": 18.280335791817727,
+      "hold_lock_a240": {
+        "damped_ret_pct": 97.19812124240235,
+        "damped_leak_pct": 1.186020459562925,
+        "damped_diss_zJ": 3.3463997149850018,
+        "lossless_ret_pct": 98.79450038562928,
+        "lossless_leak_pct": 1.2054996143707202,
+        "phi_plus_pi": 27.000000000000004,
+        "phi_minus_pi": 26.929960971517605
+      },
+      "sens_1pct_rel_s": {
+        "open_dphi_rad": 0.15642814963918786,
+        "open_err_pct": 0.6104977306763943,
+        "hold31_dphi_rad": 0.12483210583486098,
+        "hold31_leak_pct": 0.3890707297375561,
+        "abs_ds001_open_err_pct": 1.5708419435684438,
+        "abs_ds001_hold31_leak_pct": 0.024671981713422136
+      }
+    }
+  ],
+  "lever": {
+    "G": 246.7287902368904,
+    "l1_um": 5.0,
+    "l2_mm": 1.233643951184452,
+    "t_arm_um": 15.217880327309674
+  },
+  "k_seg_open_Nm": 44082.3541591531,
+  "k_seg_hold_Nm": 6887.867837367672,
+  "prebuckled_ribbon_variants": {
+    "Si_20nm_10um_eps015": {
+      "h_nm": 20.0,
+      "b_um": 10.0,
+      "L_b_um": 3.5691408756406173,
+      "eps_open": 0.15,
+      "eps_hold": 0.023437499999999997,
+      "k0_Nm": 4.8276287135622855,
+      "k_tip_open_Nm": 0.7241443070343428,
+      "k_tip_hold_Nm": 0.11314754797411607,
+      "P_c_uN": 3.4916266698773937,
+      "dP_uN": 0.4419090004063577,
+      "du_ax_nm": 0.046663771498929515,
+      "E_rev_1ribbon_fJ": 0.1488031690294592,
+      "E_sw_16ribbons_fJ": 2.380850704471347,
+      "E_mech_Q1e8_zJ": 0.14959326164922537,
+      "E_mech_Q1e6_zJ": 14.959326164922537,
+      "E_ctrl_zJ": 0.48229389583333315,
+      "E_sw_tot_Q1e8_zJ": 0.6318871574825585,
+      "E_sw_tot_Q1e8_per_bit_5ch_zJ": 0.1263774314965117,
+      "E_sw_tot_Q1e8_per_bit_5ch_kTln2": 0.044018934501166264,
+      "E_sw_tot_Q1e6_per_bit_5ch_kTln2": 1.0757041886312897,
+      "w0_hold_nm": 0.22548281450214538,
+      "duffing_shift_at_50kT": 0.004067399970864704,
+      "f_beam_hold_MHz": 2.1441022078008833
+    },
+    "Si_20nm_10um_eps005": {
+      "h_nm": 20.0,
+      "b_um": 10.0,
+      "L_b_um": 2.474704065871119,
+      "eps_open": 0.05,
+      "eps_hold": 0.0078125,
+      "k0_Nm": 14.482886140686857,
+      "k_tip_open_Nm": 0.7241443070343428,
+      "k_tip_hold_Nm": 0.11314754797411607,
+      "P_c_uN": 7.262876152148557,
+      "dP_uN": 0.30640258766876755,
+      "du_ax_nm": 0.022433601464418078,
+      "E_rev_1ribbon_fJ": 0.15822270239830444,
+      "E_sw_16ribbons_fJ": 2.531563238372871,
+      "E_mech_Q1e8_zJ": 0.15906280943540396,
+      "E_mech_Q1e6_zJ": 15.906280943540395,
+      "E_ctrl_zJ": 0.48229389583333315,
+      "E_sw_tot_Q1e8_zJ": 0.6413567052687371,
+      "E_sw_tot_Q1e8_per_bit_5ch_zJ": 0.12827134105374743,
+      "E_sw_tot_Q1e8_per_bit_5ch_kTln2": 0.0446786083033941,
+      "E_sw_tot_Q1e6_per_bit_5ch_kTln2": 1.1416715688540735,
+      "w0_hold_nm": 0.22548281450214538,
+      "duffing_shift_at_50kT": 0.012202199912594108,
+      "f_beam_hold_MHz": 2.574931577022538
+    },
+    "Si_50nm_10um_eps015": {
+      "h_nm": 50.0,
+      "b_um": 10.0,
+      "L_b_um": 8.922852189101542,
+      "eps_open": 0.15,
+      "eps_hold": 0.023437499999999997,
+      "k0_Nm": 4.8276287135622855,
+      "k_tip_open_Nm": 0.7241443070343428,
+      "k_tip_hold_Nm": 0.11314754797411607,
+      "P_c_uN": 8.729066674693485,
+      "dP_uN": 1.1047725010158946,
+      "du_ax_nm": 0.11665942874732384,
+      "E_rev_1ribbon_fJ": 0.9300198064341204,
+      "E_sw_16ribbons_fJ": 14.880316902945927,
+      "E_mech_Q1e8_zJ": 0.934957885307659,
+      "E_mech_Q1e6_zJ": 93.4957885307659,
+      "E_ctrl_zJ": 0.48229389583333315,
+      "E_sw_tot_Q1e8_zJ": 1.4172517811409922,
+      "E_sw_tot_Q1e8_per_bit_5ch_zJ": 0.2834503562281984,
+      "E_sw_tot_Q1e8_per_bit_5ch_kTln2": 0.09872951615958193,
+      "E_sw_tot_Q1e6_per_bit_5ch_kTln2": 6.5467623544728575,
+      "w0_hold_nm": 0.22548281450214538,
+      "duffing_shift_at_50kT": 0.0006507839953383528,
+      "f_beam_hold_MHz": 0.8576408831203534
+    }
+  },
+  "summary_1d": {
+    "mean_fl_open_zJ": 2.163904062422824,
+    "mean_fl_hold31_zJ": 1.8775734988207282,
+    "primary_sw_tot_Q1e8_zJ": 0.6318871574825585,
+    "primary_sw_per_bit_5ch_zJ": 0.1263774314965117,
+    "total_5ch_cswap_kTln2": 0.7977354016160012,
+    "min_hold31_1d_return_pct": 98.71957938955683,
+    "max_hold31_1d_leak_pct": 0.00028898609955255503,
+    "max_lock_a60_1d_leak_pct": 17.47290384959827
+  }
+}

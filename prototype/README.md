@@ -93,25 +93,27 @@ Every fluidic figure below is **simulated** at `300 K` (`data/speed_scaling_rege
 - **Smallest valid cell (simulated):** The smallest valid regenerated controlled swap for exact answers is at `R = 100 µm`.
 - **Litre array beside Tesla T4 (simulated):** A litre gives **2.28×10^12 ops/s** and **1.14×10^12 ops/J** at **2 W** static: **0.66×** the T4's packed NAND (`1.731×10^12`), **51×** the T4's A10 law, and **24×** its scalar NAND.
 
-### 9. Multi-Channel Acoustic Exchange and Optical Readout (Simulated, `REPORT.md` Section 17)
+### 9. Multi-Channel Acoustic Exchange, Commensurate Ring, Exact 3:1 Hold, and Optical Readout (Simulated, `REPORT.md` Sections 17–18.1)
 
-Every result below is **simulated** at `300 K` (`data/frequency_channels_wdm_300k.json`, `jobs/freq_channels_3d/freq_channels_3d_results.json`).
+Every result below is **simulated** at `300 K` (`data/frequency_channels_wdm_300k.json`, `jobs/freq_channels_3d/freq_channels_3d_results.json`, `data/s18_0_ring12_commensurate.json`, `jobs/s18_0_ring12_3d/s18_0_ring12_3d_results.json`, `data/s18_1_exact_hold_3to1.json`, `jobs/s18_1_hold_3to1_3d/s18_1_hold_3to1_3d_results.json`).
 
 - **Shared septum and multi-channel vessels (simulated):** A shared compliant septum (`c_s/c_eff = 5/8`) splits every harmonic **3:2**. A vessel carries **3** to **7** channels at **0.656** to **0.984 kT ln 2** per bit.
-- **Theorem A9 dual ring of twelve (simulated):** The A9 dual ring of twelve carries **7** levels and **12** modes at **0.496 kT ln 2** per bit in n-pentane and **0.710** in water.
+- **Theorem A9 dual ring of twelve (simulated):** The nearest-neighbour dual ring splits all **7** levels **3:2**; gated one level at a time with the other levels idle, it runs at **0.603 kT ln 2** per bit in n-pentane and **0.954** in water.
+- **Commensurate dual ring (simulated):** Positive couplings at distances **1**, **3**, and **5** place the seven levels at **1**, **3**, **5** … **13** times the lowest. One opening swaps all **12** modes in 3D (**12 of 12** bits) at **85.9%** mean transfer in water, with crosstalk at machine zero for a uniform ring.
 - **3D five-channel swap (simulated):** In 3D, five water channels swap in one beat (`10110 ↔ 01001`) at **0.527 kT ln 2** per bit. Channels **1**, **3**, and **5** are at **99.6%** to **100.2%**, channel **7** is at **94.1%**, and channel **9** is at **80.9%**. Crosstalk stays **≤ 3.7×10^-30** uniform, and **−31 dB** at **1%** ripple.
-- **Optical photoelastic readout (simulated):** At `R = 100 µm`, readout reaches **SNR 10** with **5,220** photons (**1.95 fJ**), carrying **500** to **1,200** wavelength × acoustic channels per fibre.
+- **Exact 3:1 hold (simulated):** Softening the shared septum to a compliance share of **4** returns every channel at the same gate time. In 3D the hold leakage on channel **9** falls from **17.28%** to **0.842%**, and the **5**-channel controlled swap falls from **1.004** to **0.798 kT ln 2** per bit.
+- **Optical photoelastic readout (simulated):** In a water cell at `R = 100 µm`, readout reaches **SNR 10** with **5,220** photons (**1.95 fJ**), carrying **500** to **1,200** wavelength × acoustic channels per fibre.
 
 ## Directory Layout
 
 - `DESIGN.md`: Mechanical architecture, chosen operating point, and Gates G1–G4 specification.
-- `REPORT.md`: Complete sweep tables, axisymmetric and 3D GPU CFD verification, Fredkin cell (Section 10.2), sub-Landauer dual-rail gate (Sections 11.2–11.3), controlled swap with switching counted (Section 13), Theorem A14 reversible networks (Section 14), regenerated `S_3` networks and buckled-flexure parametron (Section 15), exact-answer size scaling (Section 16), and multi-channel acoustic exchange and optical readout (Section 17).
+- `REPORT.md`: Complete sweep tables, axisymmetric and 3D GPU CFD verification, Fredkin cell (Section 10.2), sub-Landauer dual-rail gate (Sections 11.2–11.3), controlled swap with switching counted (Section 13), Theorem A14 reversible networks (Section 14), regenerated `S_3` networks and buckled-flexure parametron (Section 15), exact-answer size scaling (Section 16), multi-channel acoustic exchange and optical readout (Section 17), and commensurate dual-ring timing and exact 3:1 hold (Sections 18.0–18.1).
 - `CITATION.cff`, `CITATION.bib`: Version 1.3.0 citation metadata (concept DOI `10.5281/zenodo.24644515`).
 - `cad/aquarius_benchtop.scad`: Parametric OpenSCAD model of the split PMMA stack, cells, ring, null cylinder, triodos junction, ports, and seals.
 - `scripts/a12_sweep.py`: Paper-exact Theorem A12 paired-chart sweep, Arc-ODE verification, and sensor SNR calculation.
-- `sim/`: Local CPU and GPU solvers (`triodos_lbm.py`, `cavity_ns.py`, `a12_read_from_ns.py`, `cavity_3d_ring_lbm.py`, `drive_comparison_axisym.py`, `gate_energy_budget.py`, `fredkin_valve_design.py`, `sub_landauer_search.py`, `controlled_swap_300k_search.py`, `cooptimize_controlled_swap_300k.py`, `a14_network_model.py`, `a15_s3_network_model.py`, `acoustic_parametron.py`, `a15_6_hybrid_s3_and_envelope.py`, `speed_scaling_vs_size.py`, `speed_scaling_regenerated_exact.py`, `frequency_channels_wdm.py`, and `COLAB_RUNBOOK.md`).
-- `data/`: Local sweep and analytical JSON/CSV outputs referenced by `DESIGN.md` and `REPORT.md`, including `a14_network_300k.json`, `a15_s3_network_300k.json`, `acoustic_parametron_300k.json`, `a15_6_settlement_300k.json`, `speed_scaling_vs_size.json`, `speed_scaling_regenerated_exact.json`, and `frequency_channels_wdm_300k.json`.
-- `jobs/`: Self-contained 3D GPU simulation scripts, result JSONs, and logs for `triodos_3d_fine`, `cavity_3d_re3500`, `drive_3d_compare`, `drive_3d_iter2`, `swap_gate_3d`, `fredkin_3d`, `sub_landauer_3d`, `coopt_controlled_swap_3d`, `a14_network_3d`, `a15_s3_high_alpha_3d`, `parametron_2w0_3d`, `speed_scaling_3d`, and `freq_channels_3d`.
+- `sim/`: Local CPU and GPU solvers (`triodos_lbm.py`, `cavity_ns.py`, `a12_read_from_ns.py`, `cavity_3d_ring_lbm.py`, `drive_comparison_axisym.py`, `gate_energy_budget.py`, `fredkin_valve_design.py`, `sub_landauer_search.py`, `controlled_swap_300k_search.py`, `cooptimize_controlled_swap_300k.py`, `a14_network_model.py`, `a15_s3_network_model.py`, `acoustic_parametron.py`, `a15_6_hybrid_s3_and_envelope.py`, `speed_scaling_vs_size.py`, `speed_scaling_regenerated_exact.py`, `frequency_channels_wdm.py`, `s18_0_ring12_commensurate.py`, `s18_1_exact_hold_3to1.py`, and `COLAB_RUNBOOK.md`).
+- `data/`: Local sweep and analytical JSON/CSV outputs referenced by `DESIGN.md` and `REPORT.md`, including `a14_network_300k.json`, `a15_s3_network_300k.json`, `acoustic_parametron_300k.json`, `a15_6_settlement_300k.json`, `speed_scaling_vs_size.json`, `speed_scaling_regenerated_exact.json`, `frequency_channels_wdm_300k.json`, `s18_0_ring12_commensurate.json`, and `s18_1_exact_hold_3to1.json`.
+- `jobs/`: Self-contained 3D GPU simulation scripts, result JSONs, and logs for `triodos_3d_fine`, `cavity_3d_re3500`, `drive_3d_compare`, `drive_3d_iter2`, `swap_gate_3d`, `fredkin_3d`, `sub_landauer_3d`, `coopt_controlled_swap_3d`, `a14_network_3d`, `a15_s3_high_alpha_3d`, `parametron_2w0_3d`, `speed_scaling_3d`, `freq_channels_3d`, `s18_0_ring12_3d`, and `s18_1_hold_3to1_3d`.
 
 ## How to Rerun
 
@@ -135,6 +137,8 @@ Rerunning requires Python 3.10+, NumPy, SciPy, PyTorch with CUDA for the 3D GPU 
    python3 sim/speed_scaling_vs_size.py
    python3 sim/speed_scaling_regenerated_exact.py
    python3 sim/frequency_channels_wdm.py
+   python3 sim/s18_0_ring12_commensurate.py
+   python3 sim/s18_1_exact_hold_3to1.py
    ```
 2. Run fast local CPU self-tests of the 3D Fredkin and sub-Landauer solvers:
    ```bash
@@ -157,6 +161,8 @@ Rerunning requires Python 3.10+, NumPy, SciPy, PyTorch with CUDA for the 3D GPU 
    cd jobs/parametron_2w0_3d && python3 run.py
    cd jobs/speed_scaling_3d && python3 run.py
    cd jobs/freq_channels_3d && python3 run.py
+   cd jobs/s18_0_ring12_3d && python3 run.py
+   cd jobs/s18_1_hold_3to1_3d && python3 run.py
    ```
 4. Render the CAD geometry in OpenSCAD:
    ```bash
