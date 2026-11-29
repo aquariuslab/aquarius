@@ -1,0 +1,66 @@
+{
+  "schema": "aquarius.lean_receipt.v2.1",
+  "toolchain": "leanprover/lean4:v4.35.0",
+  "mathlib_rev": "56a005855ea17e0b0958f73ec801ae140b0a1679",
+  "target": "Aquarius",
+  "exit_code": 0,
+  "sorry_count": 0,
+  "native_decide_count": 0,
+  "custom_axiom_count": 0,
+  "axiom_checked_declarations": 91,
+  "allowed_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "modules": [
+    {
+      "path": "lean/Aquarius/Basic.lean",
+      "sha256": "cc5df2b543328a236dbe4ec1bca3aca5bf54db2778e67d48d6642b67285f8391"
+    },
+    {
+      "path": "lean/Aquarius/Circulation.lean",
+      "sha256": "da51b576674e222b19a6db7d2b70ff781107cad640658fa9c269d3f21a74fee2"
+    },
+    {
+      "path": "lean/Aquarius/EulerClosure.lean",
+      "sha256": "191789f78540d096d06e8bdd85f74ec427792c09f268621e744e26ee9a4e930d"
+    },
+    {
+      "path": "lean/Aquarius/FourierRing.lean",
+      "sha256": "9ab3fc8d72628be64e59ea55c9acb40724a7511bb4ba627b9576bf388637e898"
+    },
+    {
+      "path": "lean/Aquarius/Junction.lean",
+      "sha256": "74d23e3b6075a9ed98171f9d8a8acbdfdf91f6634c05eaaae447981151e00ce6"
+    },
+    {
+      "path": "lean/Aquarius/MagnetoCoupling.lean",
+      "sha256": "8d987d916e60bc4e6e16d7b710853b0411df5fc8d42a45df11fa2de916bed49b"
+    },
+    {
+      "path": "lean/Aquarius/Program.lean",
+      "sha256": "0a8523f409538bdd45aa06cbc327373e40dfce2a5f9282800fed10711071c448"
+    },
+    {
+      "path": "lean/Aquarius/ReciprocalResponse.lean",
+      "sha256": "0abacaf645642703bbb3b245459d7d3592789262edd280d7adda5038758bcf18"
+    },
+    {
+      "path": "lean/Aquarius/StateContraction.lean",
+      "sha256": "95bc6c7cbdc795e7f1498378f5d92900df8f64a208f042d78211cce1b9ad31d4"
+    },
+    {
+      "path": "lean/Aquarius/Synthesis.lean",
+      "sha256": "0f63ed22d16e3a35cf57e2c78032c03053e728350c3ff9dbe921bca84ce9c002"
+    },
+    {
+      "path": "lean/Aquarius/TernaryAlgebra.lean",
+      "sha256": "40fc6a8e9682ed1d872bdd43e27c1b533db62608e1b53892f60c121c49f6bb84"
+    },
+    {
+      "path": "lean/Aquarius.lean",
+      "sha256": "3e02fd4067f851b66f53ebd9377265936b27fc8aa173fd4c4d10f7cef1be3168"
+    }
+  ]
+}

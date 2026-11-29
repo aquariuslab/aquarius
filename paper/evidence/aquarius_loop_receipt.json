@@ -1,0 +1,113 @@
+{
+  "artifact": "Aquarius_Loop.mp4",
+  "version": "v4_smooth_orbit_12_equal_cells_theorem_A9",
+  "engine": "Blender 5.2.5 LTS Cycles (Multi-GPU OptiX/CUDA + OpenImageDenoise)",
+  "paper_tex_sha256": "042657a777208c947c0a6c5d1a5ea3b895b779f894d2d063d0407ee9d79f8ffa",
+  "video": {
+    "path": "aquarius/figures/Aquarius_Loop.mp4",
+    "sha256": "0bc154edfb93b3318ea654ce24232ae8e1ac59284aaaa4303b67d3e81152a12e",
+    "bytes": 107996739,
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "frames": 900,
+    "duration_s": 30.0,
+    "codec": "h264",
+    "profile": "High",
+    "pix_fmt": "yuv420p",
+    "bit_rate_bps": 28799130,
+    "decode_errors": 0
+  },
+  "v4_art_direction": {
+    "camera": "Continuous C-infinity 360-deg orbit at constant -12 deg/s (opposite +j wave), fixed 50 mm lens, R_ORBIT=27.2 m, single-sine elevation 9..17 deg, forward aim lead 0.70 m",
+    "lighting": "Single soft overhead disk key (energy=850, Coat Roughness=0.068), front-camera-only glass specular (zero center pinprick), Blender 5.2 Light Linking excluding ObsidianGround (zero floor hotspot)",
+    "all_twelve_vessels": "All 12 vessels equal hero status with tapered outer cobalt shell density & halved outer cobalt opacity (0.14 vs 0.48 rising amber), revealing both smoke-ring cells in every vessel",
+    "trails_total": 119592,
+    "points_per_trail": 11,
+    "samples_per_pixel": 36,
+    "periodic_noise_seed": "frame_idx % 900"
+  },
+  "orbit_audit": {
+    "c0_pos_closure_m": 6.491329944771852e-15,
+    "c0_target_closure_m": 1.7145055188062944e-16,
+    "c0_forward_closure": 2.393918396847994e-16,
+    "c1_velocity_closure_mps": 5.614797515818282e-11,
+    "min_speed_mps": 5.44782412294513,
+    "max_speed_mps": 5.626606161951627,
+    "min_vessel_clearance_m": 17.349035222977605,
+    "lens_mm_fixed": 50.0,
+    "elevation_range_deg": [
+      9.0,
+      17.0
+    ],
+    "angular_speed_deg_per_s": -12.0
+  },
+  "theorem_a9_ring_coupling": {
+    "theorem": "A9 (Twelve vessels, seven levels, Gamma = 0 travelling wave, degenerate k=1 & k=11 pair)",
+    "formula": "q_j(t) = A cos(Omega_1 t - 2 pi j / 12), J_{j,j+1}(t) = kappa (q_j(t) - q_{j+1}(t))",
+    "M": 1.0,
+    "k0": 0.2608095798280129,
+    "kappa": 0.5,
+    "A": 1.0,
+    "Lambda_1": 0.3947841760435743,
+    "Omega_1_rad_per_s": 0.6283185307179586,
+    "Omega_1_T_over_2pi": 3,
+    "wave_direction": "+j (counter-clockwise around ring, strictly opposite to -j camera orbit; 4 relative passes per 30 s)",
+    "seven_eigenvalue_levels": [
+      0.260809579828,
+      0.394784176044,
+      0.760809579828,
+      1.260809579828,
+      1.760809579828,
+      2.126834983612,
+      2.260809579828
+    ],
+    "max_eigenvalue_residual": 1.1102230246251565e-16,
+    "degenerate_k1_k11_residual": 3.3306690738754696e-16,
+    "max_K_eigenvector_residual": 1.5959455978986625e-15,
+    "max_undamped_ode_residual": 1.5959455978986625e-15,
+    "hamiltonian_energy_exact": 2.3687050562614456,
+    "max_energy_conservation_residual": 4.440892098500626e-16,
+    "q_loop_closure_residual": 2.511144918888662e-15,
+    "q_dot_loop_closure_residual": 8.881784197001252e-16,
+    "channel_flux_closure_residual": 1.4432899320127035e-15,
+    "vessel_breathing_brightness_pct": 24.0,
+    "vessel_breathing_swirl_rad": 0.22,
+    "channel_filaments_per_channel": 220
+  },
+  "exactness": {
+    "wall_f32_readback_err": 9.221200558684473e-08,
+    "max_camera_f32_readback_err": 9.497250772483312e-07,
+    "max_curve_points_f32_readback_err": 0.0,
+    "max_flow_particle_psi_residual": 1.5265566588595902e-16,
+    "max_twin_psi_residual": 2.220446049250313e-16,
+    "max_twin_exchange_u_residual": 1.4710455076283324e-15,
+    "max_twin_exchange_w_residual": 4.6629367034256575e-15
+  },
+  "seam_audit_frame_0000_vs_0900": {
+    "frame_0000_device": "NVIDIA L4 OPTIX",
+    "frame_0900_device": "NVIDIA RTX PRO 6000 Blackwell OPTIX",
+    "mae_u8": 0.1131,
+    "mae_pct": 0.0443,
+    "rmse_u8": 0.3928,
+    "psnr_db": 56.25,
+    "pixels_within_2_u8_pct": 99.79,
+    "step_899_to_000_delta_luma_u8": 0.0344,
+    "cross_shard_boundary_delta_luma_u8": {
+      "0087->0088": 0.0389,
+      "0088->0089": 0.0998,
+      "0421->0422": 0.0237,
+      "0567->0568": 0.0446,
+      "0713->0714": 0.0724,
+      "0843->0844": 0.0545,
+      "0899->0000": 0.0344
+    }
+  },
+  "fleet_shards_summary": {
+    "rtx_pro_6000_blackwell": "246 frames of 0..421 + seam 900 (13.60 s/f)",
+    "l4_1": "422..567 (146 frames) + 54 recovery frames (40.9 s/f)",
+    "l4_2": "568..713 (146 frames) + 54 recovery frames (40.8 s/f)",
+    "a100": "714..843 (130 frames) + 50 recovery frames incl. frame 88 (45.0 s/f)",
+    "t4": "844..899 (56 frames) + 19 recovery frames (110.0 s/f)"
+  }
+}

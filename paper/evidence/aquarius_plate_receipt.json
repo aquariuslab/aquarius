@@ -1,0 +1,84 @@
+{
+  "artifact": "03-aquarius-plate",
+  "revision": "v4_all_twelve_equal_theorem_A9_coupled_soft_reflections",
+  "engine": "Blender 5.2.5 LTS Cycles (OPTIX: NVIDIA RTX PRO 6000 Blackwell Server Edition) + OpenImageDenoise",
+  "resolution": [
+    3840,
+    2705
+  ],
+  "samples": 192,
+  "adaptive_threshold": 0.012,
+  "camera": {
+    "r_ring_m": 14.5,
+    "pos_m": [
+      57.32,
+      -23.16,
+      16.56
+    ],
+    "target_m": [
+      -0.89,
+      0.38,
+      3.6
+    ],
+    "lens_mm": 63.5,
+    "fstop": 5.6,
+    "elevation_to_ring_center_deg": 15.0,
+    "t_sec": 10.0,
+    "all_twelve_vessels_equal_hero_density": true,
+    "light_linking_floor_hotspot_excluded": true
+  },
+  "theorem_a9_ring_coupling": {
+    "theorem": "A9 (Twelve vessels, seven levels, Gamma = 0 travelling wave, degenerate k=1 & k=11 pair)",
+    "formula": "q_j(t) = A cos(Omega_1 t - 2 pi j / 12), J_{j,j+1}(t) = kappa (q_j(t) - q_{j+1}(t))",
+    "M": 1.0,
+    "k0": 0.2608095798280129,
+    "kappa": 0.5,
+    "A": 1.0,
+    "Lambda_1": 0.3947841760435743,
+    "Omega_1_rad_per_s": 0.6283185307179586,
+    "Omega_1_T_over_2pi": 3,
+    "wave_direction": "+j (counter-clockwise around ring, strictly opposite to -j camera orbit; 4 relative passes per 30 s)",
+    "seven_eigenvalue_levels": [
+      0.260809579828,
+      0.394784176044,
+      0.760809579828,
+      1.260809579828,
+      1.760809579828,
+      2.126834983612,
+      2.260809579828
+    ],
+    "max_eigenvalue_residual": 1.1102230246251565e-16,
+    "degenerate_k1_k11_residual": 3.3306690738754696e-16,
+    "max_K_eigenvector_residual": 1.5959455978986625e-15,
+    "max_undamped_ode_residual": 1.5959455978986625e-15,
+    "hamiltonian_energy_exact": 2.3687050562614456,
+    "max_energy_conservation_residual": 4.440892098500626e-16,
+    "q_loop_closure_residual": 2.511144918888662e-15,
+    "q_dot_loop_closure_residual": 8.881784197001252e-16,
+    "channel_flux_closure_residual": 1.4432899320127035e-15,
+    "vessel_breathing_brightness_pct": 24.0,
+    "vessel_breathing_swirl_rad": 0.22,
+    "channel_filaments_per_channel": 180
+  },
+  "exactness": {
+    "paper_tex_sha256": "64161ae8f054e00939834e105edcfd2baae5aba4f439dc4e8fa0c7f6b5c5752c",
+    "wall_f32_readback_err": 9.221200558684473e-08,
+    "camera_f32_readback_err": 5.340576159085231e-07,
+    "curve_points_f32_readback_err": 0.0,
+    "trails_count": 148320,
+    "points_per_trail": 11,
+    "max_rectified_psi_inversion_residual": 1.7763568394002505e-15,
+    "max_flow_particle_psi_residual": 1.3877787807814457e-16,
+    "max_twin_arc_inversion_residual": 8.881784197001252e-16,
+    "max_twin_psi_residual": 1.942890293094024e-16,
+    "max_twin_exchange_u_residual": 5.551115123125783e-16,
+    "max_twin_exchange_w_residual": 1.8596235662471372e-15
+  },
+  "render_seconds": 46.64,
+  "output_png": "aquarius/figures/03-aquarius-plate.png",
+  "output_png_sha256": "8113c8bd1a80433cfcc06020046195e96334e9de8e2f86fbe746eb4ab190476f",
+  "output_png_bytes": 8562957,
+  "output_jpg": "aquarius/figures/03-aquarius-plate.jpg",
+  "output_jpg_sha256": "4cb855aadf2df74b5f51e13c5a8e0de9d7df8047f3cc3b4d05566421b2f01c74",
+  "output_jpg_bytes": 819987
+}

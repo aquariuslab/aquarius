@@ -1,0 +1,14 @@
+node_modules/
+dist/
+dist-tests/
+*.tsbuildinfo
+.lake/
+__pycache__/
+*.pyc
+.DS_Store
+paper/paper.aux
+paper/paper.log
+paper/paper.out
+paper/figures/_frames/
+paper/figures/Aquarius_Loop.mp4
+paper/figures/Aquarius_Loop.mp4.tmp

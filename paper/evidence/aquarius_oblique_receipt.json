@@ -1,0 +1,50 @@
+{
+  "artifact": "06-aquarius-oblique",
+  "axis": "Three-quarter oblique axis at 35.0 deg elevation (88mm, nested tori + reciprocal twins)",
+  "engine": "Blender 5.2.5 LTS Cycles (OPTIX: NVIDIA L4) + OpenImageDenoise",
+  "resolution": [
+    3840,
+    2705
+  ],
+  "samples": 192,
+  "adaptive_threshold": 0.01,
+  "camera": {
+    "pos_m": [
+      17.829,
+      -4.1981,
+      7.2271
+    ],
+    "target_m": [
+      8.4,
+      0.0,
+      -0.08
+    ],
+    "lens_mm": 88.0,
+    "fstop": 3.2,
+    "focus_dist_m": 12.6,
+    "elevation_deg": 35.0,
+    "t_sec": 17.5,
+    "slab_weight": 0.48
+  },
+  "exactness": {
+    "paper_tex_sha256": "64161ae8f054e00939834e105edcfd2baae5aba4f439dc4e8fa0c7f6b5c5752c",
+    "wall_f32_readback_err": 9.221200558684473e-08,
+    "camera_f32_readback_err": 1.913743261638956e-07,
+    "curve_points_f32_readback_err": 0.0,
+    "trails_count": 28900,
+    "points_per_trail": 11,
+    "max_rectified_psi_inversion_residual": 1.7763568394002505e-15,
+    "max_flow_particle_psi_residual": 1.249000902703301e-16,
+    "max_twin_arc_inversion_residual": 8.881784197001252e-16,
+    "max_twin_psi_residual": 1.6653345369377348e-16,
+    "max_twin_exchange_u_residual": 5.273559366969494e-16,
+    "max_twin_exchange_w_residual": 1.8769708010069053e-15
+  },
+  "render_seconds": 476.29,
+  "output_png": "aquarius/figures/06-aquarius-oblique.png",
+  "output_png_sha256": "4b82f9547f21e61c766a9b56e2e2960b4729650d4ddcfb6c99f4a9068ae05f81",
+  "output_png_bytes": 15017736,
+  "output_jpg": "aquarius/figures/06-aquarius-oblique.jpg",
+  "output_jpg_sha256": "78918f3235b0a4d81c031b4dc821260ac82e4770a90a7c90720f19d9e0809189",
+  "output_jpg_bytes": 2491277
+}

@@ -1,0 +1,1051 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[a4paper,textwidth=155mm,textheight=218mm,centering,footskip=15mm]{geometry}
+\usepackage{fontspec}
+\setmainfont{lmroman10-regular.otf}[BoldFont=lmroman10-bold.otf,ItalicFont=lmroman10-italic.otf,BoldItalicFont=lmroman10-bolditalic.otf]
+\setsansfont{lmsans10-regular.otf}
+\setmonofont{lmmono10-regular.otf}[Scale=MatchLowercase]
+\newfontfamily\authorsymbol{Noto Sans Symbols}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,longtable,array,graphicx}
+\usepackage{microtype}
+\usepackage[hidelinks,unicode]{hyperref}
+\usepackage{titlesec}
+\titleformat{\section}{\normalfont\large\bfseries}{\thesection}{0.9em}{}
+\titlespacing*{\section}{0pt}{6ex plus 1ex minus .4ex}{2.6ex plus .3ex}
+\titleformat{\subsection}{\normalfont\normalsize\bfseries}{\thesubsection}{0.8em}{}
+\titlespacing*{\subsection}{0pt}{4ex plus .8ex minus .3ex}{1.6ex plus .2ex}
+\pagestyle{plain}
+\linespread{1.12}
+\setlength{\parindent}{1.2em}
+\setlength{\parskip}{0pt plus 1pt}
+\setlength{\emergencystretch}{2em}
+
+\newtheoremstyle{airy}{14pt plus 3pt minus 2pt}{14pt plus 3pt minus 2pt}{\itshape}{}{\bfseries}{.}{0.6em}{}
+\newtheoremstyle{airydef}{14pt plus 3pt minus 2pt}{14pt plus 3pt minus 2pt}{\normalfont}{}{\bfseries}{.}{0.6em}{}
+\theoremstyle{airy}
+\newcommand{\thmid}{}
+\newtheorem*{idtheorem}{Theorem~\thmid}
+\newenvironment{theorem}[2][]{\renewcommand{\thmid}{#2}%
+  \if\relax\detokenize{#1}\relax\begin{idtheorem}\else\begin{idtheorem}[#1]\fi}%
+  {\end{idtheorem}}
+\newtheorem{corollary}{Corollary}[section]
+\newtheorem{proposition}{Proposition}[section]
+\theoremstyle{airydef}
+\newtheorem{definition}{Definition}[section]
+\newtheorem{remark}{Remark}[section]
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\T}{\mathbb{T}}
+\newcommand{\Bset}{\{0,1\}}
+\newcommand{\Trit}{\mathsf{Trit}}
+\newcommand{\dd}{\,\mathrm{d}}
+\newcommand{\bv}{\mathbf{v}}
+\newcommand{\bJ}{\mathbf{J}}
+\newcommand{\bF}{\mathbf{F}}
+\newcommand{\bB}{\mathbf{B}}
+\newcommand{\bfK}{\mathbf{f}_K}
+\newcommand{\bfL}{\mathbf{f}_L}
+\newcommand{\bomega}{\boldsymbol{\omega}}
+\newcommand{\xor}{\mathbin{\oplus}}
+
+\hypersetup{
+  pdftitle={Aquarius: Exact Reading and Writing in a Closed Circulation},
+  pdfauthor={🜘lmtlssss🜐},
+  pdfsubject={Mathematics: exact state contraction in a closed circulation},
+  pdfkeywords={exact state contraction, dynamical semigroups, Navier-Stokes exact closure, circulant matrices, magneto-hydrostatics, ternary algebra, Lean 4}
+}
+
+\title{\LARGE Aquarius: Exact Reading and Writing\\in a Closed Circulation}
+\author{{\authorsymbol 🜘}\,lmtlssss\,{\authorsymbol 🜐}}
+\date{27 November 2026\\[3pt]\small Version 1.2.0}
+
+\begin{document}
+\maketitle\thispagestyle{plain}
+
+\begin{abstract}
+One closed circulation of water runs through this paper, from the heat that turns it to what a single return reads and writes, and one constant of the vessel's shape governs both. Inside a closed ellipsoid of equatorial radius $R$, the circulation with streamfunction $\Psi(u,w)=u(1-u-w^2)$ solves the steady incompressible Euler and Navier--Stokes momentum equations at every viscosity $\mu\ge 0$, while its midplane pressure takes its minimum on the ring $r_*=R/\sqrt{2}$ that splits the midplane into equal areas. At uniform susceptibility a static magnetic field sets the interior pressure, and for axisymmetric profiles crossed gradients of thermal susceptibility and magnetic energy drive vorticity directly along the circulation's own axis. Twelve coupled vessels on a ring split as $\Z/12\Z\cong\Trit\times\Z/4\Z$, the table of modes and elements of the twelve signs, and wherever three branches meet a junction holds the carry trit $t(a,b)=a+b$, which one scalar bias reads as $\operatorname{NOR}$ or $\operatorname{NAND}$. The field sets that bias, so one network of junctions with fixed wiring computes every Boolean function of its inputs, its program held in the field. All of it composes into one factorization, $f_t=D\circ\Phi_t\circ E=\bar D\circ\bar\Phi_t\circ\bar E$, under which the main theorems of eleven of the author's sixteen earlier papers fall as instances of Theorem~A0 and its bridge laws. On every interior stream surface ($0<a<\tfrac12$) the shape constant is $K>0$, determined by the aspect ratio and the shell alone: the return angle reads a relation among three phases that no pair of modes carries, a small torsion turns independent phases into a relation among three modes written in the shifted amplitudes, and at constant inertia $K=0$ and both leading channels go silent. The theorems are machine-checked in Lean~4 with Mathlib, and their analytic parts, among them the elliptic form of the period in Theorem~A3 and the uniform remainder bounds of Theorem~A12(a), are proved in the text.
+\end{abstract}
+
+\noindent\textit{Keywords.} Exact state contraction; closed circulation; Navier--Stokes; thermo-magnetic vorticity; circulant ring; carry trit; reciprocal turn; Lean~4.
+
+\noindent\textit{2020 Mathematics Subject Classification.} 76B47, 76D05, 76W05, 37J40, 93B07, 15B05, 94C11, 03B35.
+
+\clearpage
+
+\section{The return and its contraction}
+
+\begin{quote}
+\itshape We must think of it as a river flowing up and down in a circle and made up partly of air, partly of water. \textup{[\ldots]} So if `Oceanus' had some secret meaning in early writers, perhaps they may have meant this river that flows in a circle about the earth.
+
+\smallskip\upshape\hfill Aristotle, \emph{Meteorologica} I.9~\cite{aristotle_meteo}
+\end{quote}
+
+Aristotle is describing rain. Heat draws the water up as vapour and cold brings it down again, and in this circle, he says, the order of the sequence always remains the same; in the Preface to the \emph{Phenomenology}, Hegel calls the true the whole, the circle that presupposes its end as its goal and has its end for its beginning~\cite{hegel1807}. Aristotle thought the early writers had already named that circle, and that their Oceanus was this river.
+
+Aquarius is another old name for it. It belongs to the signs of air, which Aristotle held to be hot and moist, ``a sort of aqueous vapour''~\cite{aristotle_gc}, while its figure carries water, making the sign air carrying water, the same river held in one image. Its oldest form is the Babylonian GU.LA, the Great One, the god Ea holding a vase that overflows~\cite{rogers1998}, and Ea was the god of the fresh water beneath the earth and of wisdom~\cite{blackgreen1992}, the water and the knowledge in one figure from the start. Its glyph is two waves, one above the other, and the age that carries its name is read as the one in which that water is poured out for everyone.
+
+The twelve signs of the zodiac form a table of three modes and four elements in which no two signs share both, and that table is the residue split $\Z/12\Z\cong\Trit\times\Z/4\Z$ of Theorem~A0(d). Counting Aries as zero, Aquarius stands at ten, fixed and air, the pair $(1,2)$, and $4\cdot 1+9\cdot 2=22\equiv 10\pmod{12}$ gives it back. The same split carries the ring of twelve vessels in Section~4 to the trit of Section~5.
+
+Sixteen papers before this one kept returning to the same question: when a large carrier evolves under a simple law, what does an observation keep of it? Each time, a small boundary appeared through which everything downstream factors. An ordered decision keeps one of three states~\cite{unifier}, thirty-two additions sharing an input keep at most thirty-three carry states across a cut~\cite{frontiers}, and every preimage of a cyclic Boolean--modular map is fixed by its first three bits~\cite{threebit}. Theorem~A0 states that contraction once for any flow, and Appendix~\ref{app:sixteen} gathers the main theorems of eleven of those sixteen papers directly under it and its bridge laws, alongside five that stand in an explicit relation to it. Now we put the same question to a moving fluid: what does a closed circulation keep?
+
+Write every computation in this paper as one transformation,
+\begin{equation}\label{eq:central}
+f_t = D \circ \Phi_t \circ E : \mathcal{X} \xrightarrow{\;E\;} \mathcal{G} \xrightarrow{\;\Phi_t\;} \mathcal{G} \xrightarrow{\;D\;} \mathcal{Y}.
+\end{equation}
+Here $\mathcal{G}$ is the state space of a geometry, $(\Phi_t)_{t\in\mathbb{T}}$ is its evolution, $E:\mathcal{X}\to\mathcal{G}$ prepares an initial, boundary or spectral configuration from an input in $\mathcal{X}$, and $D:\mathcal{G}\to\mathcal{Y}$ observes it. The geometry carries the state, and its evolution is the computation. A finite state machine, a carry trit and a one-bit gate are all contractions $D$ of that evolved geometry, some exact and some coarse, so what the computation carries forward is whatever $D$ can tell apart along the flow; the distinction itself is the primitive. Reinhold set one act of distinction at the root in his principle of consciousness, where the representation is distinguished by the subject from subject and object and related to both~\cite{reinhold1790}.
+
+Quotienting a carrier by what an observation can tell apart runs across four traditions: it gives Nerode's minimal automaton~\cite{nerode1958}, the observable part of a linear system in Kalman's canonical decomposition~\cite{kalman1963}, a lumpable Markov chain~\cite{kemenysnell1960}, and symmetry reduction for a flow~\cite{mmr1990}. Kant set the thing as it is in itself apart from the thing as it appears; only the appearance, shaped by the observer's own forms, is received~\cite{kant1781}. Theorem~A0 formulates that quotient once for a flow semigroup and its iterates, setting up the exact contractions used through every section that follows.
+
+\begin{definition}[Flow semigroup and equivariant contraction]\label{def:semigroup}
+Let $\mathcal{G}$ be a set. A one-parameter family $\Phi:\R\to(\mathcal{G}\to\mathcal{G})$ is a \emph{flow semigroup} when $\Phi_0(g)=g$ and $\Phi_{t+s}(g)=\Phi_t(\Phi_s(g))$ for all $t,s\in\R$ and $g\in\mathcal{G}$. For a single-step map $F:\mathcal{G}\to\mathcal{G}$, its discrete iterates are $F^0(g)=g$ and $F^{n+1}(g)=F(F^n(g))$ ($n\in\N$). A surjection $\pi:\mathcal{G}\to\mathcal{Q}$ has \emph{$F$-invariant kernel} when $\pi(g_1)=\pi(g_2)$ implies $\pi(F(g_1))=\pi(F(g_2))$, and is \emph{flow-equivariant} with respect to $\bar\Phi:\R\to(\mathcal{Q}\to\mathcal{Q})$ when $\pi\circ\Phi_t=\bar\Phi_t\circ\pi$ for every $t\in\R$.
+\end{definition}
+
+Following~\cite[Section~2]{unifier}, a family of observations $(O_i:\mathcal{G}\to V_i)_{i\in I}$ induces the observation equivalence $g_1\sim_{\mathcal{O}} g_2 \iff \forall i,\,O_i(g_1)=O_i(g_2)$. A map $b:\mathcal{G}\to B$ is a \emph{retained boundary} when $b(g_1)=b(g_2)\implies g_1\sim_{\mathcal{O}} g_2$, and \emph{exact} when the converse holds as well.
+
+\begin{theorem}[The contraction of a flow]{A0}
+Let $\mathcal{G}$ be a state space, $E:\mathcal{X}\to\mathcal{G}$, $D:\mathcal{G}\to\mathcal{Y}$, and $\pi:\mathcal{G}\to\mathcal{Q}$ a surjective map.
+\begin{enumerate}
+\item[(a)] For any map $F:\mathcal{G}\to\mathcal{G}$, there exists a reduced map $\bar F:\mathcal{Q}\to\mathcal{Q}$ satisfying $\pi\circ F=\bar F\circ\pi$ if and only if $\pi$ has $F$-invariant kernel. When $\bar F$ exists, it is unique and satisfies $\pi\circ F^n=\bar F^n\circ\pi$ for every $n\in\N$.
+\item[(b)] If $\Phi$ is a flow semigroup on $\mathcal{G}$ and $\pi\circ\Phi_t=\bar\Phi_t\circ\pi$ for every $t\in\R$, then $\bar\Phi$ is a flow semigroup on $\mathcal{Q}$. Whenever $D=\bar D\circ\pi$ for some $\bar D:\mathcal{Q}\to\mathcal{Y}$, setting $\bar E=\pi\circ E$ contracts \eqref{eq:central} at every horizon $t\in\R$:
+\begin{equation}\label{eq:contracted_f}
+f_t = D \circ \Phi_t \circ E = \bar D \circ \bar\Phi_t \circ \bar E.
+\end{equation}
+\item[(c)] For any observation family $\mathcal{O}$ on $\mathcal{G}$, every finite retained boundary $b:\mathcal{G}\to B$ bounds the quotient by $|\mathcal{G}/{\sim_{\mathcal{O}}}|\le|B|$, and every surjective exact boundary $b:\mathcal{G}\to B$ determines a unique bijection $e:B\xrightarrow{\sim}\mathcal{G}/{\sim_{\mathcal{O}}}$ with $e\circ b=[\,\cdot\,]_{\mathcal{O}}$.
+\item[(d)] On the twelve-tick cyclic dial $\Z/12\Z$, Mordell's identity
+\begin{equation}\label{eq:mordell12}
+x \equiv 4\,(x\bmod 3) - 3\,(x\bmod 4) \pmod{12} \qquad (x\in\Z)
+\end{equation}
+induces the bijection $\mu_{12}:\mathrm{Fin}\,12\xrightarrow{\sim}\mathrm{Fin}\,3\times\mathrm{Fin}\,4$, $x\mapsto(x\bmod 3,\,x\bmod 4)$, with inverse $(r_3,r_4)\mapsto(4r_3+9r_4)\bmod 12$. For any $n\ge 1$, $a\in\Z$, and angular reading $\vartheta\in\R$ with $|\vartheta-a/n|<1/(2n)$, the rounded gauge $\lfloor n\vartheta+\tfrac{1}{2}\rfloor$ recovers $a$; reading $\Z/12\Z$ through $(\mathrm{Fin}\,3,\mathrm{Fin}\,4)$ therefore tolerates uniform phase error $1/8$ per channel, three times the $1/24$ of the undivided twelve-state dial.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+(a) If $\pi\circ F=\bar F\circ\pi$ and $\pi(g_1)=\pi(g_2)$, then $\pi(F(g_1))=\bar F(\pi(g_1))=\bar F(\pi(g_2))=\pi(F(g_2))$. Conversely, assume $\ker\pi$ is $F$-invariant. Because $\pi$ is surjective, each $q\in\mathcal{Q}$ has a chosen preimage $s(q)\in\mathcal{G}$ with $\pi(s(q))=q$. Put $\bar F(q)=\pi(F(s(q)))$. For any $g\in\mathcal{G}$, $\pi(s(\pi(g)))=\pi(g)$, so kernel invariance gives $\pi(F(g))=\pi(F(s(\pi(g))))=\bar F(\pi(g))$. If $\bar F_1\circ\pi=\bar F_2\circ\pi$, surjectivity of $\pi$ gives $\bar F_1=\bar F_2$. Induction on $n$ gives $\pi(F^0(g))=\pi(g)=\bar F^0(\pi(g))$ and $\pi(F^{n+1}(g))=\bar F(\pi(F^n(g)))=\bar F(\bar F^n(\pi(g)))=\bar F^{n+1}(\pi(g))$.
+
+(b) Given $q=\pi(g)$, $\bar\Phi_0(q)=\pi(\Phi_0(g))=\pi(g)=q$, and for all $t,s\in\R$,
+\[
+\bar\Phi_{t+s}(q)=\pi(\Phi_{t+s}(g))=\pi(\Phi_t(\Phi_s(g)))=\bar\Phi_t(\pi(\Phi_s(g)))=\bar\Phi_t(\bar\Phi_s(q)).
+\]
+When $D=\bar D\circ\pi$, $(D\circ\Phi_t\circ E)(x)=\bar D(\pi(\Phi_t(E(x))))=\bar D(\bar\Phi_t(\pi(E(x))))=(\bar D\circ\bar\Phi_t\circ\bar E)(x)$.
+
+(c) Sending $b(g)\in b(\mathcal{G})$ to $[g]_{\mathcal{O}}$ is well defined because $b$ is a retained boundary, and surjective because $[\,\cdot\,]_{\mathcal{O}}$ is surjective; hence $|\mathcal{G}/{\sim_{\mathcal{O}}}|\le|b(\mathcal{G})|\le|B|$. When $b$ is exact and surjective, this map is defined on all of $B$ and is injective because $[g_1]_{\mathcal{O}}=[g_2]_{\mathcal{O}}\implies g_1\sim_{\mathcal{O}} g_2\implies b(g_1)=b(g_2)$; uniqueness follows from surjectivity of $b$.
+
+(d) Write $x\in\Z$: since $3\mid 12$ and $4\mid 12$, $4(x\bmod 3)-3(x\bmod 4)$ is congruent to $4x-3x=x$ modulo $3$ (as $4x\equiv x$ and $-3(x\bmod 4)\equiv 0$) and modulo $4$ (as $4(x\bmod 3)\equiv 0$ and $-3x\equiv x$), hence modulo $\operatorname{lcm}(3,4)=12$. Since $-3\equiv 9\pmod{12}$, $(4r_3+9r_4)\bmod 12$ supplies the exact inverse on $\mathrm{Fin}\,3\times\mathrm{Fin}\,4$. Finally, $|\vartheta-a/n|<1/(2n)$ multiplies by $n>0$ to $-1/2<n\vartheta-a<1/2$, or $a<n\vartheta+1/2<a+1$, so $\lfloor n\vartheta+1/2\rfloor=a$. With $n=3$ and $n=4$ the two channels decode below $1/6$ and $1/8$, so every error below $1/8$ is read exactly on both.
+\end{proof}
+
+Under $\mu_{12}$ the twelve signs, numbered from Aries at $0$ to Pisces at $11$, split directly into their modes and elements: cardinal, fixed and mutable are $x\bmod 3=0,1,2$, and fire, earth, air and water are $x\bmod 4=0,1,2,3$. In binary, $x\bmod 4$ is Aristotle's pair of qualities~\cite{aristotle_gc}. Its low bit alternates hot and cold from sign to sign, and its high bit, flipped by the carry out of the low bit, alternates dry and moist every second sign.
+
+\subsection*{The chain}
+Sections~2 to~8 trace one chain,
+\begin{equation}\label{eq:chain}
+\text{thermal energy} \;\longrightarrow\; \text{resonance} \;\longrightarrow\; \text{geometry} \;\longrightarrow\; \text{state} \;\longrightarrow\; \text{information},
+\end{equation}
+and each arrow carries its full hypotheses into the theorem that proves it. Section~2 builds the vessel and its circulation; Section~3 turns the water with heat and sets the pressure with the field; Section~4 puts twelve vessels on a ring; Section~5 finds the trit where three branches meet; Section~6 composes the arrows into one theorem; Section~7 follows a single turn of the water to the constant that reads and writes; and Section~8 writes the program into the field, so one fixed network computes every function.
+
+\section{The vessel}
+
+Let $R,H,J_0,\rho>0$, put $U=J_0/\rho$, and define the closed ellipsoid
+\begin{equation}\label{eq:ellipsoid}
+\Omega = \left\{(x,y,z)\in\R^3 : \frac{x^2+y^2}{R^2}+\frac{z^2}{H^2}\le 1\right\}.
+\end{equation}
+Write $X=x/R$, $Y=y/R$, $w=z/H$, $r=\sqrt{x^2+y^2}$, $u=r^2/R^2=X^2+Y^2$, and $B(x,y,z)=u+w^2$, so that $\Omega=\{B\le 1\}$ and $\partial\Omega=\{B=1\}$. Let $\mu_z(x,y,z)=(x,y,-z)$ reflect across the equatorial plane $z=0$. Extending Theorem~W5 of~\cite{winding} to $\R^3$, every scalar field $f:\R^3\to\R$ splits uniquely into a mirror-even \emph{drive} $f^+(p)=\tfrac{1}{2}(f(p)+f(\mu_z(p)))$ and a mirror-odd \emph{torsion} $f^-(p)=\tfrac{1}{2}(f(p)-f(\mu_z(p)))$, vanishing across the midplane as $f^-(x,y,0)=0$. Under $\mu_z$ the upper and lower sheets trade places, the Emerald Tablet's ``as above, so below''~\cite{ruska1926}.
+
+\begin{theorem}[The circulation and its two sheets]{A1}
+Define the normalized streamfunction $\Psi(u,w)=u(1-u-w^2)$ and Stokes streamfunction $\mathcal{S}(r,z)=\tfrac{1}{2}J_0R^2\Psi(u,w)$. The resulting Cartesian mass-flux field
+\begin{equation}\label{eq:Jfield}
+\bJ(x,y,z) = J_0\left(\frac{xz}{H^2},\;\frac{yz}{H^2},\;1-\frac{2(x^2+y^2)}{R^2}-\frac{z^2}{H^2}\right)
+\end{equation}
+satisfies $\nabla\cdot\bJ=0$ on all of $\R^3$, $\nabla B\cdot\bJ=\frac{2J_0}{H}w(1-B)$ so that outward normal flux vanishes everywhere on $\partial\Omega$, and $\nabla\Psi\cdot\bJ=0$. Under the reflection $\mu_z(x,y,z)=(x,y,-z)$, the field obeys $\bJ(\mu_z(p))=(-J_x(p),-J_y(p),J_z(p))$.
+\end{theorem}
+\begin{proof}
+For $r>0$, $-r^{-1}\partial_z\mathcal{S}=J_0 rz/H^2$ and $r^{-1}\partial_r\mathcal{S}=J_0(1-2u-w^2)$, whose Cartesian lift is the polynomial vector field \eqref{eq:Jfield} on all of $\R^3$. Direct differentiation gives
+\[
+\partial_x J_x + \partial_y J_y + \partial_z J_z = \frac{J_0 z}{H^2} + \frac{J_0 z}{H^2} - \frac{2J_0 z}{H^2} = 0.
+\]
+Since $\nabla B = (2x/R^2, 2y/R^2, 2z/H^2)$,
+\[
+\nabla B\cdot\bJ = J_0\left(\frac{2(x^2+y^2)z}{R^2H^2} + \frac{2z}{H^2}(1-2u-w^2)\right) = \frac{2J_0}{H}w(1-u-w^2) = \frac{2J_0}{H}w(1-B),
+\]
+which vanishes when $B=1$. Using $\partial_u\Psi=1-2u-w^2$ and $\partial_w\Psi=-2uw$,
+\[
+\nabla\Psi\cdot\bJ = (1-2u-w^2)\left(\frac{2x}{R^2}J_x+\frac{2y}{R^2}J_y\right) - 2uw\,\frac{1}{H}J_z = \frac{2J_0}{H}uw\bigl((1-2u-w^2)-(1-2u-w^2)\bigr) = 0.
+\]
+Replacing $z$ by $-z$ negates $xz$ and $yz$ while preserving $z^2$, yielding the reflection law.
+\end{proof}
+
+\begin{theorem}[The ring of equal areas]{A2}
+Across the equatorial disc $\Omega\cap\{z=0\}$, the normalized cumulative vertical transfer inside squared normalized radius $u\in[0,1]$ is $C(u)=\int_0^u(1-2s)\dd s = u-u^2$. The vertical flux $J_z(x,y,0)=J_0(1-2u)$ vanishes only at $u_*=1/2$ ($r_*=R/\sqrt{2}$), dividing $\Omega\cap\{z=0\}$ into an inner disc and an outer annulus of equal area $\pi R^2/2$ carrying balanced upward and downward transfers
+\begin{equation}\label{eq:quarter_flux}
+Q_+ = \frac{\pi R^2 J_0}{4}, \qquad Q_- = -\frac{\pi R^2 J_0}{4}, \qquad Q_+ + Q_- = 0.
+\end{equation}
+Among all vector fields on $\Omega$ of the form $\tilde{\bJ}(x,y,z)=J_0\bigl(xz/H^2,\,yz/H^2,\,f(u)-w^2\bigr)$ with arbitrary $f:[0,1]\to\R$, boundary tangency $\nabla B\cdot\tilde{\bJ}=0$ on $\partial\Omega=\{u+w^2=1\}$ forces $f(u)=1-2u$ for every $u\in[0,1]$.
+\end{theorem}
+\begin{proof}
+In polar coordinates on $z=0$, $2\pi r\dd r=\pi R^2\dd u$, so the cumulative flux through radius $r=R\sqrt{u}$ is $\pi R^2 J_0\int_0^u(1-2s)\dd s=\pi R^2 J_0(u-u^2)$. Clearly $1-2u=0\iff u=1/2$, with $C(1/2)-C(0)=1/4$ and $C(1)-C(1/2)=-1/4$, giving \eqref{eq:quarter_flux}; the two regions occupy $\Delta u=1/2$, hence area $\pi R^2/2$ each. For uniqueness, $\nabla B\cdot\tilde{\bJ}=\frac{2J_0}{H}w\bigl(u+f(u)-w^2\bigr)$. Requiring $u+f(u)-w^2=0$ whenever $u+w^2=1$ (or by continuity from $w=\sqrt{1-u}>0$ on $u\in[0,1)$ to $u=1$), choose $w=\sqrt{1-u}$ for any $u\in[0,1]$: then $w^2=1-u$, so $u+f(u)-(1-u)=0$, whence $f(u)=1-2u$.
+\end{proof}
+
+In the continuum, \eqref{eq:quarter_flux} is the seam dipole of~\cite[Theorem~W6]{winding}. The inner disc $u<1/2$ forms the upward source $+Q_+$, and the outer annulus $1/2<u\le 1$ carries its return field, the sink $-Q_+$.
+
+\begin{theorem}[Each turn contracts to a circle]{A3}
+In normalized time $\tau=Ut/H$, interior trajectories of $\bv=\bJ/\rho$ where $\Psi>0$ follow the meridional system $\dot u=2uw$, $\dot w=1-2u-w^2$ ($\dot{}=\mathrm{d}/\mathrm{d}\tau$), which contracts under $\Pi_{\mathrm{circ}}(u,w)=(u,\,w\sqrt{u})=(u,v)$ onto concentric circles
+\begin{equation}\label{eq:circle_state}
+\left(u-\frac{1}{2}\right)^2 + v^2 = a^2, \qquad a^2 = \frac{1}{4}-\Psi, \qquad 0 < a < \frac{1}{2}.
+\end{equation}
+Each circle is parametrized inside $\Omega^\circ=\{u+w^2<1\}$ by $u(\theta)=\tfrac{1}{2}-a\cos\theta$, $v(\theta)=a\sin\theta$, $w(\theta)=a\sin\theta/\sqrt{\tfrac{1}{2}-a\cos\theta}$, with phase velocity $\dot\theta=2\sqrt{\tfrac{1}{2}-a\cos\theta}>0$ and normalized period
+\begin{equation}\label{eq:elliptic_period}
+P(a) = \int_0^{2\pi}\frac{\dd\theta}{2\sqrt{1/2-a\cos\theta}} = \frac{2}{\sqrt{1/2+a}}\,K\!\left(\frac{2a}{1/2+a}\right),
+\end{equation}
+where $K(m)=\int_0^{\pi/2}(1-m\sin^2\varphi)^{-1/2}\dd\varphi$ ($0\le m<1$). The physical period is $HP(a)/U$.
+\end{theorem}
+\begin{proof}
+For $0\le a<1/2$, $u(\theta)=\tfrac{1}{2}-a\cos\theta\ge\tfrac{1}{2}-a>0$. Substituting $v=w\sqrt{u}$ into $\Psi=u(1-u-w^2)=u-u^2-v^2$ completes the square to $(u-1/2)^2+v^2=1/4-\Psi=a^2$, and $u+w^2=1-\Psi/u=1-(1/4-a^2)/u<1$, proving strict interior enclosure. Differentiating $v=w\sqrt{u}$ along $\dot u=2uw=2\sqrt{u}\,v$ and $\dot w=1-2u-w^2$ gives
+\[
+\dot v = \dot w\sqrt{u} + w\frac{\dot u}{2\sqrt{u}} = (1-2u-w^2)\sqrt{u} + w^2\sqrt{u} = \sqrt{u}(1-2u).
+\]
+Along $(u(\theta),v(\theta))$, the chain rule with $\dot\theta=2\sqrt{u(\theta)}$ gives $\dot u=(a\sin\theta)(2\sqrt{u})=2\sqrt{u}\,v$ and $\dot v=(a\cos\theta)(2\sqrt{u})=2\sqrt{u}(\tfrac{1}{2}-u)=\sqrt{u}(1-2u)$, matching the meridional ODE identically. Since $\dot\theta\ge 2\sqrt{1/2-a}>0$, one revolution takes normalized time $P(a)=\int_0^{2\pi}(2\sqrt{1/2-a\cos\theta})^{-1}\dd\theta$. By symmetry on $[0,\pi]$ and $[-\pi,0]$, substituting $\theta=\pi-2\varphi$ ($\varphi\in[0,\pi/2]$) gives $1/2-a\cos\theta=1/2+a\cos(2\varphi)=(1/2+a)(1-m\sin^2\varphi)$ with $m=2a/(1/2+a)\in(0,1)$, yielding \eqref{eq:elliptic_period}.
+\end{proof}
+
+Hill introduced a spherical Euler vortex in 1894~\cite{hill1894}, recorded in Lamb~\cite{lamb1932}, and O'Brien generalized it to viscous spheroids~\cite{obrien1961}, surveyed by Wang~\cite{wang1991}. The velocity of Theorem~A1 realizes that family at arbitrary aspect ratio $\eta=H/R$ and every viscosity $\mu\ge 0$, with the wall a stream surface along which the water slides: the velocity never depends on $\mu$, and viscosity enters the pressure only as a term linear in height.
+
+\begin{theorem}[Every ellipsoid, every viscosity]{A4}
+For all $R,H,\rho>0$, all $U\in\R$, and every dynamic viscosity $\mu\ge 0$, the velocity field $\bv=\bJ/\rho=\bigl(Uxz/H^2,\,Uyz/H^2,\,U(1-2u-w^2)\bigr)$ has convective acceleration
+\begin{equation}\label{eq:conv_acc}
+(\bv\cdot\nabla)\bv = \left(\frac{U^2}{H^2}x(1-2u),\;\frac{U^2}{H^2}y(1-2u),\;-\frac{2U^2}{H^2}z(1-w^2)\right)
+\end{equation}
+and solves the steady three-dimensional incompressible Navier--Stokes momentum equation
+\begin{equation}\label{eq:ns_eq}
+\rho(\bv\cdot\nabla)\bv = -\nabla p_\mu + \mu\Delta\bv
+\end{equation}
+throughout $\Omega$ with interior pressure
+\begin{equation}\label{eq:ns_pressure}
+p_\mu(x,y,z) = p_0 - \frac{\rho U^2 R^2}{2H^2}(u-u^2) + \rho U^2\left(w^2-\frac{w^4}{2}\right) - 2\mu U\left(\frac{4}{R^2}+\frac{1}{H^2}\right)z.
+\end{equation}
+When $U\ne 0$, the midplane pressure $p_\mu(x,y,0)=p_0-\frac{\rho U^2R^2}{2H^2}C(u)$ takes its strict global minimum $p_{\min}=p_0-\frac{\rho U^2R^2}{8H^2}$ on the equal-area split circle $u_*=1/2$ ($r_*=R/\sqrt{2}$). Its vorticity $\bomega_{\mathrm{vort}}=\nabla\times\bv=U\bigl(\frac{4}{R^2}+\frac{1}{H^2}\bigr)(-y,x,0)$ is harmonic, $\Delta\bomega_{\mathrm{vort}}=\mathbf{0}$, and obeys $(\bv\cdot\nabla)\bomega_{\mathrm{vort}}=(\bomega_{\mathrm{vort}}\cdot\nabla)\bv$.
+\end{theorem}
+\begin{proof}
+Computing the velocity Jacobian gives $\partial_x v_x=\partial_y v_y=Uz/H^2$, $\partial_z v_x=Ux/H^2$, $\partial_z v_y=Uy/H^2$, $\partial_x v_z=-4Ux/R^2$, $\partial_y v_z=-4Uy/R^2$, $\partial_z v_z=-2Uz/H^2$, and $\partial_y v_x=\partial_x v_y=0$. Thus
+\begin{align*}
+(\bv\cdot\nabla)v_x &= \frac{Uxz}{H^2}\frac{Uz}{H^2} + U(1-2u-w^2)\frac{Ux}{H^2} = \frac{U^2}{H^2}x(1-2u),\\
+(\bv\cdot\nabla)v_z &= \frac{Uz}{H^2}(x\partial_x v_z + y\partial_y v_z) - \frac{2U^2 z}{H^2}(1-2u-w^2)\\
+&= -\frac{2U^2}{H^2}z(2u + 1 - 2u - w^2) = -\frac{2U^2}{H^2}z(1-w^2),
+\end{align*}
+and symmetrically for $(\bv\cdot\nabla)v_y$, establishing \eqref{eq:conv_acc}. Second partial derivatives of $v_x,v_y$ all vanish, while $\Delta v_z = -4U/R^2 - 4U/R^2 - 2U/H^2 = -2U(4/R^2+1/H^2)$. Differentiating \eqref{eq:ns_pressure} using $\nabla u=(2x/R^2,2y/R^2,0)$ and $\partial_z w=1/H$ yields
+\[
+-\nabla p_\mu + \mu\Delta\bv = \left(\frac{\rho U^2}{H^2}x(1-2u),\;\frac{\rho U^2}{H^2}y(1-2u),\;-\frac{2\rho U^2}{H^2}z(1-w^2)\right) = \rho(\bv\cdot\nabla)\bv,
+\]
+proving \eqref{eq:ns_eq}. At $z=0$,
+\[
+p_\mu(x,y,0) - \left(p_0 - \frac{\rho U^2 R^2}{8H^2}\right) = \frac{\rho U^2 R^2}{2H^2}\left(\frac{1}{4}-u+u^2\right) = \frac{\rho U^2 R^2}{2H^2}\left(u-\frac{1}{2}\right)^2 > 0
+\]
+for every $u\ne 1/2$ when $\rho,R,H>0$ and $U\ne 0$. Finally, $\nabla\times\bv=(\partial_y v_z-\partial_z v_y,\,\partial_z v_x-\partial_x v_z,\,0)=U(4/R^2+1/H^2)(-y,x,0)$. Because $\bomega_{\mathrm{vort}}$ is linear in $(x,y)$ and independent of $z$, $\Delta\bomega_{\mathrm{vort}}=\mathbf{0}$, while $(\bv\cdot\nabla)\bomega_{\mathrm{vort}}=U(4/R^2+1/H^2)(-v_y,\,v_x,\,0)=\frac{U^2 z}{H^2}(4/R^2+1/H^2)(-y,x,0)=(\bomega_{\mathrm{vort}}\cdot\nabla)\bv$, since $\omega_x\partial_x v_z + \omega_y\partial_y v_z \propto (-y)(-x)+x(-y)=0$.
+\end{proof}
+
+With a swirl constant in height, the motion on every interior stream surface conjugates to a Kronecker flow on a torus, and the water closes back on itself if and only if the swirl rate and meridional period are commensurate, $\omega P(a)/2\pi\in\Q$.
+
+\begin{theorem}[Two clocks on a torus]{A5}
+For any constant normalized swirl rate $\omega\in\R$, the normalized vector field
+\begin{equation}\label{eq:Fomega}
+\bF_\omega(X,Y,w) = \bigl(Xw+\omega Y,\;Yw-\omega X,\;1-2(X^2+Y^2)-w^2\bigr)
+\end{equation}
+satisfies $\nabla_{(X,Y,w)}\cdot\bF_\omega=0$, $\nabla B\cdot\bF_\omega=2w(1-B)$, and $\nabla\Psi\cdot\bF_\omega=0$, and leaves the midplane transfers \eqref{eq:quarter_flux} unchanged. When $r>0$ and $\omega\ne 0$, the projected logarithmic spiral slope is $\mathrm{d}\log r/\mathrm{d}\lambda = w/\omega$, reversing under $w\mapsto -w$. On each shell $0<a<1/2$, the rectified meridional angle $\psi(\theta)=\frac{2\pi}{P(a)}\int_0^\theta(2\sqrt{1/2-a\cos s})^{-1}\dd s\in\R/2\pi\Z$ conjugates the nonlinear flow of $\bF_\omega$ through Theorem~A0 to the linear Kronecker flow $\bar\Phi_\tau(\psi,\lambda)=(\psi+\frac{2\pi}{P(a)}\tau,\,\lambda+\omega\tau)$ on $\T^2$. Its equatorial Poincar\'e return map $\lambda\mapsto\lambda+\omega P(a)\pmod{2\pi}$ closes after $m\ge 1$ meridional periods if and only if $\frac{\omega P(a)}{2\pi}\in\Q$.
+\end{theorem}
+\begin{proof}
+The rotational perturbation $(\omega Y,-\omega X,0)$ is divergence-free, has zero $w$-component (leaving $J_z(r,0)$ unchanged), and is orthogonal to $(2X,2Y,0)=\nabla_{(X,Y,0)}u$, hence preserves $u$, $B=u+w^2$, and $\Psi(u,w)$. With $X=\sqrt{u}\sin\lambda$, $Y=\sqrt{u}\cos\lambda$, $\dot\lambda=\omega$ and $\dot r/r=\dot u/(2u)=w$, giving $\mathrm{d}\log r/\mathrm{d}\lambda=w/\omega$. Along $\dot\theta=2\sqrt{1/2-a\cos\theta}$, $\dot\psi=\frac{2\pi}{P(a)}(2\sqrt{u})^{-1}\dot\theta=\frac{2\pi}{P(a)}$, establishing the exact conjugation to $\bar\Phi_\tau$. After $m\ge 1$ meridional cycles ($\tau=mP(a)$), $\psi$ returns to $\psi+2\pi m\equiv\psi$, while $\lambda$ returns modulo $2\pi$ if and only if $m\omega P(a)=2\pi k$ for some $k\in\Z$, which is equivalent to $\frac{\omega P(a)}{2\pi}=k/m\in\Q$.
+\end{proof}
+
+\section{Heat turns the water}
+
+Heat enters along the first arrow of \eqref{eq:chain}, alongside a magnetic field acting in two ways. At uniform susceptibility its Kelvin force~\cite{rosensweig1985} is a gradient, setting scalar pressure without disturbing vorticity and supplying the junction bias for $\operatorname{NOR}$ or $\operatorname{NAND}$ (Theorem~A6). When susceptibility varies with temperature, crossed gradients of temperature and magnetic energy give the Kelvin force a curl, driving thermomagnetic convection~\cite{finlayson1970}; for axisymmetric profiles that curl aligns with the circulation's vorticity and turns the water (Theorem~A7). Schelling saw nature moved by opposed forces: nature is visible spirit and spirit invisible nature~\cite{schelling1797}. Any two-bath cycle of positive affinity~\cite{schnakenberg1976} delivers its work inside the Carnot bound.
+
+\begin{theorem}[The field sets the pressure]{A6}
+Let $\phi(\mathbf{x})=|\bB(\mathbf{x})|^2$ be a $C^2$ squared magnetic-flux density on $\Omega$, with $\mu_0\ne 0$ and spatially constant magnetic susceptibility $\chi_m\in\R$. The Kelvin body force $\bfK=\frac{\chi_m}{2\mu_0}\nabla\phi$ is curl-free, $\nabla\times\bfK=\mathbf{0}$. Acting on an isothermal homogeneous fluid, the static magnetic field preserves the velocity and bulk vorticity of the Navier--Stokes closure \eqref{eq:ns_eq} while setting its scalar pressure to $p_{\mathrm{eff}}=p_\mu-\frac{\chi_m}{2\mu_0}|\bB|^2$.
+\end{theorem}
+\begin{proof}
+Because $\phi\in C^2(\Omega)$, mixed partial derivatives commute ($\partial_y\partial_z\phi=\partial_z\partial_y\phi$, etc.), and constancy of $c=\chi_m/(2\mu_0)$ gives $(\nabla\times(c\nabla\phi))_x=c(\partial_y\partial_z\phi-\partial_z\partial_y\phi)=0$, and identically for $y,z$. Adding $\bfK=\nabla(\frac{\chi_m}{2\mu_0}\phi)$ to the right-hand side of \eqref{eq:ns_eq} absorbs directly into $-\nabla p_{\mathrm{eff}}$.
+\end{proof}
+
+\begin{theorem}[Heat crossed with the field]{A7}
+Let $\chi_m(\mathbf{x})=\hat\chi(T(\mathbf{x}))$ be a $C^1$ thermally (or compositionally) stratified susceptibility and $\phi(\mathbf{x})=|\bB(\mathbf{x})|^2$ a $C^2$ magnetic energy scalar.
+\begin{enumerate}
+\item[(a)] The Kelvin force has curl
+\begin{equation}\label{eq:kelvin_curl}
+\nabla\times\left(\frac{\chi_m}{2\mu_0}\nabla\phi\right) = \frac{1}{2\mu_0}\bigl(\nabla\chi_m\times\nabla\phi\bigr) = \frac{\hat\chi'(T)}{2\mu_0}\bigl(\nabla T\times\nabla\phi\bigr).
+\end{equation}
+For axisymmetric profiles $\chi_m=\tilde\chi(u,z)$ and $\phi=\tilde\phi(u,z)$ ($u=(x^2+y^2)/R^2$, $R\ne 0$), \eqref{eq:kelvin_curl} points along the azimuth,
+\begin{equation}\label{eq:axi_curl}
+\nabla\times\bfK = \frac{1}{\mu_0 R^2}\bigl(\partial_z\tilde\chi\,\partial_u\tilde\phi - \partial_u\tilde\chi\,\partial_z\tilde\phi\bigr)(-y,\;x,\;0),
+\end{equation}
+matching the Theorem~A4 vorticity axis $(-y,x,0)$ wherever axial thermal stratification $\partial_z\tilde\chi\ne 0$ crosses radial magnetic variation $\partial_u\tilde\phi\ne 0$, and vanishing when $\nabla\tilde\chi$ and $\nabla\tilde\phi$ are collinear.
+\item[(b)] For any quantized or continuum two-bath thermodynamic cycle exchanging energy increments $\Delta_h>0$ with a hot bath at $T_h>0$ and $\Delta_c$ with a cold bath at $T_c>0$ to deliver modal work $\Delta_w=\Delta_h-\Delta_c$, $n$-cycle conservation reads $n\Delta_h=n\Delta_c+n\Delta_w$ ($n\in\Z$). Positive cycle affinity $\frac{\Delta_c}{T_c}-\frac{\Delta_h}{T_h}>0$ holds if and only if $\Delta_c T_h-\Delta_h T_c>0$, which gives the strict Carnot bound
+\begin{equation}\label{eq:carnot}
+\frac{\Delta_w}{\Delta_h} < 1 - \frac{T_c}{T_h}.
+\end{equation}
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+(a) By the product rule and symmetry of second partials of $\phi$,
+\[
+\partial_y(k\chi_m\partial_z\phi)-\partial_z(k\chi_m\partial_y\phi) = k(\partial_y\chi_m\,\partial_z\phi - \partial_z\chi_m\,\partial_y\phi) + k\chi_m(\partial_y\partial_z\phi-\partial_z\partial_y\phi) = k(\nabla\chi_m\times\nabla\phi)_x
+\]
+with $k=(2\mu_0)^{-1}$, and cyclic permutation gives \eqref{eq:kelvin_curl}. When $\chi_m=\tilde\chi(u,z)$ and $\phi=\tilde\phi(u,z)$, $\nabla\chi_m=(\frac{2x}{R^2}\partial_u\tilde\chi,\,\frac{2y}{R^2}\partial_u\tilde\chi,\,\partial_z\tilde\chi)$ and similarly for $\nabla\phi$. Their cross product has $z$-component $\frac{4xy}{R^4}(\partial_u\tilde\chi\partial_u\tilde\phi-\partial_u\tilde\chi\partial_u\tilde\phi)=0$, $x$-component $\frac{2y}{R^2}(\partial_u\tilde\chi\partial_z\tilde\phi-\partial_z\tilde\chi\partial_u\tilde\phi)=\frac{2}{R^2}(\partial_z\tilde\chi\partial_u\tilde\phi-\partial_u\tilde\chi\partial_z\tilde\phi)(-y)$, and $y$-component $\frac{2}{R^2}(\partial_z\tilde\chi\partial_u\tilde\phi-\partial_u\tilde\chi\partial_z\tilde\phi)x$, dividing by $2\mu_0$ to yield \eqref{eq:axi_curl}.
+
+(b) Distributivity gives $n\Delta_h=n\Delta_c+n(\Delta_h-\Delta_c)$. Since $T_c T_h>0$, $\frac{\Delta_c}{T_c}-\frac{\Delta_h}{T_h}=\frac{\Delta_c T_h-\Delta_h T_c}{T_c T_h}>0\iff \Delta_c T_h-\Delta_h T_c>0$. Dividing $\Delta_c T_h-\Delta_h T_c>0$ by $\Delta_h T_h>0$ gives $\frac{\Delta_c}{\Delta_h}>\frac{T_c}{T_h}$, so $\frac{\Delta_w}{\Delta_h}=1-\frac{\Delta_c}{\Delta_h}<1-\frac{T_c}{T_h}$.
+\end{proof}
+
+An azimuthal Lorentz force stays orthogonal to $\nabla\Psi$, driving swirl without crossing a shell. The swirl's centrifugal acceleration $-\frac{v_\varphi^2}{r}\hat{\mathbf{e}}_r$ absorbs into pressure and leaves meridional vorticity intact whenever the squared spin is constant in height; where squared spin varies with height, the centrifugal curl drives the secondary meridional flow of electromagnetic stirring~\cite{davidson2001}. Any smooth nonzero mirror-odd swirl vanishes at the midplane and therefore varies with height, feeding back into the meridional balance.
+
+\begin{theorem}[The swirl the circulation keeps]{A8}
+For an axisymmetric radial conduction current $\bJ_e(x,y,z)=j_e(u,z)(x,y,0)$ in a uniform axial magnetic field $\bB=(0,0,B_0)$, let $\bfL=\bJ_e\times\bB=B_0 j_e(u,z)(y,-x,0)$ be the Lorentz body force.
+\begin{enumerate}
+\item[(a)] For every differentiable radial profile $u\mapsto j_e(u,z)$, the force $\bfL$ is kinematically orthogonal to the shells and boundary: $\nabla\cdot\bfL=0$, $\nabla B\cdot\bfL=0$, and $\nabla\Psi\cdot\bfL=0$ throughout $\R^3$. Under $z\mapsto -z$, $\bfL$ is mirror-even (pure drive) when $j_e(u,-z)=j_e(u,z)$ and mirror-odd (pure torsion) when $j_e(u,-z)=-j_e(u,z)$.
+\item[(b)] For any axisymmetric azimuthal velocity field $\bv_\varphi(x,y,z)=\Omega_s(u,z)(-y,x,0)$ with $C^1$ squared spin $S(u,z)=\Omega_s(u,z)^2$, the radial centrifugal acceleration $\mathbf{a}_{\mathrm{cent}}(x,y,z)=-S(u,z)(x,y,0)$ has curl
+\begin{equation}\label{eq:cent_curl}
+\nabla\times\mathbf{a}_{\mathrm{cent}} = -\bigl(\partial_z S(u,z)\bigr)(-y,\;x,\;0).
+\end{equation}
+Off the symmetry axis ($(x,y)\ne(0,0)$), $\nabla\times\mathbf{a}_{\mathrm{cent}}=\mathbf{0}$ if and only if $\partial_z(\Omega_s^2)=0$. In particular, a $z$-independent rigid swirl $\Omega_s=\text{const}$ (Theorem~A5) yields the conservative centrifugal gradient $-\nabla(\tfrac{1}{2}\Omega_s^2 r^2)$, which absorbs into scalar pressure while preserving meridional vorticity and $\Psi$.
+\item[(c)] If, for some $u>0$, the map $z\mapsto\Omega_s(u,z)$ is mirror-odd ($\Omega_s(u,-z)=-\Omega_s(u,z)$), nonzero at some height $z_1>0$, and $z\mapsto\Omega_s(u,z)^2$ is differentiable on $[0,z_1]$, then there exists $\xi\in(0,z_1)$ with $\partial_z(\Omega_s^2)(u,\xi)\ne 0$; on the circle $x^2+y^2=R^2u$ at height $\xi$, $\nabla\times\mathbf{a}_{\mathrm{cent}}\ne\mathbf{0}$, coupling azimuthal torsion back into the meridional momentum balance.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+(a) Since $\bfL=B_0 j_e(u,z)(y,-x,0)$ has zero $z$-component and $(x,y)\cdot(y,-x)=0$, $\nabla B\cdot\bfL=0$ and $\nabla\Psi\cdot\bfL=0$ hold pointwise. Differentiating gives
+\[
+\partial_x(B_0 j_e(u,z)y) + \partial_y(-B_0 j_e(u,z)x) = B_0\partial_u j_e\frac{2xy}{R^2} - B_0\partial_u j_e\frac{2yx}{R^2} = 0.
+\]
+Parity under $z\mapsto -z$ follows directly from $j_e(u,-z)=\pm j_e(u,z)$.
+
+(b) Write $\mathbf{a}_{\mathrm{cent}}=(-S(u,z)x,\,-S(u,z)y,\,0)$. Its curl has $z$-component
+\[
+\partial_x(-Sy) - \partial_y(-Sx) = -\frac{2xy}{R^2}\partial_u S + \frac{2yx}{R^2}\partial_u S = 0,
+\]
+even when $\partial_u S\ne 0$. Its $x$- and $y$-components are $0-\partial_z(-Sy)=(\partial_z S)y=-(\partial_z S)(-y)$ and $\partial_z(-Sx)-0=-(\partial_z S)x$, proving \eqref{eq:cent_curl}. When $(x,y)\ne(0,0)$, $(-y,x)\ne(0,0)$, so \eqref{eq:cent_curl} vanishes iff $\partial_z S=0$. When $\Omega_s$ is constant, $\mathbf{a}_{\mathrm{cent}}=-\nabla(\tfrac{1}{2}\Omega_s^2(x^2+y^2))$.
+
+(c) Mirror oddness at $z=0$ forces $\Omega_s(u,0)=-\Omega_s(u,0)$, so $\Omega_s(u,0)=0$, whereas $\Omega_s(u,z_1)^2>0$. Applying the Mean Value Theorem to $z\mapsto\Omega_s(u,z)^2$ on $[0,z_1]$ gives $\xi\in(0,z_1)$ with $\partial_z(\Omega_s^2)(u,\xi)=\Omega_s(u,z_1)^2/z_1>0$. By (b), $\nabla\times\mathbf{a}_{\mathrm{cent}}(x,y,\xi)\ne\mathbf{0}$ whenever $x^2+y^2=R^2u$.
+\end{proof}
+
+The swirl of Theorem~A5 is held by this torsion. With the rotation $(U\omega/H)(y,-x,0)$ added to the circulation, the steady momentum balance closes under the azimuthal body force $\frac{2\rho U^2\omega z}{H^3}(y,-x,0)$, odd in $z$: the Lorentz force of the radial current $j_e=\frac{2\rho U^2\omega z}{B_0H^3}$ in the axial field of Theorem~A8, a pure torsion.
+
+\section{Twelve vessels}
+
+Set $N\ge 1$ identical vessels on the cyclic group $\Z/N\Z$, a ring without corners~\cite{winding} and the standard network of identical units with dihedral symmetry~\cite{golubitskystewart2002}. Shift-invariant coupling around the ring forms a circulant~\cite{davis1979}, and the time operator decides how each eigenvalue acts. On a symmetric restoring ring, a first-order operator relaxes each mode at a real positive rate without oscillation, whereas inertia and compliance bring the ring to resonance~\cite{damped}, turning each level into a frequency $\Omega_k=\sqrt{\Lambda_k/M}$. At $N=12$, the wheel of the twelve signs, a nonzero symmetric coupling between neighbours folds the twelve modes onto seven levels.
+
+\begin{theorem}[Twelve vessels, seven levels]{A9}
+Let $N\ge 1$ and define the shift-invariant spatial operator $(K\mathbf{q})_j=\sum_{m=0}^{N-1}c_m q_{(j+m)\bmod N}$ on $\C^N$ ($c_0,\dots,c_{N-1}\in\C$).
+\begin{enumerate}
+\item[(a)] For every $\zeta\in\C$ with $\zeta^N=1$ (in particular $\zeta_{N,k}=e^{2\pi i k/N}$, $0\le k<N$), the discrete Fourier mode $v^{(\zeta)}_j=\zeta^j$ is an eigenvector of $K$, $(Kv^{(\zeta)})_j=\Lambda(\zeta)v^{(\zeta)}_j$, with spatial eigenvalue $\Lambda(\zeta)=\sum_{m=0}^{N-1}c_m\zeta^m$.
+\item[(b)] On $\Z/12\Z$, rotation $r(x)=x+1$ (order $12$) and reflection $s(x)=-x$ (order $2$) satisfy $srs=r^{-1}$ and generate the $24$-element dihedral group $D_{12}$. For nearest-neighbor symmetric couplings ($c_0\in\R$, $c_1=c_{11}\in\R$, others $0$), $\Lambda_k=c_0+2c_1\cos(\pi k/6)$ takes seven real levels $\{c_0\pm 2c_1,\,c_0\pm\sqrt{3}c_1,\,c_0\pm c_1,\,c_0\}$. In particular, on a restoring lattice $K=k_0 I-\kappa\Delta_{\Z/12}$ with local stiffness $k_0>0$ and coupling $\kappa\ge 0$ ($c_0=k_0+2\kappa$, $c_1=c_{11}=-\kappa$), every spatial eigenvalue is positive:
+\begin{equation}\label{eq:restoring12}
+\Lambda_k = k_0 + 2\kappa\left(1-\cos\frac{\pi k}{6}\right) = k_0 + 4\kappa\sin^2\frac{\pi k}{12} \ge k_0 > 0 \qquad (0\le k<12).
+\end{equation}
+\item[(c)] First-order relaxation contrasts with second-order modal resonance:
+\begin{itemize}
+\item Under first-order dissipative evolution $C_h\dot{\mathbf{q}}+K\mathbf{q}=\mathbf{0}$ ($C_h>0$, $\Lambda_k\in\R$), each Fourier amplitude obeys $\hat q_k(t)=e^{-(\Lambda_k/C_h)t}\hat q_k(0)$, yielding real exponential decay or growth without oscillation ($\hat q_k(t)=0\iff\hat q_k(0)=0$).
+\item Under second-order inertial-compliant evolution $M\ddot{\mathbf{q}}+\Gamma\dot{\mathbf{q}}+K\mathbf{q}=\mathbf{s}(t)$ ($M>0$, $\Lambda_k>0$, $\Gamma\ge 0$), each mode obeys $M\ddot{\hat q}_k+\Gamma\dot{\hat q}_k+\Lambda_k\hat q_k=\hat s_k(t)$ with undamped eigenfrequency $\Omega_k=\sqrt{\Lambda_k/M}>0$. At $\Gamma=0$, the phase-space map
+\begin{equation}\label{eq:modalflow}
+\Phi_t^{(k)}(\hat q,\hat p) = \left(\hat q\cos(\Omega_k t)+\frac{\hat p}{\Omega_k}\sin(\Omega_k t),\;-\Omega_k\hat q\sin(\Omega_k t)+\hat p\cos(\Omega_k t)\right)
+\end{equation}
+is a flow semigroup solving $\dot{\hat q}=\hat p$, $M\dot{\hat p}+\Lambda_k\hat q=0$ and conserving modal energy $E_k(\hat q,\hat p)=\tfrac{1}{2}M\hat p^2+\tfrac{1}{2}\Lambda_k\hat q^2$. When $\Gamma>0$, harmonic forcing $e^{i\omega t}$ ($\omega\ge 0$) encounters squared impedance $|Z_k(\omega)|^2=(\Lambda_k-M\omega^2)^2+(\Gamma\omega)^2>0$ everywhere on $\R$, whose reactive part $\Lambda_k-M\omega^2$ vanishes on $\omega\ge 0$ if and only if $\omega=\Omega_k=\sqrt{\Lambda_k/M}$.
+\end{itemize}
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+(a) Write $j+m=qN+((j+m)\bmod N)$; since $\zeta^N=1$, $\zeta^{(j+m)\bmod N}=\zeta^{j+m}=\zeta^m\zeta^j$, so $(Kv^{(\zeta)})_j=\sum_m c_m\zeta^m\zeta^j=\Lambda(\zeta)v^{(\zeta)}_j$.
+
+(b) The $D_{12}$ relations hold in $\Z/12\Z$ since $12\cdot 1\equiv 0$, $-(-x)=x$ with $-1\equiv 11\not\equiv 1$, and $-( -x+1)=x-1$~\cite[Theorem~W8]{winding}. At $N=12$, $\zeta_{12,k}+\zeta_{12,k}^{11}=e^{i\pi k/6}+e^{-i\pi k/6}=2\cos(\pi k/6)$. Evaluating $\cos(\pi k/6)$ for $k=0,\dots,11$ gives $\{1,\frac{\sqrt{3}}{2},\frac{1}{2},0,-\frac{1}{2},-\frac{\sqrt{3}}{2},-1\}$ and its reflection, yielding the seven exact levels. Since $\cos(\pi k/6)\le 1$ and $1-\cos(2\alpha)=2\sin^2\alpha$, \eqref{eq:restoring12} holds with $\Lambda_k\ge k_0>0$.
+
+(c) Differentiating $\hat q_k(t)=e^{-(\Lambda_k/C_h)t}\hat q_k(0)$ gives $C_h\dot{\hat q}_k=-\Lambda_k\hat q_k$, and $e^{-(\Lambda_k/C_h)t}>0$ precludes sign changes or zero crossings when $\hat q_k(0)\ne 0$. For the second-order operator at $\Gamma=0$, $\Omega_k=\sqrt{\Lambda_k/M}>0$ satisfies $\Omega_k^2=\Lambda_k/M$. Angle-addition identities for $\cos(\Omega_k(t+s))$ and $\sin(\Omega_k(t+s))$ verify $\Phi_{t+s}^{(k)}=\Phi_t^{(k)}\circ\Phi_s^{(k)}$ and $\Phi_0^{(k)}=\mathrm{id}$; differentiation gives $\dot{\hat q}=\hat p$ and $\dot{\hat p}=-\Omega_k^2\hat q=-(\Lambda_k/M)\hat q$, while substituting $M\Omega_k^2=\Lambda_k$ and $\sin^2+\cos^2=1$ yields $E_k(\Phi_t^{(k)}(\hat q,\hat p))=E_k(\hat q,\hat p)$. Finally, when $\Gamma>0$, $|Z_k(0)|^2=\Lambda_k^2>0$ and $|Z_k(\omega)|^2\ge(\Gamma\omega)^2>0$ for $\omega\ne 0$; for $\omega\ge 0$, $\Lambda_k-M\omega^2=0\iff\omega^2=\Lambda_k/M\iff\omega=\sqrt{\Lambda_k/M}=\Omega_k$.
+\end{proof}
+
+\section{The trit where three waters meet}
+
+Theorem~A0(d) splits the ring of twelve through $\mu_{12}$ into $\Trit\times\mathrm{Fin}\,4$, mode and element, where $\Trit=\mathrm{Fin}\,3=\{0,1,2\}$. The same three states form the trit kept by every ordered decision~\cite{unifier}: kill, propagate and generate~\cite{weinbergersmith1958}. Proposition~\ref{prop:ternary} records their algebra.
+
+\begin{proposition}[The algebra of the trit]\label{prop:ternary}
+On $\Trit=\{0,1,2\}$:
+\begin{enumerate}
+\item[(a)] Cyclic shift $\mathrm{shift}(x,k)=(x+k)\bmod 3$ is associative of period $3$, generated by two involution swaps $\sigma_{01}\circ\sigma_{12}(x)=(x+1)\bmod 3$, and represented by orthogonal $3\times 3$ integer permutation matrices $P_k^\top P_k = I_3$, $P_k P_\ell = P_{k+\ell}$.
+\item[(b)] The carry unifier $\mathrm{unify}(x,y)=y$ if $x=1$ else $x$~\cite[Theorem~T9]{unifier} is associative with two-sided identity $1$, is non-injective ($\mathrm{unify}(0,0)=\mathrm{unify}(0,2)$), composes homomorphically on Markov column channels $M_{\mathrm{unify}(x)}M_{\mathrm{unify}(y)}=M_{\mathrm{unify}(\mathrm{unify}(x,y))}$, and lifts to a reversible bijection on $\Trit^3$:
+\begin{gather*}
+\mathcal{L}(x,y,z)=\bigl(x,\,y,\,(z+\mathrm{unify}(x,y))\bmod 3\bigr),\\
+\mathcal{L}^{-1}(x,y,z)=\bigl(x,\,y,\,(z-\mathrm{unify}(x,y))\bmod 3\bigr).
+\end{gather*}
+\item[(c)] In the $3\times 3$ skew-Hermitian Lie algebra $\mathfrak{su}(3)$ with real antisymmetric generators $A_{ij}=E_{ij}-E_{ji}$, imaginary symmetric generators $iB_{ij}=i(E_{ij}+E_{ji})$, and split drift $D_{\mathrm{drift}}=i(-2E_{00}+E_{11}+E_{22})$, the commutators satisfy $[iB_{01},iB_{12}]=-A_{02}$, $[D_{\mathrm{drift}},iB_{01}]=3A_{01}$, $[D_{\mathrm{drift}},iB_{12}]=0$, and $[A_{01},iB_{12}]=iB_{02}$, while signed rank-one outer products $v_{ij}^+(v_{ij}^+)^\top - v_{ij}^-(v_{ij}^-)^\top = 2(E_{ij}+E_{ji})$ ($v_{ij}^\pm = e_i\pm e_j$, $i\ne j$) supply traceless pure-shear operators.
+\item[(d)] No injective map $b:\Trit\to\Bset$ exists; no one-bit readout carries the native three-state algebra without loss.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+Parts (a)--(c) are finite algebraic identities on $\mathrm{Fin}\,3$ and $\Z^{3\times 3}$ verified exhaustively by direct expansion (\texttt{TernaryAlgebra.lean}). Part (d) follows immediately from $|\Trit|=3>2=|\Bset|$ by the pigeonhole principle (Theorem~A0(c)).
+\end{proof}
+
+By part~(d) the trit needs three levels, and a junction pressure supplies them: where three branches meet, the node settles onto one of three distinct pressures, and the scalar bias of Theorem~A6 sets the threshold that reads those levels as a gate. A meeting of three ways is the \emph{triodos}, and in Greek cult the herms of Hermes, god of roads, boundaries and thresholds, stood at crossroads~\cite{burkert1985}.
+
+\begin{theorem}[The junction keeps the trit]{A10}
+Join two binary pressure inputs $P_0+a\Delta P$, $P_0+b\Delta P$ ($a,b\in\Bset$, $\Delta P>0$) and one reference reservoir at pressure $P_0$ through three equal nonzero linear conductances $G\ne 0$, together with a static diamagnetic Kelvin interface bias $\Delta P_B=-\frac{\chi_m}{2\mu_0}(B_{\mathrm{jun}}^2-B_{\mathrm{ref}}^2)$ from Theorem~A6.
+\begin{enumerate}
+\item[(a)] Unloaded conservation $G(P_0+a\Delta P-P_j)+G(P_0+b\Delta P-P_j)+G(P_0-P_j)=0$ holds if and only if
+\begin{equation}\label{eq:pj}
+P_j - P_0 = \frac{a+b}{3}\Delta P \in \left\{0,\;\frac{1}{3}\Delta P,\;\frac{2}{3}\Delta P\right\},
+\end{equation}
+which stands in order-preserving bijection with the column-sum carry trit $t(a,b)=a+b=(a\xor b)+2ab\in\Trit$ (\emph{kill} $=0$, \emph{propagate} $=1$, \emph{generate} $=2$).
+\item[(b)] A strict threshold detector $D_{<P_c}(P_j)=[(P_j-P_0)+\Delta P_B < P_c]$ computes $\operatorname{NAND}(a,b)=1-ab$ for all $(a,b)\in\Bset^2$ if and only if
+\begin{equation}\label{eq:nand_window}
+\frac{1}{3}\Delta P < P_c - \Delta P_B \le \frac{2}{3}\Delta P.
+\end{equation}
+At the upper endpoint $P_c-\Delta P_B=\frac{2}{3}\Delta P$ the detector realizes $\operatorname{NAND}$, whereas at the lower endpoint $P_c-\Delta P_B=\frac{1}{3}\Delta P$ it fails on $(0,1)$ and $(1,0)$. Requiring a bilateral noise margin $\delta>0$ ($P_j-P_0+\Delta P_B\le P_c-\delta$ when $ab=0$, $\ge P_c+\delta$ when $ab=1$) tightens \eqref{eq:nand_window} to $\frac{1}{3}\Delta P+\delta\le P_c-\Delta P_B\le\frac{2}{3}\Delta P-\delta$, reaching its maximum margin $\delta_{\max}=\frac{1}{6}\Delta P$ uniquely at $P_c-\Delta P_B=\frac{1}{2}\Delta P$.
+\item[(c)] Shifting the scalar Kelvin bias $\Delta P_B$ into the adjacent half-open $\operatorname{NOR}$ window
+\begin{equation}\label{eq:nor_window}
+0 < P_c - \Delta P_B \le \frac{1}{3}\Delta P
+\end{equation}
+reconfigures the same junction to compute $\operatorname{NOR}(a,b)=(1-a)(1-b)$ on all $(a,b)\in\Bset^2$, and conversely every such $\operatorname{NOR}$ readout lies in \eqref{eq:nor_window}.
+\item[(d)] Composing four ideally restored $\operatorname{NAND}$ projections via $c=\operatorname{NAND}(a,b)$, $d=\operatorname{NAND}(a,c)$, $e=\operatorname{NAND}(b,c)$, $y=\operatorname{NAND}(d,e)$ evaluates the parity $y=a\xor b$, while $(t(a,b)-y)/2=ab$ recovers the carry bit.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+(a) Factoring the Kirchhoff sum gives $G\bigl((a+b)\Delta P-3(P_j-P_0)\bigr)=0$; since $G\ne 0$, \eqref{eq:pj} holds uniquely. Because $\Delta P/3>0$, $(a_1+b_1)\le(a_2+b_2)\iff \frac{a_1+b_1}{3}\Delta P\le\frac{a_2+b_2}{3}\Delta P$, and $a+b=(a\xor b)+2ab$ holds across $\Bset^2$~\cite[Theorem~T5]{unifier}.
+
+(b) Put $\theta=P_c-\Delta P_B$. Then $D_{<P_c}(P_j(a,b))=[\frac{a+b}{3}\Delta P<\theta]$. To equal $1-ab$ on all four pairs, $(0,0)$ requires $0<\theta$, $(0,1)$ and $(1,0)$ require $\frac{1}{3}\Delta P<\theta$ (which implies $0<\theta$ since $\Delta P>0$), and $(1,1)$ requires $\neg(\frac{2}{3}\Delta P<\theta)$, which is $\theta\le\frac{2}{3}\Delta P$. Thus \eqref{eq:nand_window} is both necessary and sufficient. At $\theta=\frac{2}{3}\Delta P$, $\frac{2}{3}\Delta P<\frac{2}{3}\Delta P$ is false (output $0$) while $\frac{1}{3}\Delta P<\frac{2}{3}\Delta P$ is true (output $1$); at $\theta=\frac{1}{3}\Delta P$, $\frac{1}{3}\Delta P<\frac{1}{3}\Delta P$ is false on $(0,1)$. The margin inequalities $\max(0,\frac{1}{3}\Delta P)\le\theta-\delta$ and $\frac{2}{3}\Delta P\ge\theta+\delta$ rearrange directly to $\frac{1}{3}\Delta P+\delta\le\theta\le\frac{2}{3}\Delta P-\delta$.
+
+(c) Similarly, $\operatorname{NOR}(a,b)=1$ at $(0,0)$ iff $0<\theta$, and $\operatorname{NOR}(a,b)=0$ on $(0,1),(1,0),(1,1)$ iff $\neg(\frac{1}{3}\Delta P<\theta)$ and $\neg(\frac{2}{3}\Delta P<\theta)$, which reduces to $\theta\le\frac{1}{3}\Delta P$ since $\Delta P>0$.
+
+(d) Case check on $\Bset^2$: for $(0,0)$, $c=1,d=1,e=1,y=0$; for $(0,1)$, $c=1,d=1,e=0,y=1$; for $(1,0)$, $c=1,d=0,e=1,y=1$; for $(1,1)$, $c=0,d=1,e=1,y=0$. Thus $y=a\xor b$, and $(a+b-(a\xor b))/2=2ab/2=ab$.
+\end{proof}
+
+\section{One factorization}
+
+Every arrow of \eqref{eq:chain} composes into a single structure, gathered in Theorem~A11: one vessel contracts to its torus, twelve vessels on a ring contract to their spectrum and their trit, and every threshold gate of the junction factors through a reading of that trit.
+
+\begin{theorem}[Vessel, ring and gate]{A11}
+Let $\Omega$ be the ellipsoid \eqref{eq:ellipsoid} ($R,H,\rho>0$) replicated around the $N=12$ dihedral ring with inertance $M>0$, damping $\Gamma>0$, local stiffness $k_0>0$, and coupling $\kappa\ge 0$.
+\begin{enumerate}
+\item[(a)] On every shell $0<a<1/2$ with elliptic period $P(a)>0$ and constant swirl $\omega\in\R$ (decoupled from meridional vorticity by Theorem~A8(b)), the Kronecker flow $\bar\Phi_\tau(\psi,\lambda)=(\psi+\frac{2\pi}{P(a)}\tau,\lambda+\omega\tau)$ is a flow semigroup whose $n$-period stroboscopic azimuthal coordinate contracts equivariantly to $\lambda\mapsto\lambda+n\omega P(a)$ and closes in finite time if and only if $\frac{\omega P(a)}{2\pi}\in\Q$.
+\item[(b)] Every ring mode $k\in\mathrm{Fin}\,12$ carries a positive restoring eigenvalue $\Lambda_k\ge k_0>0$ and eigenfrequency $\Omega_k=\sqrt{\Lambda_k/M}>0$, generating an energy-conserving Hamiltonian semigroup $\Phi_t^{(k)}$ at $\Gamma=0$ and a nonsingular resonant impedance $|Z_k(\omega)|^2>0$ for $\Gamma>0$, while $\mu_{12}:\mathrm{Fin}\,12\xrightarrow{\sim}\Trit\times\mathrm{Fin}\,4$ contracts the twelve-sector ring canonically onto a ternary $\times$ quaternary product state.
+\item[(c)] With binary pressure encoding $E_{\Delta P}(a,b)=(P_0+a\Delta P,P_0+b\Delta P)$ ($\Delta P>0$), magnetically biased junction evolution $\Phi_{\Delta P_B}(p_1,p_2)=\tfrac{1}{3}((p_1-P_0)+(p_2-P_0))+\Delta P_B$, and threshold readout $D_{P_c}(p_{\mathrm{eff}})=[p_{\mathrm{eff}}<P_c]$, every scalar bias $\Delta P_B\in\R$ gives the factorization
+\begin{equation}\label{eq:master_factor}
+D_{P_c} \circ \Phi_{\Delta P_B} \circ E_{\Delta P} = \bar D_{\Delta P,\Delta P_B,P_c} \circ t_{\mathrm{carry}},
+\end{equation}
+where $t_{\mathrm{carry}}:\Bset^2\twoheadrightarrow\Trit$, $(a,b)\mapsto a+b$, maps surjectively onto $\Trit$ (which admits no injective map to $\Bset$), and the reduced readout $\bar D_{\Delta P,\Delta P_B,P_c}(t)=[\frac{t}{3}\Delta P+\Delta P_B<P_c]$ switches from $\operatorname{NOR}$ on $0<P_c-\Delta P_B\le\frac{1}{3}\Delta P$ to $\operatorname{NAND}$ on $\frac{1}{3}\Delta P<P_c-\Delta P_B\le\frac{2}{3}\Delta P$ by tuning the scalar Kelvin bias $\Delta P_B$ alone.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+Part (a) combines Theorem~A0(a,b) with Theorem~A5 and induction on $n$. Part (b) combines Theorem~A9(b,c) with Theorem~A0(d). For part (c), direct evaluation gives
+\[
+(\Phi_{\Delta P_B}\circ E_{\Delta P})(a,b) = \frac{a\Delta P+b\Delta P}{3} + \Delta P_B = \frac{t_{\mathrm{carry}}(a,b)}{3}\Delta P + \Delta P_B,
+\]
+proving \eqref{eq:master_factor}. Surjectivity of $t_{\mathrm{carry}}$ holds by $t_{\mathrm{carry}}(0,0)=0$, $t_{\mathrm{carry}}(0,1)=1$, $t_{\mathrm{carry}}(1,1)=2$; non-existence of a one-bit injection holds by Proposition~\ref{prop:ternary}(d); and the two exact bias equivalences follow from Theorem~A10(b,c).
+\end{proof}
+
+\section{The turn reads and writes}\label{sec:reciprocal}
+
+Track a reciprocal pair of parcels once around an interior stream surface and back to the seam; at the half-turn the two exchange places. As the surface narrows and widens, their relative inertia $j(s)$ varies along the arc alongside a geometric coupling $g(s)$, and the second half of the turn repeats the first with $g$ reversed. Every interior stream surface ($0<a<\tfrac12$) at every aspect ratio belongs to this reciprocal class (Theorem~A12(b)).
+
+Couple that turn weakly to a reservoir of oscillating modes, as in~\cite{zwanzig1973}, and send the pair once around. Two observables return to the seam: the angle by which the turn has advanced, and the terminal amplitudes left in the modes. One positive geometric constant $K$ stands in front of both. The return angle reads a relation among three phases that no pair of modes carries, the same triple-phase relation that the bispectrum detects in a wave field where the power spectrum is blind~\cite{hasselmann1963,kimpowers1979}. Starting from independent phases, a small torsion writes a relation among three modes into the shifted amplitudes, with a prefactor opposite in sign to that of the read, while in the unshifted canonical coordinates that leading connected response cancels. At constant inertia, $K=0$ and both leading channels fall silent. The variation of the inertia is the check that turns the motion into a return that can be read, Fichte's \emph{Ansto\ss} meeting the outgoing activity of the I and reflecting it back upon itself~\cite{fichte1794}, and $K$ is its measure.
+
+
+\begin{definition}[Reciprocal symmetry, monotone metric class, and shape kernels]\label{def:reciprocal}
+Let $H>0$ be a half-turn arc length and put $S=2H$. Continuous profiles $j,g:\R\to\R$ have \emph{reciprocal symmetry} on $[0,S]$ when
+\begin{equation}\label{eq:rec_sym}
+j(s+H)=j(s), \qquad j(H-s)=j(s), \qquad g(s+H)=-g(s), \qquad g(H-s)=-g(s)
+\end{equation}
+for all $s\in\R$. They belong to the \emph{monotone reciprocal metric class} $\mathcal{M}_{\mathrm{rec}}(H)$ when, in addition, $j(s)>0$ for all $s\in\R$, $j$ is strictly decreasing on $[0,H/2]$, and $g$ is strictly increasing on $[0,H/2]$ with $g(0)<0$ (whence $g(H/2)=0$ and $-g(s)>0$ on $(0,H/2)$). Define the primitive-variation kernel
+\begin{equation}\label{eq:chi_def}
+\chi(s) = -s^2 j(s) + 2\int_0^s t\,j(t)\dd t,
+\end{equation}
+the lag kernel $L_G(s)=s\,j(s)G(s)-\int_0^s j(t)G(t)\dd t$ for any continuous profile $G:\R\to\R$, and the three shape scalars
+\begin{align}
+K &= \int_0^S j(s)g(s)\left(s\,\chi(s) + \int_0^s \chi(t)\dd t\right)\dd s, \label{eq:scalarK}\\
+Q_G &= \int_0^S j(s)\left(\int_0^s L_G(t)\dd t + s\,L_G(s) - \frac{1}{2}G(s)\chi(s)\right)\dd s, \label{eq:responseQ}\\
+D &= -\int_0^S \chi(s)\dd s. \label{eq:scalarD}
+\end{align}
+For launch momentum parameter $\mu\in\R$, seam force $F\in\R$, and coupling scale $\alpha\in\R$, define the quadratic internal-energy excess profile and leading non-affine return angle
+\begin{align}
+P_\mu(s) &= \frac{1}{2}j(s)(\mu+Fs)^2 - F\int_0^s j(t)(\mu+Ft)\dd t, \label{eq:Pmu_def}\\
+\Delta\theta_{\mathrm{na}}(\alpha,\mu,F) &= \alpha^6\int_0^S j(s)g(s)\left((\mu+Fs)P_\mu(s) + F\int_0^s P_\mu(t)\dd t\right)\dd s. \label{eq:nonaffine_angle}
+\end{align}
+\end{definition}
+
+\begin{definition}[Paired circulation chart and phase-torus observables]\label{def:paired_observables}
+For $0<a<1/2$, put $c=\frac{1}{4}-a^2>0$ and $D_a(\vartheta)=\sqrt{\frac{1}{4}-a^2\cos^2\vartheta}>0$ ($\vartheta\in\R$), and define the paired stream-surface coordinates
+\begin{equation}\label{eq:rec_uw}
+u_a(\vartheta) = \frac{\sqrt{c}\,(1-2a\cos\vartheta)}{2D_a(\vartheta)}, \qquad
+w_a(\vartheta) = \frac{a\sin\vartheta}{\sqrt{D_a(\vartheta)\bigl(D_a(\vartheta)+\sqrt{c}\,\bigr)}}.
+\end{equation}
+For parcel mass $m_p>0$, equatorial radius $R>0$, and semi-height $H_{\mathrm{cav}}>0$, define the paired parcel metric and meridional arc length
+\begin{equation}\label{eq:rec_metric}
+\begin{gathered}
+M_{\mathrm{rec}}(\vartheta) = m_p\!\left(R^2\!\left(u_a(\vartheta)+\frac{c}{u_a(\vartheta)}\right)\frac{u_a'(\vartheta)^2}{4u_a(\vartheta)^2} + 2H_{\mathrm{cav}}^2 w_a'(\vartheta)^2\right),\\[3pt]
+s_{\mathrm{rec}}(\vartheta) = \int_0^\vartheta \sqrt{M_{\mathrm{rec}}(t)}\dd t.
+\end{gathered}
+\end{equation}
+For $r\in\N$ canonical oscillator pairs $(Y_m,Z_m)$ of frequencies $\omega_m>0$ and couplings $d_m=b_m\omega_m$, relative displacement $q\in\R$, canonical momentum $p_c\in\R$, mechanical momentum $p=p_c+\ell g(s)$, axial inertia $J_{\mathrm{ax}}(s)\ne 0$, and conserved axial torsion $\ell\in\R$, define the shifted energy coordinates $A_m=\omega_m(Y_m-d_m q/\omega_m^2)+iZ_m$, the unshifted canonical coordinates $B_m=\omega_m Y_m+iZ_m=A_m+b_m q$, and the internal arc energy
+\begin{equation}\label{eq:internal_energy}
+E_{\mathrm{int}}(s,q,p,A) = \frac{1}{2}j(s)p^2 + V(q) + \frac{1}{2}\sum_{m=0}^{r-1}|A_m|^2 + \frac{\ell^2}{2J_{\mathrm{ax}}(s)}.
+\end{equation}
+For three modes ($r=3$) with coupling weights $b\in\R^3$, launch radii $\rho\in\R^3$, phases $\varphi=(\varphi_0,\varphi_1,\varphi_2)\in\R^3$, and triad sum $\psi\in\R$, set $F_{b,\rho}(\varphi)=\sum_{m=0}^2 b_m\rho_m\cos\varphi_m$, $\Phi_\psi(\varphi_1,\varphi_2)=(\varphi_1,\varphi_2,\varphi_1+\varphi_2+\psi)$, and initial amplitudes $A_m^{(0)}(\varphi)=\rho_m e^{-i\varphi_m}$, with torus averages $\langle f\rangle_{\T^2}=(2\pi)^{-2}\int_0^{2\pi}\!\!\int_0^{2\pi}f(\varphi_1,\varphi_2)\dd\varphi_2\dd\varphi_1$ and $\langle f\rangle_{\T^3}=(2\pi)^{-3}\int_{[0,2\pi]^3}f(\varphi)\dd\varphi$. With linear phase-jitter matrices $u,v\in\R^{3\times 3}$ and deterministic shifts $\sigma\in\C^3$, define the leading shifted and unshifted torsion tangents at $\ell=0$,
+\begin{align}
+\delta A_m^{\mathrm{sh}}(\varphi) &= -\alpha^5 b_m F_{b,\rho}(\varphi)^2 Q_g + i A_m^{(0)}(\varphi)\sum_{k=0}^2\bigl(u_{mk}\cos\varphi_k + v_{mk}\sin\varphi_k\bigr) + \sigma_m, \label{eq:lead_shifted}\\
+\delta A_m^{\mathrm{un}}(\varphi) &= \delta A_m^{\mathrm{sh}}(\varphi) + \alpha^5 b_m F_{b,\rho}(\varphi)^2 Q_g, \label{eq:lead_unshifted}
+\end{align}
+and, using the centered tangent $\tilde\delta A_m(\varphi)=\delta A_m(\varphi)-\langle\delta A_m\rangle_{\T^3}$, the connected triple derivative
+\begin{equation}\label{eq:connected_triple}
+\mathcal{C}_3(A,\delta A) = \Bigl\langle \tilde\delta A_0\,A_1\overline{A_2} + A_0\,\tilde\delta A_1\overline{A_2} + A_0 A_1\overline{\tilde\delta A_2}\Bigr\rangle_{\T^3}.
+\end{equation}
+\end{definition}
+
+\begin{theorem}[One constant, two channels]{A12}
+Let $H>0$ and $S=2H$.
+\begin{enumerate}
+\item[(a)] Let $j,g,J_{\mathrm{ax}},V$ be differentiable with $J_{\mathrm{ax}}(s)\ne 0$, and let $q(s),p(s),A_m(s)$ satisfy the arc-parametrized coupled equations at speed $v\ne 0$:
+\begin{equation}\label{eq:arc_ode}
+\begin{gathered}
+q'(s)=\frac{j(s)p(s)}{v}, \qquad
+A_m'(s)=-\frac{i\omega_m}{v}A_m(s)-\frac{b_m j(s)p(s)}{v},\\[3pt]
+p'(s)=\ell g'(s)+\frac{-V'(q(s))+\sum_{m=0}^{r-1}b_m\operatorname{Re}A_m(s)}{v}.
+\end{gathered}
+\end{equation}
+The coupling power cancels out of the internal energy rate:
+\begin{equation}\label{eq:arc_energy_rate}
+\frac{\mathrm{d}}{\mathrm{d}s}E_{\mathrm{int}}(s,q(s),p(s),A(s)) = \frac{1}{2}j'(s)p(s)^2 + \ell\,j(s)p(s)g'(s) - \frac{\ell^2 J_{\mathrm{ax}}'(s)}{2J_{\mathrm{ax}}(s)^2}.
+\end{equation}
+For the autonomous Hamiltonian $H_{\mathrm{tot}}=\frac{1}{2}P_s^2+E_{\mathrm{int}}(s,q,p_c+\ell g(s),A)$ with real-analytic $j,g,J_{\mathrm{ax}}>0$, even real-analytic $V$ ($V(0)=V'(0)=0$), fixed $\omega_m>0$, $b_m\in\R$, and launch amplitudes $A_m(0)=A_m^{(0)}(\varphi)$ ($r=3$, $H_0=\frac{1}{2}\sum_{m=0}^2\rho_m^2$), set $E_0=E-H_0>0$ and $\alpha=(2E_0)^{-1/2}$. Under the full-turn Poincar\'e return map $W_{E,\ell}$ at $s=S$, let $\Delta\theta(S)$ be the lifted azimuth increment at $\ell=0$ from $q(0)=0$, $p_c(0)=\alpha\mu$, compared against the affine reference return angle $\theta_{\mathrm{aff}}(\alpha,\mu,\varphi)$ with inverse speed $\alpha$ and linear restoring force $V''(0)q$. For canonical launch $q(0)=p_c(0)=0$ with independent uniform phases on $\T^3$, let $\kappa_3(\ell)=\langle\tilde A_0(S,\ell)\tilde A_1(S,\ell)\overline{\tilde A_2(S,\ell)}\rangle_{\T^3}$ ($\tilde A_m=A_m-\langle A_m\rangle_{\T^3}$) be the connected third cumulant of the terminal shifted amplitudes. Reflection symmetry forces $\kappa_3(0)=0$, and uniformly on compact $(\mu,\varphi)$ sets as $\alpha\to 0^+$,
+\begin{equation}\label{eq:full_turn_asymp}
+\begin{gathered}
+\Delta\theta(S) - \theta_{\mathrm{aff}}(\alpha,\mu,\varphi) = \Delta\theta_{\mathrm{na}}(\alpha,\mu,F_{b,\rho}(\varphi)) + O(\alpha^7),\\[2pt]
+\partial_\ell\bigl(e^{i\omega_m\alpha S}A_m(S,\ell)\bigr)\big|_{\ell=0} = \delta A_m^{\mathrm{sh}}(\varphi) + O(\alpha^6), \qquad
+\partial_\ell\kappa_3(0) = \mathcal{C}_3\bigl(A^{(0)},\delta A^{\mathrm{sh}}\bigr) + O(\alpha^6),
+\end{gathered}
+\end{equation}
+while in unshifted canonical coordinates $B_m=A_m+b_m q$, $\partial_\ell(e^{i\omega_m\alpha S}\tilde B_m(S,\ell))\big|_{\ell=0}=\tilde\delta A_m^{\mathrm{un}}(\varphi)+O(\alpha^6)$ and $\partial_\ell\kappa_3^{\mathrm{un}}(0)=O(\alpha^6)$. Under $\hat t=t/\alpha$, $\hat P_s=\alpha P_s$, $\hat p=\alpha p$, and $\hat\ell=\alpha\ell$ at fixed $s$, high excess energy $E_0=(2\alpha^2)^{-1}$ is equivalent to unit reference speed $\hat v=\alpha v=\sqrt{1-2\alpha^2(E_{\mathrm{int}}-H_0)}$ with scaled frequencies $\alpha\omega_m$ and scaled seam coupling $\alpha^2(-V'(q)+\sum_m b_m\operatorname{Re}A_m)$. Moving the Poincar\'e section $s=0$ to $s=\sigma(x)$ shifts any additive one-turn cocycle $h$ by the coboundary $a\circ W_{E,\ell}-a$~\cite{affinecycles} and leaves invariant cycle averages unchanged.
+\item[(b)] For all $m_p,R,H_{\mathrm{cav}}>0$ and $0<a<1/2$ ($c=\frac{1}{4}-a^2$), the paired curve $(u_a(\vartheta),w_a(\vartheta))$ stays globally on the interior stream surface $\Psi(u_a(\vartheta),w_a(\vartheta))=c$ of Theorem~A1 and executes the constituent-exchange half-turn
+\begin{equation}\label{eq:constituent_exchange}
+u_a(\vartheta+\pi) = \frac{c}{u_a(\vartheta)}, \qquad w_a(\vartheta+\pi) = -w_a(\vartheta) \qquad (\vartheta\in\R).
+\end{equation}
+The paired metric satisfies $M_{\mathrm{rec}}(\vartheta)>0$ for every $\vartheta\in\R$, $s_{\mathrm{rec}}:\R\to\R$ is a strictly increasing global bijection with half-turn arc length $H=s_{\mathrm{rec}}(\pi)>0$ and inverse $\vartheta=s_{\mathrm{rec}}^{-1}$, and the induced profiles
+\begin{equation}\label{eq:paired_jg}
+j(s) = \frac{u_a(\vartheta(s)) + c/u_a(\vartheta(s))}{m_p R^2 c}, \qquad
+g(s) = \frac{u_a(\vartheta(s)) - c/u_a(\vartheta(s))}{2\bigl(u_a(\vartheta(s)) + c/u_a(\vartheta(s))\bigr)} = -a\cos\vartheta(s)
+\end{equation}
+belong to $\mathcal{M}_{\mathrm{rec}}(H)$. Under $(m_p,R,H_{\mathrm{cav}})\mapsto(\beta_m m_p,\beta_R R,\beta_R H_{\mathrm{cav}})$ ($\beta_m,\beta_R>0$), $K$ is invariant, depending only on the aspect ratio $H_{\mathrm{cav}}/R$ and shell parameter $a$.
+\item[(c)] For every pair $(j,g)$ with the reciprocal symmetry \eqref{eq:rec_sym}, one common scalar governs both channels through the cubic normal form
+\begin{equation}\label{eq:Qg_and_cubic}
+\begin{gathered}
+Q_g = -\frac{K}{S}, \qquad
+\Delta\theta_{\mathrm{na}}(\alpha,\mu,F) = -\alpha^6\,\frac{K}{S}\,F^2\!\left(\mu + \frac{S F}{2}\right),\\[3pt]
+\left.\frac{\partial}{\partial\mu}\Delta\theta_{\mathrm{na}}(\alpha,\mu,F)\right|_{\mu=0} = -\alpha^6\,\frac{K}{S}\,F^2.
+\end{gathered}
+\end{equation}
+Whenever $j\in C^1(\R)$, $\chi(s)=\int_0^s t^2(-j'(t))\dd t$. For every $(j,g)\in\mathcal{M}_{\mathrm{rec}}(H)$, the shape scalars satisfy
+\begin{equation}\label{eq:strict_pos_KD}
+K > 0, \qquad D > 0, \qquad Q_g = -\frac{K}{S} < 0.
+\end{equation}
+\item[(d)] Let $(j,g)\in\mathcal{M}_{\mathrm{rec}}(H)$, $\alpha,\psi\in\R$, $b,\rho\in\R^3$, $u,v\in\R^{3\times 3}$, and $\sigma\in\C^3$.
+\begin{enumerate}
+\item[(i)] Every pair of distinct indices $i\ne k$ in $\{0,1,2\}$ is blind to $\psi$: for every continuous $2\pi$-biperiodic observable $P:\R^2\to\R$, $\langle P(\Phi_\psi(\varphi)_i,\Phi_\psi(\varphi)_k)\rangle_{\T^2} = \langle P(\Phi_0(\varphi)_i,\Phi_0(\varphi)_k)\rangle_{\T^2}$ is independent of $\psi$.
+\item[(ii)] At $\mu=0$, the triad coset average of the non-affine return angle reads $\cos\psi$ directly through $K$:
+\begin{equation}\label{eq:triad_read}
+\bigl\langle \Delta\theta_{\mathrm{na}}\bigl(\alpha,0,F_{b,\rho}(\Phi_\psi(\varphi))\bigr)\bigr\rangle_{\T^2} = -\frac{3}{4}\,K\,(b_0 b_1 b_2)(\rho_0\rho_1\rho_2)\,\alpha^6\cos\psi.
+\end{equation}
+\item[(iii)] Under independent uniform launch phases on $\T^3$ (for every fixed frequency triple, including exact resonance $\omega_0+\omega_1=\omega_2$), the leading $\ell$-derivative $\mathcal{C}_3(A^{(0)},\delta A^{\mathrm{sh}})$ of the connected shifted-amplitude cumulant at $\ell=0$ is set by the same scalar $K$ with opposite sign:
+\begin{equation}\label{eq:connected_write}
+\mathcal{C}_3\bigl(A^{(0)},\delta A^{\mathrm{sh}}\bigr) = \frac{K}{2S}\,(b_0 b_1 b_2)\bigl(\rho_0^2\rho_1^2 + \rho_0^2\rho_2^2 + \rho_1^2\rho_2^2\bigr)\,\alpha^5.
+\end{equation}
+\item[(iv)] Replacing the shifted-energy $\ell$-tangent $\delta A^{\mathrm{sh}}$ by the unshifted canonical $\ell$-tangent $\delta A^{\mathrm{un}}$ cancels the leading connected derivative: $\mathcal{C}_3(A^{(0)},\delta A^{\mathrm{un}}) = 0$.
+\end{enumerate}
+\item[(e)] Let $\omega,k,I_*\in\R^r$ satisfy the resonance relation $\sum_{m=0}^{r-1}\omega_m k_m=0$, let $t_b<0$, and suppose $W,R_k:\R^r\to\C$ obey $\frac{\mathrm{d}}{\mathrm{d}t}W(I_*+tk)=-i R_k(I_*+tk)$ on $[t_b,0]$ with $t\mapsto R_k(I_*+tk)$ continuous and $W(I_*+t_b k)=0$. Then the resonant action simplex stays invariant, $\sum_{m=0}^{r-1}\omega_m(I_{*,m}+tk_m)=\sum_{m=0}^{r-1}\omega_m I_{*,m}$ for all $t\in\R$, and $W(I_*)\ne 0$ implies $R_k(I_*+tk)\ne 0$ for some $t\in[t_b,0]$. Conversely, for every $(j,g)$ obeying \eqref{eq:rec_sym} with constant inertia $j(s)\equiv j_0\in\R$, both leading channels go silent:
+\begin{equation}\label{eq:const_inertia_zero}
+K = 0, \qquad Q_g = 0, \qquad D = 0.
+\end{equation}
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+(a) Differentiating \eqref{eq:internal_energy} along \eqref{eq:arc_ode} using $\frac{\mathrm{d}}{\mathrm{d}s}|A_m|^2 = 2\operatorname{Re}(\overline{A_m}A_m') = -2b_m(\operatorname{Re}A_m)\frac{j p}{v}$ yields
+\[
+\frac{\mathrm{d}E_{\mathrm{int}}}{\mathrm{d}s} = \frac{1}{2}j'p^2 + j p\left(\ell g' + \frac{-V'(q)+\sum_m b_m\operatorname{Re}A_m}{v}\right) + V'(q)\frac{j p}{v} - \sum_m b_m(\operatorname{Re}A_m)\frac{j p}{v} - \frac{\ell^2 J_{\mathrm{ax}}'}{2J_{\mathrm{ax}}^2},
+\]
+in which both $-V'(q)jp/v$ and $(\sum_m b_m\operatorname{Re}A_m)jp/v$ cancel identically, giving \eqref{eq:arc_energy_rate}. On the fixed energy surface $\frac{1}{2}v^2 + E_{\mathrm{int}}(s)=E=H_0+(2\alpha^2)^{-1}$, the inverse speed is $\frac{\mathrm{d}t}{\mathrm{d}s}=v^{-1}=\alpha(1-2\alpha^2\Delta E_{\mathrm{int}}(s))^{-1/2}=\alpha+\alpha^3\Delta E_{\mathrm{int}}(s)+O(\alpha^5|\Delta E_{\mathrm{int}}|^2)$ for $\Delta E_{\mathrm{int}}(s)=E_{\mathrm{int}}(s)-H_0$, which is real-analytic in $\alpha$ near $0$ uniformly on compact parameter sets (and rescales via $\hat t=t/\alpha$, $\hat P_s=\alpha P_s$, $\hat p=\alpha p$, $\hat\ell=\alpha\ell$ to unit reference speed $\hat v=\alpha v$). At $\ell=0$ with $q(0)=0$ and $p_c(0)=\alpha\mu$, $p(s)=\alpha(\mu+Fs)+O(\alpha^2)$ ($F=F_{b,\rho}(\varphi)$), and integrating \eqref{eq:arc_energy_rate} by parts gives $\Delta E_{\mathrm{int}}(s)=\frac{1}{2}j(0)\alpha^2\mu^2+\int_0^s\frac{1}{2}j'(t)p(t)^2\dd t=\alpha^2 P_\mu(s)+O(\alpha^3)$, whence $v^{-1}-\alpha=\alpha^5 P_\mu(s)+O(\alpha^6)$. Subtracting the affine reference system ($v^{-1}\equiv\alpha$ and $V'(q)$ replaced by $V''(0)q$, where $V'(q)-V''(0)q=O(q^3)=O(\alpha^6)$ enters $p'$ first at $O(\alpha^7)$ because $V$ is even) gives $p(s)-p_{\mathrm{aff}}(s)=\alpha^5 F\int_0^s P_\mu(t)\dd t+O(\alpha^6)$ and
+\[
+q'(s)-q_{\mathrm{aff}}'(s) = \alpha^6 j(s)\!\left((\mu+Fs)P_\mu(s) + F\int_0^s P_\mu(t)\dd t\right) + O(\alpha^7);
+\]
+integrating $\theta'(s)=g(s)q'(s)$ at $\ell=0$ over $[0,S]$ yields the first expansion of \eqref{eq:full_turn_asymp}. For canonical launch $q(0)=p_c(0)=0$, evenness of $V$ makes $(q,p_c,Y,Z,\varphi)\mapsto(-q,-p_c,-Y,-Z,\varphi+(\pi,\pi,\pi))$ an exact symmetry at $\ell=0$, so $A_m(S,0)$ reverses sign, $\langle A_m(S,0)\rangle_{\T^3}=0$, and $\kappa_3(0)=0$. Differentiating in $\ell$ at $\ell=0$ (where $p(0)=\ell g(0)$) gives $p_\ell(s)=g(s)+O(\alpha^2)$, $\partial_\ell\Delta E_{\mathrm{int}}|_0=\alpha F L_g(s)+O(\alpha^2)$, $\partial_\ell(v^{-1})|_0=\alpha^4 F L_g(s)+O(\alpha^5)$, and quadratic-in-$F$ derivative $\partial_\ell q'(s)|_0^{(2)}=\alpha^5 F^2 j(s)[\int_0^s L_g(t)\dd t+sL_g(s)-\frac{1}{2}g(s)\chi(s)]+O(\alpha^6)$. Differentiating Duhamel's identity $e^{i\omega_m\alpha S}A_m(S,\ell)=A_m^{(0)}(\varphi)e^{-i\omega_m(t(S,\ell)-\alpha S)}-b_m\int_0^S e^{i\omega_m[\alpha S-t(S,\ell)+t(s,\ell)]}q'(s,\ell)\dd s$ at $\ell=0$ (using $t(S,0)-\alpha S=O(\alpha^5)$ and $e^{i\omega_m\alpha s}=1+O(\alpha)$) yields $\partial_\ell(e^{i\omega_m\alpha S}A_m(S,\ell))\big|_{\ell=0}=\delta A_m^{\mathrm{sh}}(\varphi)+O(\alpha^6)$ with real $u_{mk},v_{mk}=O(\alpha^4)$. Since $\tilde A_m(S,0)=e^{-i\omega_m\alpha S}A_m^{(0)}(\varphi)+O(\alpha^2)$ and $\tilde\delta A_m^{\mathrm{sh}}=O(\alpha^4)$, Leibniz differentiation of $\kappa_3(\ell)$ at $\ell=0$ gives $\partial_\ell\kappa_3(0)=\mathcal{C}_3(A^{(0)},\delta A^{\mathrm{sh}})+O(\alpha^6)$. Adding $b_m q(S,\ell)=b_m\int_0^S q'(s,\ell)\dd s$ for $B_m=A_m+b_m q$ adds $+\alpha^5 b_m F^2 Q_g$ (up to a $\varphi$-independent shift removed by centering), cancelling the $O(\alpha^5)$ radiated term in $\tilde\delta A_m^{\mathrm{un}}$. Finally, shifting the section $s=0$ to $s=\sigma(x)$ conjugates $W_{E,\ell}$ along flight time $\tau_\sigma$, changing any additive one-turn cocycle $h$ to $h+a\circ W_{E,\ell}-a$~\cite{affinecycles} and leaving invariant cycle averages unchanged.
+
+(b) For $0<a<1/2$, $D_a(\vartheta)^2=\frac{1}{4}-a^2\cos^2\vartheta\ge\frac{1}{4}-a^2=c>0$ and $1-2a\cos\vartheta\ge 1-2a>0$, so $u_a(\vartheta)>0$. Since $\cos(\vartheta+\pi)=-\cos\vartheta$, $D_a(\vartheta+\pi)=D_a(\vartheta)$ and
+\[
+u_a(\vartheta+\pi)\,u_a(\vartheta) = \frac{c(1+2a\cos\vartheta)(1-2a\cos\vartheta)}{4D_a(\vartheta)^2} = \frac{c(1-4a^2\cos^2\vartheta)}{4(\frac{1}{4}-a^2\cos^2\vartheta)} = c,
+\]
+whilst $\sin(\vartheta+\pi)=-\sin\vartheta$ gives $w_a(\vartheta+\pi)=-w_a(\vartheta)$, proving \eqref{eq:constituent_exchange}. Adding and subtracting $u_a(\vartheta)$ and $c/u_a(\vartheta)=u_a(\vartheta+\pi)$ gives $u_a+c/u_a=\sqrt{c}/D_a$ and $(u_a-c/u_a)/(2(u_a+c/u_a))=-a\cos\vartheta$. Moreover,
+\[
+w_a(\vartheta)^2 = \frac{a^2(1-\cos^2\vartheta)}{D_a(\vartheta)(D_a(\vartheta)+\sqrt{c})} = \frac{D_a(\vartheta)^2-c}{D_a(\vartheta)(D_a(\vartheta)+\sqrt{c})} = 1 - \frac{\sqrt{c}}{D_a(\vartheta)} = 1 - \left(u_a(\vartheta)+\frac{c}{u_a(\vartheta)}\right),
+\]
+whence $\Psi(u_a,w_a)=u_a(1-u_a-w_a^2)=u_a(c/u_a)=c$. Direct differentiation yields $u_a'(\vartheta)/u_a(\vartheta)=\frac{a\sin\vartheta}{2D_a(\vartheta)^2}$. Whenever $\sin\vartheta\ne 0$, $u_a'(\vartheta)\ne 0$; whenever $\sin\vartheta=0$, $\cos\vartheta=\pm 1\ne 0$ and $w_a'(\vartheta)=\pm a/\sqrt{D_a(\vartheta)(D_a(\vartheta)+\sqrt{c})}\ne 0$. Hence $M_{\mathrm{rec}}(\vartheta)>0$ is continuous, $\pi$-periodic, and even about $\pi/2$. Consequently $s_{\mathrm{rec}}'(\vartheta)=\sqrt{M_{\mathrm{rec}}(\vartheta)}>0$ everywhere, $s_{\mathrm{rec}}(\vartheta+\pi)=s_{\mathrm{rec}}(\vartheta)+H$, $s_{\mathrm{rec}}(\pi-\vartheta)=H-s_{\mathrm{rec}}(\vartheta)$, and $s_{\mathrm{rec}}(k\pi)=kH$ ($k\in\Z$), so $s_{\mathrm{rec}}:\R\to\R$ is a strictly increasing global diffeomorphism. Since $\vartheta(s)$ maps $[0,H/2]$ strictly increasingly onto $[0,\pi/2]$, $\cos\vartheta(s)$ is strictly decreasing and nonnegative on $[0,H/2]$; hence $D_a(\vartheta(s))$ is strictly increasing, $j(s)=\frac{\sqrt{c}}{m_p R^2 c D_a(\vartheta(s))}$ is strictly decreasing on $[0,H/2]$, and $g(s)=-a\cos\vartheta(s)$ is strictly increasing on $[0,H/2]$ with $g(0)=-a<0$, placing $(j,g)\in\mathcal{M}_{\mathrm{rec}}(H)$. Under $\lambda=\sqrt{m_p}\,R$ at fixed $\eta=H_{\mathrm{cav}}/R$, $M_{\mathrm{rec}}\propto\lambda^2$, $s_{\mathrm{rec}}\propto\lambda$, $j\propto\lambda^{-2}$, $g\propto\lambda^0$, and $\chi\propto\lambda^0$, so $K\propto\lambda^{-2}\cdot\lambda\cdot\lambda=\lambda^0$ is invariant.
+
+(c) Write $C(s)=\int_0^s j(t)\dd t$, $B(s)=\int_0^s t\,j(t)\dd t$, and $M_2(s)=\int_0^s t^2 j(t)\dd t$. When $j\in C^1$, $\frac{\mathrm{d}}{\mathrm{d}s}\int_0^s t^2(-j'(t))\dd t = -s^2 j'(s) = \frac{\mathrm{d}}{\mathrm{d}s}(-s^2 j(s)+2B(s))$, giving $\chi(s)=\int_0^s t^2(-j'(t))\dd t$. Under \eqref{eq:rec_sym}, $C(s+H)=C(s)+C(H)$, $B(s+H)=B(s)+HC(s)+B(H)$ with $B(H)=\frac{1}{2}HC(H)$, and setting $R(s)=j(s)g(s)$ ($R(s+H)=-R(s)$, $R(H-s)=-R(s)$) makes $\int_0^S R(s)j(s)\dd s = \int_0^S sR(s)j(s)\dd s = \int_0^S R(s)C(s)\dd s = 0$. Integrating $Q_g$ in \eqref{eq:responseQ} once by parts on $[0,S]$ using $C'(s)=j(s)$ and $B'(s)=s\,j(s)$ expresses $-SQ_g$ and $K$ as $\int_0^S R(s)\mathcal{P}(s)\dd s$ and $\int_0^S R(s)\mathcal{K}(s)\dd s$. Splitting $\int_0^S = \int_0^H + \int_H^{2H}$ via $R(s+H)=-R(s)$ and folding $[0,H]$ onto $z\in[0,H/2]$ via $s=\frac{H}{2}\mp z$ and $R(\frac{H}{2}+z)=-R(\frac{H}{2}-z)$ collapses all boundary moments identically onto the common folded integral
+\begin{equation}\label{eq:K_folded}
+\begin{aligned}
+K = -S Q_g = 4H^2\int_0^{H/2} &\bigl(-j(\tfrac{H}{2}-z)g(\tfrac{H}{2}-z)\bigr)\\
+&\times\!\left[\int_0^z\bigl(j(\tfrac{H}{2}-z)-j(\tfrac{H}{2}-u)\bigr)\dd u + 2z\bigl(j(\tfrac{H}{2}-z)-\bar\jmath\bigr)\right]\dd z,
+\end{aligned}
+\end{equation}
+where $\bar\jmath=C(H)/H=\frac{2}{H}\int_0^{H/2}j(\frac{H}{2}-u)\dd u$, proving $Q_g=-K/S$. Similarly, folding \eqref{eq:scalarD} yields
+\begin{equation}\label{eq:D_folded}
+D = 2\int_0^{H/2} j(t)\bigl(6t^2 - 6Ht + H^2\bigr)\dd t.
+\end{equation}
+Expanding $P_\mu(s)=\frac{1}{2}\mu^2 j(s)+\mu F(s\,j(s)-C(s))-\frac{1}{2}F^2\chi(s)$ and substituting into \eqref{eq:nonaffine_angle}, the $\mu^3$ and $\mu^2 F$ integrals vanish by the three parity identities above, while the $\mu F^2$ and $F^3$ coefficients equal $Q_g=-K/S$ and $-\frac{1}{2}K$ respectively, giving \eqref{eq:Qg_and_cubic}. Now assume $(j,g)\in\mathcal{M}_{\mathrm{rec}}(H)$ and put $j_*(z)=j(\frac{H}{2}-z)>0$ and $r_*(z)=-j(\frac{H}{2}-z)g(\frac{H}{2}-z)$ on $[0,H/2]$. Because $j$ is strictly decreasing and $g$ is strictly increasing on $[0,H/2]$ with $g(H/2)=0$, both $j_*$ and $-g(\frac{H}{2}-\cdot)$ are strictly increasing on $[0,H/2]$, with $r_*(z)>0$ on $(0,H/2]$. Hence $\int_0^z(j_*(z)-j_*(u))\dd u>0$ on $(0,H/2]$, so the first part of \eqref{eq:K_folded} is strictly positive. Moreover, for any continuous strictly increasing $w:[a,b]\to\R$ and continuous strictly increasing $u:[a,b]\to\R$ with $\int_a^b u(z)\dd z=0$ ($a<b$), the Intermediate Value Theorem gives a unique root $z_0\in(a,b)$ of $u$, so $(w(z)-w(z_0))u(z)>0$ on $(a,b)\setminus\{z_0\}$ and $\int_a^b w(z)u(z)\dd z=\int_a^b(w(z)-w(z_0))u(z)\dd z>0$. Applying this zero-mean Chebyshev inequality on $[0,H/2]$ to the strictly increasing product $w(z)=2z\,r_*(z)$ and the zero-mean strictly increasing deviation $u(z)=j_*(z)-\bar\jmath$ proves $\int_0^{H/2}2z\,r_*(z)(j_*(z)-\bar\jmath)\dd z>0$, whence $K>0$ and $Q_g=-K/S<0$. Applying the same inequality in \eqref{eq:D_folded} to the strictly increasing functions $w(t)=-j(t)$ and $u(t)=-(6t^2-6Ht+H^2)$ on $[0,H/2]$ (where $\int_0^{H/2}u(t)\dd t = -[2t^3-3Ht^2+H^2 t]_0^{H/2}=0$) yields $D>0$, completing \eqref{eq:strict_pos_KD}.
+
+(d) For (i), when $(i,k)=(0,1)$ or $(1,0)$, $\Phi_\psi(\varphi)_i$ and $\Phi_\psi(\varphi)_k$ do not contain $\psi$. When $(i,k)=(0,2)$ or $(2,0)$, for each fixed $\varphi_1$ the inner integral over $\varphi_2\in[0,2\pi]$ shifts $\varphi_2\mapsto\varphi_2+\varphi_1+\psi$ by $2\pi$-periodicity of $P$ to become independent of $\psi$. When $(i,k)=(1,2)$ or $(2,1)$, setting $Q(x,y)=P(y,x+y)$ (or $P(x+y,y)$) makes $G(x)=\int_0^{2\pi}Q(x,y)\dd y$ continuous and $2\pi$-periodic in $x$, so $\int_0^{2\pi}G(\varphi_1+\psi)\dd\varphi_1=\int_0^{2\pi}G(\varphi_1)\dd\varphi_1$. For (ii), setting $\mu=0$ in \eqref{eq:Qg_and_cubic} gives $\Delta\theta_{\mathrm{na}}(\alpha,0,F)=-\frac{1}{2}\alpha^6 K F^3$. Writing $r_m=b_m\rho_m$ and $F_{b,\rho}(\Phi_\psi(\varphi))=r_0\cos\varphi_1 + (r_1+r_2\cos(\varphi_1+\psi))\cos\varphi_2 - r_2\sin(\varphi_1+\psi)\sin\varphi_2$, integrating the cube over $\varphi_2\in[0,2\pi]$ via $\int_0^{2\pi}(A+B_1\cos\varphi_2+B_2\sin\varphi_2)^3\dd\varphi_2 = 2\pi A^3 + 3\pi A(B_1^2+B_2^2)$ leaves
+\[
+2\pi r_0^3\cos^3\varphi_1 + 3\pi r_0\cos\varphi_1\bigl(r_1^2 + r_2^2 + 2r_1 r_2\cos(\varphi_1+\psi)\bigr).
+\]
+Integrating over $\varphi_1\in[0,2\pi]$ annihilates $\cos^3\varphi_1$, $\cos\varphi_1$, and $\cos\varphi_1\sin\varphi_1$, while
+\[
+\int_0^{2\pi}\cos^2\varphi_1\dd\varphi_1 = \pi
+\]
+contributes $6\pi^2 r_0 r_1 r_2\cos\psi$; dividing by $(2\pi)^2$ and multiplying by $-\frac{1}{2}\alpha^6 K$ yields \eqref{eq:triad_read}. For (iii) and (iv), write $A_m^{(0)}(\varphi)=\rho_m(\cos\varphi_m-i\sin\varphi_m)$. On $[0,2\pi]$,
+\[
+\begin{gathered}
+\int_0^{2\pi} A_m^{(0)}\dd\varphi_m = \int_0^{2\pi}\overline{A_m^{(0)}}\dd\varphi_m = 0,\\[3pt]
+\int_0^{2\pi}(\cos\varphi_m)A_m^{(0)}\dd\varphi_m = \int_0^{2\pi}(\cos\varphi_m)\overline{A_m^{(0)}}\dd\varphi_m = \pi\rho_m.
+\end{gathered}
+\]
+Expanding the first slot $\tilde\delta A_0^{\mathrm{sh}}\,A_1^{(0)}\overline{A_2^{(0)}}$ into eight separable products on $\T^3$, every linear phase-jitter term, every constant shift $\sigma_0-\langle\delta A_0^{\mathrm{sh}}\rangle_{\T^3}$, and every term of $F_{b,\rho}(\varphi)^2$ other than $2r_1 r_2\cos\varphi_1\cos\varphi_2$ leaves at least one of $\varphi_1$ or $\varphi_2$ carrying a pure $A_m^{(0)}$ or $\overline{A_m^{(0)}}$ factor of zero integral. The sole surviving product in slot $0$ has $\T^3$-average
+\[
+\frac{1}{(2\pi)^3}\,(2\pi)\bigl(-2\alpha^5 b_0 Q_g r_1 r_2\bigr)(\pi\rho_1)(\pi\rho_2) = -\frac{1}{2}\alpha^5 Q_g(b_0 b_1 b_2)\rho_1^2\rho_2^2.
+\]
+Slots $1$ and $2$ contribute $-\frac{1}{2}\alpha^5 Q_g(b_0 b_1 b_2)\rho_0^2\rho_2^2$ and $-\frac{1}{2}\alpha^5 Q_g(b_0 b_1 b_2)\rho_0^2\rho_1^2$; substituting $-Q_g=K/S$ yields \eqref{eq:connected_write}. In $\delta A_m^{\mathrm{un}}$, the $F_{b,\rho}(\varphi)^2$ term cancels identically before averaging, giving $\mathcal{C}_3(A^{(0)},\delta A^{\mathrm{un}})=0$.
+
+(e) Linearity gives $\sum_m\omega_m(I_{*,m}+tk_m)=\sum_m\omega_m I_{*,m}+t\sum_m\omega_m k_m=\sum_m\omega_m I_{*,m}$. If $R_k(I_*+tk)=0$ for all $t\in[t_b,0]$, the Fundamental Theorem of Calculus gives $W(I_*)-W(I_*+t_b k)=\int_{t_b}^0(-iR_k(I_*+tk))\dd t=0$, so $W(I_*)=W(I_*+t_b k)=0$, a contradiction when $W(I_*)\ne 0$. Finally, when $j(s)\equiv j_0$, $\chi(s)=-s^2 j_0+2j_0(\frac{1}{2}s^2)=0$ identically, whence $K=0$, $D=0$, and $Q_g=-K/S=0$ by \eqref{eq:Qg_and_cubic}.
+\end{proof}
+
+\section{The field holds the program}\label{sec:program}
+
+A computer holds its program as a state. Lovelace wrote that the Analytical Engine ``weaves algebraical patterns just as the Jacquard-loom weaves flowers and leaves''~\cite{lovelace1843}: the pattern lives in the cards, the loom stays as it was built, and in the junction the card is the field. The Kelvin bias $\Delta P_B$ of Theorem~A10 is the pressure the field sets (Theorem~A6); that bias alone chooses the gate, so one fixed network of junctions runs every program held in the field.
+
+\begin{theorem}[One network, every function]{A13}
+Let every junction be that of Theorem~A10, its output restored to the pressure $P_0+y\Delta P$ of its bit $y$ as in Theorem~A10(d), with bias $\theta=P_c-\Delta P_B$.
+\begin{enumerate}
+\item[(a)] A \emph{program junction}, its inputs held at $P_0$ and $P_0+\Delta P$, settles at $P_j-P_0=\frac{1}{3}\Delta P$ and reads $1$ when $\theta$ lies in the $\operatorname{NAND}$ window \eqref{eq:nand_window} and $0$ when $\theta$ lies in the $\operatorname{NOR}$ window \eqref{eq:nor_window}.
+\item[(b)] For $n\ge 1$ the network $U_n$ has fixed wiring: program junctions $p_v$, one for each $v\in\Bset^n$, and $2^n-1$ multiplexers
+\begin{equation}\label{eq:mux}
+\operatorname{MUX}(s,x_0,x_1)=\operatorname{NAND}\bigl(\operatorname{NAND}(x_0,\operatorname{NAND}(s,s)),\operatorname{NAND}(x_1,s)\bigr)
+\end{equation}
+of four junctions held at one bias in the $\operatorname{NAND}$ window. The multiplexer of $U_1$ selects with $a_1$ between $p_0$ and $p_1$, and the root of $U_n$ selects with $a_n$ between copies of $U_{n-1}$ on the $p_v$ with $v_n=0$ and on those with $v_n=1$. For every assignment $\beta$ of biases to the program junctions and every input $a\in\Bset^n$, $U_n(\beta,a)=p_a(\beta)$.
+\item[(c)] Every $f:\Bset^n\to\Bset$ factors through $U_n$: under the preparation $\beta(f)$ that places $p_v$ in the $\operatorname{NAND}$ window when $f(v)=1$ and in the $\operatorname{NOR}$ window when $f(v)=0$, $U_n(\beta(f),a)=f(a)$ for every $a\in\Bset^n$, and every map $\Bset^n\to\Bset^m$ factors through $m$ copies of $U_n$.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+(a) By \eqref{eq:pj} at $(a,b)=(0,1)$ the detector reads $[\frac{1}{3}\Delta P<\theta]$, which is $1$ on \eqref{eq:nand_window} and $0$ on \eqref{eq:nor_window}. (b) Each junction of a multiplexer computes $1-xy$ by Theorem~A10(b), and restored outputs compose, so with $\operatorname{NAND}(s,s)=1-s$ the multiplexer is $1-\bigl(1-x_0(1-s)\bigr)\bigl(1-x_1s\bigr)$, which is $x_0$ at $s=0$ and $x_1$ at $s=1$. This settles $n=1$. For $n>1$ write $a=(a',a_n)$; by induction the two copies of $U_{n-1}$ read $p_{(a',0)}$ and $p_{(a',1)}$, and the root selects $p_{(a',a_n)}=p_a$. (c) By (a), $p_v(\beta(f))=f(v)$ for every $v$, and (b) gives $U_n(\beta(f),a)=f(a)$; a map to $\Bset^m$ prepares one copy to each coordinate.
+\end{proof}
+
+In \eqref{eq:central}, the field and the input pressures form the state of $U_n$, giving $f=D\circ\Phi\circ E_f$: the wiring, the settling $\Phi$ and the readout $D$ never change, while the preparation $E_f$ writes $\beta(f)$ into the field for each $f$. Every circuit of the junctions of Theorems~A10 and~A11 computes a Boolean function and runs on $U_n$ prepared to its truth table.
+
+\section{Conclusion}
+The vessel holds one circulation at every viscosity, its midplane split at the ring of least pressure (Theorems~A1--A5). At uniform susceptibility the field sets the pressure (Theorem~A6), crossed with heat it turns the water, and the centrifugal curl selects the swirl the circulation keeps (Theorems~A7 and~A8). Heat drives the circulation and the vessel holds it to be read, Schopenhauer's world as will and as representation: a blind, restless striving and the form in which it appears~\cite{schopenhauer1819}. Twelve vessels on a ring carry seven levels (Theorem~A9), and the twelve is a three and a four (Theorem~A0(d)). The junction of three waters keeps a trit (Proposition~\ref{prop:ternary}, Theorem~A10), one bias chooses the gate that reads it (Theorem~A11), and one network with fixed wiring computes every Boolean function, its program held in the field (Theorem~A13). All of \eqref{eq:chain} composes into one factorization, the evolution of a geometry contracted through what its observation keeps, bringing eleven earlier papers under Theorem~A0 and Proposition~\ref{prop:bridge} (Table~\ref{tab:sixteen}).
+
+Aristotle asked why matter is some definite thing, and answered that ``what we seek is the cause, i.e.\ the form''~\cite{aristotle_meta}. In the turn, that form is the variation of the inertia, fixing the single constant $K$ that stands in front of both the angle reading a relation among three phases and the shifted amplitudes into which a relation among three modes is written, going silent at constant inertia (Theorem~A12). The two waves of the water-bearer's glyph are the read and the write, Schleiermacher's hermeneutic circle in which the part is understood through the whole and the whole through the part~\cite{schleiermacher1838}. The relation among the phases was there before the water went around, and the turn returned it as an angle. Between a circle that closes completely and something immediate kept outside it, the turn answers with a third: the ternary, the trit no bit holds and the relation among three phases that no pair carries.
+
+Observation-relative contraction grows out of~\cite{taa,unifier} alongside the classical quotients of Section~1. The inviscid spherical case $R=H$ is Hill's vortex~\cite{hill1894,lamb1932,batchelor1967}, extended to viscous spheroids by O'Brien~\cite{obrien1961} and surveyed among exact Navier--Stokes solutions in~\cite{wang1991} and~\cite{drazinriley2006}. The Kelvin force and thermomagnetic convection stand on~\cite{rosensweig1985,finlayson1970}, secondary meridional flow from height-varying swirl on~\cite{davidson2001}, circulant spectra on~\cite{davis1979}, dihedral rings on~\cite{golubitskystewart2002}, and damped second-order resonance on~\cite{damped}. The split of the twelve is the Chinese remainder theorem in unit-fraction form~\cite{unifier}, linked to Mordell's congruences~\cite{mordell1973}; two-sheet parity comes from~\cite{winding}; and kill, propagate and generate are the carry states of carry look-ahead~\cite{weinbergersmith1958} under the prefix operator of~\cite{brentkung1982}.
+
+Triad resonance in fluids is classical~\cite{craik1985}, bispectra capture three-phase relations invisible to pairs~\cite{hasselmann1963,kimpowers1979}, oscillator-bath coupling follows~\cite{zwanzig1973}, return maps and symmetry reduction rest on~\cite{mmr1990,katokhasselblatt1995}, and geometric phases in chaotic Hamiltonian systems are developed in~\cite{silvaefrati2025}. The table of modes and elements comes down from the astrologers, its four elements matching Aristotle's pairs of qualities~\cite{aristotle_gc}; fluidic logic has been realized in the laboratory~\cite{prakash2007}, and Turing-complete steady Euler flows exist in three dimensions~\cite{cardona2021}.
+
+\subsection*{The Aquarius hypothesis}
+Theorem~A13 proves the computer. One fixed network of junctions computes every Boolean function, its program held in the field. What stays open is a physical claim about a real fluid: a closed reciprocal circulation is a channel that reads and writes collective phase information, with coupling constant $K$ fixed by the shape alone (Theorem~A12). Returns compose (Theorem~A0), and under this hypothesis the channel composes with them, so a computation becomes a composition of returns where the retained state is the phase relation and the heat left by one move drives the next. Theorem~A12(b) proves that the paired fluid geometry lies in the reciprocal class, and the triad law hands the hypothesis its first measurable test: an angular shift proportional to $K\,b_0b_1b_2\,\rho_0\rho_1\rho_2\cos\psi$, a prefactor of opposite sign in the shifted-amplitude connected response, and silence of both leading channels at constant inertia. Jacobi held that a chain of conditions, however complete its demonstration, rests on something given immediately, outside the chain~\cite{jacobi1785}; here the proofs hand the verdict to the real water. The experiment decides it.
+
+\section{Executable and visual verification}
+
+Independently of Lean, \texttt{verify.py} checks the finite and numerical content directly, using exact rational arithmetic for algebraic identities and repeating the integrations with SciPy where installed.
+\begin{enumerate}
+\item \emph{Exact arithmetic.} It checks the solenoidal, boundary and $\Psi$-orthogonality identities of Theorems~A1 and~A5 on $256$ rational instances together with the quarter fluxes $\pm 1/4$ of Theorem~A2; the momentum balance, vorticity stretching, harmonic vorticity and midplane minimum of Theorem~A4 on $256$ rational 8-tuples $(R,H,\rho,U,\mu,x,y,z)$; the cross-gradient curl, Carnot inequalities, Lorentz orthogonality and centrifugal curl of Theorems~A6 to~A8, and the torsion that holds the swirl of Theorem~A5 on $256$ rational 10-tuples $(R,H,\rho,U,\mu,\omega,B_0,x,y,z)$; the dihedral group of order $24$ and the circulant eigenmodes at $N=12$ of Theorem~A9; and the maps \texttt{unify}, \texttt{tritShift} and \texttt{liftUnifier} on all $27$ triples of $\Trit$, the $\mathfrak{su}(3)$ commutators, the traceless shear tensors, the inversion of $\Z/12\Z\cong\Trit\times\Z/4\Z$ with its sharp dial bounds $1/6$, $1/8$ and $1/24$, and the sharp endpoints of the half-open $\operatorname{NAND}$ and $\operatorname{NOR}$ windows (Theorems~A0, A10 and~A11). For Theorem~A13 it runs the program junction, the multiplexer \eqref{eq:mux} on all eight inputs, and $U_n$ with its $5\cdot 2^n-4$ junctions on every Boolean function of up to three inputs and $256$ random functions each of four and five inputs, at interior biases and at the closed ends of both windows.
+\item \emph{Numerical integration.} On the shells $a\in\{0.05,\allowbreak 0.15,\allowbreak 0.25,\allowbreak 0.35,\allowbreak 0.45,\allowbreak 0.49\}$, the elliptic periods $P(a)$ computed by the arithmetic--geometric mean and by quadrature agree with a three-dimensional integration of $\bF_\omega$ within $10^{-8}$, and a $24$-dimensional integration of the second-order ring of twelve agrees with the modal semigroup \eqref{eq:modalflow} within $10^{-10}$. For Theorem~A12, on the paired shells $a\in\{0.15,\allowbreak 0.30,\allowbreak 0.42\}$, quadrature on $[0,S]$ confirms $\Psi(u_a,w_a)=c$, the half-turn exchange $u_a(\vartheta+\pi)=c/u_a(\vartheta)$ and $w_a(\vartheta+\pi)=-w_a(\vartheta)$, and $K>0$ and $D>0$. It confirms $Q_g=-K/S$ and the invariance of $K$ when $m_p$ and $(R,H_{\mathrm{cav}})$ are rescaled at fixed $H_{\mathrm{cav}}/R$ within $10^{-11}$; pairwise blindness to $\psi$ and the triad read \eqref{eq:triad_read}, by quadrature on the two-torus, within $10^{-12}$; the shifted-amplitude write \eqref{eq:connected_write} and the unshifted cancellation $\mathcal{C}_3(A^{(0)},\allowbreak\delta A^{\mathrm{un}})=0$, by quadrature on the three-torus, within $10^{-12}$; and $K=Q_g=D=0$ at constant inertia within $10^{-14}$.
+\item \emph{The plates and the loop.} From the exact circulation, \texttt{visual/\allowbreak ue/\allowbreak generate\_exact\_data.py} builds the geometry rendered in Blender Cycles for the four plates and the loop: the top-down pole view \texttt{figures/\allowbreak 05-aquarius-pole.png} as the cover, the equator view \texttt{figures/\allowbreak 04-aquarius-equator.png} as the main plate, the oblique view \texttt{figures/\allowbreak 06-aquarius-oblique.png} and the ring of twelve \texttt{figures/\allowbreak 03-aquarius-plate.png}; and the loop \texttt{figures/\allowbreak Aquarius\_Loop.mp4}, $900$ frames over $30\,\mathrm{s}$. Every flow trail lies on its stream surface and every twin pair exchanges as in Theorem~A12(b) within $10^{-12}$ in double precision; the geometry Blender stores in single precision agrees within $5\times 10^{-6}$. The loop runs on five shells with periods $P(a_k)=72/n_k$ for $n_k\in\{12,\dots,16\}$ and a swirl of six turns, so by Theorem~A5 every particle returns to its start after $30\,\mathrm{s}$; \texttt{verify.py} recomputes the five periods and confirms closure within $10^{-12}$. The channels of Theorem~A9 join the twelve vessels in plate~03 and the loop; with $M=1$, $\kappa=1/2$ and $\Omega_1=\pi/5$, the ring carries its first mode $q_j=A\cos(\Omega_1 t-2\pi j/12)$ and each channel exchanges $J_j=\kappa(q_j-q_{j+1})$. The mode turns three times in the loop ($\Omega_1 T=6\pi$), so the ring returns with the flow.
+\end{enumerate}
+Run \texttt{python3 verify.py}; it exits with a nonzero status on any failure and prints \texttt{PASS} with a summary otherwise. These executable checks stand beside the proofs.
+
+\section{Formal verification}
+
+The theorems and propositions of this paper are machine-checked in Lean~4.35.0~\cite{lean4} with Mathlib v4.35.0~\cite{mathlib} (\texttt{56a00585...}). The text proves their analytic parts: the elliptic-integral form \eqref{eq:elliptic_period} of the period in Theorem~A3, the rectified angle of Theorem~A5, the scale invariance of $K$ in Theorem~A12(b), the uniform remainder bounds and the section transport of Theorem~A12(a), and the one-line corollaries (pressure absorption in Theorem~A6, the order $24$ and half-angle form in Theorem~A9(b), and the largest margin in Theorem~A10(b)). Table~\ref{tab:lean} lists the declarations and their files in \texttt{lean/}; \texttt{lake build Aquarius} rebuilds all eleven submodules, and \texttt{lake env lean Aquarius.lean} prints the axioms of all $91$ listed declarations. None uses \texttt{sorry}, \texttt{admit}, a custom axiom or \texttt{native\_decide}, and \texttt{\#print axioms} reports only \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}, or no axiom.
+
+{\footnotesize
+\begin{longtable}{@{}l>{\raggedright\arraybackslash}p{0.53\textwidth}l@{}}
+\caption{Machine-checked Lean~4 declarations in \texttt{lean/Aquarius/}.}\label{tab:lean}\\
+\toprule
+Statement & Checked Lean declarations & Module\\
+\midrule
+\endfirsthead
+\toprule
+Statement & Checked Lean declarations & Module\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+Mirror parity & \texttt{mirror\_parity\_decomp},\allowbreak\ \texttt{mirror\_parity\_unique},\allowbreak\ \texttt{mirrorOdd\_midplane\_zero} & \texttt{Basic.lean}\\
+Theorem~A0 & \texttt{A0\_quotient\_map\_iff},\allowbreak\ \texttt{A0\_quotient\_map\_unique},\allowbreak\ \texttt{A0\_reduced\_semigroup},\allowbreak\ \texttt{A0\_iter\_contraction},\allowbreak\ \texttt{A0\_contracted\_factorization},\allowbreak\ \texttt{A0\_quotient\_card\_le},\allowbreak\ \texttt{A0\_exact\_boundary\_equiv\_unique},\allowbreak\ \texttt{A0\_mordell\_12\_int},\allowbreak\ \texttt{mordell12Equiv},\allowbreak\ \texttt{A0\_dial\_rounding\_exact} & \texttt{StateContraction.lean}\\
+Prop.~\ref{prop:bridge} & \texttt{A0\_fiber\_seed\_bound},\allowbreak\ \texttt{A0\_threshold\_chain\_bound},\allowbreak\ \texttt{A0\_cut\_coboundary\_and\_linear\_kernel},\allowbreak\ \texttt{A0\_irreducible\_incompressibility} & \texttt{StateContraction.lean}\\
+Theorem~A1 & \texttt{A1\_divergence\_zero},\allowbreak\ \texttt{A1\_no\_boundary\_flux},\allowbreak\ \texttt{A1\_psi\_invariant},\allowbreak\ \texttt{A1\_mirror\_flux} & \texttt{Circulation.lean}\\
+Theorem~A2 & \texttt{A2\_split\_unique},\allowbreak\ \texttt{A2\_equal\_area\_split},\allowbreak\ \texttt{A2\_integrated\_split},\allowbreak\ \texttt{A2\_dimensional\_transfers},\allowbreak\ \texttt{A2\_quadratic\_profile\_unique} & \texttt{Circulation.lean}\\
+Theorem~A3 & \texttt{A3\_orbit\_circle},\allowbreak\ \texttt{A3\_orbit\_physical\_invariant},\allowbreak\ \texttt{A3\_orbit\_interior},\allowbreak\ \texttt{A3\_phase\_ode\_trajectory},\allowbreak\ \texttt{A3\_orbit\_periodic},\allowbreak\ \texttt{A3\_orbit\_mirror} & \texttt{Circulation.lean}\\
+Theorem~A4 & \texttt{A4\_curl\_velocity\_eq\_vorticity},\allowbreak\ \texttt{A4\_laplacian\_velocity},\allowbreak\ \texttt{A4\_euler\_closure},\allowbreak\ \texttt{A4\_navier\_stokes\_closure},\allowbreak\ \texttt{A4\_midplane\_pressure\_strict\_min},\allowbreak\ \texttt{A4\_vorticity\_stretching\_and\_harmonic} & \texttt{EulerClosure.lean}\\
+Theorem~A5 & \texttt{A5\_swirl\_divergence\_zero},\allowbreak\ \texttt{A5\_swirl\_boundary\_and\_psi},\allowbreak\ \texttt{A5\_spiral\_slope\_mirror\_odd},\allowbreak\ \texttt{A5\_return\_closure\_iff} & \texttt{MagnetoCoupling.lean}\\
+Theorem~A6 & \texttt{A6\_kelvin\_curl\_zero\_of\_const\_chi} & \texttt{MagnetoCoupling.lean}\\
+Theorem~A7 & \texttt{A7\_kelvin\_cross\_gradient},\allowbreak\ \texttt{A7\_axisymmetric\_azimuthal\_curl},\allowbreak\ \texttt{A7\_thermal\_affinity\_and\_carnot} & \texttt{MagnetoCoupling.lean}\\
+Theorem~A8 & \texttt{A8\_lorentz\_kinematic\_orthogonality},\allowbreak\ \texttt{A8\_lorentz\_divergence\_zero},\allowbreak\ \texttt{A8\_lorentz\_mirror\_parity},\allowbreak\ \texttt{A8\_centrifugal\_curl},\allowbreak\ \texttt{A8\_centrifugal\_curl\_zero\_iff},\allowbreak\ \texttt{A8\_mirror\_odd\_spin\_nonconservative} & \texttt{MagnetoCoupling.lean}\\
+Theorem~A9 & \texttt{A9\_circulant\_eigenvector},\allowbreak\ \texttt{A9\_zetaRoot\_pow\_N},\allowbreak\ \texttt{A9\_dihedral12\_relations},\allowbreak\ \texttt{A9\_restoring12\_pos},\allowbreak\ \texttt{A9\_ring12\_seven\_levels},\allowbreak\ \texttt{A9\_first\_order\_relaxation\_ode},\allowbreak\ \texttt{A9\_modalFlow\_semigroup},\allowbreak\ \texttt{A9\_modalFlow\_ode\_and\_energy},\allowbreak\ \texttt{A9\_damped\_dissipation\_and\_resonance} & \texttt{FourierRing.lean}\\
+Prop.~\ref{prop:ternary} & \texttt{tritShift\_assoc},\allowbreak\ \texttt{unify\_assoc},\allowbreak\ \texttt{liftUnifier\_left\_inv},\allowbreak\ \texttt{liftUnifier\_right\_inv},\allowbreak\ \texttt{cyclic\_two\_swaps},\allowbreak\ \texttt{ternary\_no\_bool\_injection},\allowbreak\ \texttt{matrix\_shift\_unitary},\allowbreak\ \texttt{channel\_unify\_compose},\allowbreak\ \texttt{su3\_bracket\_closure},\allowbreak\ \texttt{shear\_tensor\_decomposition} & \texttt{TernaryAlgebra.lean}\\
+Theorem~A10 & \texttt{A10\_junction\_solution},\allowbreak\ \texttt{A10\_trit\_bijection},\allowbreak\ \texttt{A10\_biased\_nand\_iff},\allowbreak\ \texttt{A10\_nand\_endpoint\_sharpness},\allowbreak\ \texttt{A10\_nand\_bilateral\_margin\_iff},\allowbreak\ \texttt{A10\_biased\_nor\_iff},\allowbreak\ \texttt{A10\_four\_nand\_xor\_and\_carry\_recovery} & \texttt{Junction.lean}\\
+Theorem~A11 & \texttt{A11\_continuum\_torus\_contraction},\allowbreak\ \texttt{A11\_ring12\_spectral\_and\_trit\_synthesis},\allowbreak\ \texttt{A11\_master\_factorization\_and\_reconfiguration} & \texttt{Synthesis.lean}\\
+Theorem~A12 & \texttt{A12\_arc\_energy\_exchange\_ode},\allowbreak\ \texttt{A12\_paired\_geometry\_instantiates},\allowbreak\ \texttt{A12\_common\_scalar\_and\_positivity},\allowbreak\ \texttt{A12\_triad\_read\_and\_connected\_response},\allowbreak\ \texttt{A12\_simplex\_duality\_and\_metric\_control} & \texttt{ReciprocalResponse.lean}\\
+Theorem~A13 & \texttt{A13\_program\_junction},\allowbreak\ \texttt{A13\_mux\_select},\allowbreak\ \texttt{A13\_network\_reads\_program},\allowbreak\ \texttt{A13\_every\_function\_factors},\allowbreak\ \texttt{A13\_every\_map\_factors} & \texttt{Program.lean}\\
+\bottomrule
+\end{longtable}
+}
+
+\clearpage
+\appendix
+\section{The sixteen earlier papers}\label{app:sixteen}
+
+The main theorems of eleven of the sixteen earlier papers are instances of Theorem~A0 under the following bridge laws.
+
+\begin{proposition}[Bridge laws and the converse]\label{prop:bridge}
+\begin{enumerate}
+\item[(a)] For any map $F:\mathcal{G}\to\mathcal{Y}$, target $y\in\mathcal{Y}$, and seed map $b:\mathcal{G}\to B$ injective on $F^{-1}(y)$, the restriction $b|_{F^{-1}(y)}$ forms a retained boundary for the identity on $F^{-1}(y)$, and $|F^{-1}(y)|\le|B|$ whenever both sets are finite.
+\item[(b)] Given $m\in\N$ integer thresholds $\theta_0,\dots,\theta_{m-1}\in\Z$, the indicator vector $C(u)=([u\ge\theta_0],\dots,[u\ge\theta_{m-1}])\in\Bset^m$ ($u\in\Z$) is componentwise monotone in $u$ and attains at most $m+1$ distinct values on any finite prefix set $S\subset\Z$.
+\item[(c)] For any cycle $F=S_k\circ P_k:\mathcal{G}\to\mathcal{G}$ with additive prefix and suffix costs $C(x)=C_k(x)+B_k(P_k(x))$ and rotated cut total $T_k(x)=B_k(P_k(x))+C_k(S_k(P_k(x)))$ in an abelian group, the cut defect obeys the coboundary law $T_k(x)-C(x)=C_k(F(x))-C_k(x)$. Over a ring $K$, for modules $V,W,U$, linear maps $L:V\to W$ and $S:V\to U$, and offset $a\in W$, $S$ is a retained boundary for $x\mapsto Lx+a$ if and only if $\ker S\subseteq\ker L$.
+\item[(d)] As an incompressibility converse, let $(A_i)_{i\in I}$ be linear endomorphisms of a $K$-module $V$ whose only common invariant submodules are $\{0\}$ and $V$. If $Q:V\to U$ is linear, $c\in U$, and arbitrary maps $g_i:U\to U$ satisfy $Q(A_i x)+c=g_i(Qx+c)$ for all $i\in I$ and $x\in V$, then either $Q=0$ or $Q$ is injective.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+(a) If $x_1,x_2\in F^{-1}(y)$ satisfy $b(x_1)=b(x_2)$, injectivity on the fiber gives $x_1=x_2$, establishing the retained-boundary condition and $|F^{-1}(y)|\le|B|$.
+
+(b) If $u\le v$ and $\theta_j\le u$, transitivity gives $\theta_j\le v$. Map each $w\in C(S)$ to its ones count $|I_w|\in\{0,\dots,m\}$, where $I_w=\{j:w_j=1\}$. For $u,v\in S$ with $|I_{C(u)}|=|I_{C(v)}|$, assuming $u\le v$ (or symmetrically $v\le u$) gives $I_{C(u)}\subseteq I_{C(v)}$ with equal finite cardinality, whence $I_{C(u)}=I_{C(v)}$ and $C(u)=C(v)$. Thus $w\mapsto|I_w|$ injects $C(S)$ into $\{0,\dots,m\}$, so $|C(S)|\le m+1$.
+
+(c) Subtracting $C(x)=C_k(x)+B_k(P_k(x))$ from $T_k(x)=B_k(P_k(x))+C_k(F(x))$ cancels $B_k(P_k(x))$. If $S$ is a retained boundary for $x\mapsto Lx+a$ and $v\in\ker S$, then $Sv=0=S0$ implies $Lv+a=a$, so $Lv=0$. Conversely, if $\ker S\subseteq\ker L$ and $Sx=Sy$, then $x-y\in\ker S\subseteq\ker L$, giving $Lx=Ly$ and $Lx+a=Ly+a$.
+
+(d) Evaluating at $x=0$ gives $c=g_i(c)$. For $x\in\ker Q$, $Q(A_i x)+c=g_i(c)=c$, so $A_i x\in\ker Q$. Common invariance forces $\ker Q\in\{\{0\},V\}$, whence $Q$ is injective or identically zero.
+\end{proof}
+
+{\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.23\textwidth}>{\raggedright\arraybackslash}p{0.16\textwidth}>{\raggedright\arraybackslash}p{0.20\textwidth}>{\raggedright\arraybackslash}p{0.18\textwidth}>{\raggedright\arraybackslash}p{0.15\textwidth}@{}}
+\caption{Direct instances of Theorem~A0 and Proposition~\ref{prop:bridge} among the sixteen prior papers.}\label{tab:sixteen}\\
+\toprule
+Paper and theorem & Carrier $\mathcal{G}$ & Observation $\mathcal{O}$ & Boundary $b:\mathcal{G}\to B$ & Size or rank\\
+\midrule
+\endfirsthead
+\toprule
+Paper and theorem & Carrier $\mathcal{G}$ & Observation $\mathcal{O}$ & Boundary $b:\mathcal{G}\to B$ & Size or rank\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+Two-Stage Addition~\cite[Thms.~1, 7]{twostage} & $\{0,\dots,B-1\}^3$ & $Q_{C,S,H}$ on $\Bset^2$ & Normal-form label $\ell(v,t)$ & $5B-4$ (exact)\\[2pt]
+Cascaded Sum-and-Carry~\cite[Thms.~1, 5]{cascaded} & $\{0,\dots,B-1\}^{k+1}$ & $Q_{\mathbf{x}}$ on $\Bset^k$ & Carry-profile ranker & $B^{k-t}((B-1)A_t+1)$ (exact)\\[2pt]
+Ordered Carry Frontiers~\cite[Thm.~1]{frontiers} & $\{0,\dots,B^i-1\}$ ($i<w$) & Upper-digit residuals $R_{i,u}$ & Threshold carry chain $C_i(u)$ & $1+d_i\le m+1$ (exact)\\[2pt]
+Three-Bit Cyclic Inversion~\cite[Thms.~1, 2]{threebit} & Fiber $F_{c,k}^{-1}(y)$ ($w\ge 4$) & Preimage word $x$ & Seed $(x_0,x_1,x_2)\in\Bset^3$ & $|B|=8$ (retained, sharp)\\[2pt]
+Bounded Tap Span~\cite[Lem.~4, Thm.~1]{tapspan} & Valid prefixes ($j\ge h$) & Legal suffixes in $\mathcal{A}(D,S)$ & Frontier $(a_{j-h..j-1},t_{j-h})$ & $2^{h+1}$ per seed, layer\\[2pt]
+Affine Carry Inversion~\cite[Thm.~1, Prop.~3]{affinefibers} & Fiber $\mathcal{A}_{D,S}(L)\subseteq\mathbb{F}_2^w$ & Nonlinear carry signature & XOR signature $\delta\in\Delta_D$ & $\le F_{w+1}$ affine cells\\[2pt]
+Exact State Contraction~\cite[Thm.~1, Prop.~1]{taa} & System states $S$ & Finite-word traces on $U^*$ & Intertwining quotient $\pi:S\twoheadrightarrow Q$ & $|Q|$ (trace-exact)\\[2pt]
+The Unifier~\cite[T4, T8--T16, T20]{unifier} & Carry windows; dial $\Z/12\Z$ & $(F_S(0),F_S(1))$; tick $x$ & Trit $F_S(1)+F_S(0)$; split $\mu_{12}$ & $3$; $3\times 4$ (exact)\\[2pt]
+Affine Cycles~\cite[Lem.~1, Thms.~5, 8]{affinecycles} & Initial states $\R^d$ & Cut defects $R(M-I)x+Rb$ & Row-space map $S:\R^d\twoheadrightarrow\R^q$ & $\operatorname{rank}(R(M-I))$ (exact)\\[2pt]
+Damped Recurrences~\cite[Lem.~6, Thm.~7]{damped} & Initial pairs $(x_0,x_1)\in\R^2$ & Infinite peak $\sup_{n\ge 0}|x_n|$ & Sample prefix $(x_0,\dots,x_{N_*-1})$ & $N_*\in\{2,3\}$ on hexagon\\[2pt]
+Lattice-Phase Selection~\cite[Thms.~1, 2, 4]{latticephase} & Lattice origin $\theta\in[0,\Delta)$ & Feasible set and grid indices $k_i$ & Residue cell of $\mathcal{B}$ & $\le 2D+1$ phase cells\\
+\end{longtable}
+}
+
+Five more papers stand in a named relation to Theorem~A0 alongside the eleven direct instances. \emph{Cyclic-Shift Energies}~\cite{cyclicshift} is a dual: its second section yields an exact linear boundary under Proposition~\ref{prop:bridge}(c) for $\mathcal{O}(c)=\|Lc\|_A^2$ on $\R^{NP}$, with $q_{\min}=\operatorname{rank}(L^\top AL)=\sum_{k=0}^{P-1}\operatorname{rank}G_k$ and a retained potential of $2P$ entries (Theorems~1 and~3 there), while its main theorem proves a cyclotomic field-norm gap for integer occupancies at prime periods (Theorem~6 there). \emph{Winding and Mirrored}~\cite{winding} supplies the geometry carried into a fluid here: the two-sheet Hamiltonian ring (Theorems~W1 to~W4), the split of a field into torsion, drive and mean (W5), the seam dipole $\pm q$ (W6), the dihedral group of order~$24$ (W8) and the double spiral (W11); its count of $(p^2-1)/4$ sign-mirror orbits on division modulo a prime (W9) lands under Proposition~\ref{prop:bridge}(a). \emph{Two Sparse Binary Operators}~\cite{binop} is the converse: two three-term rotation-and-shift matrices generate $\operatorname{M}_{32}(K)$ in the optimal word length ten over every field $K$ of characteristic two (Theorem~1 there), and Proposition~\ref{prop:bridge}(d) forces every linear or affine map intertwining both to have rank $0$ or $32$ (Corollary~5 there), proving that the pair admits only trivial linear contractions. The two twelve-state tensor papers~\cite{tensor12pos,tensor12} measure what a composition keeps: the composition tensor $C$ of a twelve-element transformation monoid $S$ satisfies $\operatorname{rank}_+(C)=35$ and $\operatorname{rank}_+(C^{\otimes q})=35^q$ (Theorem~1 of~\cite{tensor12pos}, Proposition~7 of~\cite{tensor12}), against $18\le\operatorname{rank}_\R(C)\le 20$ and $\operatorname{rank}_\R(C^{\otimes q})\le 20^q$ through the radical quotient $\R[S]/J\cong\R^5\times\operatorname{M}_2(\R)$ (Lemma~5 of~\cite{tensor12}).
+
+\begin{thebibliography}{61}\footnotesize\raggedright
+\setlength{\itemsep}{0pt plus 0.5pt}\setlength{\parsep}{0pt}
+\bibitem{aristotle_meta}
+Aristotle,
+\emph{Metaphysics}, Book~VII (Z), Chapter~17, 1041b,
+translated by W.~D. Ross, in \emph{The Works of Aristotle}, vol.~8, Clarendon Press, Oxford, 1928.
+
+\bibitem{aristotle_meteo}
+Aristotle,
+\emph{Meteorologica}, Book~I, Chapter~9, 346b--347a,
+translated by E.~W. Webster, in \emph{The Works of Aristotle}, vol.~3, Clarendon Press, Oxford, 1931.
+
+\bibitem{aristotle_gc}
+Aristotle,
+\emph{On Generation and Corruption}, Book~II, Chapter~3, 330b,
+translated by H.~H. Joachim, in \emph{The Works of Aristotle}, vol.~2, Clarendon Press, Oxford, 1930.
+
+\bibitem{batchelor1967}
+G.~K. Batchelor,
+\emph{An Introduction to Fluid Dynamics},
+Cambridge University Press, Cambridge, 1967.
+
+\bibitem{blackgreen1992}
+J. Black and A. Green,
+\emph{Gods, Demons and Symbols of Ancient Mesopotamia: An Illustrated Dictionary},
+British Museum Press, London, 1992.
+
+\bibitem{brentkung1982}
+R.~P. Brent and H.~T. Kung,
+A regular layout for parallel adders,
+\emph{IEEE Transactions on Computers} \textbf{C-31} (1982), 260--264. \href{https://doi.org/10.1109/TC.1982.1675982}{doi:10.1109/TC.1982.1675982}.
+
+\bibitem{burkert1985}
+W. Burkert,
+\emph{Greek Religion: Archaic and Classical}, translated by J. Raffan, Harvard University Press, Cambridge, MA, 1985.
+
+\bibitem{cardona2021}
+R. Cardona, E. Miranda, D. Peralta-Salas and F. Presas,
+Constructing Turing complete Euler flows in dimension 3,
+\emph{Proceedings of the National Academy of Sciences} \textbf{118} (2021), e2026818118. \href{https://doi.org/10.1073/pnas.2026818118}{doi:10.1073/pnas.2026818118}.
+
+\bibitem{craik1985}
+A.~D.~D. Craik,
+\emph{Wave Interactions and Fluid Flows},
+Cambridge University Press, Cambridge, 1985.
+
+\bibitem{davidson2001}
+P.~A. Davidson,
+\emph{An Introduction to Magnetohydrodynamics},
+Cambridge University Press, Cambridge, 2001.
+
+\bibitem{davis1979}
+P.~J. Davis,
+\emph{Circulant Matrices},
+John Wiley \& Sons, New York, 1979.
+
+\bibitem{drazinriley2006}
+P.~G. Drazin and N. Riley,
+\emph{The Navier--Stokes Equations: A Classification of Flows and Exact Solutions},
+London Mathematical Society Lecture Note Series 334, Cambridge University Press, Cambridge, 2006.
+
+\bibitem{fichte1794}
+J.~G. Fichte,
+\emph{Foundations of the Entire Science of Knowledge} (1794--95), in \emph{The Science of Knowledge}, edited and translated by P. Heath and J. Lachs, Cambridge University Press, Cambridge, 1982.
+
+\bibitem{finlayson1970}
+B.~A. Finlayson,
+Convective instability of ferromagnetic fluids,
+\emph{Journal of Fluid Mechanics} \textbf{40} (1970), 753--767. \href{https://doi.org/10.1017/S0022112070000423}{doi:10.1017/S0022112070000423}.
+
+\bibitem{golubitskystewart2002}
+M. Golubitsky and I. Stewart,
+\emph{The Symmetry Perspective: From Equilibrium to Chaos in Phase Space and Physical Space},
+Progress in Mathematics 200, Birkh\"auser, Basel, 2002.
+
+\bibitem{hasselmann1963}
+K. Hasselmann, W. Munk and G. MacDonald,
+Bispectra of ocean waves,
+in \emph{Time Series Analysis}, ed. M. Rosenblatt, Wiley, New York, 1963, 125--139.
+
+\bibitem{hegel1807}
+G.~W.~F. Hegel,
+\emph{Phenomenology of Spirit} (1807), translated by A.~V. Miller, Oxford University Press, Oxford, 1977.
+
+\bibitem{hill1894}
+M.~J.~M. Hill,
+On a spherical vortex,
+\emph{Philosophical Transactions of the Royal Society of London A} \textbf{185} (1894), 213--245.
+
+\bibitem{jacobi1785}
+F.~H. Jacobi,
+\emph{Concerning the Doctrine of Spinoza in Letters to Herr Moses Mendelssohn} (1785), in \emph{The Main Philosophical Writings and the Novel Allwill}, translated by G. di Giovanni, McGill-Queen's University Press, Montreal, 1994.
+
+\bibitem{kalman1963}
+R.~E. Kalman,
+Mathematical description of linear dynamical systems,
+\emph{Journal of the Society for Industrial and Applied Mathematics, Series A: Control} \textbf{1} (1963), 152--192. \href{https://doi.org/10.1137/0301010}{doi:10.1137/0301010}.
+
+\bibitem{kant1781}
+I. Kant,
+\emph{Critique of Pure Reason} (1781, 1787), translated and edited by P. Guyer and A.~W. Wood, Cambridge University Press, Cambridge, 1998.
+
+\bibitem{katokhasselblatt1995}
+A. Katok and B. Hasselblatt,
+\emph{Introduction to the Modern Theory of Dynamical Systems},
+Cambridge University Press, Cambridge, 1995.
+
+\bibitem{kemenysnell1960}
+J.~G. Kemeny and J.~L. Snell,
+\emph{Finite Markov Chains},
+Van Nostrand, Princeton, 1960.
+
+\bibitem{kimpowers1979}
+Y.~C. Kim and E.~J. Powers,
+Digital bispectral analysis and its applications to nonlinear wave interactions,
+\emph{IEEE Transactions on Plasma Science} \textbf{7} (1979), 120--131. \href{https://doi.org/10.1109/TPS.1979.4317207}{doi:10.1109/TPS.1979.4317207}.
+
+\bibitem{lamb1932}
+H. Lamb,
+\emph{Hydrodynamics}, 6th edition,
+Cambridge University Press, Cambridge, 1932.
+
+\bibitem{tensor12pos}
+{\authorsymbol 🜘}\,lmtlssss\,{\authorsymbol 🜐},
+\emph{Exact Nonnegative Rank of a Twelve-State Composition Tensor},
+26 October 2026, Version 1.0.0. \href{https://doi.org/10.5281/zenodo.23678773}{doi:10.5281/zenodo.23678773}.
+
+\bibitem{threebit}
+{\authorsymbol 🜘}\,lmtlssss\,{\authorsymbol 🜐},
+\emph{A Three-Bit Boundary for Cyclic Boolean--Modular Inversion},
+27 October 2026, Version 1.0.0. \href{https://doi.org/10.5281/zenodo.23680529}{doi:10.5281/zenodo.23680529}.
+
+\bibitem{tensor12}
+{\authorsymbol 🜘}\,lmtlssss\,{\authorsymbol 🜐},
+\emph{Twenty Signed Products for a Twelve-State Composition Tensor},
+27 October 2026, Version 1.0.0. \href{https://doi.org/10.5281/zenodo.23695066}{doi:10.5281/zenodo.23695066}.
+
+\bibitem{tapspan}
+{\authorsymbol 🜘}\,lmtlssss\,{\authorsymbol 🜐},
+\emph{Exact Counting for a Boolean--Modular Equation with Bounded Tap Span},
+27 October 2026, Version 1.0.0. \href{https://doi.org/10.5281/zenodo.23697063}{doi:10.5281/zenodo.23697063}.
+
+\bibitem{affinefibers}
+{\authorsymbol 🜘}\,lmtlssss\,{\authorsymbol 🜐},
+\emph{Affine Fibers and a Fibonacci Bound for Boolean--Modular Inversion},
+27 October 2026, Version 1.0.0. \href{https://doi.org/10.5281/zenodo.23697726}{doi:10.5281/zenodo.23697726}.
+
+\bibitem{twostage}
+{\authorsymbol 🜘}\,lmtlssss\,{\authorsymbol 🜐},
+\emph{Exact State Complexity of Two-Stage Addition},
+27 October 2026, Version 1.0.0. \href{https://doi.org/10.5281/zenodo.23698617}{doi:10.5281/zenodo.23698617}.
+
+\bibitem{cascaded}
+{\authorsymbol 🜘}\,lmtlssss\,{\authorsymbol 🜐},
+\emph{Exact Counts of Sum-and-Carry Functions for Cascaded Addition},
+27 October 2026, Version 1.0.0. \href{https://doi.org/10.5281/zenodo.23700193}{doi:10.5281/zenodo.23700193}.
+
+\bibitem{binop}
+{\authorsymbol 🜘}\,lmtlssss\,{\authorsymbol 🜐},
+\emph{Two Sparse Binary Operators with Optimal Generating Length},
+27 October 2026, Version 1.0.0. \href{https://doi.org/10.5281/zenodo.23701587}{doi:10.5281/zenodo.23701587}.
+
+\bibitem{frontiers}
+{\authorsymbol 🜘}\,lmtlssss\,{\authorsymbol 🜐},
+\emph{Ordered Carry Frontiers for Parallel Addition},
+27 October 2026, Version 1.0.0. \href{https://doi.org/10.5281/zenodo.23702847}{doi:10.5281/zenodo.23702847}.
+
+\bibitem{cyclicshift}
+{\authorsymbol 🜘}\,lmtlssss\,{\authorsymbol 🜐},
+\emph{Cyclic-Shift Energies: Minimal State and Cyclotomic Gaps},
+2 November 2026, Version 1.0.0. \href{https://doi.org/10.5281/zenodo.23897127}{doi:10.5281/zenodo.23897127}.
+
+\bibitem{latticephase}
+{\authorsymbol 🜘}\,lmtlssss\,{\authorsymbol 🜐},
+\emph{Robust Amplitude Elimination and Exact Lattice-Phase Selection},
+2 November 2026, Version 1.0.0. \href{https://doi.org/10.5281/zenodo.23897131}{doi:10.5281/zenodo.23897131}.
+
+\bibitem{damped}
+{\authorsymbol 🜘}\,lmtlssss\,{\authorsymbol 🜐},
+\emph{Sharp Observation Bounds and Minimal Peak Horizons for Damped Recurrences},
+2 November 2026, Version 1.0.1. \href{https://doi.org/10.5281/zenodo.23900237}{doi:10.5281/zenodo.23900237}.
+
+\bibitem{affinecycles}
+{\authorsymbol 🜘}\,lmtlssss\,{\authorsymbol 🜐},
+\emph{Affine Cycles: Exact Cut Defects and Minimal Retained State},
+3 November 2026, Version 1.0.0. \href{https://doi.org/10.5281/zenodo.23931722}{doi:10.5281/zenodo.23931722}.
+
+\bibitem{taa}
+{\authorsymbol 🜘}\,lmtlssss\,{\authorsymbol 🜐},
+\emph{Exact State Contraction (TAA): Definition, Observation-Relative Quotients, and Affine Trace Composition},
+8 November 2026, Version 1.0.0. \href{https://doi.org/10.5281/zenodo.24054438}{doi:10.5281/zenodo.24054438}.
+
+\bibitem{unifier}
+{\authorsymbol 🜘}\,lmtlssss\,{\authorsymbol 🜐},
+\emph{The Unifier: Exact State Contraction on the Hydrostatic Inertia Plane},
+21 November 2026, Version 1.0.0. \href{https://doi.org/10.5281/zenodo.24415211}{doi:10.5281/zenodo.24415211}.
+
+\bibitem{winding}
+{\authorsymbol 🜘}\,lmtlssss\,{\authorsymbol 🜐},
+\emph{Winding and Mirrored: Exact Two-Sheet Geometry on the Hilbert Ring},
+21 November 2026, Version 1.0.0. \href{https://doi.org/10.5281/zenodo.24417767}{doi:10.5281/zenodo.24417767}.
+
+\bibitem{lovelace1843}
+A.~A. Lovelace,
+Notes by the translator, in L.~F. Menabrea, Sketch of the Analytical Engine invented by Charles Babbage,
+\emph{Scientific Memoirs} \textbf{3} (1843), 666--731.
+
+\bibitem{mmr1990}
+J.~E. Marsden, R. Montgomery and T.~S. Ratiu,
+\emph{Reduction, Symmetry, and Phases in Mechanics},
+Memoirs of the American Mathematical Society \textbf{88} (1990), no.~436.
+
+\bibitem{mathlib}
+The mathlib Community,
+The Lean mathematical library,
+in \emph{Proceedings of the 9th ACM SIGPLAN International Conference on Certified Programs and Proofs}, ACM, 2020, 367--381. \href{https://doi.org/10.1145/3372885.3373824}{doi:10.1145/3372885.3373824}.
+
+\bibitem{mordell1973}
+L.~J. Mordell,
+Systems of congruences,
+\emph{Canadian Mathematical Bulletin} \textbf{16} (1973), 457--462.
+
+\bibitem{lean4}
+L. de Moura and S. Ullrich,
+The Lean~4 theorem prover and programming language,
+in \emph{Automated Deduction -- CADE 28}, Lecture Notes in Computer Science 12699, Springer, Cham, 2021, 625--635. \href{https://doi.org/10.1007/978-3-030-79876-5_37}{doi:10.1007/978-3-030-79876-5\_37}.
+
+\bibitem{nerode1958}
+A. Nerode,
+Linear automaton transformations,
+\emph{Proceedings of the American Mathematical Society} \textbf{9} (1958), 541--544. \href{https://doi.org/10.1090/S0002-9939-1958-0135681-9}{doi:10.1090/S0002-9939-1958-0135681-9}.
+
+\bibitem{obrien1961}
+V. O'Brien,
+Steady spheroidal vortices---more exact solutions to the Navier--Stokes equation,
+\emph{Quarterly of Applied Mathematics} \textbf{19} (1961), 163--168. \href{https://doi.org/10.1090/qam/137415}{doi:10.1090/qam/137415}.
+
+\bibitem{prakash2007}
+M. Prakash and N. Gershenfeld,
+Microfluidic bubble logic,
+\emph{Science} \textbf{315} (2007), 832--835. \href{https://doi.org/10.1126/science.1136907}{doi:10.1126/science.1136907}.
+
+\bibitem{reinhold1790}
+K.~L. Reinhold,
+\emph{Beytr\"age zur Berichtigung bisheriger Mi\ss verst\"andnisse der Philosophen}, vol.~1, Mauke, Jena, 1790.
+
+\bibitem{rogers1998}
+J.~H. Rogers,
+Origins of the ancient constellations: I.~The Mesopotamian traditions,
+\emph{Journal of the British Astronomical Association} \textbf{108} (1998), 9--28.
+
+\bibitem{rosensweig1985}
+R.~E. Rosensweig,
+\emph{Ferrohydrodynamics},
+Cambridge University Press, Cambridge, 1985.
+
+\bibitem{ruska1926}
+J. Ruska,
+\emph{Tabula Smaragdina: Ein Beitrag zur Geschichte der hermetischen Literatur}, Carl Winter, Heidelberg, 1926.
+
+\bibitem{schelling1797}
+F.~W.~J. Schelling,
+\emph{Ideas for a Philosophy of Nature} (1797, 1803), translated by E.~E. Harris and P. Heath, Cambridge University Press, Cambridge, 1988.
+
+\bibitem{schleiermacher1838}
+F.~D.~E. Schleiermacher,
+\emph{Hermeneutics and Criticism} (1838), in \emph{Hermeneutics and Criticism and Other Writings}, edited and translated by A. Bowie, Cambridge University Press, Cambridge, 1998.
+
+\bibitem{schnakenberg1976}
+J. Schnakenberg,
+Network theory of microscopic and macroscopic behavior of master equation systems,
+\emph{Reviews of Modern Physics} \textbf{48} (1976), 571--585. \href{https://doi.org/10.1103/RevModPhys.48.571}{doi:10.1103/RevModPhys.48.571}.
+
+\bibitem{schopenhauer1819}
+A. Schopenhauer,
+\emph{The World as Will and Representation} (1819), vol.~1, translated by E.~F.~J. Payne, Dover, New York, 1969.
+
+\bibitem{silvaefrati2025}
+A. Silva and E. Efrati,
+Path integral approach for predicting the diffusive statistics of geometric phases in chaotic Hamiltonian systems,
+\emph{Chaos} \textbf{35} (2025), 063121. \href{https://doi.org/10.1063/5.0271479}{doi:10.1063/5.0271479}.
+
+\bibitem{wang1991}
+C.~Y. Wang,
+Exact solutions of the steady-state Navier--Stokes equations,
+\emph{Annual Review of Fluid Mechanics} \textbf{23} (1991), 159--177. \href{https://doi.org/10.1146/annurev.fl.23.010191.001111}{doi:10.1146/annurev.fl.23.010191.001111}.
+
+\bibitem{weinbergersmith1958}
+A. Weinberger and J.~L. Smith,
+A logic for high-speed addition,
+\emph{National Bureau of Standards Circular} \textbf{591} (1958), 3--12.
+
+\bibitem{zwanzig1973}
+R. Zwanzig,
+Nonlinear generalized Langevin equations,
+\emph{Journal of Statistical Physics} \textbf{9} (1973), 215--220. \href{https://doi.org/10.1007/BF01008729}{doi:10.1007/BF01008729}.
+\end{thebibliography}
+
+\end{document}

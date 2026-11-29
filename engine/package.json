@@ -1,0 +1,41 @@
+{
+  "name": "aquarius",
+  "version": "1.2.0",
+  "description": "Aquarius junction-level computer engine: Theorem A10 three-water junctions, Theorem A13 universal program networks U_n, and the 180,737-junction AQ-8R virtual computer.",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "bin": {
+    "aquarius": "./bin/aquarius.js"
+  },
+  "files": [
+    "bin",
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json && chmod +x bin/aquarius.js dist/cli.js",
+    "build:tests": "tsc -p tsconfig.test.json",
+    "prepare": "npm run build",
+    "test": "npm run build && npm run build:tests && node --test dist-tests/tests/*.test.js",
+    "clean": "rm -rf dist dist-tests *.tsbuildinfo"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "^5.7.0"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/aquariuslab/aquarius.git",
+    "directory": "engine"
+  }
+}

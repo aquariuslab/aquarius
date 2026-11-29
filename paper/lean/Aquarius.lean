@@ -1,0 +1,131 @@
+import Aquarius.Basic
+import Aquarius.StateContraction
+import Aquarius.Circulation
+import Aquarius.EulerClosure
+import Aquarius.MagnetoCoupling
+import Aquarius.FourierRing
+import Aquarius.TernaryAlgebra
+import Aquarius.Junction
+import Aquarius.Synthesis
+import Aquarius.ReciprocalResponse
+import Aquarius.Program
+
+/-!
+# Aquarius Master Formal Ledger & Axiom Audit (Paper #17)
+
+Imports all ten submodules and verifies the foundational axiom footprint of every theorem
+`A0` through `A12` plus the integrated ternary algebraic synthesis.
+-/
+
+-- A0: Equivariant State Contraction, Universal Factorization, and Mordell 12-Sector Split
+#print axioms Aquarius.A0_quotient_map_iff
+#print axioms Aquarius.A0_quotient_map_unique
+#print axioms Aquarius.A0_reduced_semigroup
+#print axioms Aquarius.A0_iter_contraction
+#print axioms Aquarius.A0_contracted_factorization
+#print axioms Aquarius.A0_quotient_card_le
+#print axioms Aquarius.A0_exact_boundary_equiv_unique
+#print axioms Aquarius.A0_mordell_12_int
+#print axioms Aquarius.mordell12Equiv
+#print axioms Aquarius.A0_dial_rounding_exact
+#print axioms Aquarius.A0_fiber_seed_bound
+#print axioms Aquarius.A0_threshold_chain_bound
+#print axioms Aquarius.A0_cut_coboundary_and_linear_kernel
+#print axioms Aquarius.A0_irreducible_incompressibility
+
+-- Basic Mirror Parity (Drive & Torsion)
+#print axioms Aquarius.mirror_parity_decomp
+#print axioms Aquarius.mirror_parity_unique
+#print axioms Aquarius.mirrorOdd_midplane_zero
+
+-- A1, A2, A3: Solenoidal Circulation, Equal-Area Interface Split, and Circular Orbits
+#print axioms Aquarius.A1_divergence_zero
+#print axioms Aquarius.A1_no_boundary_flux
+#print axioms Aquarius.A1_psi_invariant
+#print axioms Aquarius.A1_mirror_flux
+#print axioms Aquarius.A2_split_unique
+#print axioms Aquarius.A2_equal_area_split
+#print axioms Aquarius.A2_integrated_split
+#print axioms Aquarius.A2_dimensional_transfers
+#print axioms Aquarius.A2_quadratic_profile_unique
+#print axioms Aquarius.A3_orbit_circle
+#print axioms Aquarius.A3_orbit_physical_invariant
+#print axioms Aquarius.A3_orbit_interior
+#print axioms Aquarius.A3_phase_ode_trajectory
+#print axioms Aquarius.A3_orbit_periodic
+#print axioms Aquarius.A3_orbit_mirror
+
+-- A4: Exact 3D Anisotropic Euler and Navier-Stokes Interior Closure
+#print axioms Aquarius.A4_curl_velocity_eq_vorticity
+#print axioms Aquarius.A4_laplacian_velocity
+#print axioms Aquarius.A4_euler_closure
+#print axioms Aquarius.A4_navier_stokes_closure
+#print axioms Aquarius.A4_midplane_pressure_strict_min
+#print axioms Aquarius.A4_vorticity_stretching_and_harmonic
+
+-- A5, A6, A7, A8: Azimuthal Tori, Thermo-Magnetic Curl Gate, and Lorentz vs. Centrifugal Dynamics
+#print axioms Aquarius.A5_swirl_divergence_zero
+#print axioms Aquarius.A5_swirl_boundary_and_psi
+#print axioms Aquarius.A5_spiral_slope_mirror_odd
+#print axioms Aquarius.A5_return_closure_iff
+#print axioms Aquarius.A6_kelvin_curl_zero_of_const_chi
+#print axioms Aquarius.A7_kelvin_cross_gradient
+#print axioms Aquarius.A7_axisymmetric_azimuthal_curl
+#print axioms Aquarius.A7_thermal_affinity_and_carnot
+#print axioms Aquarius.A8_lorentz_kinematic_orthogonality
+#print axioms Aquarius.A8_lorentz_divergence_zero
+#print axioms Aquarius.A8_lorentz_mirror_parity
+#print axioms Aquarius.A8_centrifugal_curl
+#print axioms Aquarius.A8_centrifugal_curl_zero_iff
+#print axioms Aquarius.A8_mirror_odd_spin_nonconservative
+
+-- A9: Circulant Ring Spectrum, Dihedral D_12, and Second-Order Temporal Modal Operator
+#print axioms Aquarius.A9_circulant_eigenvector
+#print axioms Aquarius.A9_zetaRoot_pow_N
+#print axioms Aquarius.A9_dihedral12_relations
+#print axioms Aquarius.A9_restoring12_pos
+#print axioms Aquarius.A9_ring12_seven_levels
+#print axioms Aquarius.A9_first_order_relaxation_ode
+#print axioms Aquarius.A9_modalFlow_semigroup
+#print axioms Aquarius.A9_modalFlow_ode_and_energy
+#print axioms Aquarius.A9_damped_dissipation_and_resonance
+
+-- Ternary State Algebra (The Unifier + AquariusV2)
+#print axioms Aquarius.tritShift_assoc
+#print axioms Aquarius.unify_assoc
+#print axioms Aquarius.liftUnifier_left_inv
+#print axioms Aquarius.liftUnifier_right_inv
+#print axioms Aquarius.cyclic_two_swaps
+#print axioms Aquarius.ternary_no_bool_injection
+#print axioms Aquarius.matrix_shift_unitary
+#print axioms Aquarius.channel_unify_compose
+#print axioms Aquarius.su3_bracket_closure
+#print axioms Aquarius.shear_tensor_decomposition
+
+-- A10: Hydrostatic Trit Junction and Corrected Half-Open Threshold Projections
+#print axioms Aquarius.A10_junction_solution
+#print axioms Aquarius.A10_trit_bijection
+#print axioms Aquarius.A10_biased_nand_iff
+#print axioms Aquarius.A10_nand_endpoint_sharpness
+#print axioms Aquarius.A10_nand_bilateral_margin_iff
+#print axioms Aquarius.A10_biased_nor_iff
+#print axioms Aquarius.A10_four_nand_xor_and_carry_recovery
+
+-- A11: Master Synthesis Theorem
+#print axioms Aquarius.A11_continuum_torus_contraction
+#print axioms Aquarius.A11_ring12_spectral_and_trit_synthesis
+#print axioms Aquarius.A11_master_factorization_and_reconfiguration
+
+-- A12: Reciprocal Seam-to-Mode Read/Write Law and Common Scalar K
+#print axioms Aquarius.A12_arc_energy_exchange_ode
+#print axioms Aquarius.A12_paired_geometry_instantiates
+#print axioms Aquarius.A12_common_scalar_and_positivity
+#print axioms Aquarius.A12_triad_read_and_connected_response
+#print axioms Aquarius.A12_simplex_duality_and_metric_control
+
+-- A13: One Network, Every Function (the field holds the program)
+#print axioms Aquarius.A13_program_junction
+#print axioms Aquarius.A13_mux_select
+#print axioms Aquarius.A13_network_reads_program
+#print axioms Aquarius.A13_every_function_factors
+#print axioms Aquarius.A13_every_map_factors

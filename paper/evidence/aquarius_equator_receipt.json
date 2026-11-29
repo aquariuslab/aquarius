@@ -1,0 +1,50 @@
+{
+  "artifact": "04-aquarius-equator",
+  "axis": "Equatorial side-on axis \u2014 exact Cycles v3 equator slab reference (t=17.5s, 101.67mm, f/2.03, slab_weight=1.0)",
+  "engine": "Blender 5.2.5 LTS Cycles (OPTIX: NVIDIA L4) + OpenImageDenoise",
+  "resolution": [
+    3840,
+    2705
+  ],
+  "samples": 256,
+  "adaptive_threshold": 0.01,
+  "camera": {
+    "pos_m": [
+      22.5333,
+      2.1167,
+      0.75
+    ],
+    "target_m": [
+      8.3167,
+      0.1167,
+      -0.0367
+    ],
+    "lens_mm": 101.667,
+    "fstop": 2.033,
+    "focus_dist_m": 14.069,
+    "elevation_deg": 3.0,
+    "t_sec": 17.5,
+    "slab_weight": 1.0
+  },
+  "exactness": {
+    "paper_tex_sha256": "64161ae8f054e00939834e105edcfd2baae5aba4f439dc4e8fa0c7f6b5c5752c",
+    "wall_f32_readback_err": 9.221200558684473e-08,
+    "camera_f32_readback_err": 5.086263037412664e-07,
+    "curve_points_f32_readback_err": 0.0,
+    "trails_count": 28900,
+    "points_per_trail": 11,
+    "max_rectified_psi_inversion_residual": 1.7763568394002505e-15,
+    "max_flow_particle_psi_residual": 1.249000902703301e-16,
+    "max_twin_arc_inversion_residual": 8.881784197001252e-16,
+    "max_twin_psi_residual": 1.6653345369377348e-16,
+    "max_twin_exchange_u_residual": 5.273559366969494e-16,
+    "max_twin_exchange_w_residual": 1.8769708010069053e-15
+  },
+  "render_seconds": 612.69,
+  "output_png": "aquarius/figures/04-aquarius-equator.png",
+  "output_png_sha256": "c5d10cf3548185f202d87fc8b279ad4b3e0fc1ffc9a957350c9d01e947270d6b",
+  "output_png_bytes": 14255316,
+  "output_jpg": "aquarius/figures/04-aquarius-equator.jpg",
+  "output_jpg_sha256": "2c36575e985db716d27846b531e017f983822ea1d11a82bbd41f6b0c1cfd6afd",
+  "output_jpg_bytes": 1451431
+}
