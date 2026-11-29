@@ -27,7 +27,7 @@ Measured on Tesla T4 GPU 0 (`Driver 580.178.04`, `CUDA 13.0`, `PyTorch 2.11.0+cu
 
 Idle-subtracted measured ratios on one Tesla T4:
 
-- Junction / Native: **1.297 × 10⁴** (`12,972×`)
+- Junction / Native: **1.297 × 10⁴** (`12,972×`; legacy scalar FP32 table loop — matched-width bit-sliced LUT-3 netlist runs at **1.11×–1.14×** native speed and **1.09×–1.13×** energy efficiency, see Primary Native-GPU Baselines above)
 - Fluid 3D `d=8` / Junction: **8.624 × 10¹⁰**
 - Fluid 3D `d=8` / Native: **1.119 × 10¹⁵**
 - Fluid 3D `d=16` / Junction: **4.353 × 10¹¹**

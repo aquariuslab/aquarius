@@ -2,9 +2,9 @@
 
 ## Hardware & Counter
 
-- **GPU:** NVIDIA Tesla T4 (GPU 0 of Kaggle `T4x2`, Turing architecture, compute capability 7.5, 70 W TDP, 16 GB GDDR6)
+- **GPU:** NVIDIA Tesla T4 (GPU 0 of dual `T4x2`, Turing architecture, compute capability 7.5, 70 W TDP, 16 GB GDDR6)
 - **Driver / Runtime:** NVIDIA Driver `580.178.04`, NVML `580.178`, CUDA `13.0` (`nvcc V13.0.88`), PyTorch `2.11.0+cu130`
-- **Energy counter:** `nvidia-smi --query-gpu=energy.consumption --format=csv` is not a valid CLI query field in NVIDIA-SMI `580.178.04` on Kaggle (`Field "energy.consumption" is not a valid field to query.`). The exact underlying board hardware energy counter (millijoules since driver load) was read directly before and after every run via NVML `nvmlDeviceGetTotalEnergyConsumption` (`libnvidia-ml.so.1`) on GPU 0 (`cuda:0`).
+- **Energy counter:** `nvidia-smi --query-gpu=energy.consumption --format=csv` is not a valid CLI query field in NVIDIA-SMI `580.178.04` (`Field "energy.consumption" is not a valid field to query.`). The exact underlying board hardware energy counter (millijoules since driver load) was read directly before and after every run via NVML `nvmlDeviceGetTotalEnergyConsumption` (`libnvidia-ml.so.1`) on GPU 0 (`cuda:0`).
 - **Measurement protocol:** Every way and the idle baseline ran on GPU 0 for at least 65 seconds per trial, repeated three times. Idle energy for the exact elapsed duration of each active run (`P_idle * dt`) was subtracted from each run's gross board energy.
 
 ## Summary: Joules per Fibonacci Step (Idle-Subtracted)
@@ -81,25 +81,25 @@ Measured on GPU 0 for 65.00 s before each repeat (after a 5 s post-activity sett
 
 ## Method & Correctness Verification
 
-1. **Netlist & Levelisation (`fib_netlist.json`, `levelise.py`):**
-   - Exported the exact 200-junction Aquarius 8-bit Fibonacci processor (`64` Register A + `64` Register B + `72` Ripple-Carry Adder, `204` total signals including `CONST0`, `CONST1`, `PHI1`, `PHI2`) directly from `aquarius-viewer` (`src/math/computeMachine.ts`, `FIB_MACHINE_SPEC`).
-   - Levelised both clock phases via Tarjan SCC decomposition and Kahn topological sort:
-     - Phase 1 (`PHI1=1, PHI2=0`): `35` levels, `232` junction evaluations (all `200` junctions plus a second pass on the `32` active Master SR latch junctions so every cross-coupled SR latch settles deterministically).
-     - Phase 2 (`PHI1=0, PHI2=1`): `27` levels, `232` junction evaluations (all `200` junctions plus a second pass on the `32` active Slave SR latch junctions).
-     - Total: **`464` junction evaluations per Fibonacci tick**.
-   - Verified locally on CPU for `1,000` ticks against `F(k) mod 256` with `0/200` Theorem A10 mismatches on both phases.
-2. **GPU Kernel & PTX Verification (`job/kernels.cu`, `job/kaggle-output/kernels.ptx`):**
-   - Compiled with `nvcc -O3 -arch=sm_75`. Inspected emitted PTX:
-     - `fib_native_kernel` executes genuine 8-bit additions (`add.s16` unrolled 8× per loop iteration, ~0.81 steps/core/cycle).
-     - `fib_junction_kernel` reads the levelised netlist tables from `__constant__` memory and executes genuine FP32 Theorem A10 evaluations (`cvt.rn.f32.u16`, `add.f32`, `mul.f32 ... 0f3EAAAAAB`, `setp.lt.f32 ... 0f3F000000`, `selp.u16`) on every junction.
-3. **Runtime Correctness Checks (passed in all 3 repeats):**
-   - **Way 2:** All `21` checkpoints per repeat (`k = 700, 1400, ..., 14700`) matched `F(k) mod 256` across all `1,048,576` machines (`0` mismatches), and the post-run Theorem A10 audit verified `0` mismatches across all `209,715,200` junctions (`200 × 1,048,576`).
-   - **Way 1 vs. Way 2 parity:** All `21` Way 2 checkpoints per repeat were compared element-by-element across all `1,048,576` machines against Way 1 (`A` and `B` bit-exact identical). All `14` timed Way 1 checkpoints per repeat (`k = 13,180,000 ... 184,520,000`) matched `F(k) mod 256` across all `1,048,576` machines.
-   - **Way 3:** Every LBM settle in all 3 repeats stayed strictly below `1%` of ΔP (`0.216%` max at `d=8`, `0.681%` max at `d=16`) and produced the exact NAND detector truth table on all 4 inputs `(0,0), (0,1), (1,0), (1,1)`.
+- **Netlist & Levelisation (`fib_netlist.json`, `levelise.py`):**
+  - Exported the exact 200-junction Aquarius 8-bit Fibonacci processor (`64` Register A + `64` Register B + `72` Ripple-Carry Adder, `204` total signals including `CONST0`, `CONST1`, `PHI1`, `PHI2`) directly from `aquarius-viewer` (`src/math/computeMachine.ts`, `FIB_MACHINE_SPEC`).
+  - Levelised both clock phases via Tarjan SCC decomposition and Kahn topological sort:
+    - Phase 1 (`PHI1=1, PHI2=0`): `35` levels, `232` junction evaluations (all `200` junctions plus a second pass on the `32` active Master SR latch junctions so every cross-coupled SR latch settles deterministically).
+    - Phase 2 (`PHI1=0, PHI2=1`): `27` levels, `232` junction evaluations (all `200` junctions plus a second pass on the `32` active Slave SR latch junctions).
+    - Total: **`464` junction evaluations per Fibonacci tick**.
+  - Verified locally on CPU for `1,000` ticks against `F(k) mod 256` with `0/200` Theorem A10 mismatches on both phases.
+- **GPU Kernel & PTX Verification (`job/kernels.cu`, `job/kaggle-output/kernels.ptx`):**
+  - Compiled with `nvcc -O3 -arch=sm_75`. Inspected emitted PTX:
+    - `fib_native_kernel` executes genuine 8-bit additions (`add.s16` unrolled 8× per loop iteration, ~0.81 steps/core/cycle).
+    - `fib_junction_kernel` reads the levelised netlist tables from `__constant__` memory and executes genuine FP32 Theorem A10 evaluations (`cvt.rn.f32.u16`, `add.f32`, `mul.f32 ... 0f3EAAAAAB`, `setp.lt.f32 ... 0f3F000000`, `selp.u16`) on every junction.
+- **Runtime Correctness Checks (passed in all 3 repeats):**
+  - **Way 2:** All `21` checkpoints per repeat (`k = 700, 1400, ..., 14700`) matched `F(k) mod 256` across all `1,048,576` machines (`0` mismatches), and the post-run Theorem A10 audit verified `0` mismatches across all `209,715,200` junctions (`200 × 1,048,576`).
+  - **Way 1 vs. Way 2 parity:** All `21` Way 2 checkpoints per repeat were compared element-by-element across all `1,048,576` machines against Way 1 (`A` and `B` bit-exact identical). All `14` timed Way 1 checkpoints per repeat (`k = 13,180,000 ... 184,520,000`) matched `F(k) mod 256` across all `1,048,576` machines.
+  - **Way 3:** Every LBM settle in all 3 repeats stayed strictly below `1%` of ΔP (`0.216%` max at `d=8`, `0.681%` max at `d=16`) and produced the exact NAND detector truth table on all 4 inputs `(0,0), (0,1), (1,0), (1,1)`.
 
 ## Exact Commands
 
-1. Export the 200-junction netlist from `aquarius-viewer` (read-only):
+- Export the 200-junction netlist from `aquarius-viewer` (read-only):
 ```bash
 # Run from bench/ with ../aquarius-viewer checked out alongside this repository
 node -e '
@@ -115,12 +115,12 @@ fs.writeFileSync("fib_netlist.json", JSON.stringify(mod.exports.FIB_MACHINE_SPEC
 '
 ```
 
-2. Verify levelisation locally on CPU over 1,000 ticks:
+- Verify levelisation locally on CPU over 1,000 ticks:
 ```bash
 python3 levelise.py
 ```
 
-3. Stage unmodified `triodos_lbm.py`, netlist, leveliser, and CUDA kernels into `job/`:
+- Stage unmodified `triodos_lbm.py`, netlist, leveliser, and CUDA kernels into `job/`:
 ```bash
 mkdir -p job
 cp ../prototype/sim/triodos_lbm.py job/triodos_lbm.py
@@ -128,7 +128,7 @@ cp fib_netlist.json job/fib_netlist.json
 cp levelise.py job/levelise.py
 ```
 
-4. Run the full 3-repeat Kaggle GPU benchmark (outputs fetched to `job/kaggle-output/energy_bench_results.json` and `job/kaggle-output/kernels.ptx`):
+- Run the full 3-repeat Tesla T4 GPU benchmark (outputs fetched to `job/kaggle-output/energy_bench_results.json` and `job/kaggle-output/kernels.ptx`):
 ```bash
 cd job && python3 run.py
 ```
@@ -273,16 +273,16 @@ All three methods were verified across all four NAND inputs `{(0,0), (0,1), (1,0
 
 ### Where Engine Answers Stop Being Exact vs. Where the Lines Cross
 
-1. **Engine energy stays flat:** Across all exact-bit densities (`K = 1` through `K = 256` 3D), engine cost is constant at **`820.25 – 827.36 J/run`** (mean **`821.4 J/run`** planar exact plateau; runtime `22.62 – 22.79 s/run`).
-2. **Where `< 1% ΔP` level accuracy stops:** Exact at **`K = 1`** (`d = 12.0` cells, worst error `0.53% ΔP`); breaks `< 1% ΔP` at **`K = 4`** (`d = 6.0` cells, worst error `1.83% ΔP`) and reaches `4.10–5.24% ΔP` at `d = 1.5–3.0` cells.
-3. **Where exact detector bits stop:**
-   - **Planar packing:** All `64` junctions remain bit-exact at `K = 64` (`8×8×1`, `d = 1.50` cells, `0/256` bit errors). At **`K = 144` (`12×12×1`, `d = 1.00` cell)**, channels disconnect from the ports at the 1-cell Nyquist cutoff: **`144 / 576` bit errors** (every `(1,1)` evaluation fails, worst level error `66.66% ΔP`). At **`K = 256` (`16×16×1`, `d = 0.75` cells)**, **`832 / 1,024` bit errors** (`100.00%` worst error).
-   - **3D volumetric packing:** Stacking 4 Z-layers (`8×8×4`) keeps `d = 1.50` cells up to **`K = 256`** (`0/1,024` bit errors, `0.310` exact gate answers/J), hitting the same `d = 1.00`-cell collapse at `12×12×4 = 576`.
-4. **Where the fixed-cost engine line crosses native:**
-   - Engine floor (`821.4 J/run`) crosses **direct A10 junction law** (`2.397 × 10⁻¹¹ J/gate`) at **`W_cross = 3.43 × 10¹³` gates/run**.
-   - Engine floor crosses **native scalar Boolean NAND** (`1.122 × 10⁻¹¹ J/gate`) at **`W_cross = 7.32 × 10¹³` gates/run**.
-   - Engine floor crosses **native 32-bit packed Boolean NAND** (`3.126 × 10⁻¹³ J/gate`) at **`W_cross = 2.63 × 10¹⁵` gates/run**.
-   - The fixed 380,160-node domain stops producing exact answers at `K = 4` (`1% ΔP`) and `K = 144` planar / `< 576` 3D (bit errors) — **11 to 13 orders of magnitude below the crossover**, and the crossover exceeds the total number of lattice nodes in the domain (`380,160`) by 8 to 10 orders of magnitude.
+- **Engine energy stays flat:** Across all exact-bit densities (`K = 1` through `K = 256` 3D), engine cost is constant at **`820.25 – 827.36 J/run`** (mean **`821.4 J/run`** planar exact plateau; runtime `22.62 – 22.79 s/run`).
+- **Where `< 1% ΔP` level accuracy stops:** Exact at **`K = 1`** (`d = 12.0` cells, worst error `0.53% ΔP`); breaks `< 1% ΔP` at **`K = 4`** (`d = 6.0` cells, worst error `1.83% ΔP`) and reaches `4.10–5.24% ΔP` at `d = 1.5–3.0` cells.
+- **Where exact detector bits stop:**
+  - **Planar packing:** All `64` junctions remain bit-exact at `K = 64` (`8×8×1`, `d = 1.50` cells, `0/256` bit errors). At **`K = 144` (`12×12×1`, `d = 1.00` cell)**, channels disconnect from the ports at the 1-cell Nyquist cutoff: **`144 / 576` bit errors** (every `(1,1)` evaluation fails, worst level error `66.66% ΔP`). At **`K = 256` (`16×16×1`, `d = 0.75` cells)**, **`832 / 1,024` bit errors** (`100.00%` worst error).
+  - **3D volumetric packing:** Stacking 4 Z-layers (`8×8×4`) keeps `d = 1.50` cells up to **`K = 256`** (`0/1,024` bit errors, `0.310` exact gate answers/J), hitting the same `d = 1.00`-cell collapse at `12×12×4 = 576`.
+- **Where the fixed-cost engine line crosses native:**
+  - Engine floor (`821.4 J/run`) crosses **direct A10 junction law** (`2.397 × 10⁻¹¹ J/gate`) at **`W_cross = 3.43 × 10¹³` gates/run**.
+  - Engine floor crosses **native scalar Boolean NAND** (`1.122 × 10⁻¹¹ J/gate`) at **`W_cross = 7.32 × 10¹³` gates/run**.
+  - Engine floor crosses **native 32-bit packed Boolean NAND** (`3.126 × 10⁻¹³ J/gate`) at **`W_cross = 2.63 × 10¹⁵` gates/run**.
+  - The fixed 380,160-node domain stops producing exact answers at `K = 4` (`1% ΔP`) and `K = 144` planar / `< 576` 3D (bit errors) — **11 to 13 orders of magnitude below the crossover**, and the crossover exceeds the total number of lattice nodes in the domain (`380,160`) by 8 to 10 orders of magnitude.
 
 Command run for the fixed-domain test and gate baselines:
 ```bash
@@ -383,8 +383,8 @@ cd job_particles && python3 run.py
 
 The complete state of the 200-junction Aquarius Fibonacci processor (`204` signals: `64` Register A + `64` Register B + `72` Ripple-Carry Adder + `CONST0`, `CONST1`, `PHI1`, `PHI2`) was held directly in live particles of the exact closed-form Aquarius circulation (`generate_exact_data.py` & `FlowParticles.ts`, 5 rational shells `n ∈ {16, 15, 14, 13, 12}`, `W = 2,048` inverse-phase lookup table, 12 vessels on `Z/12Z`), with every junction output and latch bit encoded as a `+π` rectified meridional phase offset on its own particle (`204 × M` live circulating particles). On every clock tick:
 
-1. The closed-form circulation flow advances all `204 × M` particles by one time step (`dt = 1/30 s`, modulo the exact 900-frame / 30.0 s rational closure period), writing updated 3D world positions `(x_w, y_w, z_l)`.
-2. Across both levelised clock phases (`464` Theorem A10 junction evaluations/tick), every input bit is read strictly from its particle's 3D world position `(x_w, y_w, z_l)` (ring inverse transform → local `(x_l, y_l, z_l)` → `(u, w)` → meridional `atan2` → nearest phase branch), Theorem A10 (`p = (a + b) / 3`, `y = [p < 0.5]`) is evaluated, and every output bit is written back as a `+π` phase offset and updated 3D world position.
+- The closed-form circulation flow advances all `204 × M` particles by one time step (`dt = 1/30 s`, modulo the exact 900-frame / 30.0 s rational closure period), writing updated 3D world positions `(x_w, y_w, z_l)`.
+- Across both levelised clock phases (`464` Theorem A10 junction evaluations/tick), every input bit is read strictly from its particle's 3D world position `(x_w, y_w, z_l)` (ring inverse transform → local `(x_l, y_l, z_l)` → `(u, w)` → meridional `atan2` → nearest phase branch), Theorem A10 (`p = (a + b) / 3`, `y = [p < 0.5]`) is evaluated, and every output bit is written back as a `+π` phase offset and updated 3D world position.
 
 Measured on one NVIDIA Tesla T4 (GPU 0, Driver `580.178.04`, CUDA `13.0`, PyTorch `2.11.0+cu130`) using NVML `nvmlDeviceGetTotalEnergyConsumption`, ≥ 32 s per size, idle-subtracted, repeated three times from `M = 1` up to the VRAM ceiling (`job_particle_compute/results/particle_compute_results.json`, `particle_compute_kernels.ptx`).
 
@@ -430,9 +430,9 @@ cd job_particle_compute && python3 run.py
 
 Each particle of the exact closed-form Aquarius circulation carries up to **three independent channels** encoded simultaneously into a single 3D world position `(x_w, y_w, z_l)` (`job_particle_channels/run.py`, `channels_kernels.cu`, `job_particle_channels/results/channels_results.json`, `channels_kernels.ptx`):
 
-1. **Channel 1 — Meridional clock (`ψ`):** independent symbol in `Z/2`, `Z/3`, or `Z/12` (`2πk / B_ψ` phase offset).
-2. **Channel 2 — Swirl clock (`λ`, Theorem A5):** independent symbol in `Z/2`, `Z/3`, or `Z/12` (`2πk / B_λ` phase offset, evolving at `ω_λ = π/6`).
-3. **Channel 3 — Rational shell frequency (`s ∈ {0, 1, 2, 3, 4}`):** one of five nested invariant tori with periods `T_ψ = 72 / n` (`n ∈ {16, 15, 14, 13, 12}`) and distinct invariant radii `a_s ∈ {0.128514, 0.293012, 0.372796, 0.422385, 0.454459}` (`min Δa = a₄ - a₃ = 0.032074`).
+- **Channel 1 — Meridional clock (`ψ`):** independent symbol in `Z/2`, `Z/3`, or `Z/12` (`2πk / B_ψ` phase offset).
+- **Channel 2 — Swirl clock (`λ`, Theorem A5):** independent symbol in `Z/2`, `Z/3`, or `Z/12` (`2πk / B_λ` phase offset, evolving at `ω_λ = π/6`).
+- **Channel 3 — Rational shell frequency (`s ∈ {0, 1, 2, 3, 4}`):** one of five nested invariant tori with periods `T_ψ = 72 / n` (`n ∈ {16, 15, 14, 13, 12}`) and distinct invariant radii `a_s ∈ {0.128514, 0.293012, 0.372796, 0.422385, 0.454459}` (`min Δa = a₄ - a₃ = 0.032074`).
 
 **Readout strictly from 3D world position `(x_w, y_w, z_l)` alone:** after inverting the vessel ring transform to local `(x_l, y_l, z_l)` and computing `u = (x_l² + y_l²) / R_v²`, `w = z_l / H_v`, all three channels separate algebraically with zero crosstalk:
 - **Shell `s`:** invariant torus radius `a_meas = √((0.5 - u)² + u · w²)` decoded against the four exact midpoints `{0.210763, 0.332904, 0.397590, 0.438422}`.
@@ -474,7 +474,7 @@ Measured on one NVIDIA Tesla T4 (GPU 0, Driver `580.178.04`, CUDA `13.0`, PyTorc
   - `N = 16,777,216`: `6.212 × 10⁸ ± 1.25 × 10⁷` bits/J (`2.120 × 10¹⁰` bits/s, `0` errors across `2.144 × 10¹¹` particles)
   - `N = 134,217,728`: `5.881 × 10⁸ ± 3.02 × 10⁶` bits/J (`1.959 × 10¹⁰` bits/s, `0` errors across `1.984 × 10¹¹` particles)
   - `N = 536,870,912`: `5.940 × 10⁸ ± 1.48 × 10⁷` bits/J (`1.993 × 10¹⁰` bits/s, `0` errors across `2.029 × 10¹¹` particles)
-- **Channel scaling:** Particle throughput is essentially invariant to the number of channels (`6.26 × 10⁷ – 6.46 × 10⁷` particles/J at `T = 1`; `5.12 × 10⁶ – 5.16 × 10⁶` particles/J at `T = 30`), so total bits/J scales linearly with `bits/particle`. At 3 channels (`12 × 12 × 5`, `9.492` bits/particle, `T = 1`), total throughput reaches **`5.940 × 10⁸` bits/J** (`7.60×` single-channel Binary, `2.13×` single-channel `Z/12`, `71.9%` of direct `uint8` GPU memory, and `23.6×` below packed `uint32` GPU memory). On marginal state energy above the static particle load alone, `3-ch 12 × 12 × 5` delivers **`9.664 × 10⁸` bits/marginal-J** (`T = 1`, `1.17×` `uint8` memory, `14.5×` below `uint32`) and **`1.907 × 10⁹` bits/marginal-J** (`T = 30`, `2.31×` `uint8` memory, `7.34×` below `uint32`).
+- **Channel scaling:** Particle throughput stays within 3% across channel counts (`6.26 × 10⁷ – 6.46 × 10⁷` particles/J at `T = 1`; `5.12 × 10⁶ – 5.16 × 10⁶` particles/J at `T = 30`), so total bits/J scales linearly with `bits/particle`. At 3 channels (`12 × 12 × 5`, `9.492` bits/particle, `T = 1`), total throughput reaches **`5.940 × 10⁸` bits/J** (`7.60×` single-channel Binary, `2.13×` single-channel `Z/12`, `71.9%` of direct `uint8` GPU memory, and `23.6×` below packed `uint32` GPU memory). On marginal state energy above the static particle load alone, `3-ch 12 × 12 × 5` delivers **`9.664 × 10⁸` bits/marginal-J** (`T = 1`, `1.17×` `uint8` memory, `14.5×` below `uint32`) and **`1.907 × 10⁹` bits/marginal-J** (`T = 30`, `2.31×` `uint8` memory, `7.34×` below `uint32`).
 
 ### Exhaustive Per-Channel Worst-Case Readout Margins Over All `536,870,912` Particles
 
