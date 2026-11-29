@@ -2,7 +2,7 @@
 
 **Author:** 🜘lmtlssss🜐  
 **Lab:** aquarius♒︎lab  
-**Paper:** *Aquarius: Exact Reading and Writing in a Closed Circulation* (`doi:10.5281/zenodo.24620018`, Theorems A0–A14)  
+**Paper:** *Aquarius: Exact Reading and Writing in a Closed Circulation* (`doi:10.5281/zenodo.24620018`, Theorems A0–A15)  
 **Documents:** [DESIGN.md](DESIGN.md) | [REPORT.md](REPORT.md)
 
 This directory holds the parametric CAD, analytical sweep code, axisymmetric and full 3D Navier-Stokes simulation scripts, and 3D GPU simulation result files for the Aquarius benchtop circulation prototype, its physical fluidic logic junctions, its 3D **simulated** reversible Fredkin (CSWAP) cell, its 3D **simulated** hermetically sealed sub-Landauer dual-rail swap gate, its 3D **simulated** controlled swap with switching counted, and its **simulated** Theorem A14 reversible networks (`S_1`, `S_2`, `S_3`). Every physical fluidic gate and network result in this folder is **simulated** in 2D or 3D Navier-Stokes, Lattice Boltzmann, or 3D-validated reduced-order solvers.
