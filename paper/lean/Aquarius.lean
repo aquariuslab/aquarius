@@ -11,6 +11,7 @@ import Aquarius.ReciprocalResponse
 import Aquarius.Program
 import Aquarius.Reversible
 import Aquarius.ReversibleWater
+import Aquarius.Channels
 
 /-!
 # Aquarius Master Formal Ledger & Axiom Audit (Paper #17)
@@ -152,3 +153,18 @@ Imports all ten submodules and verifies the foundational axiom footprint of ever
 #print axioms Aquarius.A15_energy
 #print axioms Aquarius.A15_uncompute
 #print axioms Aquarius.A15_tuned
+
+-- A16: One Clock, Every Channel
+#print axioms Aquarius.A16_split_open
+#print axioms Aquarius.A16_split_hold
+#print axioms Aquarius.A16_tuned
+#print axioms Aquarius.A16_channel_open
+#print axioms Aquarius.A16_channel_hold
+#print axioms Aquarius.A16_channel_cswap
+#print axioms Aquarius.A16_channel_net
+#print axioms Aquarius.A16_word
+#print axioms Aquarius.A16_energy
+#print axioms Aquarius.A16_boundary_linear
+#print axioms Aquarius.A16_readout
+#print axioms Aquarius.A16_parseval
+#print axioms Aquarius.A16_readout_exp

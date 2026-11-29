@@ -7,7 +7,7 @@
   "sorry_count": 0,
   "native_decide_count": 0,
   "custom_axiom_count": 0,
-  "axiom_checked_declarations": 108,
+  "axiom_checked_declarations": 121,
   "allowed_axioms": [
     "propext",
     "Classical.choice",
@@ -15,12 +15,12 @@
   ],
   "modules": [
     {
-      "path": "lean/Aquarius.lean",
-      "sha256": "a63fc0967c8fa0b12e9fd155398ab7086cbfd0e10e36b564b12094bf97d97f8d"
-    },
-    {
       "path": "lean/Aquarius/Basic.lean",
       "sha256": "cc5df2b543328a236dbe4ec1bca3aca5bf54db2778e67d48d6642b67285f8391"
+    },
+    {
+      "path": "lean/Aquarius/Channels.lean",
+      "sha256": "fe58733c3b5ebd05f06a2b2de4cf4e0e46427e94a13a994bbc552428638141e3"
     },
     {
       "path": "lean/Aquarius/Circulation.lean",
@@ -69,6 +69,10 @@
     {
       "path": "lean/Aquarius/TernaryAlgebra.lean",
       "sha256": "40fc6a8e9682ed1d872bdd43e27c1b533db62608e1b53892f60c121c49f6bb84"
+    },
+    {
+      "path": "lean/Aquarius.lean",
+      "sha256": "75b3207d919904edc2fb467d41aab5e5bdf0e1cd37f43144bd5f70c8d82d5e28"
     }
   ]
 }

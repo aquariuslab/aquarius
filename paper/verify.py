@@ -34,6 +34,11 @@ Independently verifies:
            joined pair of rails by the closed-form A9 modal flow at M = 1, kappa = 1/2, k = 4/5,
            T = 2 pi / sqrt(0.8): encoded outputs, root pair, total energy, and return of the
            reversed stages (< 1e-12).
+     - A16: Compliant-wall channel network on odd harmonics h in {1,3,5,7,9} on every program
+           and input for n <= 3, evolving both modes of each joined pair of rails over T = 3L/c_0
+           with c_- = (2/3)c_0 open and c_- = (1/3)c_0 held: signed outputs, five-channel root
+           word, even-harmonic return, total energy, and DFT recovery with Parseval's identity
+           on M in {12, 19, 64} boundary samples (< 1e-12).
   2. High-Precision Numerical Elliptic, 3D Torus ODE, 24D Ring Modal, and A12 Turn Checks:
      - Arithmetic-Geometric Mean (AGM) complete elliptic integral K(m) + quadrature
        cross-checked against 4th-order Runge-Kutta (and SciPy solve_ivp/quad when installed)
@@ -47,7 +52,7 @@ Independently verifies:
        3D phase-torus quadrature of shifted-amplitude connected write vs. unshifted
        cancellation (< 1e-12), and constant-inertia silence K = Q_g = D = 0 (< 1e-14).
   3. Formal, Visual, Video, PDF, and Zero-Leakage Hygiene Audits:
-     - Verifies `evidence/lean_receipt.json` and `evidence/lean_axioms.txt` (108 declarations).
+     - Verifies `evidence/lean_receipt.json` and `evidence/lean_axioms.txt` (121 declarations).
      - Verifies the four 4K plates (the cover `05-aquarius-pole`, the main plate
        `04-aquarius-equator`, `06-aquarius-oblique` and the ring `03-aquarius-plate`): each
        receipt's float64 residuals (< 1e-12), Blender float32 readbacks (< 5e-6), PNG size
@@ -640,6 +645,119 @@ for n in range(1, 4):
             a15_networks += 1
 assert a15_networks == 2 * 4 + 4 * 16 + 8 * 256
 
+# A16: one clock, every channel. Two guides of length L = 1 with wave speed c_0 = 1 share one
+# compliant wall: c_- = (2/3) c_0 open (eps = 5/8) and c_- = (1/3) c_0 held (eps = 4), so
+# Omega_+ = pi, Omega_- = 2 pi / 3 open and pi / 3 held, and T = 3L/c_0 = 3. Mode h turns its
+# half-sum at h Omega_+ and half-difference at h Omega_- by the A9 modal flow.
+A16_C0, A16_L = 1.0, 1.0
+A16_T = 3.0 * A16_L / A16_C0
+A16_OM_P = math.pi * A16_C0 / A16_L
+A16_OM_OPEN = math.pi * (A16_C0 / math.sqrt(1.0 + 2.0 * (5.0 / 8.0))) / A16_L
+A16_OM_HOLD = math.pi * (A16_C0 / math.sqrt(1.0 + 2.0 * 4.0)) / A16_L
+assert abs(A16_OM_OPEN - 2.0 * math.pi / 3.0) < 1e-15
+assert abs(A16_OM_HOLD - math.pi / 3.0) < 1e-15
+A16_NEG_X = (-A15_X[0], -A15_X[1])
+
+def a16_encode_bit(bit: int, x: tuple[float, float] = A15_X) -> tuple[tuple[float, float], tuple[float, float]]:
+    return (A15_ZERO, x) if bit else (x, A15_ZERO)
+
+def a16_channel_cswap(h: int, c: int, u, v):
+    om_m = A16_OM_OPEN if c else A16_OM_HOLD
+    r0 = a15_pair_flow(h * A16_OM_P, h * om_m, A16_T, u[0], v[0])
+    r1 = a15_pair_flow(h * A16_OM_P, h * om_m, A16_T, u[1], v[1])
+    return ((r0[0], r1[0]), (r0[1], r1[1]))
+
+def channel_net(h: int, n: int, a: tuple, state: list) -> list:
+    if n == 0:
+        return list(state)
+    half = 2 ** (n - 1)
+    lo = channel_net(h, n - 1, a[:-1], state[:half])
+    hi = channel_net(h, n - 1, a[:-1], state[half:])
+    lo[0], hi[0] = a16_channel_cswap(h, a[-1], lo[0], hi[0])
+    return lo + hi
+
+A16_ODD_HARMONICS = (1, 3, 5, 7, 9)
+a16_networks = 0
+a16_max_err = 0.0
+a16_energy_err = 0.0
+for h in A16_ODD_HARMONICS:
+    for n in range(1, 4):
+        root_x = A16_NEG_X if (n % 2 == 1) else A15_X
+        for a in itertools.product((0, 1), repeat=n):
+            a_idx = sum(bit << k for k, bit in enumerate(a))
+            for tt in range(2 ** (2 ** n)):
+                prog = [(tt >> i) & 1 for i in range(2 ** n)]
+                start = [a16_encode_bit(b) for b in prog]
+                out = channel_net(h, n, a, start)
+                swapped = swap_net(n, a, prog)
+                slot_err = max(
+                    min(
+                        a15_rail_diff(slot, a16_encode_bit(b, A15_X)),
+                        a15_rail_diff(slot, a16_encode_bit(b, A16_NEG_X)),
+                    )
+                    for slot, b in zip(out, swapped)
+                )
+                root_err = a15_rail_diff(out[0], a16_encode_bit(prog[a_idx], root_x))
+                e_err = abs(a15_total_energy(out) - a15_total_energy(start))
+                assert slot_err < 1e-12, f"A16 slot error {slot_err}: h={h}, n={n}, table={tt}, input={a}"
+                assert root_err < 1e-12, f"A16 root error {root_err}: h={h}, n={n}, table={tt}, input={a}"
+                assert e_err < 1e-12, f"A16 energy error {e_err}: h={h}, n={n}, table={tt}, input={a}"
+                a16_max_err = max(a16_max_err, slot_err, root_err)
+                a16_energy_err = max(a16_energy_err, e_err)
+                a16_networks += 1
+assert a16_networks == len(A16_ODD_HARMONICS) * (2 * 4 + 4 * 16 + 8 * 256)
+
+# Root word: five odd-harmonic channels on five programs with the same input
+for n in range(1, 4):
+    root_x = A16_NEG_X if (n % 2 == 1) else A15_X
+    n_tables = 2 ** (2 ** n)
+    word_tts = [(j * 51 + 17) % n_tables for j in range(len(A16_ODD_HARMONICS))]
+    word_progs = [[(tt >> i) & 1 for i in range(2 ** n)] for tt in word_tts]
+    for a in itertools.product((0, 1), repeat=n):
+        a_idx = sum(bit << k for k, bit in enumerate(a))
+        e_before = 0.0
+        e_after = 0.0
+        for h, prog in zip(A16_ODD_HARMONICS, word_progs):
+            start = [a16_encode_bit(b) for b in prog]
+            out = channel_net(h, n, a, start)
+            w_err = a15_rail_diff(out[0], a16_encode_bit(prog[a_idx], root_x))
+            assert w_err < 1e-12, f"A16 word error {w_err}: h={h}, n={n}, input={a}"
+            a16_max_err = max(a16_max_err, w_err)
+            e_before += a15_total_energy(start)
+            e_after += a15_total_energy(out)
+        we_err = abs(e_after - e_before)
+        assert we_err < 1e-12, f"A16 word energy error {we_err}: n={n}, input={a}"
+        a16_energy_err = max(a16_energy_err, we_err)
+
+# Even harmonics: open flow over T returns every pair of vessels
+a16_even_pairs = [
+    ((0.7, -0.3), (-0.2, 0.5)),
+    ((1.1, 0.4), (-0.6, -0.9)),
+    ((-0.8, 0.25), (0.35, -0.75)),
+]
+for h in (2, 4, 6, 8):
+    for x1, x2 in a16_even_pairs:
+        y1, y2 = a15_pair_flow(h * A16_OM_P, h * A16_OM_OPEN, A16_T, x1, x2)
+        even_err = max(abs(y1[0] - x1[0]), abs(y1[1] - x1[1]), abs(y2[0] - x2[0]), abs(y2[1] - x2[1]))
+        assert even_err < 1e-12, f"A16 even harmonic return error {even_err}: h={h}"
+        a16_max_err = max(a16_max_err, even_err)
+
+# Discrete Fourier transform recovery and Parseval energy identity
+a16_rng = random.Random(16)
+a16_dft_err = 0.0
+for M_dft in (12, 19, 64):
+    zeta = cmath.exp(2j * math.pi / M_dft)
+    amps = [complex(a16_rng.uniform(-1.0, 1.0), a16_rng.uniform(-1.0, 1.0)) for _ in range(M_dft)]
+    samples = [sum(amps[m] * (zeta ** (m * t)) for m in range(M_dft)) for t in range(M_dft)]
+    rec = [sum(samples[t] * (zeta ** (-m * t)) for t in range(M_dft)) / M_dft for m in range(M_dft)]
+    rec_err = max(abs(rec[m] - amps[m]) for m in range(M_dft))
+    lhs_e = sum(abs(yt) ** 2 for yt in samples)
+    rhs_e = M_dft * sum(abs(am) ** 2 for am in amps)
+    parseval_rel_err = abs(lhs_e - rhs_e) / rhs_e
+    assert rec_err < 1e-12, f"A16 DFT recovery error {rec_err} at M={M_dft}"
+    assert parseval_rel_err < 1e-12, f"A16 Parseval relative error {parseval_rel_err} at M={M_dft}"
+    a16_dft_err = max(a16_dft_err, rec_err, parseval_rel_err)
+
 # ---------------------------------------------------------------------------
 # 2. High-Precision Elliptic Integral, ODE, & Theorem A12 Cross-Checks
 # ---------------------------------------------------------------------------
@@ -961,7 +1079,7 @@ def read_png_header(path: Path) -> tuple[int, int, int, int]:
     w, h, bit_depth, color_type = struct.unpack(">IIBB", raw[16:26])
     return w, h, bit_depth, color_type
 
-# 3a. Lean receipt & axiom audit (108 declarations across 13 submodules)
+# 3a. Lean receipt & axiom audit (121 declarations across 14 submodules)
 lean_receipt_path = EVID_DIR / "lean_receipt.json"
 lean_axioms_path = EVID_DIR / "lean_axioms.txt"
 assert lean_receipt_path.exists(), "Missing evidence/lean_receipt.json"
@@ -971,7 +1089,7 @@ assert lean_receipt["exit_code"] == 0
 assert lean_receipt["sorry_count"] == 0
 assert lean_receipt["native_decide_count"] == 0
 assert lean_receipt["custom_axiom_count"] == 0
-assert lean_receipt["axiom_checked_declarations"] == 108
+assert lean_receipt["axiom_checked_declarations"] == 121
 expected_lean_paths = sorted(
     str(p.relative_to(ROOT))
     for p in (ROOT / "lean").rglob("*.lean")
@@ -985,7 +1103,7 @@ for rel_p, rec_sha in receipt_mod_map.items():
 
 allowed_axioms = {"propext", "Classical.choice", "Quot.sound"}
 axiom_lines = [ln.strip() for ln in lean_axioms_path.read_text(encoding="utf-8").splitlines() if ln.strip()]
-assert len(axiom_lines) == 108, f"Expected 108 axiom checks, got {len(axiom_lines)}"
+assert len(axiom_lines) == 121, f"Expected 121 axiom checks, got {len(axiom_lines)}"
 for ln in axiom_lines:
     if "does not depend on any axioms" in ln:
         continue
@@ -1219,6 +1337,10 @@ print("PASS", json.dumps({
     "a15_networks": a15_networks,
     "a15_max_err": a15_max_err,
     "a15_energy_err": a15_energy_err,
+    "a16_networks": a16_networks,
+    "a16_max_err": a16_max_err,
+    "a16_energy_err": a16_energy_err,
+    "a16_dft_err": a16_dft_err,
     "max_ode_err": max_ode_return_err,
     "max_modal_err": max_modal_ode_err,
     "a12_rec_err": a12_max_rec_err,
