@@ -1,8 +1,8 @@
 # Aquarius
 
-**🜘lmtlssss🜐 · 27 November 2026 · Version 1.2.0**
+**🜘lmtlssss🜐 · 29 November 2026 · Paper 1.3.0 · Engine 1.2.0**
 
-[Paper (`paper.pdf`)](paper/paper.pdf) · [Concept DOI](https://doi.org/10.5281/zenodo.24620018) · [Version 1.2.0 DOI](https://doi.org/10.5281/zenodo.24639306) · [aquarius♒︎lab](https://aquariuslab.org)
+[Paper (`paper.pdf`)](paper/paper.pdf) · [Concept DOI](https://doi.org/10.5281/zenodo.24620018) · [Version 1.3.0 DOI](https://doi.org/10.5281/zenodo.24643649) · [aquarius♒︎lab](https://aquariuslab.org)
 
 Aquarius simulates a computer built from three-water junctions directly from the theorems in the paper. Every gate and memory latch evaluates the junction law of Theorem A10, $P_j - P_0 = \frac{a + b}{3}\,\Delta P$ with threshold readout $y = [P_j - P_0 < \theta]$, and every fixed-wiring program network evaluates Theorem A13, $U_n(\beta(f), a) = f(a)$ over $5 \cdot 2^n - 4$ junctions with the program held in the field bias.
 
@@ -91,7 +91,7 @@ make proofs
 - `engine/` holds the standalone TypeScript engine package (`aquarius`, zero runtime dependencies, ESM, Node 20+) with the `aquarius` CLI, Theorem A10/A13 primitives (`junction.ts`, `program.ts`, `fibonacci.ts`), AQ-8R ISA, assembler, monitor ROM, junction memory, and netlist (`isa.ts`, `assembler.ts`, `monitorRom.ts`, `junctionMemory.ts`, `netlist.ts`), and the test suite in `engine/tests/`.
 - `examples/` contains runnable AQ-8R assembly programs (`hello.asm`, `fibonacci.asm`) and the library example (`library-demo.mjs`).
 - `proofs/` holds the Lean 4 proofs of the reversible form (`Reversible.lean`) and the two-vessel swap check (`swap_check.py`).
-- `paper/` holds the version 1.2.0 paper bundle: `paper.tex`, `paper.pdf`, `verify.py`, the Lean 4.35.0 development in `lean/` (12 files, 91 axiom-audited declarations), `evidence/`, `figures/`, `visual/`, `CHANGELOG.md`, `CITATION.bib`, `CITATION.cff`, and `VERIFICATION.md`. The 30-second loop `Aquarius_Loop.mp4` for `figures/` is fetched from the Zenodo record.
+- `paper/` holds the version 1.3.0 paper bundle (Theorems A0 to A14): `paper.tex`, `paper.pdf`, `verify.py`, the Lean 4.35.0 development in `lean/` (13 files, 103 axiom-audited declarations on the standard axioms alone, zero `sorry`, zero custom axioms), `evidence/`, `figures/`, `visual/`, `CHANGELOG.md`, `CITATION.bib`, `CITATION.cff`, and `VERIFICATION.md`. The 30-second loop `Aquarius_Loop.mp4` for `figures/` is fetched from the Zenodo record.
 - `QUICKSTART.md` covers the terminal monitor, running `.asm` files, and using the library.
 - `Makefile` defines `test`, `verify`, and `run` targets.
 
@@ -105,7 +105,7 @@ make run
 
 `make test` builds the TypeScript engine and runs the test suite: the 1,000-program differential fuzz test against the instruction-level reference, readback and full-tree equivalence across all 2,048 words of the `16 x U_11` ROM, the 240-byte / 7,680-junction RAM latch audit, the 1,000-tick 200-junction Fibonacci machine audit, and exhaustive Theorem A10 and A13 junction checks (all 16 functions on $U_2$ and all 256 on $U_3$).
 
-`make verify` fetches `paper/figures/Aquarius_Loop.mp4` from the [Zenodo 1.2.0 record](https://doi.org/10.5281/zenodo.24639306) if it is absent, then runs `python3 verify.py` inside `paper/`. `verify.py` checks the exact rational closures, elliptic periods, 24D ring modal semigroup, Theorem A12 reciprocal response, Lean axiom receipts, four plates and 30-second loop, and prints `PASS`. To rebuild the Lean proofs from source:
+`make verify` fetches `paper/figures/Aquarius_Loop.mp4` from the [Zenodo 1.3.0 record](https://doi.org/10.5281/zenodo.24643649) if it is absent, then runs `python3 verify.py` inside `paper/`. `verify.py` checks the exact rational closures, elliptic periods, 24D ring modal semigroup, Theorem A12 reciprocal response, Lean axiom receipts, four plates and 30-second loop, and prints `PASS`. To rebuild the Lean proofs from source:
 
 ```sh
 cd paper/lean && lake exe cache get && lake build Aquarius
