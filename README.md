@@ -86,9 +86,14 @@ Build the Lean proofs, check the two-vessel swap, and run the test suite:
 make proofs
 ```
 
-## Measured GPU benchmark
+## Measured GPU and physical benchmarks
 
-On NVIDIA Tesla T4 under the full NVML board energy protocol ([`bench/engine-opt/REPORT.md`](bench/engine-opt/REPORT.md)), the bit-sliced LUT-3 netlist reaches 1.1× the speed and energy efficiency of matched-width native code, Tesla T4, measured (`1.11×` to `1.14×` in machine-ticks per second and `1.09×` to `1.13×` in ticks per joule across widths 32, 64, and 128; `1.084 × 10¹³` ticks/s and `1.456 × 10¹¹` ticks/J on two T4s; 16 `LOP3` per tick against 20.4 emitted by `nvcc` for the plain bitwise adder). The full 180,737-junction AQ-8R computer runs at `4.031 × 10¹³` junction evaluations/s and `1.028 × 10¹²` per joule on one T4.
+Native GPU silicon is the primary baseline across all published benchmarks.
+
+- **Matched-width native Tesla T4 ([`bench/engine-opt/REPORT.md`](bench/engine-opt/REPORT.md), measured):** 1.1× the speed and energy efficiency of matched-width native code, Tesla T4, measured (`1.11×` to `1.14×` faster in machine-ticks per second and `1.09×` to `1.13×` more energy-efficient in ticks per joule across widths 32, 64, and 128; `1.084 × 10¹³` ticks/s and `1.456 × 10¹¹` ticks/J on two T4s; `16` `LOP3` instructions per tick against `20.4` emitted by `nvcc` for the plain bitwise adder). The full 180,737-junction AQ-8R computer runs at `4.031 × 10¹³` strict junction evaluations/s and `1.028 × 10¹²` per joule on one T4 (`9.620 × 10¹³` compiled junction evaluations/s on two T4s).
+- **Theorem A0 structural contraction on existing silicon ([`lsils/benchmarks#97`](https://github.com/lsils/benchmarks/pull/97), submitted):** `sixteen` size contracts from `3,282,958` to `10,642` LUTs (`≈ 308×`) and `twenty` size contracts from `4,166,467` to `10,286` LUTs (`≈ 405×`) against the 2026 EPFL benchmark table baseline.
+- **Fused on-chip and multi-channel particle engine ([`bench/engine-opt/REPORT.md`](bench/engine-opt/REPORT.md) Section 3 and [`bench/README.md`](bench/README.md), measured):** Keeping state in registers and phase tables in shared memory reaches `3.664 × 10¹⁰` particle updates/s and `3.371 × 10⁹` net bits/J on one T4 (`7.229 × 10¹⁰` updates/s and `3.431 × 10⁹` net bits/J on two T4s) at `K = 12` (`T = 1`, `0` errors over `6.805 × 10¹³` checks), `4.15×` above native `uint8` GPU VRAM R/W (`8.267 × 10⁸` bits/J) and within `4.08×` of packed `uint32` GPU VRAM R/W (`1.399 × 10¹⁰` bits/J). Across `536,870,912` particles, three-channel phase encoding (`12 × 12 × 5`, `720` states) packs `9.49` bits per particle (`5.94 × 10⁸` total and `9.66 × 10⁸` marginal bits/J, `0` errors over `2.2 × 10¹²` checks).
+- **Neckless micrometre fluidic cells ([`prototype/README.md`](prototype/README.md) Section 9, simulated at 300 K vs. measured Tesla T4):** One litre delivers `13.9×` to `≈ 8.2 × 10⁴×` the energy efficiency of native Tesla T4 32-bit packed NAND (`1.731 × 10¹²` ops/J, measured): `2.40 × 10¹³` exact controlled swaps/J at `100 µm` (mercury), `2.83 × 10¹⁵` at `30 µm` (mercury), and `1.42 × 10¹⁷` at `10 µm` (n-pentane), counting the `2 W` static budget, fluid, and clock bus.
 
 ## Files
 
