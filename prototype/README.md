@@ -5,7 +5,7 @@
 **Paper:** *Aquarius: Exact Reading and Writing in a Closed Circulation* (`doi:10.5281/zenodo.24620018`, Theorems A0–A14)  
 **Documents:** [DESIGN.md](DESIGN.md) | [REPORT.md](REPORT.md)
 
-This directory holds the parametric CAD, analytical sweep code, axisymmetric and full 3D Navier-Stokes simulation scripts, and 3D GPU simulation result files for the Aquarius benchtop circulation prototype, its physical fluidic logic junctions, its 3D **simulated** reversible Fredkin (CSWAP) cell, its 3D **simulated** hermetically sealed sub-Landauer dual-rail swap gate, and its 3D **simulated** controlled swap with switching counted. Every physical fluidic gate result in this folder is **simulated** in 2D or 3D Navier-Stokes or Lattice Boltzmann solvers.
+This directory holds the parametric CAD, analytical sweep code, axisymmetric and full 3D Navier-Stokes simulation scripts, and 3D GPU simulation result files for the Aquarius benchtop circulation prototype, its physical fluidic logic junctions, its 3D **simulated** reversible Fredkin (CSWAP) cell, its 3D **simulated** hermetically sealed sub-Landauer dual-rail swap gate, its 3D **simulated** controlled swap with switching counted, and its **simulated** Theorem A14 reversible networks (`S_1`, `S_2`, `S_3`). Every physical fluidic gate and network result in this folder is **simulated** in 2D or 3D Navier-Stokes, Lattice Boltzmann, or 3D-validated reduced-order solvers.
 
 ## Summary of Simulated Results
 
@@ -68,15 +68,24 @@ Simulated in 3D fluid-structure interaction (`jobs/coopt_controlled_swap_3d/coop
 - **Reference switching regimes (simulated):** Standard silicon gives **2.04 kT ln 2**, and the self-driven switch gives **4.09 kT ln 2**.
 - **Energy-balance closure:** The ledger closes to **4.4e-16** in all **13** runs.
 
+### 6. Theorem A14 Reversible Networks at 300 K (Simulated, `REPORT.md` Section 14)
+
+Every result below is **simulated** at `300 K` using Design A controlled-swap gates (`jobs/a14_network_3d/a14_network_3d_results.json`, `data/a14_network_300k.json`).
+
+- **`S_1` (compute, copy, and uncompute, full 3D fluid-structure simulation):** Ran all **8** cases, and every answer was right. The copy reached **97.58%** mean fidelity, the restored program came back at **94.75%** mean, and active dissipation averaged **0.741 kT ln 2** per controlled swap.
+- **`S_2` and `S_3` (reduced model validated against the 3D runs):** Ran all **64** cases of `S_2` and all **2,048** cases of `S_3`, and every answer was right, averaging **0.826** and **0.950 kT ln 2** per controlled swap.
+- **Single-gate ceiling under `kT ln 2` (3D simulated):** The best single gate under **kT ln 2** moves **98.19%** of the energy (`98.191%` at `340 µs`, `0.966 kT ln 2`).
+- **Chain scaling (3D simulated):** Error grows along chains of consecutive swaps, with retained target energy dropping to **68.51%** (**31.49%** total error) after **seven** swaps.
+
 ## Directory Layout
 
 - `DESIGN.md`: Mechanical architecture, chosen operating point, and Gates G1–G4 specification.
-- `REPORT.md`: Complete sweep tables, axisymmetric and 3D GPU CFD verification, Fredkin cell (Section 10.2), sub-Landauer dual-rail gate (Sections 11.2–11.3), and controlled swap with switching counted (Section 13).
+- `REPORT.md`: Complete sweep tables, axisymmetric and 3D GPU CFD verification, Fredkin cell (Section 10.2), sub-Landauer dual-rail gate (Sections 11.2–11.3), controlled swap with switching counted (Section 13), and Theorem A14 reversible networks (Section 14).
 - `cad/aquarius_benchtop.scad`: Parametric OpenSCAD model of the split PMMA stack, cells, ring, null cylinder, triodos junction, ports, and seals.
 - `scripts/a12_sweep.py`: Paper-exact Theorem A12 paired-chart sweep, Arc-ODE verification, and sensor SNR calculation.
-- `sim/`: Local CPU and GPU solvers (`triodos_lbm.py`, `cavity_ns.py`, `a12_read_from_ns.py`, `cavity_3d_ring_lbm.py`, `drive_comparison_axisym.py`, `gate_energy_budget.py`, `fredkin_valve_design.py`, `sub_landauer_search.py`, `controlled_swap_300k_search.py`, `cooptimize_controlled_swap_300k.py`, and `COLAB_RUNBOOK.md`).
-- `data/`: Local sweep and analytical JSON/CSV outputs referenced by `DESIGN.md` and `REPORT.md`.
-- `jobs/`: Self-contained 3D GPU simulation scripts and `kaggle-output/` result JSONs and logs for `triodos_3d_fine`, `cavity_3d_re3500`, `drive_3d_compare`, `drive_3d_iter2`, `swap_gate_3d`, `fredkin_3d`, `sub_landauer_3d`, and `coopt_controlled_swap_3d`.
+- `sim/`: Local CPU and GPU solvers (`triodos_lbm.py`, `cavity_ns.py`, `a12_read_from_ns.py`, `cavity_3d_ring_lbm.py`, `drive_comparison_axisym.py`, `gate_energy_budget.py`, `fredkin_valve_design.py`, `sub_landauer_search.py`, `controlled_swap_300k_search.py`, `cooptimize_controlled_swap_300k.py`, `a14_network_model.py`, and `COLAB_RUNBOOK.md`).
+- `data/`: Local sweep and analytical JSON/CSV outputs referenced by `DESIGN.md` and `REPORT.md`, including `a14_network_300k.json`.
+- `jobs/`: Self-contained 3D GPU simulation scripts and `kaggle-output/` result JSONs and logs for `triodos_3d_fine`, `cavity_3d_re3500`, `drive_3d_compare`, `drive_3d_iter2`, `swap_gate_3d`, `fredkin_3d`, `sub_landauer_3d`, `coopt_controlled_swap_3d`, and `a14_network_3d`.
 
 ## How to Rerun
 
@@ -93,6 +102,7 @@ Rerunning requires Python 3.10+, NumPy, SciPy, PyTorch with CUDA for the 3D GPU 
    python3 sim/sub_landauer_search.py
    python3 sim/controlled_swap_300k_search.py
    python3 sim/cooptimize_controlled_swap_300k.py
+   python3 sim/a14_network_model.py
    ```
 2. Run fast local CPU self-tests of the 3D Fredkin and sub-Landauer solvers:
    ```bash
@@ -110,6 +120,7 @@ Rerunning requires Python 3.10+, NumPy, SciPy, PyTorch with CUDA for the 3D GPU 
    cd jobs/sub_landauer_3d && python3 run.py
    cd jobs/sub_landauer_3d && python3 audit_energy_balance.py
    cd jobs/coopt_controlled_swap_3d && python3 run.py
+   cd jobs/a14_network_3d && python3 run.py
    ```
 4. Render the CAD geometry in OpenSCAD:
    ```bash

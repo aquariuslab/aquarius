@@ -1,0 +1,52 @@
+Aquarius A14 Network 3D FSI | GPUs=1 | dev=cuda:0 | dx=6.0mm
+  [cal 0] L_rl=358.33mm -> f+=115.659Hz, f-=175.534Hz (ratio=1.51769) | T_gate/T_clk=1.00491 | drift=0.00e+00
+
+[CALIBRATED DESIGN A] shape=(197, 151, 71), n_fluid=648,602, L_rail=359.02mm, f+=115.659Hz, f-=175.534Hz, T_clk=8.6461ms, G=688.8, E_sw(20nm)=3.723fJ
+
+=== 2. BEST PER-GATE MODAL TRANSFER UNDER k_B T ln 2 (3D FSI, START-OF-CLOSING LATCH) ===
+  [t_sw= 300us >kTln2] E_xfer=98.299% (amp 99.146%, probe 99.499%) sep=0.096% W_par=-0.732zJ E_fl=1.103zJ ctrl=1.735zJ TOT=3.072zJ (1.070kTln2) err=0.0e+00
+  [t_sw= 340us <kTln2] E_xfer=98.191% (amp 99.091%, probe 99.290%) sep=0.104% W_par=-0.719zJ E_fl=1.101zJ ctrl=1.438zJ TOT=2.773zJ (0.966kTln2) err=0.0e+00
+  [t_sw= 375us <kTln2] E_xfer=98.024% (amp 99.007%, probe 99.074%) sep=0.131% W_par=-0.736zJ E_fl=1.099zJ ctrl=1.242zJ TOT=2.575zJ (0.897kTln2) err=0.0e+00
+  [t_sw= 400us <kTln2] E_xfer=97.867% (amp 98.928%, probe 98.870%) sep=0.161% W_par=-0.767zJ E_fl=1.099zJ ctrl=1.127zJ TOT=2.460zJ (0.857kTln2) err=0.0e+00
+  [t_sw= 450us <kTln2] E_xfer=97.483% (amp 98.733%, probe 98.273%) sep=0.248% W_par=-0.814zJ E_fl=1.097zJ ctrl=0.945zJ TOT=2.276zJ (0.793kTln2) err=0.0e+00
+  [t_sw= 550us <kTln2] E_xfer=96.689% (amp 98.330%, probe 96.938%) sep=0.457% W_par=-0.901zJ E_fl=1.097zJ ctrl=0.699zJ TOT=2.030zJ (0.707kTln2) err=0.0e+00
+  [t_sw= 750us <kTln2] E_xfer=93.852% (amp 96.877%, probe 93.248%) sep=2.655% W_par=-0.721zJ E_fl=1.116zJ ctrl=0.439zJ TOT=1.789zJ (0.623kTln2) err=0.0e+00
+
+  -> Best per-gate transfer (<1.00 kTln2): 98.191% at t_sw=340us (0.966 kTln2)
+  -> Network operating gate: t_sw=375us, E_xfer=98.024%, E_tot=0.897 kTln2, T_gate=8.6696ms
+
+=== 3. COMPLETE 3D GATE BASIS CHARACTERIZATION ===
+  [C1_10 ] E_D1=0.00959 E_D2=0.98024 E_sep=0.00131 E_fl=1.099zJ W_par=-0.736zJ p1=+0.0085 p2=+0.9907
+  [C1_11 ] E_D1=0.99502 E_D2=0.99430 E_sep=0.00000 E_fl=2.090zJ W_par=+0.000zJ p1=+0.9990 p2=+0.9990
+  [C1_1m1] E_D1=0.98398 E_D2=0.98484 E_sep=0.00524 E_fl=2.307zJ W_par=-2.944zJ p1=-0.9819 p2=+0.9825
+  [C0_10 ] E_D1=0.97328 E_D2=0.00957 E_sep=0.01206 E_fl=1.056zJ W_par=+0.000zJ p1=+0.9838 p2=+0.0151
+  [C0_11 ] E_D1=0.99485 E_D2=0.99447 E_sep=0.00000 E_fl=2.090zJ W_par=+0.000zJ p1=+0.9989 p2=+0.9990
+  -> Exact 3D single-wire locked idle-hold loss per T_clk: 1.0448 zJ (0.5045% E0)
+
+=== 4. LIVE 3D MULTI-SWAP ERROR GROWTH (k = 1..7 CONSECUTIVE SWAPS) ===
+  [C=1 k=1] E_target=98.024% (err= 1.98%, wrong= 0.96%, sep=0.13%) probe= 99.07% | E_cum= 2.575zJ (0.897 kTln2/swap) W_cum=-0.736zJ
+  [C=1 k=2] E_target=94.522% (err= 5.48%, wrong= 2.30%, sep=1.68%) probe= 95.99% | E_cum= 5.164zJ (0.899 kTln2/swap) W_cum=-0.875zJ
+  [C=1 k=3] E_target=88.543% (err=11.46%, wrong= 3.46%, sep=7.03%) probe= 92.37% | E_cum= 7.728zJ (0.897 kTln2/swap) W_cum=+1.286zJ
+  [C=1 k=4] E_target=82.649% (err=17.35%, wrong= 3.57%, sep=5.59%) probe= 88.96% | E_cum=10.088zJ (0.878 kTln2/swap) W_cum=-12.766zJ
+  [C=1 k=5] E_target=77.268% (err=22.73%, wrong= 4.31%, sep=4.78%) probe= 86.22% | E_cum=12.419zJ (0.865 kTln2/swap) W_cum=-23.225zJ
+  [C=1 k=6] E_target=72.815% (err=27.18%, wrong= 4.68%, sep=3.92%) probe= 83.40% | E_cum=14.705zJ (0.854 kTln2/swap) W_cum=-32.646zJ
+  [C=1 k=7] E_target=68.508% (err=31.49%, wrong= 5.38%, sep=2.95%) probe= 81.05% | E_cum=16.946zJ (0.843 kTln2/swap) W_cum=-41.369zJ
+  [C=0 k=1] E_ret=97.328% leak= 0.96% iso=99.043% | E_cum= 1.056zJ
+  [C=0 k=2] E_ret=92.783% leak= 1.44% iso=98.556% | E_cum= 2.103zJ
+  [C=0 k=3] E_ret=91.610% leak= 2.83% iso=97.171% | E_cum= 3.144zJ
+  [C=0 k=4] E_ret=93.191% leak= 4.46% iso=95.537% | E_cum= 4.180zJ
+  [C=0 k=5] E_ret=91.201% leak= 6.25% iso=93.754% | E_cum= 5.209zJ
+  [C=0 k=6] E_ret=86.028% leak= 9.43% iso=90.568% | E_cum= 6.232zJ
+  [C=0 k=7] E_ret=79.857% leak=12.17% iso=87.830% | E_cum= 7.249zJ
+
+=== 5. FULL END-TO-END 3D FSI OF S_1 (COMPUTE -> COPY -> UNCOMPUTE) — ALL 8 CASES ===
+  [p=00, a=0 -> root=0] copy_E= 97.18% (leak 1.05%) | prog_E=100.00% (err 0.00%) | E_cyc=1.055zJ (0.367 kTln2, 0.122/CSWAP) [+in=0.122/CSWAP] err=0.0e+00
+  [p=00, a=1 -> root=0] copy_E= 97.18% (leak 1.05%) | prog_E=100.00% (err 0.00%) | E_cyc=4.006zJ (1.395 kTln2, 0.465/CSWAP) [+in=0.829/CSWAP] err=0.0e+00
+  [p=01, a=0 -> root=0] copy_E= 97.18% (leak 1.05%) | prog_E= 91.28% (err 2.79%) | E_cyc=4.196zJ (1.461 kTln2, 0.487/CSWAP) [+in=0.487/CSWAP] err=0.0e+00
+  [p=01, a=1 -> root=1] copy_E= 97.99% (leak 0.93%) | prog_E= 89.17% (err 2.07%) | E_cyc=8.519zJ (2.967 kTln2, 0.989/CSWAP) [+in=1.353/CSWAP] err=0.0e+00
+  [p=10, a=0 -> root=1] copy_E= 97.99% (leak 0.93%) | prog_E= 91.36% (err 2.77%) | E_cyc=5.685zJ (1.980 kTln2, 0.660/CSWAP) [+in=0.660/CSWAP] err=0.0e+00
+  [p=10, a=1 -> root=0] copy_E= 97.18% (leak 1.05%) | prog_E= 89.24% (err 2.06%) | E_cyc=7.027zJ (2.447 kTln2, 0.816/CSWAP) [+in=1.180/CSWAP] err=0.0e+00
+  [p=11, a=0 -> root=1] copy_E= 97.99% (leak 0.93%) | prog_E= 98.47% (err 0.00%) | E_cyc=8.803zJ (3.066 kTln2, 1.022/CSWAP) [+in=1.022/CSWAP] err=0.0e+00
+  [p=11, a=1 -> root=1] copy_E= 97.99% (leak 0.93%) | prog_E= 98.47% (err 0.00%) | E_cyc=11.754zJ (4.094 kTln2, 1.365/CSWAP) [+in=1.729/CSWAP] err=0.0e+00
+
+ALL A14 3D FSI DONE in 602.5s -> a14_network_3d_results.json
