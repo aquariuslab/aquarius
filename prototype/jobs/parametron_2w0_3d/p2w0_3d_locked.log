@@ -1,0 +1,39 @@
+========================================================================================================
+SECTION 15.6 — 3D FSI VERIFICATION OF 2w0 BUCKLED-FLEXURE ACOUSTIC PARAMETRON | dev=cuda
+  Grid=(159, 55, 55), n_fluid=137,571, dx=12.0mm, dt=5.0us
+  Pre-buckled Si ribbon: h=20nm, b=10um, L=2.97um, eps_b=0.00736, G=545, w0=0.915nm, beta=0.05333
+========================================================================================================
+
+[1. 3D NONLINEAR FSI CONSERVATION & KERR SHIFT CHECK (42.6s)]
+  Zero-drag nonlinear FSI closure err = 3.492e-04 (linear: 1.216e-07)
+  Linear 3D f0 (at 1e-4 E_0) = 70.4849 Hz | Nonlinear 3D f0 (at E_0 = 50 kT) = 71.4353 Hz
+  Measured 3D Kerr frequency shift = +1.348% (analytic 3/8 * beta = +2.000%)
+
+[2. UNPUMPED DAMPED 3D WIRE (h_p=0, 15 cycles, 141.1s)]
+  k=15 E=94.48% | E_diss=11.543 zJ (0.770 zJ/cyc) | Q_3D=1638.1 | closure=2.19e-04
+
+[3D PUMPED 2w0 BUCKLED-FLEXURE WIRE — BIT 0 (phase 0, nominal)]
+  15-cyc E_fin=134.67% | E_diss=13.907 zJ (0.927 zJ/cyc) | W_pump=+85.430 zJ | closure=6.42e-04
+    k= 1: E_tot=100.02% | E_kerr=2.470% | p_anti=+0.9908 | w_rib=0.898nm | E_fl=0.811zJ | W_pmp=+0.560zJ
+    k= 3: E_tot=101.57% | E_kerr=2.830% | p_anti=+0.9993 | w_rib=0.929nm | E_fl=0.819zJ | W_pmp=+3.018zJ
+    k= 5: E_tot=105.30% | E_kerr=3.328% | p_anti=+0.9976 | w_rib=0.967nm | E_fl=0.845zJ | W_pmp=+5.241zJ
+    k=10: E_tot=120.83% | E_kerr=3.740% | p_anti=+1.0802 | w_rib=0.996nm | E_fl=0.967zJ | W_pmp=+8.106zJ
+    k=15: E_tot=134.67% | E_kerr=4.388% | p_anti=+1.1412 | w_rib=1.037nm | E_fl=1.087zJ | W_pmp=+5.071zJ
+
+[3D PUMPED 2w0 BUCKLED-FLEXURE WIRE — BIT 1 (phase pi, nominal)]
+  15-cyc E_fin=134.67% | E_diss=13.907 zJ (0.927 zJ/cyc) | W_pump=+85.430 zJ | closure=6.42e-04
+    k= 1: E_tot=100.02% | E_kerr=2.470% | p_anti=-0.9908 | w_rib=0.898nm | E_fl=0.811zJ | W_pmp=+0.560zJ
+    k= 3: E_tot=101.57% | E_kerr=2.830% | p_anti=-0.9993 | w_rib=0.929nm | E_fl=0.819zJ | W_pmp=+3.018zJ
+    k= 5: E_tot=105.30% | E_kerr=3.328% | p_anti=-0.9976 | w_rib=0.967nm | E_fl=0.845zJ | W_pmp=+5.241zJ
+    k=10: E_tot=120.83% | E_kerr=3.740% | p_anti=-1.0802 | w_rib=0.996nm | E_fl=0.967zJ | W_pmp=+8.106zJ
+    k=15: E_tot=134.67% | E_kerr=4.388% | p_anti=-1.1412 | w_rib=1.037nm | E_fl=1.087zJ | W_pmp=+5.071zJ
+
+[3D PUMPED 2w0 BUCKLED-FLEXURE WIRE — BIT 0 (perturbed 15 deg, 90% amp)]
+  15-cyc E_fin=129.14% | E_diss=9.954 zJ (0.664 zJ/cyc) | W_pump=+110.889 zJ | closure=1.49e-03
+    k= 1: E_tot= 74.47% | E_kerr=1.686% | p_anti=+0.8127 | w_rib=0.816nm | E_fl=0.627zJ | W_pmp=-11.465zJ
+    k= 3: E_tot= 66.88% | E_kerr=1.519% | p_anti=+0.7836 | w_rib=0.795nm | E_fl=0.554zJ | W_pmp=-5.920zJ
+    k= 5: E_tot= 64.75% | E_kerr=1.291% | p_anti=+0.7703 | w_rib=0.763nm | E_fl=0.526zJ | W_pmp=-0.253zJ
+    k=10: E_tot= 83.09% | E_kerr=1.865% | p_anti=+0.8548 | w_rib=0.837nm | E_fl=0.647zJ | W_pmp=+13.616zJ
+    k=15: E_tot=129.14% | E_kerr=3.862% | p_anti=+1.0690 | w_rib=1.004nm | E_fl=1.006zJ | W_pmp=+22.766zJ
+
+ALL 3D 2w0 BUCKLED-FLEXURE FSI DONE in 437.3s -> parametron_2w0_3d_results.json

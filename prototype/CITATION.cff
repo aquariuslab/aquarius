@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "Please cite this dataset and simulation bundle when using this result from aquarius♒︎lab."
+title: "Aquarius Benchtop Prototype and Simulated Fluidic Gates"
+authors:
+  - name: "🜘lmtlssss🜐"
+version: 1.3.0
+date-released: 2026-11-29
+doi: 10.5281/zenodo.PENDING
+identifiers:
+  - type: doi
+    value: 10.5281/zenodo.24644515
+    description: Concept DOI representing all versions
+  - type: doi
+    value: 10.5281/zenodo.PENDING
+    description: Version 1.3.0 DOI (placeholder for publication)
+url: "https://github.com/aquariuslab/aquarius/tree/main/prototype"
+license: CC-BY-4.0
+type: dataset

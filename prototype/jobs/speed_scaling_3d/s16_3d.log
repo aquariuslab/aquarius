@@ -1,0 +1,9 @@
+Aquarius Sec 16 3D Multi-Scale Verification | dev=cuda:0
+  [bare_R10mm_Hg       ] R= 10000.0um mercury | f+=  6119.60Hz (T=1.63e-04s) | xfer= 97.68% | Q_3D= 468.7 | E_fl= 0.961 kTln2 | drift=0.0e+00 err=0.0e+00 (12.5s)
+  [bare_R1mm_Hg        ] R=  1000.0um mercury | f+= 61196.01Hz (T=1.63e-05s) | xfer= 94.89% | Q_3D= 148.6 | E_fl= 2.986 kTln2 | drift=0.0e+00 err=1.6e-16 (11.9s)
+  [bare_R100um_Hg      ] R=   100.0um mercury | f+=611960.06Hz (T=1.63e-06s) | xfer= 86.45% | Q_3D=  46.6 | E_fl= 9.107 kTln2 | drift=1.6e-16 err=0.0e+00 (11.9s)
+  [bare_R10um_Hg       ] R=    10.0um mercury | f+=6119600.56Hz (T=1.63e-07s) | xfer= 63.83% | Q_3D=  14.4 | E_fl=25.496 kTln2 | drift=0.0e+00 err=0.0e+00 (11.9s)
+  [ctrl_R1mm_C5H12     ] R=  1000.0um pentane | f+= 38614.65Hz (T=2.59e-05s) | xfer= 93.60% | Q_3D= 113.9 | E_fl= 3.871 kTln2 | drift=1.1e-16 err=0.0e+00 (12.9s)
+  [ctrl_R100um_Hg      ] R=   100.0um mercury | f+=228760.01Hz (T=4.37e-06s) | xfer= 75.46% | Q_3D=  24.7 | E_fl=16.188 kTln2 | drift=1.6e-16 err=0.0e+00 (17.2s)
+
+ALL SEC 16 3D VERIFICATION DONE in 78.4s -> speed_scaling_3d_results.json

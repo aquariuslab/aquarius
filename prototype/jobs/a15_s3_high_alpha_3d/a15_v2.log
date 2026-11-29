@@ -1,0 +1,60 @@
+Aquarius Sec 15 High-Alpha (alpha=120) 3D FSI | R=300mm d_ch=75mm L_ch=75mm d_rl=150mm Cw=2 | t_ramp=200us t_ctrl=850us | dx=9.0mm
+  [cal 0] L_rl=656.00mm -> f+=71.855Hz, f-=107.178Hz (ratio=1.49159) | T_gate/T_clk=1.03151 | drift=0.00e+00
+  [cal 1] L_rl=663.88mm -> f+=71.406Hz, f-=108.301Hz (ratio=1.51669) | T_gate/T_clk=0.98192 | drift=0.00e+00
+  [cal 2] L_rl=661.01mm -> f+=71.645Hz, f-=108.419Hz (ratio=1.51327) | T_gate/T_clk=0.98842 | drift=0.00e+00
+
+[DESIGN A-120] shape=(209, 147, 71), n_fluid=653,748, L_rl=661.01mm, f+=71.645Hz, f-=108.419Hz, T_clk=13.9576ms, G=674.0, m_add=8.67% M_T, E_sw=12.62fJ, E_mech=0.793zJ, E_ctrl=0.546zJ
+
+=== 2. DIRECT 3D 3-SWAP PER-STAGE PHASE TRIM (MINIMIZE E_wrong + E_sep + |W_param|/E_0) ===
+  [scan  -120us] k1=98.836% (wrg 0.405%) | k3=94.468% (wrg 2.972%, sep 2.347%) | W3=+2.725zJ | obj=6.635%
+  [scan   -60us] k1=98.979% (wrg 0.326%) | k3=95.729% (wrg 2.001%, sep 1.103%) | W3=+0.668zJ | obj=3.426%
+  [scan    +0us] k1=99.055% (wrg 0.265%) | k3=96.701% (wrg 1.380%, sep 0.281%) | W3=-0.343zJ | obj=1.826%
+  [scan   +60us] k1=99.085% (wrg 0.242%) | k3=97.023% (wrg 1.045%, sep 0.018%) | W3=-0.955zJ | obj=1.524%
+  [scan  +120us] k1=99.033% (wrg 0.281%) | k3=96.704% (wrg 0.977%, sep 0.425%) | W3=-0.921zJ | obj=1.847%
+  [fine   +30us] k1=99.077% (wrg 0.247%) | k3=96.937% (wrg 1.201%, sep 0.066%) | W3=-0.695zJ | obj=1.603%
+  [fine   +90us] k1=99.064% (wrg 0.261%) | k3=96.943% (wrg 0.975%, sep 0.155%) | W3=-0.990zJ | obj=1.608%
+  -> OPTIMAL 3D PHASE TRIM: offset=+60us, t_open=13.4560ms, T_gate=13.8560ms (T_gate/T_clk=0.99272), k1=99.085%, k3=97.023% (obj=1.524%)
+
+=== 3. COMPLETE 3D GATE BASIS CHARACTERIZATION (DESIGN A-120) ===
+  [C1_10 ] E_D1=0.00242 E_D2=0.99085 E_sep=0.00083 E_fl=1.006zJ W_par=-0.217zJ p1=+0.0018 p2=+0.9987
+  [C1_11 ] E_D1=0.99578 E_D2=0.99534 E_sep=0.00000 E_fl=1.766zJ W_par=+0.000zJ p1=+1.0004 p2=+1.0004
+  [C1_1m1] E_D1=0.99011 E_D2=0.99112 E_sep=0.00332 E_fl=2.256zJ W_par=-0.868zJ p1=-0.9968 p2=+0.9970
+  [C0_10 ] E_D1=0.99178 E_D2=0.00133 E_sep=0.00261 E_fl=0.886zJ W_par=+0.000zJ p1=+0.9961 p2=+0.0041
+  [C0_11 ] E_D1=0.99572 E_D2=0.99540 E_sep=0.00000 E_fl=1.766zJ W_par=+0.000zJ p1=+1.0004 p2=+1.0005
+  -> Single CSWAP (1,0) total dissipation: 2.344 zJ (0.817 kTln2) | 1-wire idle=0.8830 zJ (0.4264% E0)
+
+=== 4. LIVE 3D MULTI-SWAP ERROR GROWTH (k = 1..15 CONSECUTIVE SWAPS) ===
+  [C=1 k= 1] E_target=99.085% (err= 0.92%, wrg=0.242%, sep=0.08%) probe= 99.87% | E/k=0.817 kTln2 | W_cum=-0.217zJ
+  [C=1 k= 2] E_target=98.179% (err= 1.82%, wrg=0.511%, sep=0.06%) probe= 99.48% | E/k=0.817 kTln2 | W_cum=-0.571zJ
+  [C=1 k= 3] E_target=97.023% (err= 2.98%, wrg=1.045%, sep=0.02%) probe= 98.77% | E/k=0.816 kTln2 | W_cum=-0.955zJ
+  [C=1 k= 4] E_target=95.835% (err= 4.17%, wrg=1.538%, sep=0.02%) probe= 98.00% | E/k=0.814 kTln2 | W_cum=-1.408zJ
+  [C=1 k= 5] E_target=94.394% (err= 5.61%, wrg=2.283%, sep=0.04%) probe= 96.94% | E/k=0.812 kTln2 | W_cum=-1.837zJ
+  [C=1 k= 6] E_target=92.951% (err= 7.05%, wrg=3.009%, sep=0.06%) probe= 96.00% | E/k=0.811 kTln2 | W_cum=-2.322zJ
+  [C=1 k= 7] E_target=91.366% (err= 8.63%, wrg=3.884%, sep=0.06%) probe= 94.82% | E/k=0.809 kTln2 | W_cum=-2.830zJ
+  [C=1 k= 8] E_target=89.718% (err=10.28%, wrg=4.793%, sep=0.10%) probe= 93.58% | E/k=0.807 kTln2 | W_cum=-3.327zJ
+  [C=1 k= 9] E_target=88.040% (err=11.96%, wrg=5.719%, sep=0.09%) probe= 92.39% | E/k=0.805 kTln2 | W_cum=-3.974zJ
+  [C=1 k=10] E_target=86.168% (err=13.83%, wrg=6.836%, sep=0.10%) probe= 90.97% | E/k=0.804 kTln2 | W_cum=-4.590zJ
+  [C=1 k=11] E_target=84.433% (err=15.57%, wrg=7.844%, sep=0.08%) probe= 89.33% | E/k=0.802 kTln2 | W_cum=-5.232zJ
+  [C=1 k=12] E_target=82.347% (err=17.65%, wrg=9.207%, sep=0.08%) probe= 87.42% | E/k=0.801 kTln2 | W_cum=-5.811zJ
+  [C=1 k=13] E_target=80.519% (err=19.48%, wrg=10.335%, sep=0.08%) probe= 85.83% | E/k=0.799 kTln2 | W_cum=-6.350zJ
+  [C=1 k=14] E_target=78.294% (err=21.71%, wrg=11.845%, sep=0.07%) probe= 84.26% | E/k=0.798 kTln2 | W_cum=-6.952zJ
+  [C=1 k=15] E_target=76.360% (err=23.64%, wrg=13.082%, sep=0.09%) probe= 82.42% | E/k=0.796 kTln2 | W_cum=-7.481zJ
+  [C=0 k= 1] E_ret=99.178% leak=0.133% iso=99.867% | E_cum= 0.886zJ
+  [C=0 k= 2] E_ret=98.382% leak=0.123% iso=99.877% | E_cum= 1.765zJ
+  [C=0 k= 3] E_ret=97.973% leak=0.154% iso=99.846% | E_cum= 2.641zJ
+  [C=0 k= 5] E_ret=97.551% leak=0.282% iso=99.718% | E_cum= 4.380zJ
+  [C=0 k= 7] E_ret=95.922% leak=0.445% iso=99.555% | E_cum= 6.103zJ
+  [C=0 k=10] E_ret=94.892% leak=0.853% iso=99.147% | E_cum= 8.655zJ
+  [C=0 k=15] E_ret=91.970% leak=1.745% iso=98.255% | E_cum=12.820zJ
+
+=== 5. FULL END-TO-END 3D FSI OF S_1 ON DESIGN A-120 — ALL 8 CASES ===
+  [p=00, a=0 -> root=0] copy_E= 99.13% (lk 0.15%) | prog_E=100.00% (err 0.00%) | E_cyc=0.885zJ (0.308 kTln2, 0.103/CSWAP) W_P=+0.00zJ err=0.0e+00
+  [p=00, a=1 -> root=0] copy_E= 99.13% (lk 0.15%) | prog_E=100.00% (err 0.00%) | E_cyc=3.563zJ (1.241 kTln2, 0.414/CSWAP) W_P=+0.00zJ err=0.0e+00
+  [p=01, a=0 -> root=0] copy_E= 99.13% (lk 0.15%) | prog_E= 98.22% (err 0.20%) | E_cyc=3.526zJ (1.228 kTln2, 0.409/CSWAP) W_P=+0.00zJ err=0.0e+00
+  [p=01, a=1 -> root=1] copy_E= 99.05% (lk 0.24%) | prog_E= 96.38% (err 0.70%) | E_cyc=7.843zJ (2.732 kTln2, 0.911/CSWAP) W_P=-2.65zJ err=0.0e+00
+  [p=10, a=0 -> root=1] copy_E= 99.05% (lk 0.24%) | prog_E= 98.27% (err 0.19%) | E_cyc=4.981zJ (1.735 kTln2, 0.578/CSWAP) W_P=+0.00zJ err=0.0e+00
+  [p=10, a=1 -> root=0] copy_E= 99.13% (lk 0.15%) | prog_E= 96.42% (err 0.70%) | E_cyc=6.390zJ (2.226 kTln2, 0.742/CSWAP) W_P=-2.65zJ err=0.0e+00
+  [p=11, a=0 -> root=1] copy_E= 99.05% (lk 0.24%) | prog_E= 98.71% (err 0.00%) | E_cyc=7.616zJ (2.653 kTln2, 0.884/CSWAP) W_P=+0.00zJ err=0.0e+00
+  [p=11, a=1 -> root=1] copy_E= 99.05% (lk 0.24%) | prog_E= 98.71% (err 0.00%) | E_cyc=10.294zJ (3.586 kTln2, 1.195/CSWAP) W_P=+0.00zJ err=0.0e+00
+
+ALL SECTION 15 3D FSI DONE in 2274.5s -> a15_s3_high_alpha_3d_results.json

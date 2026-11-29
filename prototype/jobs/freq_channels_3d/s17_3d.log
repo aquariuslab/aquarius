@@ -1,0 +1,32 @@
+============================================================================================================
+SECTION 17 — 3D STAGGERED-MAC FSI: 5-CHANNEL SIMULTANEOUS 3:2 WDM CONTROLLED SWAP IN WATER | dev=cuda
+  Grid: 2 x (120, 10, 10) = 24,000 fluid voxels | L=1200mm, a_eq=55mm, C_w=4.0, alpha=60.0
+============================================================================================================
+
+[1. 3D ZERO-DRAG CONSERVATION & 5-CHANNEL SIMULTANEOUS 3:2 EIGENFREQUENCIES (64.4s)]
+  Zero-drag closure err: sym=5.54e-06 | anti(open)=2.76e-05
+  Channel n= 1: f+_3D =  311.867 Hz | f-_3D =  207.907 Hz | ratio = 1.50003 (ideal 1.50000)
+  Channel n= 3: f+_3D =  935.388 Hz | f-_3D =  623.489 Hz | ratio = 1.50025 (ideal 1.50000)
+  Channel n= 5: f+_3D = 1558.283 Hz | f-_3D = 1038.371 Hz | ratio = 1.50070 (ideal 1.50000)
+  Channel n= 7: f+_3D = 2180.140 Hz | f-_3D = 1452.090 Hz | ratio = 1.50138 (ideal 1.50000)
+  Channel n= 9: f+_3D = 2800.530 Hz | f-_3D = 1864.185 Hz | ratio = 1.50228 (ideal 1.50000)
+  -> Optimal 3D WDM gate period: T_gate = 4.8248 ms (offset +15 us, mean wrong-rail = 0.460%)
+
+[2. FULL 5x5 3D INTER-CHANNEL CROSSTALK MATRIX & SINGLE-CHANNEL 3D TRANSFER (105.1s)]
+  ch n= 1: OPEN xfer= 99.62% (wrg  0.00%, E_fl=0.708zJ=0.247kTln2, max_xtalk=1.20e-30) | LOCK ret= 99.29% (iso  99.76%, xtalk=2.51e-30)
+  ch n= 3: OPEN xfer=100.19% (wrg  0.03%, E_fl=1.229zJ=0.428kTln2, max_xtalk=2.37e-31) | LOCK ret= 97.11% (iso  97.89%, xtalk=9.73e-31)
+  ch n= 5: OPEN xfer= 99.63% (wrg  0.11%, E_fl=1.590zJ=0.554kTln2, max_xtalk=2.24e-31) | LOCK ret= 93.30% (iso  94.22%, xtalk=1.34e-30)
+  ch n= 7: OPEN xfer= 94.07% (wrg  0.41%, E_fl=1.887zJ=0.657kTln2, max_xtalk=6.62e-31) | LOCK ret= 87.95% (iso  88.91%, xtalk=7.33e-31)
+  ch n= 9: OPEN xfer= 80.87% (wrg  1.74%, E_fl=2.147zJ=0.748kTln2, max_xtalk=2.48e-31) | LOCK ret= 81.28% (iso  82.18%, xtalk=3.69e-30)
+
+[3. SIMULTANEOUS 5-BIT PARALLEL SWAP IN 3D (A=10110, B=01001 -> SWAP A=01001, B=10110) (189.0s)]
+  OPEN (C=1): total E_fl=7.561 zJ (1.512 zJ/bit = 0.527 kTln2/bit) | W_param=+637.614 zJ | closure=3.80e-03
+    ch n= 1 (in A=1, B=0) -> OPEN A=  0.00%, B= 99.62% | LOCK A= 99.29%, B=  0.24%
+    ch n= 3 (in A=0, B=1) -> OPEN A=100.19%, B=  0.03% | LOCK A=  2.11%, B= 97.11%
+    ch n= 5 (in A=1, B=0) -> OPEN A=  0.11%, B= 99.63% | LOCK A= 93.30%, B=  5.78%
+    ch n= 7 (in A=1, B=0) -> OPEN A=  0.41%, B= 94.07% | LOCK A= 87.95%, B= 11.09%
+    ch n= 9 (in A=0, B=1) -> OPEN A= 80.87%, B=  1.74% | LOCK A= 17.82%, B= 81.28%
+
+[4. 3D 1% RMS FABRICATION RIPPLE CROSSTALK CHECK]: max inter-channel xtalk = 0.0801% (-31.0 dB)
+
+ALL SECTION 17 3D WDM FSI DONE in 223.9s -> freq_channels_3d_results.json
