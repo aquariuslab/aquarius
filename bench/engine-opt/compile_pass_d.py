@@ -1,0 +1,1099 @@
+#!/usr/bin/env python3
+"""
+Generate src/particles_compute_fused.cu for Pass D (computing inside fused particle registers):
+  1. add8_bit_particles   : 8-bit add on binary (+pi) particles (1 bit/particle, 8 lanes/adder, A10 carry-trit scan)
+  2. add32_bit_particles  : 32-bit add on binary (+pi) particles (1 bit/particle, 32 lanes/adder, A10 carry-trit scan)
+  3. add8_word_particles  : 8-bit add on word-held particles (8 b/p via (K_psi=16, K_lam=16), 2 particles/adder, A10 carry-trit)
+  4. add32_word_particles : 32-bit add on word-held particles (16 b/p via (K_psi=256, K_lam=256), 4 particles/adder, A10 carry-trit)
+  5. fib200_200particles  : complete 200-junction Fibonacci with all 200 junctions held in 200 binary (+pi) particles
+                            and all 464 literal FP32 Theorem A10 evaluations/tick from data/fib_netlist.json
+  6. fib200_packed13      : complete 200-junction Fibonacci with all 200 junction bits held in 13 16-b/p particles
+                            and all 464 literal FP32 Theorem A10 evaluations/tick
+
+Also builds & runs a local C++ CPU mirror test verifying 100% bit-exactness of:
+  - 8-bit & 32-bit A10 carry-trit Kogge-Stone adders over 1,000 Fibonacci steps
+  - Generated 464-eval 200-junction Theorem A10 Fibonacci machine over 1,000 ticks + A10 audit
+"""
+from __future__ import annotations
+
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent
+sys.path.insert(0, str(ROOT))
+from compile_fib import levelise_phase_ops_minreg, load_fib_spec  # noqa: E402
+
+FIB_JSON = ROOT / "fib_netlist.json"
+OUT_CU = ROOT / "particles_compute_fused.cu"
+
+
+def load_levelised_fib():
+    spec = load_fib_spec(FIB_JSON)
+    p1 = levelise_phase_ops_minreg(spec, 1, 0)
+    p2 = levelise_phase_ops_minreg(spec, 0, 1)
+    n1 = sum(1 if op[0] == 0 else 2 for op in p1)
+    n2 = sum(1 if op[0] == 0 else 2 for op in p2)
+    assert n1 == 232 and n2 == 232, f"Expected 232+232, got {n1}+{n2}"
+    return spec, p1, p2
+
+
+def gen_a10_eval_body(spec: dict, p1, p2) -> str:
+    const0 = spec["idxConst0"]
+    const1 = spec["idxConst1"]
+    phi1 = spec["idxPhi1"]
+    phi2 = spec["idxPhi2"]
+
+    def sig_expr(sig: int, p1_v: int, p2_v: int) -> str:
+        if sig == const0:
+            return "0u"
+        if sig == const1:
+            return "1u"
+        if sig == phi1:
+            return f"{p1_v}u"
+        if sig == phi2:
+            return f"{p2_v}u"
+        assert 0 <= sig < 200
+        return f"((w{sig >> 5} >> {sig & 31}) & 1u)"
+
+    lines = []
+    lines.append("// Exact 464 literal FP32 Theorem A10 junction evaluations (Phase 1: 232 + Phase 2: 232)")
+    lines.append("// Generated verbatim from data/fib_netlist.json; state held in 7 registers w0..w6 (0 spills).")
+    lines.append("__device__ __host__ __forceinline__ void eval_fib200_a10_464(")
+    lines.append("    uint32_t& w0, uint32_t& w1, uint32_t& w2, uint32_t& w3,")
+    lines.append("    uint32_t& w4, uint32_t& w5, uint32_t& w6")
+    lines.append(") {")
+    lines.append("    constexpr float INV3 = 1.0f / 3.0f;")
+    lines.append("    uint32_t a, b, y0, y1;")
+    for phase_idx, (ops, p1_v, p2_v) in enumerate([(p1, 1, 0), (p2, 0, 1)], 1):
+        lines.append(f"    // Phase {phase_idx} (PHI1={p1_v}, PHI2={p2_v})")
+        for kind, o0, a0, b0, o1, a1, b1 in ops:
+            if kind == 0:
+                ea = sig_expr(a0, p1_v, p2_v)
+                eb = sig_expr(b0, p1_v, p2_v)
+                dw = f"w{o0 >> 5}"
+                db = o0 & 31
+                mask = f"0x{(~(1 << db)) & 0xFFFFFFFF:08x}u"
+                lines.append(
+                    f"    a = {ea}; b = {eb}; y0 = ((float)(a + b) * INV3 < 0.5f) ? 1u : 0u; "
+                    f"{dw} = ({dw} & {mask}) | (y0 << {db});"
+                )
+            else:
+                ea0 = sig_expr(a0, p1_v, p2_v)
+                eb0 = sig_expr(b0, p1_v, p2_v)
+                ea1 = sig_expr(a1, p1_v, p2_v)
+                eb1 = sig_expr(b1, p1_v, p2_v)
+                dw0, db0 = f"w{o0 >> 5}", o0 & 31
+                dw1, db1 = f"w{o1 >> 5}", o1 & 31
+                m0 = f"0x{(~(1 << db0)) & 0xFFFFFFFF:08x}u"
+                m1 = f"0x{(~(1 << db1)) & 0xFFFFFFFF:08x}u"
+                lines.append(
+                    f"    a = {ea0}; b = {eb0}; y0 = ((float)(a + b) * INV3 < 0.5f) ? 1u : 0u; "
+                    f"a = {ea1}; b = {eb1}; y1 = ((float)(a + b) * INV3 < 0.5f) ? 1u : 0u; "
+                    f"{dw0} = ({dw0} & {m0}) | (y0 << {db0}); "
+                    f"{dw1} = ({dw1} & {m1}) | (y1 << {db1});"
+                )
+    lines.append("}")
+    return "\n".join(lines)
+
+
+def gen_cu(spec: dict, p1, p2) -> str:
+    reg_a = [i * 8 + 6 for i in range(8)]
+    reg_b = [64 + i * 8 + 6 for i in range(8)]
+    eval_fn = gen_a10_eval_body(spec, p1, p2)
+
+    reg_a_str = ", ".join(str(x) for x in reg_a)
+    reg_b_str = ", ".join(str(x) for x in reg_b)
+
+    return f"""// Pass D: Computing Inside Fused Particle Registers (CUDA kernels).
+// Generated by src/compile_pass_d.py directly from data/fib_netlist.json.
+// Every operand bit / junction state is physically encoded in live circulating particles'
+// exact closed-form 3D world positions (xw, yw, zl), read strictly back from 3D position
+// through barrier_3d, evaluated with the Theorem A10 junction law (carry trit t = a + b:
+// kill 0, propagate 1, generate 2, and sum; or literal FP32 A10 (a+b)/3 < 0.5 for the
+// 200-junction Fibonacci processor), written back into particle phase states, and advanced.
+#include <cuda_runtime.h>
+#include <math.h>
+#include <stdint.h>
+
+static constexpr float TAU_F = 6.28318530717958647692f;
+static constexpr float PI_F = 3.14159265358979323846f;
+static constexpr float HALF_PI_F = 1.57079632679489661923f;
+static constexpr float INV_TAU_F = 0.15915494309189533577f;
+static constexpr float R_VESSEL_F = 1.60f;
+static constexpr float INV_R_VESSEL2_F = 1.0f / (1.60f * 1.60f);
+static constexpr float H_VESSEL_F = 0.96f;
+static constexpr float INV_H_VESSEL_F = 1.0f / 0.96f;
+static constexpr float R_RING_F = 8.40f;
+static constexpr float DT_TAU_F = (1.0f / 30.0f) * 2.4f;
+static constexpr float SWIRL_TURN_DT_F = ((PI_F / 6.0f) * DT_TAU_F) * INV_TAU_F;
+static constexpr int TABLE_W = 2048;
+static constexpr float INV_TAU_TAB_F = INV_TAU_F * (float)TABLE_W;
+
+__constant__ float c_shell_a[5];
+__constant__ float c_shell_inv_a[5];
+__constant__ float c_shell_om_tdt[5];   // turns per step
+__constant__ float c_vessel_cos[12];
+__constant__ float c_vessel_sin[12];
+__constant__ float c_sig_psi[200];      // per-junction base meridional turns in [0, 1)
+__constant__ float c_sig_lam[200];      // per-junction base swirl turns in [0, 1)
+
+__device__ __forceinline__ void extract_fib_ab(
+    uint32_t w0, uint32_t w1, uint32_t w2, uint32_t w3,
+    uint8_t& a_out, uint8_t& b_out
+) {{
+    uint32_t ra = ((w0 >>  6) & 1u)       | (((w0 >> 14) & 1u) << 1) |
+                  (((w0 >> 22) & 1u) << 2) | (((w0 >> 30) & 1u) << 3) |
+                  (((w1 >>  6) & 1u) << 4) | (((w1 >> 14) & 1u) << 5) |
+                  (((w1 >> 22) & 1u) << 6) | (((w1 >> 30) & 1u) << 7);
+    uint32_t rb = ((w2 >>  6) & 1u)       | (((w2 >> 14) & 1u) << 1) |
+                  (((w2 >> 22) & 1u) << 2) | (((w2 >> 30) & 1u) << 3) |
+                  (((w3 >>  6) & 1u) << 4) | (((w3 >> 14) & 1u) << 5) |
+                  (((w3 >> 22) & 1u) << 6) | (((w3 >> 30) & 1u) << 7);
+    a_out = (uint8_t)ra;
+    b_out = (uint8_t)rb;
+}}
+
+__device__ __forceinline__ void barrier_3d(float& xw, float& yw, float& zl) {{
+    asm volatile("" : "+f"(xw), "+f"(yw), "+f"(zl));
+}}
+
+__device__ __forceinline__ float lookup_smem_f2_turns(const float2* __restrict__ s_tab, float turns) {{
+    float u = turns * (float)TABLE_W;
+    float fl = floorf(u);
+    int i0 = ((int)fl) & (TABLE_W - 1);
+    float frac = u - fl;
+    float2 p = s_tab[i0];
+    return fmaf(frac, p.y, p.x);
+}}
+
+__device__ __forceinline__ float atan2_fast_pos(float y, float x) {{
+    float ax = fabsf(x);
+    float ay = fabsf(y);
+    float mx = fmaxf(ax, ay);
+    float mn = fminf(ax, ay);
+    float a = __fdividef(mn, mx);
+    float s = a * a;
+    float r = fmaf(0.0208351f, s, -0.0851330f);
+    r = fmaf(r, s, 0.1801410f);
+    r = fmaf(r, s, -0.3302995f);
+    r = fmaf(r, s, 0.9998660f);
+    r = r * a;
+    if (ay > ax) r = HALF_PI_F - r;
+    if (x < 0.0f) r = PI_F - r;
+    if (y < 0.0f) r = TAU_F - r;
+    return r;
+}}
+
+// Single binary (+pi) particle: write bit -> advance exact 3D circulation -> barrier_3d -> read bit from 3D pos.
+__device__ __forceinline__ uint32_t particle_rw_bit(
+    uint32_t bit_in,
+    float pb_t, float lb_t,
+    float om_t, float sw_t,
+    float aVal, float invA, float half_invA, float invH_invA,
+    float cn, float snp, float x_ring, float y_ring,
+    const float2* __restrict__ s_th,
+    const float2* __restrict__ s_psi_t
+) {{
+    float psi_t = pb_t + (bit_in ? 0.5f : 0.0f) + om_t;
+    float theta = lookup_smem_f2_turns(s_th, psi_t);
+    float sn, cs;
+    __sincosf(theta, &sn, &cs);
+    float u = fmaxf(fmaf(-aVal, cs, 0.5f), 1e-6f);
+    float rsu = rsqrtf(u);
+    float su = u * rsu;
+    float w = (aVal * sn) * rsu;
+
+    float lam_t = lb_t + sw_t;
+    lam_t -= floorf(lam_t);
+    float snl, csl;
+    __sincosf(lam_t * TAU_F, &snl, &csl);
+
+    float suR = su * R_VESSEL_F;
+    float xl = suR * snl;
+    float yl = suR * csl;
+    float zl = w * H_VESSEL_F;
+    float xw = fmaf(xl, cn, fmaf(-yl, snp, x_ring));
+    float yw = fmaf(xl, snp, fmaf(yl, cn, y_ring));
+    barrier_3d(xw, yw, zl);
+
+    float dx = xw - x_ring;
+    float dy = yw - y_ring;
+    float xl_r = fmaf(dx, cn, dy * snp);
+    float yl_r = fmaf(-dx, snp, dy * cn);
+    float u_r = fmaf(xl_r, xl_r, yl_r * yl_r) * INV_R_VESSEL2_F;
+    float u_rc = fmaxf(u_r, 1e-6f);
+    float su_r = u_rc * rsqrtf(u_rc);
+    float cos_th = fmaf(-u_r, invA, half_invA);
+    float sin_th = (zl * su_r) * invH_invA;
+    float th_meas = atan2_fast_pos(sin_th, cos_th);
+
+    float u_p = th_meas * INV_TAU_TAB_F;
+    float fl_p = floorf(u_p);
+    int j0 = ((int)fl_p) & (TABLE_W - 1);
+    float2 pp = s_psi_t[j0];
+    float psi_m_t = fmaf(u_p - fl_p, pp.y, pp.x);
+
+    float tp = psi_m_t - (pb_t + om_t);
+    float frac_p = tp - floorf(tp);
+    int b_rec = (int)rintf(frac_p * 2.0f);
+    return (uint32_t)(b_rec & 1);
+}}
+
+// Multi-bit particle holding K_psi x K_lam bits in (psi, lambda) on a fixed block shell:
+//   K = 16  -> 8 bits/particle  (4 bits in psi, 4 bits in lambda)
+//   K = 256 -> 16 bits/particle (8 bits in psi, 8 bits in lambda)
+template<int K, int BITS>
+__device__ __forceinline__ uint32_t particle_rw_word(
+    uint32_t word_in,
+    float pb_t, float lb_t,
+    float om_t, float sw_t,
+    float aVal, float invA, float half_invA, float invH_invA,
+    float cn, float snp, float x_ring, float y_ring,
+    const float2* __restrict__ s_th,
+    const float2* __restrict__ s_psi_t
+) {{
+    constexpr float INV_K = 1.0f / (float)K;
+    constexpr uint32_t MASK = (uint32_t)(K - 1);
+    uint32_t kp = word_in & MASK;
+    uint32_t kl = (word_in >> BITS) & MASK;
+
+    float psi_t = fmaf((float)kp, INV_K, pb_t) + om_t;
+    float theta = lookup_smem_f2_turns(s_th, psi_t);
+    float sn, cs;
+    __sincosf(theta, &sn, &cs);
+    float u = fmaxf(fmaf(-aVal, cs, 0.5f), 1e-6f);
+    float rsu = rsqrtf(u);
+    float su = u * rsu;
+    float w = (aVal * sn) * rsu;
+
+    float lam_t = fmaf((float)kl, INV_K, lb_t) + sw_t;
+    lam_t -= floorf(lam_t);
+    float snl, csl;
+    __sincosf(lam_t * TAU_F, &snl, &csl);
+
+    float suR = su * R_VESSEL_F;
+    float xl = suR * snl;
+    float yl = suR * csl;
+    float zl = w * H_VESSEL_F;
+    float xw = fmaf(xl, cn, fmaf(-yl, snp, x_ring));
+    float yw = fmaf(xl, snp, fmaf(yl, cn, y_ring));
+    barrier_3d(xw, yw, zl);
+
+    float dx = xw - x_ring;
+    float dy = yw - y_ring;
+    float xl_r = fmaf(dx, cn, dy * snp);
+    float yl_r = fmaf(-dx, snp, dy * cn);
+
+    // Read lambda channel
+    float lam_m_t = atan2_fast_pos(xl_r, yl_r) * INV_TAU_F;
+    float tl = lam_m_t - (lb_t + sw_t);
+    float frac_l = tl - floorf(tl);
+    int kl_rec = (int)rintf(frac_l * (float)K);
+    if (kl_rec >= K) kl_rec = 0;
+
+    // Read psi channel
+    float u_r = fmaf(xl_r, xl_r, yl_r * yl_r) * INV_R_VESSEL2_F;
+    float u_rc = fmaxf(u_r, 1e-6f);
+    float su_r = u_rc * rsqrtf(u_rc);
+    float cos_th = fmaf(-u_r, invA, half_invA);
+    float sin_th = (zl * su_r) * invH_invA;
+    float th_meas = atan2_fast_pos(sin_th, cos_th);
+
+    float u_p = th_meas * INV_TAU_TAB_F;
+    float fl_p = floorf(u_p);
+    int j0 = ((int)fl_p) & (TABLE_W - 1);
+    float2 pp = s_psi_t[j0];
+    float psi_m_t = fmaf(u_p - fl_p, pp.y, pp.x);
+
+    float tp = psi_m_t - (pb_t + om_t);
+    float frac_p = tp - floorf(tp);
+    int kp_rec = (int)rintf(frac_p * (float)K);
+    if (kp_rec >= K) kp_rec = 0;
+
+    return ((uint32_t)kp_rec) | (((uint32_t)kl_rec) << BITS);
+}}
+
+// Pure Theorem A10 carry-trit adder on bit-vectors (ZERO native integer addition!):
+//   Carry trit at bit i: t_i = a_i + b_i in {{0 (kill), 1 (propagate), 2 (generate)}}
+//   g = a & b (t_i == 2), p = a ^ b (t_i == 1), Kogge-Stone carry-trit prefix scan -> sum = p ^ c_in.
+__device__ __host__ __forceinline__ uint32_t a10_trit_add8(uint32_t a, uint32_t b) {{
+    uint32_t g = a & b;        // trit == 2 (generate)
+    uint32_t p = a ^ b;        // trit == 1 (propagate)
+    uint32_t g0 = g, p0 = p;
+    g0 |= p0 & (g0 << 1); p0 &= (p0 << 1);
+    g0 |= p0 & (g0 << 2); p0 &= (p0 << 2);
+    g0 |= p0 & (g0 << 4);
+    uint32_t c_in = (g0 << 1) & 0xFFu;
+    return (p ^ c_in) & 0xFFu;
+}}
+
+__device__ __host__ __forceinline__ uint32_t a10_trit_add32(uint32_t a, uint32_t b) {{
+    uint32_t g = a & b;        // trit == 2 (generate)
+    uint32_t p = a ^ b;        // trit == 1 (propagate)
+    uint32_t g0 = g, p0 = p;
+    g0 |= p0 & (g0 << 1);  p0 &= (p0 << 1);
+    g0 |= p0 & (g0 << 2);  p0 &= (p0 << 2);
+    g0 |= p0 & (g0 << 4);  p0 &= (p0 << 4);
+    g0 |= p0 & (g0 << 8);  p0 &= (p0 << 8);
+    g0 |= p0 & (g0 << 16);
+    uint32_t c_in = g0 << 1;
+    return p ^ c_in;
+}}
+
+{eval_fn}
+
+// ============================================================================
+// KERNEL 1: 8-bit A10 Add on Binary (+pi) Particles (8 lanes/adder = 4/warp)
+// ============================================================================
+__global__ void __launch_bounds__(512, 2) add8_bit_particles_kernel(
+    const float* __restrict__ pb_a_in,
+    const float* __restrict__ lb_a_in,
+    const float* __restrict__ pb_b_in,
+    const float* __restrict__ lb_b_in,
+    const uint8_t* __restrict__ A_in,     // [N_machines]
+    const uint8_t* __restrict__ B_in,     // [N_machines]
+    uint8_t* __restrict__ A_out,          // [N_machines]
+    uint8_t* __restrict__ B_out,          // [N_machines]
+    const float2* __restrict__ tab_th_f2,
+    const float2* __restrict__ tab_psi_t_f2,
+    int64_t N_machines,
+    int n_steps
+) {{
+    int shell = (int)(blockIdx.x % 5u);
+    int vessel = (int)((blockIdx.x / 5u) % 12u);
+
+    __shared__ float2 s_th[TABLE_W];
+    __shared__ float2 s_psi_t[TABLE_W];
+    const float2* g_th = tab_th_f2 + shell * TABLE_W;
+    const float2* g_psi = tab_psi_t_f2 + shell * TABLE_W;
+    for (int i = threadIdx.x; i < TABLE_W; i += blockDim.x) {{
+        s_th[i] = g_th[i];
+        s_psi_t[i] = g_psi[i];
+    }}
+    __syncthreads();
+
+    int64_t tid_g = (int64_t)blockIdx.x * (int64_t)blockDim.x + (int64_t)threadIdx.x;
+    int64_t m_id = tid_g >> 3;
+    int bit = (int)(tid_g & 7);
+    if (m_id >= N_machines) return;
+
+    const float aVal = c_shell_a[shell];
+    const float invA = c_shell_inv_a[shell];
+    const float half_invA = 0.5f * invA;
+    const float invH_invA = INV_H_VESSEL_F * invA;
+    const float om_tdt = c_shell_om_tdt[shell];
+    const float cn = c_vessel_cos[vessel];
+    const float snp = c_vessel_sin[vessel];
+    const float x_ring = cn * R_RING_F;
+    const float y_ring = snp * R_RING_F;
+
+    float pb_a = pb_a_in[tid_g], lb_a = lb_a_in[tid_g];
+    float pb_b = pb_b_in[tid_g], lb_b = lb_b_in[tid_g];
+    uint32_t a_bit = ((uint32_t)A_in[m_id] >> bit) & 1u;
+    uint32_t b_bit = ((uint32_t)B_in[m_id] >> bit) & 1u;
+    int step = 0;
+
+    #pragma unroll 1
+    for (int cyc = 0; cyc < n_steps; ++cyc) {{
+        step += 1; if (step >= 900) step = 0;
+        float sf = (float)(step + 1);
+        float om_t = sf * om_tdt; om_t -= floorf(om_t);
+        float sw_t = sf * SWIRL_TURN_DT_F; sw_t -= floorf(sw_t);
+
+        // Read both operand bits strictly from their 3D circulating particle positions
+        uint32_t ra = particle_rw_bit(a_bit, pb_a, lb_a, om_t, sw_t, aVal, invA, half_invA, invH_invA, cn, snp, x_ring, y_ring, s_th, s_psi_t);
+        uint32_t rb = particle_rw_bit(b_bit, pb_b, lb_b, om_t, sw_t, aVal, invA, half_invA, invH_invA, cn, snp, x_ring, y_ring, s_th, s_psi_t);
+
+        // Theorem A10 carry trit t = a + b in {{0: kill, 1: propagate, 2: generate}}
+        uint32_t t = ra + rb;
+        uint32_t g = (t == 2u) ? 1u : 0u;
+        uint32_t p = (t == 1u) ? 1u : 0u;
+
+        // 3-stage sub-warp (width=8) Kogge-Stone carry-trit prefix scan (ZERO native +)
+        uint32_t g_lo, p_lo;
+        g_lo = __shfl_up_sync(0xFFFFFFFFu, g, 1, 8); p_lo = __shfl_up_sync(0xFFFFFFFFu, p, 1, 8);
+        if (bit >= 1) {{ g |= (p & g_lo); p &= p_lo; }}
+        g_lo = __shfl_up_sync(0xFFFFFFFFu, g, 2, 8); p_lo = __shfl_up_sync(0xFFFFFFFFu, p, 2, 8);
+        if (bit >= 2) {{ g |= (p & g_lo); p &= p_lo; }}
+        g_lo = __shfl_up_sync(0xFFFFFFFFu, g, 4, 8);
+        if (bit >= 4) {{ g |= (p & g_lo); }}
+
+        uint32_t c_in = __shfl_up_sync(0xFFFFFFFFu, g, 1, 8);
+        if (bit == 0) c_in = 0u;
+        uint32_t sum_bit = (t ^ c_in) & 1u;
+
+        // Fibonacci update written back into particle phase states: (A, B) <- (B, A + B)
+        a_bit = rb;
+        b_bit = sum_bit;
+    }}
+
+    // Pack 8-bit A and B across the 8-lane sub-warp using warp ballot
+    int sub_shift = (threadIdx.x & 24);
+    uint32_t a_word = (__ballot_sync(0xFFFFFFFFu, a_bit != 0u) >> sub_shift) & 0xFFu;
+    uint32_t b_word = (__ballot_sync(0xFFFFFFFFu, b_bit != 0u) >> sub_shift) & 0xFFu;
+    if (bit == 0) {{
+        A_out[m_id] = (uint8_t)a_word;
+        B_out[m_id] = (uint8_t)b_word;
+    }}
+}}
+
+// ============================================================================
+// KERNEL 2: 32-bit A10 Add on Binary (+pi) Particles (32 lanes/adder = 1/warp)
+// ============================================================================
+__global__ void __launch_bounds__(512, 2) add32_bit_particles_kernel(
+    const float* __restrict__ pb_a_in,
+    const float* __restrict__ lb_a_in,
+    const float* __restrict__ pb_b_in,
+    const float* __restrict__ lb_b_in,
+    const uint32_t* __restrict__ A_in,    // [N_machines]
+    const uint32_t* __restrict__ B_in,    // [N_machines]
+    uint32_t* __restrict__ A_out,         // [N_machines]
+    uint32_t* __restrict__ B_out,         // [N_machines]
+    const float2* __restrict__ tab_th_f2,
+    const float2* __restrict__ tab_psi_t_f2,
+    int64_t N_machines,
+    int n_steps
+) {{
+    int shell = (int)(blockIdx.x % 5u);
+    int vessel = (int)((blockIdx.x / 5u) % 12u);
+
+    __shared__ float2 s_th[TABLE_W];
+    __shared__ float2 s_psi_t[TABLE_W];
+    const float2* g_th = tab_th_f2 + shell * TABLE_W;
+    const float2* g_psi = tab_psi_t_f2 + shell * TABLE_W;
+    for (int i = threadIdx.x; i < TABLE_W; i += blockDim.x) {{
+        s_th[i] = g_th[i];
+        s_psi_t[i] = g_psi[i];
+    }}
+    __syncthreads();
+
+    int64_t tid_g = (int64_t)blockIdx.x * (int64_t)blockDim.x + (int64_t)threadIdx.x;
+    int64_t m_id = tid_g >> 5;
+    int bit = (int)(tid_g & 31);
+    if (m_id >= N_machines) return;
+
+    const float aVal = c_shell_a[shell];
+    const float invA = c_shell_inv_a[shell];
+    const float half_invA = 0.5f * invA;
+    const float invH_invA = INV_H_VESSEL_F * invA;
+    const float om_tdt = c_shell_om_tdt[shell];
+    const float cn = c_vessel_cos[vessel];
+    const float snp = c_vessel_sin[vessel];
+    const float x_ring = cn * R_RING_F;
+    const float y_ring = snp * R_RING_F;
+
+    float pb_a = pb_a_in[tid_g], lb_a = lb_a_in[tid_g];
+    float pb_b = pb_b_in[tid_g], lb_b = lb_b_in[tid_g];
+    uint32_t a_bit = (A_in[m_id] >> bit) & 1u;
+    uint32_t b_bit = (B_in[m_id] >> bit) & 1u;
+    int step = 0;
+
+    #pragma unroll 1
+    for (int cyc = 0; cyc < n_steps; ++cyc) {{
+        step += 1; if (step >= 900) step = 0;
+        float sf = (float)(step + 1);
+        float om_t = sf * om_tdt; om_t -= floorf(om_t);
+        float sw_t = sf * SWIRL_TURN_DT_F; sw_t -= floorf(sw_t);
+
+        uint32_t ra = particle_rw_bit(a_bit, pb_a, lb_a, om_t, sw_t, aVal, invA, half_invA, invH_invA, cn, snp, x_ring, y_ring, s_th, s_psi_t);
+        uint32_t rb = particle_rw_bit(b_bit, pb_b, lb_b, om_t, sw_t, aVal, invA, half_invA, invH_invA, cn, snp, x_ring, y_ring, s_th, s_psi_t);
+
+        // Theorem A10 carry trit t = a + b in {{0, 1, 2}}
+        uint32_t t = ra + rb;
+        uint32_t g = (t == 2u) ? 1u : 0u;
+        uint32_t p = (t == 1u) ? 1u : 0u;
+
+        // 5-stage full-warp Kogge-Stone carry-trit prefix scan (ZERO native +)
+        uint32_t g_lo, p_lo;
+        g_lo = __shfl_up_sync(0xFFFFFFFFu, g, 1);  p_lo = __shfl_up_sync(0xFFFFFFFFu, p, 1);
+        if (bit >= 1)  {{ g |= (p & g_lo); p &= p_lo; }}
+        g_lo = __shfl_up_sync(0xFFFFFFFFu, g, 2);  p_lo = __shfl_up_sync(0xFFFFFFFFu, p, 2);
+        if (bit >= 2)  {{ g |= (p & g_lo); p &= p_lo; }}
+        g_lo = __shfl_up_sync(0xFFFFFFFFu, g, 4);  p_lo = __shfl_up_sync(0xFFFFFFFFu, p, 4);
+        if (bit >= 4)  {{ g |= (p & g_lo); p &= p_lo; }}
+        g_lo = __shfl_up_sync(0xFFFFFFFFu, g, 8);  p_lo = __shfl_up_sync(0xFFFFFFFFu, p, 8);
+        if (bit >= 8)  {{ g |= (p & g_lo); p &= p_lo; }}
+        g_lo = __shfl_up_sync(0xFFFFFFFFu, g, 16);
+        if (bit >= 16) {{ g |= (p & g_lo); }}
+
+        uint32_t c_in = __shfl_up_sync(0xFFFFFFFFu, g, 1);
+        if (bit == 0) c_in = 0u;
+        uint32_t sum_bit = (t ^ c_in) & 1u;
+
+        a_bit = rb;
+        b_bit = sum_bit;
+    }}
+
+    uint32_t a_word = __ballot_sync(0xFFFFFFFFu, a_bit != 0u);
+    uint32_t b_word = __ballot_sync(0xFFFFFFFFu, b_bit != 0u);
+    if (bit == 0) {{
+        A_out[m_id] = a_word;
+        B_out[m_id] = b_word;
+    }}
+}}
+
+// ============================================================================
+// KERNEL 3: 8-bit A10 Add on Word-Held Particles (8 b/p, 2 particles/adder)
+// ============================================================================
+__global__ void __launch_bounds__(512, 2) add8_word_particles_kernel(
+    const float* __restrict__ pb_a_in,
+    const float* __restrict__ lb_a_in,
+    const float* __restrict__ pb_b_in,
+    const float* __restrict__ lb_b_in,
+    const uint8_t* __restrict__ A_in,
+    const uint8_t* __restrict__ B_in,
+    uint8_t* __restrict__ A_out,
+    uint8_t* __restrict__ B_out,
+    const float2* __restrict__ tab_th_f2,
+    const float2* __restrict__ tab_psi_t_f2,
+    int64_t N_machines,
+    int n_steps
+) {{
+    int shell = (int)(blockIdx.x % 5u);
+    int vessel = (int)((blockIdx.x / 5u) % 12u);
+
+    __shared__ float2 s_th[TABLE_W];
+    __shared__ float2 s_psi_t[TABLE_W];
+    const float2* g_th = tab_th_f2 + shell * TABLE_W;
+    const float2* g_psi = tab_psi_t_f2 + shell * TABLE_W;
+    for (int i = threadIdx.x; i < TABLE_W; i += blockDim.x) {{
+        s_th[i] = g_th[i];
+        s_psi_t[i] = g_psi[i];
+    }}
+    __syncthreads();
+
+    int64_t idx = (int64_t)blockIdx.x * (int64_t)blockDim.x + (int64_t)threadIdx.x;
+    if (idx >= N_machines) return;
+
+    const float aVal = c_shell_a[shell];
+    const float invA = c_shell_inv_a[shell];
+    const float half_invA = 0.5f * invA;
+    const float invH_invA = INV_H_VESSEL_F * invA;
+    const float om_tdt = c_shell_om_tdt[shell];
+    const float cn = c_vessel_cos[vessel];
+    const float snp = c_vessel_sin[vessel];
+    const float x_ring = cn * R_RING_F;
+    const float y_ring = snp * R_RING_F;
+
+    float pb_a = pb_a_in[idx], lb_a = lb_a_in[idx];
+    float pb_b = pb_b_in[idx], lb_b = lb_b_in[idx];
+    uint32_t a_val = (uint32_t)A_in[idx];
+    uint32_t b_val = (uint32_t)B_in[idx];
+    int step = 0;
+
+    #pragma unroll 1
+    for (int cyc = 0; cyc < n_steps; ++cyc) {{
+        step += 1; if (step >= 900) step = 0;
+        float sf = (float)(step + 1);
+        float om_t = sf * om_tdt; om_t -= floorf(om_t);
+        float sw_t = sf * SWIRL_TURN_DT_F; sw_t -= floorf(sw_t);
+
+        uint32_t ra = particle_rw_word<16, 4>(a_val, pb_a, lb_a, om_t, sw_t, aVal, invA, half_invA, invH_invA, cn, snp, x_ring, y_ring, s_th, s_psi_t);
+        uint32_t rb = particle_rw_word<16, 4>(b_val, pb_b, lb_b, om_t, sw_t, aVal, invA, half_invA, invH_invA, cn, snp, x_ring, y_ring, s_th, s_psi_t);
+
+        uint32_t sum = a10_trit_add8(ra, rb);
+        a_val = rb;
+        b_val = sum;
+    }}
+
+    A_out[idx] = (uint8_t)a_val;
+    B_out[idx] = (uint8_t)b_val;
+}}
+
+// ============================================================================
+// KERNEL 4: 32-bit A10 Add on Word-Held Particles (16 b/p, 4 particles/adder)
+// ============================================================================
+__global__ void __launch_bounds__(512, 2) add32_word_particles_kernel(
+    const float* __restrict__ pb_a_in,
+    const float* __restrict__ lb_a_in,
+    const float* __restrict__ pb_b_in,
+    const float* __restrict__ lb_b_in,
+    const uint32_t* __restrict__ A_in,
+    const uint32_t* __restrict__ B_in,
+    uint32_t* __restrict__ A_out,
+    uint32_t* __restrict__ B_out,
+    const float2* __restrict__ tab_th_f2,
+    const float2* __restrict__ tab_psi_t_f2,
+    int64_t N_machines,
+    int n_steps
+) {{
+    int shell = (int)(blockIdx.x % 5u);
+    int vessel = (int)((blockIdx.x / 5u) % 12u);
+
+    __shared__ float2 s_th[TABLE_W];
+    __shared__ float2 s_psi_t[TABLE_W];
+    const float2* g_th = tab_th_f2 + shell * TABLE_W;
+    const float2* g_psi = tab_psi_t_f2 + shell * TABLE_W;
+    for (int i = threadIdx.x; i < TABLE_W; i += blockDim.x) {{
+        s_th[i] = g_th[i];
+        s_psi_t[i] = g_psi[i];
+    }}
+    __syncthreads();
+
+    int64_t idx = (int64_t)blockIdx.x * (int64_t)blockDim.x + (int64_t)threadIdx.x;
+    if (idx >= N_machines) return;
+
+    const float aVal = c_shell_a[shell];
+    const float invA = c_shell_inv_a[shell];
+    const float half_invA = 0.5f * invA;
+    const float invH_invA = INV_H_VESSEL_F * invA;
+    const float om_tdt = c_shell_om_tdt[shell];
+    const float cn = c_vessel_cos[vessel];
+    const float snp = c_vessel_sin[vessel];
+    const float x_ring = cn * R_RING_F;
+    const float y_ring = snp * R_RING_F;
+
+    float pb_a0 = pb_a_in[idx], lb_a0 = lb_a_in[idx];
+    float pb_b0 = pb_b_in[idx], lb_b0 = lb_b_in[idx];
+    float pb_a1 = pb_a0 + 0.3712f; pb_a1 -= floorf(pb_a1);
+    float lb_a1 = lb_a0 + 0.6180f; lb_a1 -= floorf(lb_a1);
+    float pb_b1 = pb_b0 + 0.2931f; pb_b1 -= floorf(pb_b1);
+    float lb_b1 = lb_b0 + 0.7321f; lb_b1 -= floorf(lb_b1);
+
+    uint32_t a_val = A_in[idx];
+    uint32_t b_val = B_in[idx];
+    int step = 0;
+
+    #pragma unroll 1
+    for (int cyc = 0; cyc < n_steps; ++cyc) {{
+        step += 1; if (step >= 900) step = 0;
+        float sf = (float)(step + 1);
+        float om_t = sf * om_tdt; om_t -= floorf(om_t);
+        float sw_t = sf * SWIRL_TURN_DT_F; sw_t -= floorf(sw_t);
+
+        uint32_t ra_lo = particle_rw_word<256, 8>(a_val & 0xFFFFu, pb_a0, lb_a0, om_t, sw_t, aVal, invA, half_invA, invH_invA, cn, snp, x_ring, y_ring, s_th, s_psi_t);
+        uint32_t ra_hi = particle_rw_word<256, 8>(a_val >> 16,     pb_a1, lb_a1, om_t, sw_t, aVal, invA, half_invA, invH_invA, cn, snp, x_ring, y_ring, s_th, s_psi_t);
+        uint32_t rb_lo = particle_rw_word<256, 8>(b_val & 0xFFFFu, pb_b0, lb_b0, om_t, sw_t, aVal, invA, half_invA, invH_invA, cn, snp, x_ring, y_ring, s_th, s_psi_t);
+        uint32_t rb_hi = particle_rw_word<256, 8>(b_val >> 16,     pb_b1, lb_b1, om_t, sw_t, aVal, invA, half_invA, invH_invA, cn, snp, x_ring, y_ring, s_th, s_psi_t);
+
+        uint32_t ra = ra_lo | (ra_hi << 16);
+        uint32_t rb = rb_lo | (rb_hi << 16);
+        uint32_t sum = a10_trit_add32(ra, rb);
+        a_val = rb;
+        b_val = sum;
+    }}
+
+    A_out[idx] = a_val;
+    B_out[idx] = b_val;
+}}
+
+// ============================================================================
+// KERNEL 5: Complete 200-Junction Fibonacci in 200 Live Binary (+pi) Particles
+//           All 200 junction states advanced & read strictly from 3D positions
+//           + all 464 literal FP32 Theorem A10 junction evaluations per tick!
+// ============================================================================
+__device__ __forceinline__ uint32_t rw_word_binary_particles(
+    uint32_t word_in, int base_sig, int n_bits,
+    float pm, float lm, float om_t, float sw_t,
+    float aVal, float invA, float half_invA, float invH_invA,
+    float cn, float snp, float x_ring, float y_ring,
+    const float2* __restrict__ s_th,
+    const float2* __restrict__ s_psi_t
+) {{
+    uint32_t out_w = 0u;
+    #pragma unroll 1
+    for (int b = 0; b < n_bits; ++b) {{
+        int sig = base_sig + b;
+        float pb = pm + c_sig_psi[sig]; pb -= floorf(pb);
+        float lb = lm + c_sig_lam[sig]; lb -= floorf(lb);
+        uint32_t r = particle_rw_bit((word_in >> b) & 1u, pb, lb, om_t, sw_t, aVal, invA, half_invA, invH_invA, cn, snp, x_ring, y_ring, s_th, s_psi_t);
+        out_w |= (r << b);
+    }}
+    return out_w;
+}}
+
+__global__ void __launch_bounds__(256, 2) fib200_200particles_kernel(
+    const float* __restrict__ pm_in,      // [N_machines]
+    const float* __restrict__ lm_in,      // [N_machines]
+    uint32_t* __restrict__ state_words,   // [N_machines * 7] packed 200 junction bits
+    uint8_t* __restrict__ A_out,          // [N_machines]
+    uint8_t* __restrict__ B_out,          // [N_machines]
+    const float2* __restrict__ tab_th_f2,
+    const float2* __restrict__ tab_psi_t_f2,
+    int64_t N_machines,
+    int n_ticks
+) {{
+    int shell = (int)(blockIdx.x % 5u);
+    int vessel = (int)((blockIdx.x / 5u) % 12u);
+
+    __shared__ float2 s_th[TABLE_W];
+    __shared__ float2 s_psi_t[TABLE_W];
+    const float2* g_th = tab_th_f2 + shell * TABLE_W;
+    const float2* g_psi = tab_psi_t_f2 + shell * TABLE_W;
+    for (int i = threadIdx.x; i < TABLE_W; i += blockDim.x) {{
+        s_th[i] = g_th[i];
+        s_psi_t[i] = g_psi[i];
+    }}
+    __syncthreads();
+
+    int64_t idx = (int64_t)blockIdx.x * (int64_t)blockDim.x + (int64_t)threadIdx.x;
+    if (idx >= N_machines) return;
+
+    const float aVal = c_shell_a[shell];
+    const float invA = c_shell_inv_a[shell];
+    const float half_invA = 0.5f * invA;
+    const float invH_invA = INV_H_VESSEL_F * invA;
+    const float om_tdt = c_shell_om_tdt[shell];
+    const float cn = c_vessel_cos[vessel];
+    const float snp = c_vessel_sin[vessel];
+    const float x_ring = cn * R_RING_F;
+    const float y_ring = snp * R_RING_F;
+
+    float pm = pm_in[idx];
+    float lm = lm_in[idx];
+    uint32_t w0 = state_words[idx * 7 + 0];
+    uint32_t w1 = state_words[idx * 7 + 1];
+    uint32_t w2 = state_words[idx * 7 + 2];
+    uint32_t w3 = state_words[idx * 7 + 3];
+    uint32_t w4 = state_words[idx * 7 + 4];
+    uint32_t w5 = state_words[idx * 7 + 5];
+    uint32_t w6 = state_words[idx * 7 + 6];
+    int step = 0;
+
+    #pragma unroll 1
+    for (int tk = 0; tk < n_ticks; ++tk) {{
+        step += 1; if (step >= 900) step = 0;
+        float sf = (float)(step + 1);
+        float om_t = sf * om_tdt; om_t -= floorf(om_t);
+        float sw_t = sf * SWIRL_TURN_DT_F; sw_t -= floorf(sw_t);
+
+        // 1. Advance all 200 live particles in 3D & read all 200 junction states from 3D world positions
+        w0 = rw_word_binary_particles(w0,   0, 32, pm, lm, om_t, sw_t, aVal, invA, half_invA, invH_invA, cn, snp, x_ring, y_ring, s_th, s_psi_t);
+        w1 = rw_word_binary_particles(w1,  32, 32, pm, lm, om_t, sw_t, aVal, invA, half_invA, invH_invA, cn, snp, x_ring, y_ring, s_th, s_psi_t);
+        w2 = rw_word_binary_particles(w2,  64, 32, pm, lm, om_t, sw_t, aVal, invA, half_invA, invH_invA, cn, snp, x_ring, y_ring, s_th, s_psi_t);
+        w3 = rw_word_binary_particles(w3,  96, 32, pm, lm, om_t, sw_t, aVal, invA, half_invA, invH_invA, cn, snp, x_ring, y_ring, s_th, s_psi_t);
+        w4 = rw_word_binary_particles(w4, 128, 32, pm, lm, om_t, sw_t, aVal, invA, half_invA, invH_invA, cn, snp, x_ring, y_ring, s_th, s_psi_t);
+        w5 = rw_word_binary_particles(w5, 160, 32, pm, lm, om_t, sw_t, aVal, invA, half_invA, invH_invA, cn, snp, x_ring, y_ring, s_th, s_psi_t);
+        w6 = rw_word_binary_particles(w6, 192,  8, pm, lm, om_t, sw_t, aVal, invA, half_invA, invH_invA, cn, snp, x_ring, y_ring, s_th, s_psi_t);
+
+        // 2. Evaluate all 464 literal FP32 Theorem A10 junctions (Phase 1 + Phase 2)
+        eval_fib200_a10_464(w0, w1, w2, w3, w4, w5, w6);
+    }}
+
+    state_words[idx * 7 + 0] = w0;
+    state_words[idx * 7 + 1] = w1;
+    state_words[idx * 7 + 2] = w2;
+    state_words[idx * 7 + 3] = w3;
+    state_words[idx * 7 + 4] = w4;
+    state_words[idx * 7 + 5] = w5;
+    state_words[idx * 7 + 6] = w6;
+
+    // Extract 8-bit registers A and B directly from w0..w3 (zero local array spills)
+    uint8_t ra, rb;
+    extract_fib_ab(w0, w1, w2, w3, ra, rb);
+    A_out[idx] = ra;
+    B_out[idx] = rb;
+}}
+
+// ============================================================================
+// KERNEL 6: Complete 200-Junction Fibonacci Held in 13 Multi-Channel Particles
+//           (16 b/p via (K_psi=256, K_lam=256), 13 x 16 = 208 >= 200 bits)
+//           + all 464 literal FP32 Theorem A10 junction evaluations per tick!
+// ============================================================================
+__device__ __forceinline__ uint32_t rw_word_2particles_16b(
+    uint32_t word_in, int p_idx,
+    float pm, float lm, float om_t, float sw_t,
+    float aVal, float invA, float half_invA, float invH_invA,
+    float cn, float snp, float x_ring, float y_ring,
+    const float2* __restrict__ s_th,
+    const float2* __restrict__ s_psi_t
+) {{
+    float pb0 = pm + c_sig_psi[p_idx];     pb0 -= floorf(pb0);
+    float lb0 = lm + c_sig_lam[p_idx];     lb0 -= floorf(lb0);
+    float pb1 = pm + c_sig_psi[p_idx + 1]; pb1 -= floorf(pb1);
+    float lb1 = lm + c_sig_lam[p_idx + 1]; lb1 -= floorf(lb1);
+    uint32_t lo = particle_rw_word<256, 8>(word_in & 0xFFFFu, pb0, lb0, om_t, sw_t, aVal, invA, half_invA, invH_invA, cn, snp, x_ring, y_ring, s_th, s_psi_t);
+    uint32_t hi = particle_rw_word<256, 8>(word_in >> 16,     pb1, lb1, om_t, sw_t, aVal, invA, half_invA, invH_invA, cn, snp, x_ring, y_ring, s_th, s_psi_t);
+    return lo | (hi << 16);
+}}
+
+__global__ void __launch_bounds__(256, 2) fib200_packed13_kernel(
+    const float* __restrict__ pm_in,
+    const float* __restrict__ lm_in,
+    uint32_t* __restrict__ state_words,
+    uint8_t* __restrict__ A_out,
+    uint8_t* __restrict__ B_out,
+    const float2* __restrict__ tab_th_f2,
+    const float2* __restrict__ tab_psi_t_f2,
+    int64_t N_machines,
+    int n_ticks
+) {{
+    int shell = (int)(blockIdx.x % 5u);
+    int vessel = (int)((blockIdx.x / 5u) % 12u);
+
+    __shared__ float2 s_th[TABLE_W];
+    __shared__ float2 s_psi_t[TABLE_W];
+    const float2* g_th = tab_th_f2 + shell * TABLE_W;
+    const float2* g_psi = tab_psi_t_f2 + shell * TABLE_W;
+    for (int i = threadIdx.x; i < TABLE_W; i += blockDim.x) {{
+        s_th[i] = g_th[i];
+        s_psi_t[i] = g_psi[i];
+    }}
+    __syncthreads();
+
+    int64_t idx = (int64_t)blockIdx.x * (int64_t)blockDim.x + (int64_t)threadIdx.x;
+    if (idx >= N_machines) return;
+
+    const float aVal = c_shell_a[shell];
+    const float invA = c_shell_inv_a[shell];
+    const float half_invA = 0.5f * invA;
+    const float invH_invA = INV_H_VESSEL_F * invA;
+    const float om_tdt = c_shell_om_tdt[shell];
+    const float cn = c_vessel_cos[vessel];
+    const float snp = c_vessel_sin[vessel];
+    const float x_ring = cn * R_RING_F;
+    const float y_ring = snp * R_RING_F;
+
+    float pm = pm_in[idx];
+    float lm = lm_in[idx];
+    uint32_t w0 = state_words[idx * 7 + 0];
+    uint32_t w1 = state_words[idx * 7 + 1];
+    uint32_t w2 = state_words[idx * 7 + 2];
+    uint32_t w3 = state_words[idx * 7 + 3];
+    uint32_t w4 = state_words[idx * 7 + 4];
+    uint32_t w5 = state_words[idx * 7 + 5];
+    uint32_t w6 = state_words[idx * 7 + 6];
+    int step = 0;
+
+    #pragma unroll 1
+    for (int tk = 0; tk < n_ticks; ++tk) {{
+        step += 1; if (step >= 900) step = 0;
+        float sf = (float)(step + 1);
+        float om_t = sf * om_tdt; om_t -= floorf(om_t);
+        float sw_t = sf * SWIRL_TURN_DT_F; sw_t -= floorf(sw_t);
+
+        // 13 multi-channel particles (16 b/p) carry all 200 junction bits through 3D circulation
+        w0 = rw_word_2particles_16b(w0,  0, pm, lm, om_t, sw_t, aVal, invA, half_invA, invH_invA, cn, snp, x_ring, y_ring, s_th, s_psi_t);
+        w1 = rw_word_2particles_16b(w1,  2, pm, lm, om_t, sw_t, aVal, invA, half_invA, invH_invA, cn, snp, x_ring, y_ring, s_th, s_psi_t);
+        w2 = rw_word_2particles_16b(w2,  4, pm, lm, om_t, sw_t, aVal, invA, half_invA, invH_invA, cn, snp, x_ring, y_ring, s_th, s_psi_t);
+        w3 = rw_word_2particles_16b(w3,  6, pm, lm, om_t, sw_t, aVal, invA, half_invA, invH_invA, cn, snp, x_ring, y_ring, s_th, s_psi_t);
+        w4 = rw_word_2particles_16b(w4,  8, pm, lm, om_t, sw_t, aVal, invA, half_invA, invH_invA, cn, snp, x_ring, y_ring, s_th, s_psi_t);
+        w5 = rw_word_2particles_16b(w5, 10, pm, lm, om_t, sw_t, aVal, invA, half_invA, invH_invA, cn, snp, x_ring, y_ring, s_th, s_psi_t);
+        float pb12 = pm + c_sig_psi[12]; pb12 -= floorf(pb12);
+        float lb12 = lm + c_sig_lam[12]; lb12 -= floorf(lb12);
+        w6 = particle_rw_word<256, 8>(w6 & 0xFFu, pb12, lb12, om_t, sw_t, aVal, invA, half_invA, invH_invA, cn, snp, x_ring, y_ring, s_th, s_psi_t) & 0xFFu;
+
+        // Evaluate all 464 literal FP32 Theorem A10 junctions (Phase 1 + Phase 2)
+        eval_fib200_a10_464(w0, w1, w2, w3, w4, w5, w6);
+    }}
+
+    state_words[idx * 7 + 0] = w0;
+    state_words[idx * 7 + 1] = w1;
+    state_words[idx * 7 + 2] = w2;
+    state_words[idx * 7 + 3] = w3;
+    state_words[idx * 7 + 4] = w4;
+    state_words[idx * 7 + 5] = w5;
+    state_words[idx * 7 + 6] = w6;
+
+    uint8_t ra, rb;
+    extract_fib_ab(w0, w1, w2, w3, ra, rb);
+    A_out[idx] = ra;
+    B_out[idx] = rb;
+}}
+
+extern "C" {{
+
+int configure_pass_d_kernels() {{
+    cudaError_t err;
+    err = cudaFuncSetAttribute(add8_bit_particles_kernel, cudaFuncAttributePreferredSharedMemoryCarveout, cudaSharedmemCarveoutMaxShared); if (err) return (int)err;
+    err = cudaFuncSetAttribute(add32_bit_particles_kernel, cudaFuncAttributePreferredSharedMemoryCarveout, cudaSharedmemCarveoutMaxShared); if (err) return (int)err;
+    err = cudaFuncSetAttribute(add8_word_particles_kernel, cudaFuncAttributePreferredSharedMemoryCarveout, cudaSharedmemCarveoutMaxShared); if (err) return (int)err;
+    err = cudaFuncSetAttribute(add32_word_particles_kernel, cudaFuncAttributePreferredSharedMemoryCarveout, cudaSharedmemCarveoutMaxShared); if (err) return (int)err;
+    err = cudaFuncSetAttribute(fib200_200particles_kernel, cudaFuncAttributePreferredSharedMemoryCarveout, cudaSharedmemCarveoutMaxShared); if (err) return (int)err;
+    err = cudaFuncSetAttribute(fib200_packed13_kernel, cudaFuncAttributePreferredSharedMemoryCarveout, cudaSharedmemCarveoutMaxShared); return (int)err;
+}}
+
+int upload_pass_d_constants(
+    const float* shell_a, const float* shell_inv_a, const float* shell_om_tdt,
+    const float* vessel_cos, const float* vessel_sin,
+    const float* sig_psi, const float* sig_lam
+) {{
+    cudaError_t err;
+    err = cudaMemcpyToSymbol(c_shell_a, shell_a, 5 * sizeof(float)); if (err) return (int)err;
+    err = cudaMemcpyToSymbol(c_shell_inv_a, shell_inv_a, 5 * sizeof(float)); if (err) return (int)err;
+    err = cudaMemcpyToSymbol(c_shell_om_tdt, shell_om_tdt, 5 * sizeof(float)); if (err) return (int)err;
+    err = cudaMemcpyToSymbol(c_vessel_cos, vessel_cos, 12 * sizeof(float)); if (err) return (int)err;
+    err = cudaMemcpyToSymbol(c_vessel_sin, vessel_sin, 12 * sizeof(float)); if (err) return (int)err;
+    err = cudaMemcpyToSymbol(c_sig_psi, sig_psi, 200 * sizeof(float)); if (err) return (int)err;
+    err = cudaMemcpyToSymbol(c_sig_lam, sig_lam, 200 * sizeof(float)); return (int)err;
+}}
+
+int launch_add8_bit(const float* pba, const float* lba, const float* pbb, const float* lbb,
+                    const uint8_t* Ai, const uint8_t* Bi, uint8_t* Ao, uint8_t* Bo,
+                    const float2* th, const float2* psi, int64_t N_m, int n_steps, cudaStream_t s) {{
+    int64_t n_threads = N_m * 8;
+    int block = 512;
+    int grid = (int)((n_threads + block - 1) / block);
+    add8_bit_particles_kernel<<<grid, block, 0, s>>>(pba, lba, pbb, lbb, Ai, Bi, Ao, Bo, th, psi, N_m, n_steps);
+    return (int)cudaGetLastError();
+}}
+
+int launch_add32_bit(const float* pba, const float* lba, const float* pbb, const float* lbb,
+                     const uint32_t* Ai, const uint32_t* Bi, uint32_t* Ao, uint32_t* Bo,
+                     const float2* th, const float2* psi, int64_t N_m, int n_steps, cudaStream_t s) {{
+    int64_t n_threads = N_m * 32;
+    int block = 512;
+    int grid = (int)((n_threads + block - 1) / block);
+    add32_bit_particles_kernel<<<grid, block, 0, s>>>(pba, lba, pbb, lbb, Ai, Bi, Ao, Bo, th, psi, N_m, n_steps);
+    return (int)cudaGetLastError();
+}}
+
+int launch_add8_word(const float* pba, const float* lba, const float* pbb, const float* lbb,
+                     const uint8_t* Ai, const uint8_t* Bi, uint8_t* Ao, uint8_t* Bo,
+                     const float2* th, const float2* psi, int64_t N_m, int n_steps, cudaStream_t s) {{
+    int block = 512;
+    int grid = (int)((N_m + block - 1) / block);
+    add8_word_particles_kernel<<<grid, block, 0, s>>>(pba, lba, pbb, lbb, Ai, Bi, Ao, Bo, th, psi, N_m, n_steps);
+    return (int)cudaGetLastError();
+}}
+
+int launch_add32_word(const float* pba, const float* lba, const float* pbb, const float* lbb,
+                      const uint32_t* Ai, const uint32_t* Bi, uint32_t* Ao, uint32_t* Bo,
+                      const float2* th, const float2* psi, int64_t N_m, int n_steps, cudaStream_t s) {{
+    int block = 512;
+    int grid = (int)((N_m + block - 1) / block);
+    add32_word_particles_kernel<<<grid, block, 0, s>>>(pba, lba, pbb, lbb, Ai, Bi, Ao, Bo, th, psi, N_m, n_steps);
+    return (int)cudaGetLastError();
+}}
+
+int launch_fib200_200p(const float* pm, const float* lm, uint32_t* sw, uint8_t* Ao, uint8_t* Bo,
+                       const float2* th, const float2* psi, int64_t N_m, int n_ticks, cudaStream_t s) {{
+    int block = 256;
+    int grid = (int)((N_m + block - 1) / block);
+    fib200_200particles_kernel<<<grid, block, 0, s>>>(pm, lm, sw, Ao, Bo, th, psi, N_m, n_ticks);
+    return (int)cudaGetLastError();
+}}
+
+int launch_fib200_p13(const float* pm, const float* lm, uint32_t* sw, uint8_t* Ao, uint8_t* Bo,
+                      const float2* th, const float2* psi, int64_t N_m, int n_ticks, cudaStream_t s) {{
+    int block = 256;
+    int grid = (int)((N_m + block - 1) / block);
+    fib200_packed13_kernel<<<grid, block, 0, s>>>(pm, lm, sw, Ao, Bo, th, psi, N_m, n_ticks);
+    return (int)cudaGetLastError();
+}}
+
+}} // extern "C"
+"""
+
+
+def verify_cpu_logic(spec: dict, p1, p2) -> None:
+    """Compile and run a local C++ CPU test verifying the generated 464-eval A10 Fibonacci & trit adders."""
+    eval_fn = gen_a10_eval_body(spec, p1, p2).replace("__device__ __host__ __forceinline__", "static inline")
+    reg_a = [i * 8 + 6 for i in range(8)]
+    reg_b = [64 + i * 8 + 6 for i in range(8)]
+    # Build settled initial state for (A=0, B=1) identically to compile_fib.py
+    s = [0] * 204
+    s[spec["idxConst1"]] = 1
+    for i in range(8):
+        ab = (0 >> i) & 1
+        bb = (1 >> i) & 1
+        ba = i * 8
+        s[ba + 0] = s[ba + 1] = s[ba + 4] = s[ba + 5] = 1
+        s[ba + (2 if ab else 3)] = 1
+        s[ba + (6 if ab else 7)] = 1
+        bb0 = 64 + i * 8
+        s[bb0 + 0] = s[bb0 + 1] = s[bb0 + 4] = s[bb0 + 5] = 1
+        s[bb0 + (2 if bb else 3)] = 1
+        s[bb0 + (6 if bb else 7)] = 1
+    # Settle Phase 2 once
+    s[spec["idxPhi1"]] = 0
+    s[spec["idxPhi2"]] = 1
+    for kind, o0, a0, b0, o1, a1, b1 in p2:
+        if kind == 0:
+            s[o0] = 0 if (s[a0] & s[b0]) else 1
+        else:
+            y0 = 0 if (s[a0] & s[b0]) else 1
+            y1 = 0 if (s[a1] & s[b1]) else 1
+            s[o0], s[o1] = y0, y1
+    init_words = [0] * 7
+    for i in range(200):
+        if s[i]:
+            init_words[i >> 5] |= (1 << (i & 31))
+
+    cpp_code = f"""
+#include <cstdint>
+#include <cstdio>
+#include <cstdlib>
+
+{eval_fn}
+
+static inline uint32_t a10_trit_add8(uint32_t a, uint32_t b) {{
+    uint32_t g = a & b, p = a ^ b;
+    uint32_t g0 = g, p0 = p;
+    g0 |= p0 & (g0 << 1); p0 &= (p0 << 1);
+    g0 |= p0 & (g0 << 2); p0 &= (p0 << 2);
+    g0 |= p0 & (g0 << 4);
+    return (p ^ ((g0 << 1) & 0xFFu)) & 0xFFu;
+}}
+
+static inline uint32_t a10_trit_add32(uint32_t a, uint32_t b) {{
+    uint32_t g = a & b, p = a ^ b;
+    uint32_t g0 = g, p0 = p;
+    g0 |= p0 & (g0 << 1);  p0 &= (p0 << 1);
+    g0 |= p0 & (g0 << 2);  p0 &= (p0 << 2);
+    g0 |= p0 & (g0 << 4);  p0 &= (p0 << 4);
+    g0 |= p0 & (g0 << 8);  p0 &= (p0 << 8);
+    g0 |= p0 & (g0 << 16);
+    return p ^ (g0 << 1);
+}}
+
+int main() {{
+    // 1. Exhaustively test a10_trit_add8 on all 65,536 (a, b) pairs
+    for (uint32_t a = 0; a < 256; ++a)
+        for (uint32_t b = 0; b < 256; ++b)
+            if (a10_trit_add8(a, b) != ((a + b) & 0xFFu)) {{ printf("FAIL add8\\n"); return 1; }}
+
+    // 2. Test a10_trit_add32 on 10,000 Fibonacci steps
+    uint32_t fa = 0, fb = 1, ra = 0, rb = 1;
+    for (int k = 0; k < 10000; ++k) {{
+        uint32_t s = a10_trit_add32(fa, fb); fa = fb; fb = s;
+        uint32_t rs = ra + rb; ra = rb; rb = rs;
+        if (fa != ra || fb != rb) {{ printf("FAIL add32 at %d\\n", k); return 1; }}
+    }}
+
+    // 3. Test generated 464-eval 200-junction Fibonacci machine for 1,000 ticks
+    uint32_t w0={init_words[0]}u, w1={init_words[1]}u, w2={init_words[2]}u, w3={init_words[3]}u,
+             w4={init_words[4]}u, w5={init_words[5]}u, w6={init_words[6]}u;
+    const int regA[8] = {{{", ".join(map(str, reg_a))}}};
+    const int regB[8] = {{{", ".join(map(str, reg_b))}}};
+    uint32_t ea = 0, eb = 1;
+    for (int tk = 1; tk <= 1000; ++tk) {{
+        eval_fib200_a10_464(w0, w1, w2, w3, w4, w5, w6);
+        uint32_t ns = (ea + eb) & 0xFFu; ea = eb; eb = ns;
+        uint32_t ws[7] = {{w0, w1, w2, w3, w4, w5, w6}};
+        uint32_t ga = 0, gb = 0;
+        for (int i = 0; i < 8; ++i) {{
+            ga |= (((ws[regA[i] >> 5] >> (regA[i] & 31)) & 1u) << i);
+            gb |= (((ws[regB[i] >> 5] >> (regB[i] & 31)) & 1u) << i);
+        }}
+        if (ga != ea || gb != eb) {{
+            printf("FAIL fib200 at tick %d: got (%u,%u) exp (%u,%u)\\n", tk, ga, gb, ea, eb);
+            return 1;
+        }}
+    }}
+    printf("PASS D CPU VERIFY OK: add8 (65536/65536), add32 (10000/10000), fib200_a10_464 (1000/1000)\\n");
+    return 0;
+}}
+"""
+    tmp_cpp = Path("/tmp/test_pass_d_cpu.cpp")
+    tmp_bin = Path("/tmp/test_pass_d_cpu")
+    tmp_cpp.write_text(cpp_code, encoding="utf-8")
+    subprocess.run(["c++", "-O3", str(tmp_cpp), "-o", str(tmp_bin)], check=True)
+    res = subprocess.run([str(tmp_bin)], capture_output=True, text=True, check=True)
+    print(res.stdout.strip())
+    tmp_cpp.unlink(missing_ok=True)
+    tmp_bin.unlink(missing_ok=True)
+
+
+def main() -> None:
+    spec, p1, p2 = load_levelised_fib()
+    cu = gen_cu(spec, p1, p2)
+    OUT_CU.write_text(cu, encoding="utf-8")
+    print(f"Wrote {OUT_CU} ({len(cu):,} bytes)")
+    verify_cpu_logic(spec, p1, p2)
+
+
+if __name__ == "__main__":
+    main()

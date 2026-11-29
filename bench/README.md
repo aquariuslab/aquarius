@@ -10,7 +10,11 @@ This directory holds the measured NVIDIA Tesla T4 GPU speed and energy benchmark
 
 - **Matched-width bit-sliced Fibonacci (1× and 2× Tesla T4, measured):** 1.1× the speed and energy efficiency of matched-width native code, Tesla T4, measured: **1.11× to 1.14×** faster in machine-ticks/s and **1.09× to 1.13×** more energy-efficient in ticks/J against the matched-width native 8-bit ripple adder across widths `32`, `64`, and `128`, reaching **1.084 × 10¹³** ticks/s and **1.456 × 10¹¹** ticks/J on two T4s (`16` `LOP3` instructions/tick against `20.4` emitted by `nvcc`).
 - **Full 180,737-junction AQ-8R computer (1× and 2× Tesla T4, measured):** **4.031 × 10¹³** strict junction evaluations/s (**1.028 × 10¹²** je/J) on one T4 and **8.066 × 10¹³** strict (**9.620 × 10¹³** compiled, **1.246 × 10¹²** je/J) on two T4s (`0` mismatches over `1,000` differential programs × `24` cycles).
-- **Fused on-chip particle engine (`engine-opt/results/bench_particles_results.json`, measured):** Keeping particle state in registers and phase tables in 100%-occupancy shared memory reaches **3.664 × 10¹⁰** updates/s and **3.371 × 10⁹** net bits/J on one T4 (**7.229 × 10¹⁰** updates/s and **3.431 × 10⁹** net bits/J on two T4s) at `K = 12` (`T = 1`, `0` errors over `6.805 × 10¹³` checks); native GPU memory on the same card measures **8.267 × 10⁸** net bits/J at one bit per byte and **1.399 × 10¹⁰** net bits/J packed 32 bits to a word. Multi-step advance reaches **8.253 × 10¹⁰** updates/s on one T4 and **1.602 × 10¹¹** updates/s on two T4s.
+- **Fused on-chip particle engine (`engine-opt/results/bench_particles_results.json`, `bench_pass_c_results.json`, `bench_pass_d_results.json`, `bench_dram_537m_results.json`, measured on Tesla T4, 0 errors):**
+  - Single-channel on-chip (`K = 12`, `T = 1`): **3.664 × 10¹⁰** updates/s and **3.371 × 10⁹** net bits/J on one T4 (**7.229 × 10¹⁰** updates/s and **3.431 × 10⁹** net bits/J on two T4s; `0` errors over `6.805 × 10¹³` checks). Multi-step advance reaches **8.253 × 10¹⁰** updates/s on one T4 and **1.602 × 10¹¹** updates/s on two T4s.
+  - Three-channel fused particles (Pass C, `(4096, 4096, 64)`): 30 bits per particle at **7.50×10^9** updates per second (`7.497 × 10⁹`, `1.444 × 10¹⁰` on two T4s) and **6.13×10^9** bits per joule (`6.128 × 10⁹`, `6.022 × 10⁹` on two T4s), with `0` errors over `1.042 × 10¹⁴` checks.
+  - Computing inside particle registers (Pass D): 32-bit adds computed inside particle registers at **6.86×10^9** per second (`6.863 × 10⁹`) and **4.8 nJ** each (`0.004796 µJ`). The 200-junction Fibonacci machine in 13 multi-channel particles runs at **9.3×10^8** steps per second (`9.275 × 10⁸`) and **36 nJ** per step (`0.03604 µJ`), **219×** better than the earlier `7.89 µJ` particle-computing tier.
+  - Neutral same-card native baselines: native GPU memory at **1.40×10^10** bits per joule (`2.37×10^10` for single-pass 32-bit words); the native 8-bit Fibonacci kernel at **16.1 pJ** per step (`11.55 pJ` at `M = 1,048,576` on 1× T4); the compiled LUT-3 network at **1.03×10^12** junction evaluations per joule.
 
 ## Measured Results
 
@@ -130,7 +134,7 @@ At `T = 30` flow steps between write and read, `3-ch 12 × 12 × 5` delivers **4
 - `job_particles/`: Single-T4 virtual-particles-only binary (`run_binary.py`, `particles_kernels.cu`) and multi-radix (`run.py`, `particles_radix_kernels.cu`, `results/`) benchmark scripts, CUDA kernels, PTX, and measured results.
 - `job_particle_compute/`: Single-T4 particle-engine 200-junction Fibonacci computing benchmark scripts, CUDA kernels, PTX, and measured results (`results/`).
 - `job_particle_channels/`: Single-T4 multi-channel particle state benchmark (meridional clock `ψ`, swirl clock `λ`, and 5 rational shells `T_ψ = 72/n`) scripts, CUDA kernels, PTX, and measured results (`results/`).
-- `engine-opt/`: Matched-width bit-sliced GPU and fused on-chip particle benchmarks ([engine-opt/REPORT.md](engine-opt/REPORT.md)): 1.1× the speed and energy efficiency of matched-width native code, Tesla T4, measured (`1.11×` to `1.14×` ticks/s and `1.09×` to `1.13×` ticks/J at widths 32, 64, and 128; `4.031 × 10¹³` junction evals/s at `1.028 × 10¹²` per joule on full AQ-8R on one T4) plus fused on-chip particles (`3.664 × 10¹⁰` upd/s and `3.371 × 10⁹` net bits/J on one T4; `7.229 × 10¹⁰` upd/s and `3.431 × 10⁹` net bits/J on two T4s at `K = 12`).
+- `engine-opt/`: Matched-width bit-sliced GPU, fused on-chip particle, 537M DRAM-matched, Pass C three-channel (`30` bits per particle at `7.50×10^9` updates/s and `6.13×10^9` bits/J), and Pass D particle-register computing (`32`-bit adds at `6.86×10^9`/s and `4.8 nJ`; 200-junction Fibonacci in 13 multi-channel particles at `9.3×10^8` steps/s and `36 nJ`/step) benchmarks ([engine-opt/REPORT.md](engine-opt/REPORT.md)): 1.1× the speed and energy efficiency of matched-width native code, Tesla T4, measured.
 
 ## How to Rerun
 
@@ -185,9 +189,12 @@ Run the single-GPU multi-channel particle state benchmark (`~31 min` on one Tesl
 cd job_particle_channels && python3 run.py
 ```
 
-Run the matched-width bit-sliced logic, AQ-8R, and fused on-chip particle benchmarks on `1×` or `2×` Tesla T4:
+Run the matched-width bit-sliced logic, AQ-8R, fused on-chip particle, 537M DRAM-matched, Pass C 3-channel, and Pass D particle-register benchmarks on `1×` or `2×` Tesla T4:
 
 ```bash
 cd engine-opt && python3 run.py
 cd engine-opt && python3 run_particles.py
+cd engine-opt && python3 run_dram_537m.py
+cd engine-opt && python3 run_pass_c.py
+cd engine-opt && python3 run_pass_d.py
 ```

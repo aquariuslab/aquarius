@@ -2,7 +2,7 @@
 
 1.1× the speed and energy efficiency of matched-width native code, Tesla T4, measured.
 
-Measured on 1× and 2× NVIDIA Tesla T4 GPUs under the full NVML board energy protocol ([results/bench_full_results.json](results/bench_full_results.json), [results/bench_particles_results.json](results/bench_particles_results.json)).
+Measured on 1× and 2× NVIDIA Tesla T4 GPUs under the full NVML board energy protocol ([results/bench_full_results.json](results/bench_full_results.json), [results/bench_particles_results.json](results/bench_particles_results.json), [results/bench_dram_537m_results.json](results/bench_dram_537m_results.json), [results/bench_pass_c_results.json](results/bench_pass_c_results.json), [results/bench_pass_d_results.json](results/bench_pass_d_results.json)).
 
 ## Hardware and Protocol
 
@@ -10,7 +10,10 @@ Measured on 1× and 2× NVIDIA Tesla T4 GPUs under the full NVML board energy pr
 - **NVML Energy Protocol:** Matches [../REPORT.md](../REPORT.md) identically: hardware board energy read directly via NVML `nvmlDeviceGetTotalEnergyConsumption` (`libnvidia-ml.so.1`, mJ) before and after every run; P0 CUDA-context idle baseline measured for `65.0 s` before each repeat (`3` repeats); every active benchmark held `≥ 62 s` per repeat (`3` repeats), idle energy `P_idle × dt` subtracted from each repeat's gross board energy.
 - **Idle Baselines (3 repeats × 65.0 s, P0 CUDA-context idle):**
   - Logic and AQ-8R session: GPU 0 = **`29.27 ± 1.38 W`**, GPU 1 = **`28.60 ± 1.23 W`**, Combined `2 × T4` = **`57.87 ± 2.60 W`**.
-  - Fused particle session: GPU 0 = **`28.16 ± 1.03 W`**, GPU 1 = **`29.59 ± 1.21 W`**, Combined `2 × T4` = **`57.76 ± 2.24 W`**.
+  - Fused particle 1-channel session: GPU 0 = **`28.16 ± 1.03 W`**, GPU 1 = **`29.59 ± 1.21 W`**, Combined `2 × T4` = **`57.76 ± 2.24 W`**.
+  - Large-`N` DRAM 537M session: GPU 0 = **`29.24 ± 1.52 W`**, GPU 1 = **`31.04 ± 2.32 W`**, Combined `2 × T4` = **`60.28 ± 3.84 W`**.
+  - Pass C 3-channel session: GPU 0 = **`30.63 ± 0.30 W`**, GPU 1 = **`30.23 ± 1.39 W`**, Combined `2 × T4` = **`60.86 ± 1.11 W`**.
+  - Pass D fused computing session: GPU 0 = **`32.07 ± 0.98 W`**, GPU 1 = **`29.74 ± 1.00 W`**, Combined `2 × T4` = **`61.80 ± 1.98 W`**.
 
 ## Summary vs. Baseline
 
@@ -24,10 +27,11 @@ Measured on 1× and 2× NVIDIA Tesla T4 GPUs under the full NVML board energy pr
 | **AQ-8R 180,737-junc** (Strict 1 `lop3`/NAND, 64-wide) | 1× T4 | **`4.031 × 10¹³` je/s** (`2.231 × 10⁸` cyc/s) | **`1.028 × 10¹²` je/J** | **`363.5×`** je/s vs Fib baseline |
 | **AQ-8R 180,737-junc** (Strict 1 `lop3`/NAND, 64-wide) | 2× T4 | **`8.066 × 10¹³` je/s** (`4.463 × 10⁸` cyc/s) | **`1.026 × 10¹²` je/J** | **`727.4×`** je/s vs Fib baseline |
 | **AQ-8R 180,737-junc** (Compiled `LOP3` MUXes, 64-wide) | 2× T4 | **`9.620 × 10¹³` je/s** (`5.323 × 10⁸` cyc/s) | **`1.246 × 10¹²` je/J** | **`867.5×`** je/s vs Fib baseline |
-| **Baseline Particles (`job_particles`)** | 1× T4 | `7.000 × 10⁹` upd/s *(adv)* / `2.605 × 10⁹` *(R/W)* | `6.841 × 10⁷` net bits/J (`T=1`, `K=2`) | 1.0× (Particle baseline) |
-| **Fused Particles (`rw1`, `K=12` 12-Branch, `T=1`)** | 1× T4 | **`3.664 × 10¹⁰` upd/s** | **`3.371 × 10⁹` net bits/J** | **`5.23×`** upd/s / **`49.3×`** bits/J |
-| **Fused Particles (`rw1`, `K=12` 12-Branch, `T=1`)** | 2× T4 | **`7.229 × 10¹⁰` upd/s** | **`3.431 × 10⁹` net bits/J** | **`10.3×`** upd/s / **`50.2×`** bits/J |
-| **Fused Particles (Multi-Step Advance + 3D Integral)** | 1× / 2× T4 | **`8.253 × 10¹⁰`** / **`1.602 × 10¹¹` upd/s** | **`2.122 × 10⁹`** net upd/J | **`11.8×`** / **`22.9×`** upd/s |
+| **Baseline Particles (`job_particles`)** | 1× T4 | `7.044 × 10⁹` upd/s *(adv)* / `2.605 × 10⁹` *(R/W)* | `6.841 × 10⁷` net bits/J (`T=1`, `K=2`) | 1.0× (Particle baseline) |
+| **Fused Particles 1-ch (`K=12`, on-chip `983k`/GPU)** | 1× / 2× T4 | **`3.664 × 10¹⁰`** / **`7.229 × 10¹⁰` upd/s** | **`3.371 × 10⁹`** / **`3.431 × 10⁹` net bits/J** | **`49.3×`** / **`50.2×`** bits/J |
+| **Fused Particles DRAM (`K=12`, `536.9M`/GPU)** | 1× / 2× T4 | **`1.305 × 10¹⁰`** / **`2.532 × 10¹⁰` upd/s** | **`1.235 × 10⁹`** / **`1.247 × 10⁹` net bits/J** | **`18.1×`** / **`18.2×`** bits/J *(DRAM-matched)* |
+| **Pass C 3-Channel (`30.00 b/p`, `(4096,4096,64)`)** | 1× / 2× T4 | **`7.497 × 10⁹`** / **`1.444 × 10¹⁰` upd/s** | **`6.128 × 10⁹`** / **`6.022 × 10⁹` net bits/J** | **`89.6×`** / **`88.0×`** bits/J |
+| **Pass D Fused Particle Computing (`fib200`)** | 1× T4 | **`4.304 × 10¹¹` je/s** (`9.275 × 10⁸` steps/s, `13p`) | **`0.268 μJ/step`** (`200p`) / **`0.0360 μJ/step`** (`13p`) | **`29.5×`** / **`219.0×`** vs `7.89 μJ` |
 
 ## 1. 200-Junction Fibonacci Machine: Bit-Sliced Aquarius vs. Matched-Width Bit-Sliced Native
 
@@ -78,7 +82,9 @@ Every AQ-8R cycle executes all `180,737` Theorem A10/A13 junctions (`2,391` CPU 
 | AQ-8R Strict (`lop3 0x3f` per NAND) | 2× T4 | **4.463 × 10⁸** ± 4.46 × 10⁵ | **8.066 × 10¹³** | **5.675 × 10⁶** | **1.026 × 10¹²** ± 3.37 × 10¹⁰ | 136.57 / 78.70 | **727.4×** / **331.4×** |
 | AQ-8R Compiled (`lop3 0xca` MUXes) | 2× T4 | **5.323 × 10⁸** ± 3.15 × 10⁵ | **9.620 × 10¹³** | **6.895 × 10⁶** | **1.246 × 10¹²** ± 4.01 × 10¹⁰ | 135.13 / 77.26 | **867.5×** / **402.6×** |
 
-## 3. Custom Fused Aquarius Exact-Circulation Particle Engine
+## 3. Custom Fused Aquarius Exact-Circulation Particle Engine (1-Channel & Matched Baselines)
+
+### 3.1 On-Chip Fused Kernel (`N = 983,040` particles/GPU, `1,920 × 512`, `100%` Occupancy)
 
 Custom single-pass CUDA kernels ([`particles_fused.cu`](particles_fused.cu)) fuse write, exact rational-closure 3D circulation advance, and 3D geometric read and verification in registers (`N = 983,040` particles/GPU = `60 × 32 × 512`, `1,920` blocks = `24` full SM waves on T4; `N = 1,966,080` on `2× T4`). Measured results are stored in [`results/bench_particles_results.json`](results/bench_particles_results.json).
 
@@ -88,9 +94,9 @@ Custom single-pass CUDA kernels ([`particles_fused.cu`](particles_fused.cu)) fus
 
 | Mode & State Encoding | Hardware | Particle Updates / s (Mean ± Stdev) | Batch Steps / s | Net Bits / J (Mean ± Stdev) | Gross Bits / J | Gross / Net Power (W) | Gain vs. Baseline (`7.0 × 10⁹` upd/s, `6.84 × 10⁷` bits/J) | Errors |
 |---|---|---:|---:|---:|---:|---:|---:|---:|
-| **Baseline (`job_particles`, pure advance)** | 1× T4 | `7.044 × 10⁹` *(7.0e9 ref)* | — | — | — | 69.04 / 39.27 | 1.0× updates/s | 0 |
-| **Baseline (`job_particles`, `T=1` binary R/W)** | 1× T4 | `2.605 × 10⁹` | — | `6.841 × 10⁷` | `3.863 × 10⁷` | 67.86 / 38.08 | 1.0× bits/J | 0 |
-| **Baseline (`job_particles`, `T=1` `Z/12` R/W)** | 1× T4 | `2.931 × 10⁹` | — | `2.790 × 10⁸` | — | 67.36 / 37.68 | 0.42× upd/s, 4.08× bits/J | 0 |
+| **Baseline (`job_particles`, pure advance, `536.9M` DRAM)** | 1× T4 | `7.044 × 10⁹` *(7.0e9 ref)* | — | — | — | 69.04 / 39.27 | 1.0× updates/s | 0 |
+| **Baseline (`job_particles`, `T=1` binary R/W, `536.9M` DRAM)** | 1× T4 | `2.605 × 10⁹` | — | `6.841 × 10⁷` | `3.863 × 10⁷` | 67.86 / 38.08 | 1.0× bits/J | 0 |
+| **Baseline (`job_particles`, `T=1` `Z/12` R/W, `536.9M` DRAM)** | 1× T4 | `2.931 × 10⁹` | — | `2.790 × 10⁸` | — | 67.36 / 37.68 | 0.42× upd/s, 4.08× bits/J | 0 |
 | *Native GPU VRAM R/W (`uint8`, 1 b/B)* | 1× T4 | — | — | `8.267 × 10⁸` | — | 68.36 / 38.59 | 12.1× bits/J | 0 |
 | *Native GPU VRAM R/W (`uint32`, 32 b/W)* | 1× T4 | — | — | `1.399 × 10¹⁰` | — | 68.37 / 38.60 | 204.5× bits/J | 0 |
 | Fused Write+Advance+Read (`T=1`, **Binary `K=2`**, `1.000` b/p) | 1× T4 | **3.674 × 10¹⁰** ± 6.67 × 10⁸ | 3.737 × 10⁴ | **9.475 × 10⁸** ± 1.37 × 10⁷ | 5.487 × 10⁸ | 66.95 / 38.78 | **5.25×** upd/s, **13.9×** bits/J | **0** |
@@ -106,18 +112,107 @@ Custom single-pass CUDA kernels ([`particles_fused.cu`](particles_fused.cu)) fus
 | Fused Multi-Step Advance (**Ternary `K=3`** + 3D integral & verify) | 2× T4 | **1.585 × 10¹¹** ± 2.70 × 10⁸ | 8.059 × 10⁴ | 3.836 × 10³ *(end-check)* | 2.163 × 10³ | 132.54 / 74.78 | **22.6×** upd/s (`2.120 × 10⁹` upd/J) | **0** |
 | Fused Multi-Step Advance (**12-Branch `K=12`** + 3D integral & verify) | 2× T4 | **1.585 × 10¹¹** ± 2.22 × 10⁸ | 8.064 × 10⁴ | 8.657 × 10³ *(end-check)* | 4.878 × 10³ | 132.42 / 74.66 | **22.6×** upd/s (`2.125 × 10⁹` upd/J) | **0** |
 
-Holding particle state in registers and both phase tables in 100%-occupancy shared memory removes the GDDR6 streaming bottleneck of `job_particles` (`N = 536.9M`). Executing write, exact 3D circulation advance, 3D inverse readback, and exactness verification on every step (`T = 1`) reaches **`3.66–3.67 × 10¹⁰` particle updates/s** on `1× T4` (`5.24×` pure advance and `14.1×` `T = 1` R/W of `job_particles`) and **`7.23–7.33 × 10¹⁰` updates/s** on `2× T4` (`10.4×`). In energy efficiency, `K = 2` reaches **`9.475 × 10⁸` net bits/J** on `1× T4` and `K = 12` reaches **`3.371 × 10⁹` net bits/J** (`1× T4`) and **`3.431 × 10⁹` net bits/J** (`2× T4`) while running full 3D rational-closure circulation (`49.3×–50.2×` above `6.841 × 10⁷` bits/J). On the same card, native GPU VRAM R/W measures **`1.399 × 10¹⁰` net bits/J** packed 32 bits to a word (`uint32`, `4.08×` above `K = 12` on `2× T4`) and **`8.267 × 10⁸` net bits/J** at one bit per byte (`uint8`). Multi-step advance with live 3D trajectory integral verification reaches **`8.253 × 10¹⁰` updates/s** on `1× T4` (`11.8×`) and **`1.602 × 10¹¹` updates/s** on `2× T4` (`22.9×`).
+Holding particle state in registers and both phase tables in 100%-occupancy shared memory removes the GDDR6 streaming bottleneck of `job_particles` (`N = 536.9M`). Executing write, exact 3D circulation advance, 3D inverse readback, and exactness verification on every step (`T = 1`) reaches **`3.66–3.67 × 10¹⁰` particle updates/s** on `1× T4` (`5.24×` pure advance and `14.1×` `T = 1` R/W of `job_particles`) and **`7.23–7.33 × 10¹⁰` updates/s** on `2× T4` (`10.4×`). In energy efficiency, `K = 2` reaches **`9.475 × 10⁸` net bits/J** on `1× T4` and `K = 12` reaches **`3.371 × 10⁹` net bits/J** (`1× T4`) and **`3.431 × 10⁹` net bits/J** (`2× T4`) while running full 3D rational-closure circulation (`49.3×–50.2×` above `6.841 × 10⁷` bits/J). On the same card, native GPU VRAM R/W measures **`1.40 × 10¹⁰` net bits/J** (`1.399 × 10¹⁰`) for two-pass 32-bit words (`uint32`), **`2.37 × 10¹⁰` net bits/J** (`2.368 × 10¹⁰`) for single-pass 32-bit words, and **`8.267 × 10⁸` net bits/J** at one bit per byte (`uint8`). Multi-step advance with live 3D trajectory integral verification reaches **`8.253 × 10¹⁰` updates/s** on `1× T4` (`11.8×`) and **`1.602 × 10¹¹` updates/s** on `2× T4` (`22.9×`).
 
-## 4. Exactness Gates and Reproducibility
+### 3.2 Matched Large-`N` DRAM-Streaming (`N = 536,870,912` particles/GPU, `1,073,741,824` on `2× T4`)
+
+Directly matched DRAM-streaming comparison at the exact VRAM ceiling `N = 536,870,912` (`2²⁹`) particles/GPU ([`particles_matched_baselines.cu`](particles_matched_baselines.cu), [`results/bench_dram_537m_results.json`](results/bench_dram_537m_results.json), `1,920 × 512` persistent grid-stride blocks, `100%` SM occupancy, `0` spills). Every row streams its full working set (`192 MB` to `11,776 MB` per GPU, `48×` to `2,944×` larger than T4's `4 MiB` L2 cache) through GDDR6 DRAM every single step and verifies `0` inline errors + `0` end-to-end state mismatches across all `536,870,912` particles/GPU.
+
+#### 1× Tesla T4 (`N = 536,870,912` particles streaming through DRAM)
+
+| Kernel & Encoding | VRAM / GPU (MB) | Particle Updates / s (Mean ± Stdev) | Batch Steps / s | Net Bits / J (Mean ± Stdev) | Gross Bits / J | Gross / Net Power (W) | vs. Matched 1-Pass `u8` DRAM Native (`b/J`) | Errors |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Fused DRAM State (`10 B/p`, **Binary `K=2`**) | 5,632 | **1.360 × 10¹⁰** ± 8.71 × 10⁸ | 25.3 | **3.562 × 10⁸** ± 3.59 × 10⁶ | 2.017 × 10⁸ | 67.40 / 38.16 | 0.142× | **0** |
+| Fused DRAM State+Pos (`22 B/p`, **Binary `K=2`**) | 11,776 | **7.346 × 10⁹** ± 1.49 × 10⁶ | 13.7 | **1.918 × 10⁸** ± 7.04 × 10⁶ | 1.087 × 10⁸ | 67.57 / 38.33 | 0.077× | **0** |
+| **Native DRAM `u8` 1-pass (`2 B/p`, Binary `K=2`)** | 1,536 | **9.595 × 10¹⁰** ± 4.71 × 10⁷ | 178.7 | **2.504 × 10⁹** ± 9.93 × 10⁷ | 1.419 × 10⁹ | 67.60 / 38.36 | 1.00× | **0** |
+| Native DRAM `u8` 2-pass (`4 B/p`, `job_particles` ref) | 1,536 | **4.767 × 10¹⁰** ± 9.35 × 10⁶ | 88.8 | **1.263 × 10⁹** ± 4.79 × 10⁷ | 7.113 × 10⁸ | 67.01 / 37.77 | 0.505× | **0** |
+| Native DRAM `u32` 1-pass (32 b/word, Binary) | 192 | **9.181 × 10¹¹** ± 9.64 × 10⁶ | 1,710.2 | **2.368 × 10¹⁰** ± 9.23 × 10⁸ | 1.349 × 10¹⁰ | 68.06 / 38.82 | 9.456× | **0** |
+| Native DRAM `u32` 2-pass (32 b/word, `job_particles` ref) | 192 | **4.929 × 10¹¹** ± 2.85 × 10⁷ | 918.1 | **1.278 × 10¹⁰** ± 5.00 × 10⁸ | 7.265 × 10⁹ | 67.85 / 38.61 | 5.104× | **0** |
+| Fused DRAM State (`10 B/p`, **Ternary `K=3`**) | 5,632 | **1.315 × 10¹⁰** ± 2.68 × 10⁷ | 24.5 | **5.499 × 10⁸** ± 2.16 × 10⁷ | 3.103 × 10⁸ | 67.20 / 37.95 | 0.140× | **0** |
+| Fused DRAM State+Pos (`22 B/p`, **Ternary `K=3`**) | 11,776 | **7.292 × 10⁹** ± 3.57 × 10⁶ | 13.6 | **2.995 × 10⁸** ± 1.17 × 10⁷ | 1.703 × 10⁸ | 67.87 / 38.63 | 0.077× | **0** |
+| **Native DRAM `u8` 1-pass (`2 B/p`, Ternary `K=3`)** | 1,536 | **9.478 × 10¹⁰** ± 2.19 × 10⁶ | 176.5 | **3.915 × 10⁹** ± 1.46 × 10⁸ | 2.221 × 10⁹ | 67.65 / 38.41 | 1.00× | **0** |
+| Fused DRAM State (`10 B/p`, **12-Branch `K=12`**) | 5,632 | **1.305 × 10¹⁰** ± 2.84 × 10⁷ | 24.3 | **1.235 × 10⁹** ± 4.97 × 10⁷ | 6.964 × 10⁸ | 67.16 / 37.92 | 0.140× | **0** |
+| Fused DRAM State+Pos (`22 B/p`, **12-Branch `K=12`**) | 11,776 | **7.284 × 10⁹** ± 1.19 × 10⁶ | 13.6 | **6.820 × 10⁸** ± 2.74 × 10⁷ | 3.864 × 10⁸ | 67.57 / 38.33 | 0.078× | **0** |
+| **Native DRAM `u8` 1-pass (`2 B/p`, 12-Branch `K=12`)** | 1,536 | **9.353 × 10¹⁰** ± 1.63 × 10⁸ | 174.2 | **8.789 × 10⁹** ± 3.26 × 10⁸ | 4.973 × 10⁹ | 67.43 / 38.19 | 1.00× | **0** |
+
+#### 2× Tesla T4 (`N = 1,073,741,824` particles streaming through DRAM)
+
+| Kernel & Encoding | VRAM / GPU (MB) | Particle Updates / s (Mean ± Stdev) | Batch Steps / s | Net Bits / J (Mean ± Stdev) | Gross Bits / J | Gross / Net Power (W) | vs. Matched 1-Pass `u8` DRAM Native (`b/J`) | Errors |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Fused DRAM State (`10 B/p`, **Binary `K=2`**) | 5,632 | **2.644 × 10¹⁰** ± 5.87 × 10⁶ | 24.6 | **3.776 × 10⁸** ± 1.91 × 10⁷ | 2.027 × 10⁸ | 130.43 / 70.15 | 0.149× | **0** |
+| Fused DRAM State+Pos (`22 B/p`, **Binary `K=2`**) | 11,776 | **1.448 × 10¹⁰** ± 9.07 × 10⁶ | 13.5 | **1.983 × 10⁸** ± 1.03 × 10⁷ | 1.085 × 10⁸ | 133.44 / 73.16 | 0.078× | **0** |
+| **Native DRAM `u8` 1-pass (`2 B/p`, Binary `K=2`)** | 1,536 | **1.842 × 10¹¹** ± 8.68 × 10⁸ | 171.6 | **2.539 × 10⁹** ± 1.34 × 10⁸ | 1.385 × 10⁹ | 132.98 / 72.69 | 1.00× | **0** |
+| Native DRAM `u8` 2-pass (`4 B/p`, `job_particles` ref) | 1,536 | **7.446 × 10¹⁰** ± 1.73 × 10⁸ | 69.3 | **1.120 × 10⁹** ± 6.12 × 10⁷ | 5.868 × 10⁸ | 126.89 / 66.61 | 0.441× | **0** |
+| Native DRAM `u32` 1-pass (32 b/word, Binary) | 192 | **1.823 × 10¹²** ± 5.29 × 10⁸ | 1,697.7 | **2.471 × 10¹⁰** ± 1.18 × 10⁹ | 1.359 × 10¹⁰ | 134.17 / 73.89 | 9.732× | **0** |
+| Native DRAM `u32` 2-pass (32 b/word, `job_particles` ref) | 192 | **9.875 × 10¹¹** ± 2.21 × 10⁸ | 919.7 | **1.343 × 10¹⁰** ± 6.59 × 10⁸ | 7.373 × 10⁹ | 133.93 / 73.65 | 5.290× | **0** |
+| Fused DRAM State (`10 B/p`, **Ternary `K=3`**) | 5,632 | **2.643 × 10¹⁰** ± 2.60 × 10⁷ | 24.6 | **5.781 × 10⁸** ± 3.11 × 10⁷ | 3.153 × 10⁸ | 132.89 / 72.61 | 0.150× | **0** |
+| Fused DRAM State+Pos (`22 B/p`, **Ternary `K=3`**) | 11,776 | **1.432 × 10¹⁰** ± 2.91 × 10⁶ | 13.3 | **3.119 × 10⁸** ± 1.61 × 10⁷ | 1.704 × 10⁸ | 133.20 / 72.92 | 0.081× | **0** |
+| **Native DRAM `u8` 1-pass (`2 B/p`, Ternary `K=3`)** | 1,536 | **1.745 × 10¹¹** ± 1.02 × 10⁹ | 162.5 | **3.864 × 10⁹** ± 2.16 × 10⁸ | 2.095 × 10⁹ | 131.99 / 71.71 | 1.00× | **0** |
+| Fused DRAM State (`10 B/p`, **12-Branch `K=12`**) | 5,632 | **2.532 × 10¹⁰** ± 1.96 × 10⁸ | 23.6 | **1.247 × 10⁹** ± 6.90 × 10⁷ | 6.813 × 10⁸ | 133.21 / 72.93 | 0.155× | **0** |
+| Fused DRAM State+Pos (`22 B/p`, **12-Branch `K=12`**) | 11,776 | **1.422 × 10¹⁰** ± 1.30 × 10⁷ | 13.2 | **7.003 × 10⁸** ± 3.51 × 10⁷ | 3.827 × 10⁸ | 133.22 / 72.94 | 0.087× | **0** |
+| **Native DRAM `u8` 1-pass (`2 B/p`, 12-Branch `K=12`)** | 1,536 | **1.513 × 10¹¹** ± 8.37 × 10⁸ | 140.9 | **8.036 × 10⁹** ± 4.07 × 10⁸ | 4.241 × 10⁹ | 127.92 / 67.64 | 1.00× | **0** |
+
+**DRAM-matched summary:** At the same DRAM residence and same `N = 536,870,912`/GPU, fusing write, 3D advance, and 3D read into one pass cuts DRAM traffic from `47 B/particle` (`job_particles`) to `10 B/particle` (`fused_dram_state`) or `22 B/particle` (`fused_dram_pos`), raising `K = 12` from `2.79 × 10⁸` to **`1.235 × 10⁹` net bits/J** (`4.43×` above unfused `Z/12`, `18.1×` above `6.84 × 10⁷`). Beside matched-residence, matched-`N`, matched-`K` native GPU memory on the same card, 1-pass `uint8` DRAM native (`2 B/particle`) runs at **`8.789 × 10⁹` net bits/J** (`K = 12`, `~7.1×` above fused DRAM state) and 1-pass packed `uint32` DRAM native runs at **`2.37 × 10¹⁰` net bits/J** (`2.368 × 10¹⁰`, `~19.2×` above fused DRAM state).
+
+## 4. Pass C: Three-Channel Fused Particle Engine (`9.49` to `30.00` Bits / Particle)
+
+Each circulating particle encodes **three independent channels simultaneously** in its 3D world position `(x_w, y_w, z_l)` ([`particles_3ch.cu`](particles_3ch.cu), [`results/bench_pass_c_results.json`](results/bench_pass_c_results.json), `N = 983,040`/GPU, `1,966,080` on `2× T4`, `0` spills, `0` math `CALL`s, `43` registers): **(1) meridional phase `ψ`** (`K_ψ` levels), **(2) swirl phase `λ`** (`K_λ` levels, decoded via `atan2(x_l, y_l)`), and **(3) torus shell `s`** (`K_s` levels, decoded in closed form via the exact torus invariant `a = √((0.5 − u)² + u w²)`). Wrapped-turn `[0, 1)` arithmetic prevents multi-thousand-radian FP32 range-reduction cancellation, keeping **every channel's measured decode margin strictly above `26×` even at `30.00 b/p` `(4096, 4096, 64)` with `atan2_fast_pos`** (no row fell below the `8×` margin threshold; `need_exact_lids = []`).
+
+- **Exactness and Margin Gate:** **`0` errors** across **`1.042 × 10¹⁴` total 3-channel write-advance-read particle checks** (**`≥ 1.03 × 10¹³` checks on every individual `T = 1` row**), with worst-case decode errors tracked across every single check in hardware registers (`fmaxf` + exit `atomicMaxFloat`).
+
+| Ladder `(K_ψ, K_λ, K_s)` & Mode | Bits / p | Hardware | Updates / s (Mean ± Stdev) | Batch Steps / s | Net Bits / J (Mean ± Stdev) | Gross Bits / J | Decode Margin `(ψ, λ, shell)` | Verified Checks | Errors |
+|---|---:|---|---:|---:|---:|---:|---:|---:|---:|
+| (12, 12, 5) `T=1` R/W (`atan2_fast_pos`) | 9.49 | 1× T4 | **1.212 × 10¹⁰** ± 1.93 × 10⁶ | 1.233 × 10⁴ | **3.151 × 10⁹** ± 2.39 × 10⁷ | 1.714 × 10⁹ | `8,617.0×` / `17,867.1×` / `9,965.1×` | `1.04 × 10¹³` | **0** |
+| (64, 64, 16) `T=1` R/W (`atan2_fast_pos`) | 16.00 | 1× T4 | **1.063 × 10¹⁰** ± 5.19 × 10⁶ | 1.082 × 10⁴ | **4.559 × 10⁹** ± 3.17 × 10⁷ | 2.504 × 10⁹ | `1,724.6×` / `3,276.8×` / `6,292.0×` | `1.03 × 10¹³` | **0** |
+| (256, 256, 64) `T=1` R/W (`atan2_fast_pos`) | 22.00 | 1× T4 | **7.503 × 10⁹** ± 5.46 × 10⁶ | 7.632 × 10³ | **4.503 × 10⁹** ± 3.26 × 10⁷ | 2.453 × 10⁹ | `431.2×` / `819.2×` / `1,498.1×` | `1.03 × 10¹³` | **0** |
+| (1024, 1024, 64) `T=1` R/W (`atan2_fast_pos`) | 26.00 | 1× T4 | **7.499 × 10⁹** ± 1.40 × 10⁶ | 7.629 × 10³ | **5.324 × 10⁹** ± 3.92 × 10⁷ | 2.899 × 10⁹ | `107.8×` / `204.8×` / `1,454.3×` | `1.03 × 10¹³` | **0** |
+| **(4096, 4096, 64) `T=1` R/W (`atan2_fast_pos`)** | 30.00 | 1× T4 | **7.497 × 10⁹** ± 1.23 × 10⁶ | 7.627 × 10³ | **6.128 × 10⁹** ± 4.84 × 10⁷ | 3.340 × 10⁹ | `26.9×` / `51.2×` / `1,509.0×` | `1.04 × 10¹³` | **0** |
+| (4096, 4096, 64) Multi-Step Advance + 3D Integral | 30.00 | 1× T4 | **2.310 × 10¹⁰** ± 8.99 × 10⁶ | 2.350 × 10⁴ | 7.774 × 10⁴ *(end-check)* | 4.260 × 10⁴ | `28.4×` / `53.9×` / `1,791.7×` | `4.96 × 10¹²` | **0** |
+| (12, 12, 5) `T=1` R/W (`atan2_fast_pos`) | 9.49 | 2× T4 | **2.433 × 10¹⁰** ± 8.18 × 10⁶ | 1.237 × 10⁴ | **3.192 × 10⁹** ± 5.03 × 10⁷ | 1.733 × 10⁹ | `8,603.7×` / `17,867.1×` / `9,609.2×` | `1.03 × 10¹³` | **0** |
+| (64, 64, 16) `T=1` R/W (`atan2_fast_pos`) | 16.00 | 2× T4 | **2.043 × 10¹⁰** ± 3.48 × 10⁷ | 1.039 × 10⁴ | **4.541 × 10⁹** ± 6.79 × 10⁷ | 2.460 × 10⁹ | `1,724.6×` / `3,276.8×` / `6,292.0×` | `1.07 × 10¹³` | **0** |
+| (256, 256, 64) `T=1` R/W (`atan2_fast_pos`) | 22.00 | 2× T4 | **1.453 × 10¹⁰** ± 1.68 × 10⁷ | 7.389 × 10³ | **4.426 × 10⁹** ± 6.80 × 10⁷ | 2.401 × 10⁹ | `431.2×` / `819.2×` / `1,489.3×` | `1.04 × 10¹³` | **0** |
+| (1024, 1024, 64) `T=1` R/W (`atan2_fast_pos`) | 26.00 | 2× T4 | **1.445 × 10¹⁰** ± 8.32 × 10⁶ | 7.349 × 10³ | **5.223 × 10⁹** ± 8.15 × 10⁷ | 2.829 × 10⁹ | `107.8×` / `204.8×` / `1,454.3×` | `1.04 × 10¹³` | **0** |
+| **(4096, 4096, 64) `T=1` R/W (`atan2_fast_pos`)** | 30.00 | 2× T4 | **1.444 × 10¹⁰** ± 9.81 × 10⁶ | 7.342 × 10³ | **6.022 × 10⁹** ± 9.20 × 10⁷ | 3.261 × 10⁹ | `26.9×` / `51.2×` / `1,500.9×` | `1.04 × 10¹³` | **0** |
+| (4096, 4096, 64) Multi-Step Advance + 3D Integral | 30.00 | 2× T4 | **4.373 × 10¹⁰** ± 5.64 × 10⁷ | 2.224 × 10⁴ | 7.656 × 10⁴ *(end-check)* | 4.131 × 10⁴ | `28.8×` / `56.9×` / `1,661.0×` | `8.50 × 10¹²` | **0** |
+
+**Pass C summary:** Adding dynamic shell (`K_s`) and swirl (`K_λ`) channels moves the phase tables from per-block fixed-shell shared memory (`32 KB`) to read-only L1/L2 (`160 KB` at `K_s=5`, `512 KB` at `K_s=16`, `2.0 MB` at `K_s=64` inside T4's `4 MB` L2) and adds a second `atan2_fast_pos` plus shell-invariant `rsqrtf`. Throughput steps with table working set (`1.21 × 10¹⁰` at `K_s=5` to `1.06 × 10¹⁰` at `K_s=16` to `7.50 × 10⁹` at `K_s=64` on `1× T4`; `2.43 / 2.04 / 1.44 × 10¹⁰` on `2× T4`), while net bits/J scales directly with bits/particle across fixed `K_s=64` (`4.50` to `5.32` to `6.13 × 10⁹` net bits/J from `22` to `30 b/p`, `89.6×` above `job_particles`'s `6.84 × 10⁷` bits/J baseline and `1.82×` above the 1-channel `K=12` fused row at `3.37 × 10⁹` net bits/J). Beside same-card native GPU memory, packed 32-bit words measure `1.40 × 10¹⁰` net bits/J (two-pass) and `2.37 × 10¹⁰` net bits/J (single-pass).
+
+## 5. Pass D: Computing Inside Fused Particle Registers
+
+Every operand bit and junction state lives in live circulating particles ([`particles_compute_fused.cu`](particles_compute_fused.cu), generated verbatim from `fib_netlist.json` by [`compile_pass_d.py`](compile_pass_d.py); measured results in [`results/bench_pass_d_results.json`](results/bench_pass_d_results.json)). Each step advances the particles to 3D world positions `(x_w, y_w, z_l)`, reads operands strictly back through `barrier_3d`, evaluates the Theorem A10 junction law (carry trit `t = a + b ∈ {0, 1, 2}` + Kogge-Stone carry-trit scan with zero native integer `+`, or all `464` literal FP32 Theorem A10 junction evaluations for the 200-junction Fibonacci processor), and writes results back into particle states, all in registers and shared memory (`0` spills, `0` math `CALL`s). Every single machine is verified bit-for-bit against exact CPU Fibonacci (`0` mismatches).
+
+| Workload & Particle Representation | Hardware | Machine Steps / s | Junction Evals / s (Mean ± Stdev) | Net Junction Evals / J | Net Steps / J (`μJ / step`) | Gross / Net Power (W) | Gain vs. `7.89 μJ` / vs. AQ-8R Strict (`je/J`) | Errors |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| *Baseline: Particle-Computing Tier (`job_particle_compute`, `204p`, `M=4M`)* | 1× T4 | `4.737 × 10⁶` | `2.198 × 10⁹` | `5.879 × 10⁷` | `1.267 × 10⁵` (`7.891 μJ`) | 67.23 / 37.38 | 1.0× / 5.72 × 10⁻⁵× | 0 |
+| *Reference: AQ-8R Strict (`180,737` junc, bit-sliced `lop3`)* | 1× T4 | `2.231 × 10⁸` | `4.031 × 10¹³` | `1.028 × 10¹²` | `5.690 × 10⁶` (`0.176 μJ`) | 68.50 / 39.23 | — / 1.00× | 0 |
+| 8-bit A10 Add — Binary `+π` Particles (`16p`/add, `72` junc) | 1× T4 | **2.042 × 10⁹** | **1.471 × 10¹¹** ± 1.33 × 10⁹ | **4.381 × 10⁹** | **6.084 × 10⁷** (`0.01644 μJ`) | 65.65 / 33.59 | **479.9×** / `0.00426×` | **0** |
+| 32-bit A10 Add — Binary `+π` Particles (`64p`/add, `288` junc) | 1× T4 | **4.945 × 10⁸** | **1.424 × 10¹¹** ± 1.47 × 10⁸ | **4.217 × 10⁹** | **1.464 × 10⁷** (`0.06832 μJ`) | 65.85 / 33.79 | **115.5×** / `0.0041×` | **0** |
+| 8-bit A10 Add — Word-Held Particles (`8 b/p`, `2p`/add, `72` junc) | 1× T4 | **1.346 × 10¹⁰** | **9.695 × 10¹¹** ± 6.27 × 10⁸ | **2.844 × 10¹⁰** | **3.950 × 10⁸** (`0.002533 μJ`) | 66.18 / 34.11 | **3,115×** / `0.0277×` | **0** |
+| 32-bit A10 Add — Word-Held Particles (`16 b/p`, `4p`/add, `288` junc) | 1× T4 | **6.863 × 10⁹** | **1.976 × 10¹²** ± 1.17 × 10⁹ | **6.009 × 10¹⁰** | **2.086 × 10⁸** (`0.004796 μJ`) | 64.98 / 32.91 | **1,645×** / `0.0584×` | **0** |
+| **200-Junction Fibonacci — `200` Binary `+π` Particles (`464` A10/tick)** | 1× T4 | **1.283 × 10⁸** | **5.953 × 10¹⁰** ± 7.85 × 10⁷ | **1.733 × 10⁹** | **3.734 × 10⁶** (`0.2679 μJ`) | 66.44 / 34.38 | **29.5×** / `0.00169×` | **0** |
+| **200-Junction Fibonacci — `13` Multi-Channel `16 b/p` Particles (`464` A10/tick)** | 1× T4 | **9.275 × 10⁸** | **4.304 × 10¹¹** ± 1.28 × 10⁸ | **1.288 × 10¹⁰** | **2.776 × 10⁷** (`0.03604 μJ`) | 65.49 / 33.43 | **219.0×** / `0.0125×` | **0** |
+| 8-bit A10 Add — Binary `+π` Particles (`16p`/add, `72` junc) | 2× T4 | **4.138 × 10⁹** | **2.980 × 10¹¹** ± 1.97 × 10⁸ | **4.370 × 10⁹** | **6.069 × 10⁷** (`0.01649 μJ`) | 130.03 / 68.23 | **478.6×** / `0.00425×` | **0** |
+| 32-bit A10 Add — Binary `+π` Particles (`64p`/add, `288` junc) | 2× T4 | **9.898 × 10⁸** | **2.851 × 10¹¹** ± 8.93 × 10⁸ | **4.118 × 10⁹** | **1.430 × 10⁷** (`0.06998 μJ`) | 131.07 / 69.26 | **112.8×** / `0.00401×` | **0** |
+| 8-bit A10 Add — Word-Held Particles (`8 b/p`, `2p`/add, `72` junc) | 2× T4 | **2.671 × 10¹⁰** | **1.923 × 10¹²** ± 5.67 × 10⁹ | **2.774 × 10¹⁰** | **3.852 × 10⁸** (`0.002597 μJ`) | 131.19 / 69.38 | **3,038×** / `0.027×` | **0** |
+| 32-bit A10 Add — Word-Held Particles (`16 b/p`, `4p`/add, `288` junc) | 2× T4 | **1.373 × 10¹⁰** | **3.953 × 10¹²** ± 3.20 × 10⁹ | **5.782 × 10¹⁰** | **2.008 × 10⁸** (`0.004984 μJ`) | 130.21 / 68.41 | **1,583×** / `0.0562×` | **0** |
+| **200-Junction Fibonacci — `200` Binary `+π` Particles (`464` A10/tick)** | 2× T4 | **2.566 × 10⁸** | **1.190 × 10¹¹** ± 4.93 × 10⁸ | **1.695 × 10⁹** | **3.652 × 10⁶** (`0.274 μJ`) | 132.09 / 70.29 | **28.8×** / `0.00165×` | **0** |
+| **200-Junction Fibonacci — `13` Multi-Channel `16 b/p` Particles (`464` A10/tick)** | 2× T4 | **1.855 × 10⁹** | **8.605 × 10¹¹** ± 3.67 × 10⁸ | **1.242 × 10¹⁰** | **2.676 × 10⁷** (`0.03739 μJ`) | 131.15 / 69.35 | **211.0×** / `0.0121×` | **0** |
+
+**Pass D summary:** Computing 32-bit adds inside word-held particle registers (`16 b/p`, `4` particles/add) reaches `6.86 × 10⁹` adds/s (`6.863 × 10⁹`) and `4.8 nJ` each (`0.004796 μJ`) on `1× T4`. The 200-junction Fibonacci machine in `13` multi-channel particles runs at `9.3 × 10⁸` steps/s (`9.275 × 10⁸`) and `36 nJ` per step (`0.03604 μJ`), `219×` better than the earlier `7.89 μJ` particle-computing tier. On the same Tesla T4, the native 8-bit Fibonacci kernel runs at `16.1 pJ` per step at the dual-T4 VRAM ceiling (`11.55 pJ` at `M = 1,048,576` on `1× T4`), and the compiled LUT-3 network runs at `1.03 × 10¹²` junction evaluations per joule (`1.028 × 10¹²` strict AQ-8R on `1× T4`).
+
+## 6. Exactness Gates and Reproducibility
 
 - **Fibonacci (`M = 1,048,576` per GPU, `2,097,152` on `2× T4`):** All `32` lanes per word initialized to distinct offsets `(F(l), F(l+1)) mod 256`; every machine checked against exact `F(l + k) mod 256` at every ~10.5 s checkpoint during all 3 repeats, plus post-run FP32 Theorem A10 audit `((a + b)/3 < 0.5)` across all `200 × M` junctions (`0` mismatches).
 - **AQ-8R (`180,737` junctions):** `1,000` randomized programs × `24` cycles compared bit-for-bit every cycle across `R0..R3`, `PC`, `Stack[0..3]`, `Z`, `C`, `HALT`, and all `240` RAM bytes (`0` mismatches on CPU and GPU), plus 1,000-cycle shared-ROM checkpoint audit against `Aq8rRefMachine`.
-- **Fused Particles (`K ∈ {2, 3, 12}`):** `0` state errors across every particle and every cycle on `1× T4` and `2× T4`, automated SASS spill/call/loop-stride audit, and CPU trajectory integral cross-check across all 60 `(shell, vessel)` pairs (`max_chk_rel_err ≤ 7.03 × 10⁻⁷`).
+- **Particles (1-ch, 537M DRAM, Pass C 3-ch, Pass D Computing):** `0` state or register errors across every particle, every cycle, and every machine on `1× T4` and `2× T4`; automated SASS spill/call/loop-stride audits (`STL=0, LDL=0, CALL=0`); CPU trajectory integral and CPU Fibonacci reference cross-checks.
 - **Rerun (one-line commands, requiring CUDA `nvcc` for `sm_75`, Python 3.10+, NumPy, PyTorch with CUDA, and NVML):**
 
 ```bash
 python3 run.py
 python3 run_particles.py
+python3 run_dram_537m.py
+python3 run_pass_c.py
+python3 run_pass_d.py
 ```
 
-The CUDA kernels (`fib_bitsliced.cu`, `aq8r_bitsliced.cu`) are generated from `fib_netlist.json` and `aq8r_netlist.json` by `compile_fib.py` and `compile_aq8r.py`; `particles_fused.cu` compiles directly in `run_particles.py`.
+The CUDA kernels (`fib_bitsliced.cu`, `aq8r_bitsliced.cu`, `particles_compute_fused.cu`) are generated from `fib_netlist.json` and `aq8r_netlist.json` by `compile_fib.py`, `compile_aq8r.py`, and `compile_pass_d.py`; `particles_fused.cu`, `particles_matched_baselines.cu`, and `particles_3ch.cu` compile directly in their respective run scripts.
