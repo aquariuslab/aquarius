@@ -1,0 +1,83 @@
+[{"stream_name":"stdout","time":9.106268256,"data":"=== Aquarius Fixed-Domain Capacity Test on Tesla T4 (cuda:0) ===\n"}
+,{"stream_name":"stdout","time":9.106319712,"data":"NVIDIA-SMI version  : 580.178.04\n"}
+,{"stream_name":"stdout","time":9.106324084,"data":"NVML version        : 580.178\n"}
+,{"stream_name":"stdout","time":9.106326571,"data":"DRIVER version      : 580.178.04\n"}
+,{"stream_name":"stdout","time":9.106328949,"data":"CUDA Version        : 13.0\n"}
+,{"stream_name":"stdout","time":12.372733893,"data":"Built K1_1x1x1            : K=  1, d=12.00c, n_fluid= 22732, min_port=112, port_fail=  0 (0.23s)\n"}
+,{"stream_name":"stdout","time":12.531119261,"data":"Built K4_2x2x1            : K=  4, d= 6.00c, n_fluid= 11920, min_port= 32, port_fail=  0 (0.16s)\n"}
+,{"stream_name":"stdout","time":12.660209479,"data":"Built K16_4x4x1           : K= 16, d= 3.00c, n_fluid=  5040, min_port=  7, port_fail=  0 (0.13s)\n"}
+,{"stream_name":"stdout","time":12.826009073,"data":"Built K64_8x8x1_planar    : K= 64, d= 1.50c, n_fluid=  3328, min_port=  2, port_fail=  0 (0.17s)\n"}
+,{"stream_name":"stdout","time":13.230991494,"data":"Built K64_4x4x4_3d        : K= 64, d= 3.00c, n_fluid= 19680, min_port=  6, port_fail=  0 (0.40s)\n"}
+,{"stream_name":"stdout","time":13.392518422,"data":"Built K144_12x12x1_planar : K=144, d= 1.00c, n_fluid=  1008, min_port=  0, port_fail=288 (0.16s)\n"}
+,{"stream_name":"stdout","time":13.953325834,"data":"Built K256_8x8x4_3d       : K=256, d= 1.50c, n_fluid= 13312, min_port=  2, port_fail=  0 (0.56s)\n"}
+,{"stream_name":"stdout","time":14.133379706,"data":"Built K256_16x16x1_planar : K=256, d= 0.75c, n_fluid=   128, min_port=  0, port_fail=192 (0.18s)\n"}
+,{"stream_name":"stdout","time":14.133413078,"data":"Thermal warmup...\n"}
+,{"stream_name":"stdout","time":29.55235064,"data":"\n"}
+,{"stream_name":"stdout","time":29.552395195,"data":"================ FIXED-DOMAIN REPEAT 1/3 ================\n"}
+,{"stream_name":"stdout","time":66.559769293,"data":"[Rep 1] Idle: 32.00s, P_idle=30.611 W (T=67-\u003e68 C)\n"}
+,{"stream_name":"stdout","time":157.080419537,"data":"  K1_1x1x1             | K=  1 d=12.00c | dt/run=22.63s P=67.64W | J/run=837.81 J/junc=837.8088 | worst_err=  0.53% dP | bits_err=0/4\n"}
+,{"stream_name":"stdout","time":247.587709441,"data":"  K4_2x2x1             | K=  4 d= 6.00c | dt/run=22.62s P=67.65W | J/run=837.94 J/junc=209.4857 | worst_err=  1.83% dP | bits_err=0/16\n"}
+,{"stream_name":"stdout","time":338.104628704,"data":"  K16_4x4x1            | K= 16 d= 3.00c | dt/run=22.62s P=67.69W | J/run=838.76 J/junc=52.4224 | worst_err=  5.24% dP | bits_err=0/64\n"}
+,{"stream_name":"stdout","time":428.631059649,"data":"  K64_8x8x1_planar     | K= 64 d= 1.50c | dt/run=22.63s P=67.72W | J/run=839.69 J/junc=13.1201 | worst_err=  4.10% dP | bits_err=0/256\n"}
+,{"stream_name":"stdout","time":519.842799064,"data":"  K64_4x4x4_3d         | K= 64 d= 3.00c | dt/run=22.80s P=67.63W | J/run=843.90 J/junc=13.1860 | worst_err=  5.24% dP | bits_err=0/256\n"}
+,{"stream_name":"stdout","time":608.024584305,"data":"  K144_12x12x1_planar  | K=144 d= 1.00c | dt/run=22.04s P=67.86W | J/run=820.82 J/junc= 5.7001 | worst_err= 66.66% dP | bits_err=144/576\n"}
+,{"stream_name":"stdout","time":699.172600645,"data":"  K256_8x8x4_3d        | K=256 d= 1.50c | dt/run=22.78s P=67.55W | J/run=841.49 J/junc= 3.2871 | worst_err=  4.10% dP | bits_err=0/1024\n"}
+,{"stream_name":"stdout","time":786.203410043,"data":"  K256_16x16x1_planar  | K=256 d= 0.75c | dt/run=21.75s P=68.14W | J/run=816.28 J/junc= 3.1886 | worst_err=100.00% dP | bits_err=832/1024\n"}
+,{"stream_name":"stdout","time":948.360826958,"data":"  direct_a10_nand      | P=67.91W (net 37.30W) | gates/s=1.530e+12 | gates/J=4.103e+10 | J/gate=2.438e-11\n"}
+,{"stream_name":"stdout","time":948.360913716,"data":"  native_bool_scalar   | P=68.55W (net 37.94W) | gates/s=3.319e+12 | gates/J=8.750e+10 | J/gate=1.143e-11\n"}
+,{"stream_name":"stdout","time":948.36092265,"data":"  native_bool_packed32 | P=68.01W (net 37.39W) | gates/s=1.183e+14 | gates/J=3.163e+12 | J/gate=3.161e-13\n"}
+,{"stream_name":"stdout","time":948.360926971,"data":"  native_K=  1         | P=48.26W (net 17.65W) | J_for_K=3.727e-08 | gates/J=2.683e+07\n"}
+,{"stream_name":"stdout","time":948.360930894,"data":"  native_K=  4         | P=47.32W (net 16.71W) | J_for_K=3.526e-08 | gates/J=1.134e+08\n"}
+,{"stream_name":"stdout","time":948.360934685,"data":"  native_K= 16         | P=48.11W (net 17.50W) | J_for_K=3.697e-08 | gates/J=4.328e+08\n"}
+,{"stream_name":"stdout","time":948.360938754,"data":"  native_K= 64         | P=49.03W (net 18.42W) | J_for_K=3.891e-08 | gates/J=1.645e+09\n"}
+,{"stream_name":"stdout","time":948.360942286,"data":"  native_K=144         | P=50.14W (net 19.53W) | J_for_K=5.959e-08 | gates/J=2.416e+09\n"}
+,{"stream_name":"stdout","time":948.360949073,"data":"  native_K=256         | P=50.91W (net 20.29W) | J_for_K=6.193e-08 | gates/J=4.134e+09\n"}
+,{"stream_name":"stdout","time":948.360952538,"data":"\n"}
+,{"stream_name":"stdout","time":948.360955649,"data":"================ FIXED-DOMAIN REPEAT 2/3 ================\n"}
+,{"stream_name":"stdout","time":985.367817579,"data":"[Rep 2] Idle: 32.00s, P_idle=31.911 W (T=76-\u003e72 C)\n"}
+,{"stream_name":"stdout","time":1075.885643326,"data":"  K1_1x1x1             | K=  1 d=12.00c | dt/run=22.63s P=67.53W | J/run=805.95 J/junc=805.9450 | worst_err=  0.53% dP | bits_err=0/4\n"}
+,{"stream_name":"stdout","time":1166.402454634,"data":"  K4_2x2x1             | K=  4 d= 6.00c | dt/run=22.62s P=67.60W | J/run=807.51 J/junc=201.8787 | worst_err=  1.83% dP | bits_err=0/16\n"}
+,{"stream_name":"stdout","time":1256.928633095,"data":"  K16_4x4x1            | K= 16 d= 3.00c | dt/run=22.63s P=67.68W | J/run=809.32 J/junc=50.5825 | worst_err=  5.24% dP | bits_err=0/64\n"}
+,{"stream_name":"stdout","time":1347.453050421,"data":"  K64_8x8x1_planar     | K= 64 d= 1.50c | dt/run=22.62s P=67.72W | J/run=810.19 J/junc=12.6593 | worst_err=  4.10% dP | bits_err=0/256\n"}
+,{"stream_name":"stdout","time":1438.654257155,"data":"  K64_4x4x4_3d         | K= 64 d= 3.00c | dt/run=22.79s P=67.65W | J/run=814.55 J/junc=12.7274 | worst_err=  5.24% dP | bits_err=0/256\n"}
+,{"stream_name":"stdout","time":1526.821823292,"data":"  K144_12x12x1_planar  | K=144 d= 1.00c | dt/run=22.04s P=67.86W | J/run=792.19 J/junc= 5.5014 | worst_err= 66.66% dP | bits_err=144/576\n"}
+,{"stream_name":"stdout","time":1617.967916854,"data":"  K256_8x8x4_3d        | K=256 d= 1.50c | dt/run=22.78s P=67.58W | J/run=812.45 J/junc= 3.1736 | worst_err=  4.10% dP | bits_err=0/1024\n"}
+,{"stream_name":"stdout","time":1705.00496686,"data":"  K256_16x16x1_planar  | K=256 d= 0.75c | dt/run=21.75s P=68.15W | J/run=788.35 J/junc= 3.0795 | worst_err=100.00% dP | bits_err=832/1024\n"}
+,{"stream_name":"stdout","time":1868.32006817,"data":"  direct_a10_nand      | P=68.02W (net 36.10W) | gates/s=1.532e+12 | gates/J=4.242e+10 | J/gate=2.357e-11\n"}
+,{"stream_name":"stdout","time":1868.320107726,"data":"  native_bool_scalar   | P=68.65W (net 36.74W) | gates/s=3.329e+12 | gates/J=9.060e+10 | J/gate=1.104e-11\n"}
+,{"stream_name":"stdout","time":1868.320113131,"data":"  native_bool_packed32 | P=68.38W (net 36.47W) | gates/s=1.183e+14 | gates/J=3.244e+12 | J/gate=3.082e-13\n"}
+,{"stream_name":"stdout","time":1868.32011829,"data":"  native_K=  1         | P=48.63W (net 16.72W) | J_for_K=3.518e-08 | gates/J=2.842e+07\n"}
+,{"stream_name":"stdout","time":1868.320124327,"data":"  native_K=  4         | P=48.01W (net 16.10W) | J_for_K=3.387e-08 | gates/J=1.181e+08\n"}
+,{"stream_name":"stdout","time":1868.320142233,"data":"  native_K= 16         | P=48.81W (net 16.90W) | J_for_K=3.554e-08 | gates/J=4.501e+08\n"}
+,{"stream_name":"stdout","time":1868.320144775,"data":"  native_K= 64         | P=49.77W (net 17.86W) | J_for_K=3.758e-08 | gates/J=1.703e+09\n"}
+,{"stream_name":"stdout","time":1868.320147142,"data":"  native_K=144         | P=50.42W (net 18.50W) | J_for_K=5.623e-08 | gates/J=2.561e+09\n"}
+,{"stream_name":"stdout","time":1868.320149438,"data":"  native_K=256         | P=51.48W (net 19.56W) | J_for_K=5.950e-08 | gates/J=4.303e+09\n"}
+,{"stream_name":"stdout","time":1868.32015183,"data":"\n"}
+,{"stream_name":"stdout","time":1868.320154173,"data":"================ FIXED-DOMAIN REPEAT 3/3 ================\n"}
+,{"stream_name":"stdout","time":1905.327987661,"data":"[Rep 3] Idle: 32.00s, P_idle=31.501 W (T=76-\u003e71 C)\n"}
+,{"stream_name":"stdout","time":1995.848596048,"data":"  K1_1x1x1             | K=  1 d=12.00c | dt/run=22.63s P=67.61W | J/run=817.00 J/junc=816.9954 | worst_err=  0.53% dP | bits_err=0/4\n"}
+,{"stream_name":"stdout","time":2086.357162376,"data":"  K4_2x2x1             | K=  4 d= 6.00c | dt/run=22.62s P=67.58W | J/run=816.09 J/junc=204.0227 | worst_err=  1.83% dP | bits_err=0/16\n"}
+,{"stream_name":"stdout","time":2176.867311811,"data":"  K16_4x4x1            | K= 16 d= 3.00c | dt/run=22.62s P=67.62W | J/run=817.10 J/junc=51.0690 | worst_err=  5.24% dP | bits_err=0/64\n"}
+,{"stream_name":"stdout","time":2267.38251434,"data":"  K64_8x8x1_planar     | K= 64 d= 1.50c | dt/run=22.62s P=67.71W | J/run=819.12 J/junc=12.7987 | worst_err=  4.10% dP | bits_err=0/256\n"}
+,{"stream_name":"stdout","time":2358.57663001,"data":"  K64_4x4x4_3d         | K= 64 d= 3.00c | dt/run=22.79s P=67.64W | J/run=823.62 J/junc=12.8691 | worst_err=  5.24% dP | bits_err=0/256\n"}
+,{"stream_name":"stdout","time":2446.752970117,"data":"  K144_12x12x1_planar  | K=144 d= 1.00c | dt/run=22.04s P=67.83W | J/run=800.63 J/junc= 5.5600 | worst_err= 66.66% dP | bits_err=144/576\n"}
+,{"stream_name":"stdout","time":2537.903324639,"data":"  K256_8x8x4_3d        | K=256 d= 1.50c | dt/run=22.78s P=67.58W | J/run=821.78 J/junc= 3.2101 | worst_err=  4.10% dP | bits_err=0/1024\n"}
+,{"stream_name":"stdout","time":2624.952530453,"data":"  K256_16x16x1_planar  | K=256 d= 0.75c | dt/run=21.76s P=68.06W | J/run=795.28 J/junc= 3.1066 | worst_err=100.00% dP | bits_err=832/1024\n"}
+,{"stream_name":"stdout","time":2786.749794093,"data":"  direct_a10_nand      | P=68.17W (net 36.67W) | gates/s=1.531e+12 | gates/J=4.174e+10 | J/gate=2.396e-11\n"}
+,{"stream_name":"stdout","time":2786.749835927,"data":"  native_bool_scalar   | P=68.73W (net 37.22W) | gates/s=3.328e+12 | gates/J=8.941e+10 | J/gate=1.118e-11\n"}
+,{"stream_name":"stdout","time":2786.749841886,"data":"  native_bool_packed32 | P=68.53W (net 37.03W) | gates/s=1.182e+14 | gates/J=3.191e+12 | J/gate=3.134e-13\n"}
+,{"stream_name":"stdout","time":2786.749846738,"data":"  native_K=  1         | P=48.00W (net 16.50W) | J_for_K=3.485e-08 | gates/J=2.870e+07\n"}
+,{"stream_name":"stdout","time":2786.749851136,"data":"  native_K=  4         | P=47.59W (net 16.09W) | J_for_K=3.399e-08 | gates/J=1.177e+08\n"}
+,{"stream_name":"stdout","time":2786.749855178,"data":"  native_K= 16         | P=47.39W (net 15.89W) | J_for_K=3.357e-08 | gates/J=4.766e+08\n"}
+,{"stream_name":"stdout","time":2786.74985929,"data":"  native_K= 64         | P=48.68W (net 17.18W) | J_for_K=3.627e-08 | gates/J=1.764e+09\n"}
+,{"stream_name":"stdout","time":2786.749863416,"data":"  native_K=144         | P=49.55W (net 18.05W) | J_for_K=5.507e-08 | gates/J=2.615e+09\n"}
+,{"stream_name":"stdout","time":2786.749868078,"data":"  native_K=256         | P=50.53W (net 19.02W) | J_for_K=5.808e-08 | gates/J=4.408e+09\n"}
+,{"stream_name":"stdout","time":2786.75935252,"data":"\n"}
+,{"stream_name":"stdout","time":2786.759376668,"data":"DONE: wrote job_fixed_domain/kaggle-output/fixed_domain_results.json\n"}
+,{"stream_name":"stderr","time":2791.298780559,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":2791.29881217,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":2791.548773703,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":2791.548801202,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":2792.339528523,"data":"[NbConvertApp] Converting notebook __script__.ipynb to html\n"}
+,{"stream_name":"stderr","time":2793.373158621,"data":"[NbConvertApp] Writing 401036 bytes to __results__.html\n"}
+]

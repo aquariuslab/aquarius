@@ -1,0 +1,66 @@
+[{"stream_name":"stdout","time":8.936274712,"data":"=== Aquarius Capacity-Scaling Energy Benchmark on Tesla T4 (cuda:0) ===\n"}
+,{"stream_name":"stdout","time":8.936318823,"data":"NVIDIA-SMI version  : 580.178.04\n"}
+,{"stream_name":"stdout","time":8.936323758,"data":"NVML version        : 580.178\n"}
+,{"stream_name":"stdout","time":8.936327385,"data":"DRIVER version      : 580.178.04\n"}
+,{"stream_name":"stdout","time":8.936336247,"data":"CUDA Version        : 13.0\n"}
+,{"stream_name":"stdout","time":8.978774307,"data":"Levelised netlist: 464 junction evals/tick\n"}
+,{"stream_name":"stdout","time":8.978897004,"data":"Compiling CUDA kernels: nvcc -O3 -arch=sm_75 -Xcompiler -fPIC -shared job_capacity/kernels.cu -o libfib_kernels.so\n"}
+,{"stream_name":"stdout","time":25.608610241,"data":"Batched LBM equivalence vs triodos_lbm.py PASS: max_diff_N1=2.81e-16 Pa, max_diff_N4=2.81e-16 Pa, max_err=0.216% dP\n"}
+,{"stream_name":"stdout","time":25.954670097,"data":"Calibrate M=        1: Way1 rate=337,769,293 t/s -\u003e K1=500,000,000; Way2 rate=25,962.0 t/s -\u003e K2=65,000\n"}
+,{"stream_name":"stdout","time":26.296712976,"data":"Calibrate M=       16: Way1 rate=337,818,762 t/s -\u003e K1=500,000,000; Way2 rate=25,974.3 t/s -\u003e K2=65,000\n"}
+,{"stream_name":"stdout","time":26.650926954,"data":"Calibrate M=      256: Way1 rate=313,106,536 t/s -\u003e K1=500,000,000; Way2 rate=25,911.4 t/s -\u003e K2=65,000\n"}
+,{"stream_name":"stdout","time":27.007160527,"data":"Calibrate M=    4,096: Way1 rate=311,123,988 t/s -\u003e K1=500,000,000; Way2 rate=25,808.3 t/s -\u003e K2=65,000\n"}
+,{"stream_name":"stdout","time":27.185776766,"data":"Calibrate M=   65,536: Way1 rate=53,587,467 t/s -\u003e K1=133,970,000; Way2 rate=3,582.2 t/s -\u003e K2=9,000\n"}
+,{"stream_name":"stdout","time":29.862612376,"data":"Calibrate M=1,048,576: Way1 rate=3,284,821 t/s -\u003e K1=8,210,000; Way2 rate=242.3 t/s -\u003e K2=600\n"}
+,{"stream_name":"stdout","time":29.862640421000002,"data":"Thermal stabilization warmup (10s)...\n"}
+,{"stream_name":"stdout","time":40.628146033,"data":"\n"}
+,{"stream_name":"stdout","time":40.628181855,"data":"================ CAPACITY REPEAT 1/3 ================\n"}
+,{"stream_name":"stdout","time":77.638666952,"data":"[Rep 1] Idle: 32.00s, P_idle=28.824 W (T=55-\u003e54 C)\n"}
+,{"stream_name":"stdout","time":144.295370291,"data":"  M=        1 | Way2: P=42.00W (net 13.18W) batch=5.079e-04 J/tick, per-m=5.079e-04 J/mtick | Way1: P=42.92W (net 14.09W) batch=4.175e-08 J/tick, per-m=4.175e-08 J/mtick\n"}
+,{"stream_name":"stdout","time":210.791343637,"data":"  M=       16 | Way2: P=43.78W (net 14.95W) batch=5.760e-04 J/tick, per-m=3.600e-05 J/mtick | Way1: P=44.47W (net 15.65W) batch=4.636e-08 J/tick, per-m=2.897e-09 J/mtick\n"}
+,{"stream_name":"stdout","time":278.452413216,"data":"  M=      256 | Way2: P=46.08W (net 17.26W) batch=6.685e-04 J/tick, per-m=2.611e-06 J/mtick | Way1: P=47.61W (net 18.79W) batch=6.000e-08 J/tick, per-m=2.344e-10 J/mtick\n"}
+,{"stream_name":"stdout","time":345.159660812,"data":"  M=    4,096 | Way2: P=59.71W (net 30.89W) batch=1.201e-03 J/tick, per-m=2.931e-07 J/mtick | Way1: P=68.29W (net 39.47W) batch=1.281e-07 J/tick, per-m=3.128e-11 J/mtick\n"}
+,{"stream_name":"stdout","time":415.933846573,"data":"  M=   65,536 | Way2: P=67.37W (net 38.55W) batch=1.128e-02 J/tick, per-m=1.722e-07 J/mtick | Way1: P=66.44W (net 37.62W) batch=8.822e-07 J/tick, per-m=1.346e-11 J/mtick\n"}
+,{"stream_name":"stdout","time":486.168492676,"data":"  M=1,048,576 | Way2: P=67.79W (net 38.96W) batch=1.709e-01 J/tick, per-m=1.630e-07 J/mtick | Way1: P=66.56W (net 37.74W) batch=1.308e-05 J/tick, per-m=1.247e-11 J/mtick\n"}
+,{"stream_name":"stdout","time":522.683476307,"data":"  Fluid N=  1 | P=50.85W (net 22.02W) VRAM=  13.4MB runs=36 J/run= 21.696 J/settle=21.696 err=0.216%\n"}
+,{"stream_name":"stdout","time":558.788086934,"data":"  Fluid N=  4 | P=67.58W (net 38.76W) VRAM=  25.3MB runs=32 J/run= 42.277 J/settle=10.569 err=0.216%\n"}
+,{"stream_name":"stdout","time":607.694330163,"data":"  Fluid N= 16 | P=67.72W (net 38.89W) VRAM=  68.5MB runs=12 J/run=145.137 J/settle= 9.071 err=0.216%\n"}
+,{"stream_name":"stdout","time":680.450052,"data":"  Fluid N= 64 | P=67.35W (net 38.53W) VRAM= 244.9MB runs= 4 J/run=549.907 J/settle= 8.592 err=0.216%\n"}
+,{"stream_name":"stdout","time":983.75784849,"data":"  Fluid N=256 | P=64.58W (net 35.75W) VRAM= 953.7MB runs= 4 J/run=2128.369 J/settle= 8.314 err=0.216%\n"}
+,{"stream_name":"stdout","time":983.757885293,"data":"\n"}
+,{"stream_name":"stdout","time":983.757890859,"data":"================ CAPACITY REPEAT 2/3 ================\n"}
+,{"stream_name":"stdout","time":1020.770102193,"data":"[Rep 2] Idle: 32.00s, P_idle=32.799 W (T=74-\u003e72 C)\n"}
+,{"stream_name":"stdout","time":1087.826296099,"data":"  M=        1 | Way2: P=49.89W (net 17.09W) batch=6.622e-04 J/tick, per-m=6.622e-04 J/mtick | Way1: P=50.85W (net 18.05W) batch=5.380e-08 J/tick, per-m=5.380e-08 J/mtick\n"}
+,{"stream_name":"stdout","time":1154.714417852,"data":"  M=       16 | Way2: P=49.65W (net 16.85W) batch=6.530e-04 J/tick, per-m=4.081e-05 J/mtick | Way1: P=50.75W (net 17.95W) batch=5.352e-08 J/tick, per-m=3.345e-09 J/mtick\n"}
+,{"stream_name":"stdout","time":1221.154351425,"data":"  M=      256 | Way2: P=50.86W (net 18.06W) batch=7.032e-04 J/tick, per-m=2.747e-06 J/mtick | Way1: P=51.59W (net 18.79W) batch=6.038e-08 J/tick, per-m=2.359e-10 J/mtick\n"}
+,{"stream_name":"stdout","time":1287.313687731,"data":"  M=    4,096 | Way2: P=63.27W (net 30.47W) batch=1.177e-03 J/tick, per-m=2.874e-07 J/mtick | Way1: P=69.14W (net 36.34W) batch=1.167e-07 J/tick, per-m=2.850e-11 J/mtick\n"}
+,{"stream_name":"stdout","time":1358.100009754,"data":"  M=   65,536 | Way2: P=67.48W (net 34.68W) batch=1.013e-02 J/tick, per-m=1.546e-07 J/mtick | Way1: P=66.65W (net 33.85W) batch=7.958e-07 J/tick, per-m=1.214e-11 J/mtick\n"}
+,{"stream_name":"stdout","time":1428.467878326,"data":"  M=1,048,576 | Way2: P=67.90W (net 35.10W) batch=1.540e-01 J/tick, per-m=1.469e-07 J/mtick | Way1: P=66.29W (net 33.49W) batch=1.164e-05 J/tick, per-m=1.110e-11 J/mtick\n"}
+,{"stream_name":"stdout","time":1465.195620645,"data":"  Fluid N=  1 | P=50.89W (net 18.09W) VRAM=  13.4MB runs=36 J/run= 17.934 J/settle=17.934 err=0.216%\n"}
+,{"stream_name":"stdout","time":1501.264180659,"data":"  Fluid N=  4 | P=67.64W (net 34.84W) VRAM=  25.3MB runs=32 J/run= 37.969 J/settle= 9.492 err=0.216%\n"}
+,{"stream_name":"stdout","time":1550.165738518,"data":"  Fluid N= 16 | P=67.73W (net 34.93W) VRAM=  68.5MB runs=12 J/run=130.357 J/settle= 8.147 err=0.216%\n"}
+,{"stream_name":"stdout","time":1622.909555027,"data":"  Fluid N= 64 | P=67.42W (net 34.62W) VRAM= 244.9MB runs= 4 J/run=493.862 J/settle= 7.717 err=0.216%\n"}
+,{"stream_name":"stdout","time":1926.070447224,"data":"  Fluid N=256 | P=64.60W (net 31.80W) VRAM= 953.7MB runs= 4 J/run=1892.318 J/settle= 7.392 err=0.216%\n"}
+,{"stream_name":"stdout","time":1926.070488693,"data":"\n"}
+,{"stream_name":"stdout","time":1926.070492972,"data":"================ CAPACITY REPEAT 3/3 ================\n"}
+,{"stream_name":"stdout","time":1963.080369875,"data":"[Rep 3] Idle: 32.00s, P_idle=32.769 W (T=74-\u003e72 C)\n"}
+,{"stream_name":"stdout","time":2030.024125652,"data":"  M=        1 | Way2: P=49.95W (net 17.19W) batch=6.647e-04 J/tick, per-m=6.647e-04 J/mtick | Way1: P=50.74W (net 17.97W) batch=5.345e-08 J/tick, per-m=5.345e-08 J/mtick\n"}
+,{"stream_name":"stdout","time":2096.770040078,"data":"  M=       16 | Way2: P=49.61W (net 16.84W) batch=6.515e-04 J/tick, per-m=4.072e-05 J/mtick | Way1: P=50.69W (net 17.92W) batch=5.329e-08 J/tick, per-m=3.331e-09 J/mtick\n"}
+,{"stream_name":"stdout","time":2163.135108066,"data":"  M=      256 | Way2: P=50.74W (net 17.97W) batch=6.996e-04 J/tick, per-m=2.733e-06 J/mtick | Way1: P=51.60W (net 18.83W) batch=6.038e-08 J/tick, per-m=2.359e-10 J/mtick\n"}
+,{"stream_name":"stdout","time":2229.347989674,"data":"  M=    4,096 | Way2: P=63.17W (net 30.40W) batch=1.175e-03 J/tick, per-m=2.868e-07 J/mtick | Way1: P=69.25W (net 36.48W) batch=1.173e-07 J/tick, per-m=2.865e-11 J/mtick\n"}
+,{"stream_name":"stdout","time":2300.111245186,"data":"  M=   65,536 | Way2: P=67.37W (net 34.60W) batch=1.011e-02 J/tick, per-m=1.542e-07 J/mtick | Way1: P=66.45W (net 33.68W) batch=7.917e-07 J/tick, per-m=1.208e-11 J/mtick\n"}
+,{"stream_name":"stdout","time":2370.490068807,"data":"  M=1,048,576 | Way2: P=67.76W (net 34.99W) batch=1.535e-01 J/tick, per-m=1.464e-07 J/mtick | Way1: P=66.36W (net 33.59W) batch=1.169e-05 J/tick, per-m=1.115e-11 J/mtick\n"}
+,{"stream_name":"stdout","time":2407.100568644,"data":"  Fluid N=  1 | P=50.74W (net 17.97W) VRAM=  13.4MB runs=36 J/run= 17.754 J/settle=17.754 err=0.216%\n"}
+,{"stream_name":"stdout","time":2443.155263577,"data":"  Fluid N=  4 | P=67.68W (net 34.91W) VRAM=  25.3MB runs=32 J/run= 38.036 J/settle= 9.509 err=0.216%\n"}
+,{"stream_name":"stdout","time":2492.064451366,"data":"  Fluid N= 16 | P=67.62W (net 34.85W) VRAM=  68.5MB runs=12 J/run=130.066 J/settle= 8.129 err=0.216%\n"}
+,{"stream_name":"stdout","time":2564.830346805,"data":"  Fluid N= 64 | P=67.46W (net 34.69W) VRAM= 244.9MB runs= 4 J/run=495.269 J/settle= 7.739 err=0.216%\n"}
+,{"stream_name":"stdout","time":2867.895983144,"data":"  Fluid N=256 | P=64.61W (net 31.84W) VRAM= 953.7MB runs= 4 J/run=1893.073 J/settle= 7.395 err=0.216%\n"}
+,{"stream_name":"stdout","time":2867.906593982,"data":"\n"}
+,{"stream_name":"stdout","time":2867.906615903,"data":"DONE: wrote job_capacity/kaggle-output/capacity_results.json\n"}
+,{"stream_name":"stderr","time":2872.221232306,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":2872.221259236,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":2872.444742042,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":2872.444770836,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":2873.265178167,"data":"[NbConvertApp] Converting notebook __script__.ipynb to html\n"}
+,{"stream_name":"stderr","time":2874.300104508,"data":"[NbConvertApp] Writing 438147 bytes to __results__.html\n"}
+]

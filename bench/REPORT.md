@@ -1,0 +1,293 @@
+# GPU Energy per Fibonacci Step: Measured Results
+
+## Hardware & Counter
+
+- **GPU:** NVIDIA Tesla T4 (GPU 0 of Kaggle `T4x2`, Turing architecture, compute capability 7.5, 70 W TDP, 16 GB GDDR6)
+- **Driver / Runtime:** NVIDIA Driver `580.178.04`, NVML `580.178`, CUDA `13.0` (`nvcc V13.0.88`), PyTorch `2.11.0+cu130`
+- **Energy counter:** `nvidia-smi --query-gpu=energy.consumption --format=csv` is not a valid CLI query field in NVIDIA-SMI `580.178.04` on Kaggle (`Field "energy.consumption" is not a valid field to query.`). The exact underlying board hardware energy counter (millijoules since driver load) was read directly before and after every run via NVML `nvmlDeviceGetTotalEnergyConsumption` (`libnvidia-ml.so.1`) on GPU 0 (`cuda:0`).
+- **Measurement protocol:** Every way and the idle baseline ran on GPU 0 for at least 65 seconds per trial, repeated three times. Idle energy for the exact elapsed duration of each active run (`P_idle * dt`) was subtracted from each run's gross board energy.
+
+## Summary: Joules per Fibonacci Step (Idle-Subtracted)
+
+| Way | Description | Mean (J / step) | Stdev (3 runs) | Min – Max (3 runs) | Gross Mean (J / step) |
+|---|---|---:|---:|---:|---:|
+| **1. Native** | 8-bit `A, B <- B, (A + B) mod 256` CUDA kernel (`M = 1,048,576` machines) | **1.155 × 10⁻¹¹** (11.55 pJ) | 9.84 × 10⁻¹⁴ (0.85%) | 1.146 × 10⁻¹¹ – 1.165 × 10⁻¹¹ | 2.259 × 10⁻¹¹ |
+| **2. Junction level** | Levelised 200-junction Aquarius Theorem A10 processor, both clock phases (`464` junction evals/tick, `M = 1,048,576` machines) | **1.499 × 10⁻⁷** (149.9 nJ) | 1.54 × 10⁻⁹ (1.03%) | 1.481 × 10⁻⁷ – 1.509 × 10⁻⁷ | 2.882 × 10⁻⁷ |
+| **3. Fluid level (3D `d=8`)** | Unmodified `triodos_lbm.py` 3D D3Q19 (`6,338` nodes, `0.216%` max error < 1% ΔP) × `464` evals/tick | **1.292 × 10⁴** (12.92 kJ) | 1.59 × 10² (1.23%) | 1.274 × 10⁴ – 1.305 × 10⁴ | 3.267 × 10⁴ |
+| **3. Fluid level (3D `d=16`)** | Unmodified `triodos_lbm.py` 3D D3Q19 GPU profile (`52,634` nodes, `0.681%` max error < 1% ΔP) × `464` evals/tick | **6.524 × 10⁴** (65.24 kJ) | 5.48 × 10² (0.84%) | 6.469 × 10⁴ – 6.579 × 10⁴ | 1.258 × 10⁵ |
+
+- Per single 3D A10 junction settle (averaged over complete 4-input cycles `{(0,0), (0,1), (1,0), (1,1)}`):
+  - **3D `d=8`** (`Δx = 0.250 mm`, `6,338` fluid nodes, mean `687.5` LBM steps/settle): **`27.85 ± 0.34 J/settle`** net (`27.47 – 28.12 J/settle`), `70.42 ± 0.89 J/settle` gross.
+  - **3D `d=16`** (`Δx = 0.125 mm`, `52,634` fluid nodes, mean `1,000.0` LBM steps/settle): **`140.60 ± 1.18 J/settle`** net (`139.42 – 141.79 J/settle`), `271.05 ± 0.16 J/settle` gross.
+
+## Ratios Between the Ways (Idle-Subtracted)
+
+| Ratio | Mean (from means) | Per-Repeat Spread (min – max) |
+|---|---:|---:|
+| **Way 2 (Junction) / Way 1 (Native)** | **1.297 × 10⁴** (12,972×) | 1.292 × 10⁴ – 1.307 × 10⁴ |
+| **Way 3 (Fluid 3D `d=8`) / Way 2 (Junction)** | **8.624 × 10¹⁰** | 8.599 × 10¹⁰ – 8.666 × 10¹⁰ |
+| **Way 3 (Fluid 3D `d=8`) / Way 1 (Native)** | **1.119 × 10¹⁵** | 1.112 × 10¹⁵ – 1.124 × 10¹⁵ |
+| **Way 3 (Fluid 3D `d=16`) / Way 2 (Junction)** | **4.353 × 10¹¹** | 4.323 × 10¹¹ – 4.369 × 10¹¹ |
+| **Way 3 (Fluid 3D `d=16`) / Way 1 (Native)** | **5.647 × 10¹⁵** | 5.645 × 10¹⁵ – 5.651 × 10¹⁵ |
+
+## Idle Baseline
+
+Measured on GPU 0 for 65.00 s before each repeat (after a 5 s post-activity settle pause, with CUDA context initialized in P0 idle):
+
+| Repeat | Duration (s) | Board Energy `ΔE` (J) | Mean Idle Power (W) | 1 Hz Sample Mean ± Std (W) | Temp Start / End (°C) |
+|---:|---:|---:|---:|---:|---:|
+| 1 | 65.004 | 2,073.923 | 31.905 | 31.98 ± 0.45 | 65 / 70 |
+| 2 | 65.003 | 2,113.076 | 32.507 | 32.59 ± 0.29 | 72 / 72 |
+| 3 | 65.003 | 2,093.996 | 32.214 | 32.25 ± 0.16 | 71 / 69 |
+| **Mean ± Stdev** | **65.003** | **2,093.665 ± 19.579** | **32.209 ± 0.301** | — | — |
+
+*Note:* Cold pre-CUDA P8 idle on the same Tesla T4 (before initializing a CUDA context) was measured at `10.19 W` in the initial NVML probe. With a live CUDA context holding VRAM allocations, the T4 stays in P0 idle (`32.21 W`), which is the idle floor active during kernel execution. Both net (P0-idle-subtracted) and gross (unsubtracted) numbers are reported above; using P8 idle instead of P0 idle changes the Way 2 / Way 1 and Way 3 (`d=16`) / Way 2 ratios by less than 2%.
+
+## Per-Repeat Measurements
+
+### Way 1 — Native (`M = 1,048,576`, `184,520,000` ticks/machine = `1.9348 × 10¹⁴` steps/repeat)
+
+| Repeat | Duration (s) | Throughput (steps/s) | Gross Power (W) | Gross `ΔE` (J) | Net `ΔE` (J) | Net J / step |
+|---:|---:|---:|---:|---:|---:|---:|
+| 1 | 66.326 | 2.917 × 10¹² | 65.90 | 4,371.169 | 2,255.038 | 1.1655 × 10⁻¹¹ |
+| 2 | 66.332 | 2.917 × 10¹² | 65.93 | 4,373.325 | 2,217.048 | 1.1459 × 10⁻¹¹ |
+| 3 | 66.240 | 2.921 × 10¹² | 65.94 | 4,367.614 | 2,233.763 | 1.1545 × 10⁻¹¹ |
+
+### Way 2 — Junction Level (`M = 1,048,576`, `14,700` ticks/machine = `1.5414 × 10¹⁰` steps/repeat, `464` evals/tick)
+
+| Repeat | Duration (s) | Throughput (steps/s) | Gross Power (W) | Gross `ΔE` (J) | Net `ΔE` (J) | Net J / step |
+|---:|---:|---:|---:|---:|---:|---:|
+| 1 | 66.393 | 2.322 × 10⁸ | 66.86 | 4,439.313 | 2,321.070 | 1.5058 × 10⁻⁷ |
+| 2 | 66.262 | 2.326 × 10⁸ | 66.96 | 4,436.819 | 2,282.814 | 1.4810 × 10⁻⁷ |
+| 3 | 65.923 | 2.338 × 10⁸ | 67.50 | 4,449.936 | 2,326.292 | 1.5092 × 10⁻⁷ |
+
+### Way 3 — Fluid Level (`triodos_lbm.py` 3D D3Q19, multiplied by `464` evals/tick)
+
+**3D `d=8` (`6,338` fluid nodes, max error `0.216%` of ΔP, `52` settles = `13` full 4-input cycles/repeat):**
+
+| Repeat | Duration (s) | Gross Power (W) | Gross `ΔE` (J) | Net `ΔE` (J) | Net J / settle | Net J / step (`× 464`) |
+|---:|---:|---:|---:|---:|---:|---:|
+| 1 | 67.727 | 53.50 | 3,623.259 | 1,462.454 | 28.124 | 13,049.6 |
+| 2 | 68.303 | 53.42 | 3,648.607 | 1,428.268 | 27.467 | 12,744.5 |
+| 3 | 70.115 | 52.96 | 3,713.043 | 1,454.366 | 27.969 | 12,977.4 |
+
+**3D `d=16` (`52,634` fluid nodes, max error `0.681%` of ΔP, `20` settles = `5` full 4-input cycles/repeat):**
+
+| Repeat | Duration (s) | Gross Power (W) | Gross `ΔE` (J) | Net `ΔE` (J) | Net J / settle | Net J / step (`× 464`) |
+|---:|---:|---:|---:|---:|---:|---:|
+| 1 | 80.921 | 66.95 | 5,417.553 | 2,835.774 | 141.789 | 65,790.0 |
+| 2 | 80.993 | 66.94 | 5,421.361 | 2,788.498 | 139.425 | 64,693.1 |
+| 3 | 81.080 | 66.90 | 5,423.892 | 2,811.998 | 140.600 | 65,238.4 |
+
+## Method & Correctness Verification
+
+1. **Netlist & Levelisation (`fib_netlist.json`, `levelise.py`):**
+   - Exported the exact 200-junction Aquarius 8-bit Fibonacci processor (`64` Register A + `64` Register B + `72` Ripple-Carry Adder, `204` total signals including `CONST0`, `CONST1`, `PHI1`, `PHI2`) directly from `aquarius-viewer` (`src/math/computeMachine.ts`, `FIB_MACHINE_SPEC`).
+   - Levelised both clock phases via Tarjan SCC decomposition and Kahn topological sort:
+     - Phase 1 (`PHI1=1, PHI2=0`): `35` levels, `232` junction evaluations (all `200` junctions plus a second pass on the `32` active Master SR latch junctions so every cross-coupled SR latch settles deterministically).
+     - Phase 2 (`PHI1=0, PHI2=1`): `27` levels, `232` junction evaluations (all `200` junctions plus a second pass on the `32` active Slave SR latch junctions).
+     - Total: **`464` junction evaluations per Fibonacci tick**.
+   - Verified locally on CPU for `1,000` ticks against `F(k) mod 256` with `0/200` Theorem A10 mismatches on both phases.
+2. **GPU Kernel & PTX Verification (`job/kernels.cu`, `job/kaggle-output/kernels.ptx`):**
+   - Compiled with `nvcc -O3 -arch=sm_75`. Inspected emitted PTX:
+     - `fib_native_kernel` executes genuine 8-bit additions (`add.s16` unrolled 8× per loop iteration, ~0.81 steps/core/cycle).
+     - `fib_junction_kernel` reads the levelised netlist tables from `__constant__` memory and executes genuine FP32 Theorem A10 evaluations (`cvt.rn.f32.u16`, `add.f32`, `mul.f32 ... 0f3EAAAAAB`, `setp.lt.f32 ... 0f3F000000`, `selp.u16`) on every junction.
+3. **Runtime Correctness Checks (passed in all 3 repeats):**
+   - **Way 2:** All `21` checkpoints per repeat (`k = 700, 1400, ..., 14700`) matched `F(k) mod 256` across all `1,048,576` machines (`0` mismatches), and the post-run Theorem A10 audit verified `0` mismatches across all `209,715,200` junctions (`200 × 1,048,576`).
+   - **Way 1 vs. Way 2 parity:** All `21` Way 2 checkpoints per repeat were compared element-by-element across all `1,048,576` machines against Way 1 (`A` and `B` bit-exact identical). All `14` timed Way 1 checkpoints per repeat (`k = 13,180,000 ... 184,520,000`) matched `F(k) mod 256` across all `1,048,576` machines.
+   - **Way 3:** Every LBM settle in all 3 repeats stayed strictly below `1%` of ΔP (`0.216%` max at `d=8`, `0.681%` max at `d=16`) and produced the exact NAND detector truth table on all 4 inputs `(0,0), (0,1), (1,0), (1,1)`.
+
+## Exact Commands
+
+1. Export the 200-junction netlist from `aquarius-viewer` (read-only):
+```bash
+# Run from bench/ with ../aquarius-viewer checked out alongside this repository
+node -e '
+const fs = require("fs");
+const esbuild = require("../aquarius-viewer/node_modules/esbuild");
+const res = esbuild.buildSync({
+  entryPoints: ["../aquarius-viewer/src/math/computeMachine.ts"],
+  bundle: true, write: false, format: "cjs", platform: "node",
+});
+const mod = { exports: {} };
+new Function("exports", "require", "module", res.outputFiles[0].text)(mod.exports, require, mod);
+fs.writeFileSync("fib_netlist.json", JSON.stringify(mod.exports.FIB_MACHINE_SPEC, null, 2));
+'
+```
+
+2. Verify levelisation locally on CPU over 1,000 ticks:
+```bash
+python3 levelise.py
+```
+
+3. Stage unmodified `triodos_lbm.py`, netlist, leveliser, and CUDA kernels into `job/`:
+```bash
+mkdir -p job
+cp ../prototype/sim/triodos_lbm.py job/triodos_lbm.py
+cp fib_netlist.json job/fib_netlist.json
+cp levelise.py job/levelise.py
+```
+
+4. Run the full 3-repeat Kaggle GPU benchmark (outputs fetched to `job/kaggle-output/energy_bench_results.json` and `job/kaggle-output/kernels.ptx`):
+```bash
+cd job && python3 run.py
+```
+
+---
+
+## Capacity Scaling on One Tesla T4 (GPU 0)
+
+Same card (NVIDIA Tesla T4, GPU 0, Driver `580.178.04`, CUDA `13.0`, PyTorch `2.11.0+cu130`) and same NVML hardware board counter (`nvmlDeviceGetTotalEnergyConsumption`). Every problem size was held for ≥ 32 seconds per trial, idle-subtracted, and repeated three times (`job_capacity/kaggle-output/capacity_results.json`).
+
+- **Idle baseline (3 repeats × 32.0 s, P0 CUDA-context idle):** **`31.46 ± 2.29 W`** (`28.82 W` at 55→54 °C in Repeat 1; `32.80 W` and `32.77 W` at steady 74→72 °C in Repeats 2 and 3). The thermal ramp between Repeat 1 and steady-state Repeats 2–3 accounts for almost all spread (~6–7%); Repeats 2 and 3 agree to < 0.5% across all saturated sizes.
+- **Batched LBM equivalence check (`batched_lbm.py` vs. unmodified `triodos_lbm.py` at 3D `d = 8`):** Exact match on all four inputs `(0,0), (0,1), (1,0), (1,1)` at both `N = 1` and `N = 4` (`max |ΔP_node| = 2.81 × 10⁻¹⁶ Pa`, identical step counts, `0.216%` max error vs. paper levels).
+- **Correctness across every size and repeat:** Way 1 and Way 2 matched `F(k) mod 256` and each other bit-for-bit across all `M` machines at every checkpoint, with `0` Theorem A10 mismatches across all `200 × M` junctions; every batched fluid run verified `< 1% ΔP` (`0.216%` max) and exact NAND output on all `N` junctions across all four inputs.
+
+### 1. Fluid Level — Batched 3D `d = 8` A10 Junctions (`N = 1 .. 256`)
+
+Each batched run settles `N` independent 3D D3Q19 junctions (`6,338` fluid nodes/junction) simultaneously in FP64; complete 4-input cycles `{(0,0), (0,1), (1,0), (1,1)}` are executed at every `N` (mean `687.5` LBM steps/run).
+
+| `N` Junctions | Total Fluid Nodes | Peak VRAM (MB) | Gross / Net Power (W) | Settles / s | Mean J / Run (Net ± Stdev) | J / 4-Input Cycle (Net) | Mean J / Settle (Net ± Stdev) | Gross J / Settle | Implied J / Fib Step (`× 464`, Net) |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| **1** | 6,338 | 13.4 | 50.82 / 19.36 | 1.012 | **19.13 ± 2.23** | 76.51 | **19.13 ± 2.23** | 50.23 | 8,875.5 |
+| **4** | 25,352 | 25.3 | 67.63 / 36.17 | 3.670 | **39.43 ± 2.47** | 157.71 | **9.86 ± 0.62** | 18.43 | 4,573.6 |
+| **16** | 101,408 | 68.5 | 67.69 / 36.23 | 4.288 | **135.19 ± 8.62** | 540.75 | **8.45 ± 0.54** | 15.79 | 3,920.4 |
+| **64** | 405,632 | 244.9 | 67.41 / 35.94 | 4.484 | **513.01 ± 31.96** | 2,052.05 | **8.02 ± 0.50** | 15.03 | 3,719.3 |
+| **256** | 1,622,528 | 953.7 | 64.60 / 33.13 | 4.303 | **1,971.25 ± 136.07** | 7,885.01 | **7.70 ± 0.53** | 15.01 | 3,572.9 |
+
+- **Saturation:** Power saturates at the T4's 70 W board ceiling (`67.6 W`) already at **`N = 4`** (`25,352` FP64 fluid nodes). Throughput reaches 96% of peak at **`N = 16`** (`4.29 settles/s`) and peaks at **`N = 64`** (`4.48 settles/s`). Beyond `N = 16`, joules per run scales linearly with `N`, and joules per junction settle levels out at **`7.70 – 8.02 J/settle`** (`2.48×` cheaper per settle than `N = 1`).
+
+### 2. Junction Level — 200-Junction Aquarius Fibonacci Machine (`M = 1 .. 1,048,576`)
+
+| `M` Machines | Gross / Net Power (W) | Machine-Ticks / s | J / Batch-Tick (Net ± Stdev) | J / Machine-Tick (Net ± Stdev) | Gross J / Machine-Tick |
+|---:|---:|---:|---:|---:|---:|
+| **1** | 47.28 / 15.82 | 2.587 × 10⁴ | **6.116 × 10⁻⁴ ± 8.98 × 10⁻⁵** | **6.116 × 10⁻⁴ ± 8.98 × 10⁻⁵** | 1.828 × 10⁻³ |
+| **16** | 47.68 / 16.22 | 4.140 × 10⁵ | **6.268 × 10⁻⁴ ± 4.40 × 10⁻⁵** | **3.918 × 10⁻⁵ ± 2.75 × 10⁻⁶** | 1.152 × 10⁻⁴ |
+| **256** | 49.23 / 17.76 | 6.586 × 10⁶ | **6.904 × 10⁻⁴ ± 1.91 × 10⁻⁵** | **2.697 × 10⁻⁶ ± 7.45 × 10⁻⁸** | 7.475 × 10⁻⁶ |
+| **4,096** | 62.05 / 30.59 | 1.058 × 10⁸ | **1.184 × 10⁻³ ± 1.43 × 10⁻⁵** | **2.891 × 10⁻⁷ ± 3.50 × 10⁻⁹** | 5.864 × 10⁻⁷ |
+| **65,536** | 67.41 / 35.94 | 2.242 × 10⁸ | **1.051 × 10⁻² ± 6.72 × 10⁻⁴** | **1.603 × 10⁻⁷ ± 1.03 × 10⁻⁸** | 3.006 × 10⁻⁷ |
+| **1,048,576** | 67.82 / 36.35 | 2.390 × 10⁸ | **1.595 × 10⁻¹ ± 9.89 × 10⁻³** | **1.521 × 10⁻⁷ ± 9.43 × 10⁻⁹** | 2.838 × 10⁻⁷ |
+
+- **Saturation:** From `M = 1` to `M = 256` (1–2 blocks of 128 threads on 1–2 of 40 SMs), batch-tick cost is nearly flat (`6.12 × 10⁻⁴` to `6.90 × 10⁻⁴ J`), so cost per machine-tick drops `227×`. All 40 SMs fill between `M = 4,096` (32 blocks) and **`M = 65,536`** (512 blocks, 94% of peak throughput and 95% of peak energy efficiency). Above `M = 65,536`, joules per batch-tick scales linearly with `M` (`1.52 × 10⁻⁷ J/machine-tick` at `M = 1,048,576`, a `4,020×` reduction vs. `M = 1`).
+
+### 3. Native — 8-Bit Fibonacci CUDA Kernel (`M = 1 .. 1,048,576`)
+
+| `M` Machines | Gross / Net Power (W) | Machine-Ticks / s | J / Batch-Tick (Net ± Stdev) | J / Machine-Tick (Net ± Stdev) | Gross J / Machine-Tick |
+|---:|---:|---:|---:|---:|---:|
+| **1** | 48.17 / 16.70 | 3.364 × 10⁸ | **4.967 × 10⁻⁸ ± 6.86 × 10⁻⁹** | **4.967 × 10⁻⁸ ± 6.86 × 10⁻⁹** | 1.432 × 10⁻⁷ |
+| **16** | 48.64 / 17.17 | 5.383 × 10⁹ | **5.106 × 10⁻⁸ ± 4.07 × 10⁻⁹** | **3.191 × 10⁻⁹ ± 2.54 × 10⁻¹⁰** | 9.035 × 10⁻⁹ |
+| **256** | 50.27 / 18.80 | 7.989 × 10¹⁰ | **6.025 × 10⁻⁸ ± 2.17 × 10⁻¹⁰** | **2.354 × 10⁻¹⁰ ± 8.48 × 10⁻¹³** | 6.292 × 10⁻¹⁰ |
+| **4,096** | 68.89 / 37.43 | 1.270 × 10¹² | **1.207 × 10⁻⁷ ± 6.41 × 10⁻⁹** | **2.947 × 10⁻¹¹ ± 1.56 × 10⁻¹²** | 5.424 × 10⁻¹¹ |
+| **65,536** | 66.52 / 35.05 | 2.790 × 10¹² | **8.232 × 10⁻⁷ ± 5.11 × 10⁻⁸** | **1.256 × 10⁻¹¹ ± 7.80 × 10⁻¹³** | 2.384 × 10⁻¹¹ |
+| **1,048,576** | 66.40 / 34.94 | 3.018 × 10¹² | **1.214 × 10⁻⁵ ± 8.16 × 10⁻⁷** | **1.158 × 10⁻¹¹ ± 7.78 × 10⁻¹³** | 2.200 × 10⁻¹¹ |
+
+- **Saturation:** Identical knee to Way 2: batch-tick cost is nearly flat through `M = 256` (1 block of 256 threads), power hits the 70 W ceiling at `M = 4,096` (16 blocks), and all 40 SMs saturate by **`M = 65,536`** (92% of peak efficiency). Above `M = 65,536`, joules per batch-tick scales linearly with `M` (`1.158 × 10⁻¹¹ J/machine-tick` at `M = 1,048,576`, a `4,290×` reduction vs. `M = 1`).
+
+### Capacity per Joule vs. Problem Size (Idle-Subtracted, Tesla T4 GPU 0)
+
+| Size (`M` or `N`) | Native (machine-ticks / J) | Junction (machine-ticks / J) | Fluid `d=8` (junction settles / J) | Fluid `d=8` (implied Fib ticks / J) |
+|---:|---:|---:|---:|---:|
+| **1** | 2.042 × 10⁷ | 1.661 × 10³ | 0.0527 | 1.136 × 10⁻⁴ |
+| **4** | — | — | 0.1017 | 2.192 × 10⁻⁴ |
+| **16** | 3.148 × 10⁸ | 2.561 × 10⁴ | 0.1187 | 2.557 × 10⁻⁴ |
+| **64** | — | — | 0.1251 | 2.695 × 10⁻⁴ |
+| **256** | 4.249 × 10⁹ | 3.710 × 10⁵ | 0.1303 | 2.807 × 10⁻⁴ |
+| **4,096** | 3.399 × 10¹⁰ | 3.459 × 10⁶ | — | — |
+| **65,536** | 7.981 × 10¹⁰ | 6.253 × 10⁶ | — | — |
+| **1,048,576** | **8.664 × 10¹⁰** | **6.592 × 10⁶** | — | — |
+
+Command run for the capacity sweep:
+```bash
+cd job_capacity && python3 run.py
+```
+
+---
+
+## Upper Ceiling Across Dual Tesla T4 (`T4x2`, 29.12 GiB Total VRAM)
+
+Using **both Tesla T4 GPUs in parallel** (`cuda:0` + `cuda:1`, 29.12 GiB total usable VRAM, NVML `nvmlDeviceGetTotalEnergyConsumption` summed across GPU 0 and GPU 1; `job_ceiling/kaggle-output-t4x2/ceiling_results.json`), each way doubled strictly by powers of 2 until hitting GPU memory OOM.
+
+- **Dual-T4 idle baseline (3 repeats × 32.0 s, P0 CUDA-context idle across both cards):** **`60.08 ± 0.68 W`** (`60.86, 59.74, 59.63 W`).
+- **Exactness verified at every ceiling:**
+  - Native (`M = 8,589,934,592`): `0` register mismatches across all 8.59 billion machines at every checkpoint in all 3 repeats.
+  - Junction (`M = 134,217,728`): `0` register mismatches and `0` Theorem A10 mismatches across all `26,843,545,600` (`26.84` billion) junctions in all 3 repeats.
+  - Fluid 3D `d = 8` (`N = 4,096`, `25,960,448` FP64 fluid nodes): `0.216%` max error (< 1% ΔP) and `0` NAND bit errors across all `16,384` junction settles (all 4 inputs `(0,0), (0,1), (1,0), (1,1)` over `1,763.1 s`).
+
+### Top Ceiling Summary (`2 × Tesla T4`, Idle-Subtracted)
+
+| Way | Largest Size Reached | Stopping Limit | Peak VRAM / GPU | Gross Power (2×T4) | J / Run or Batch-Tick (Net) | J / Unit Work (Net) | Capacity / Joule at Top (Net) |
+|---|---:|---|---:|---:|---:|---:|---:|
+| **1. Native** | **8,589,934,592** machines (`2³³`) | OOM at `2³⁴` (`17.18B`) | 8,193.6 MB | 134.22 W | **1.386 × 10⁻¹ ± 2.91 × 10⁻³** J/batch-tick | **1.613 × 10⁻¹¹ ± 3.39 × 10⁻¹³** J/machine-tick | **6.202 × 10¹⁰** machine-ticks / J |
+| **2. Junction** | **134,217,728** machines (`2²⁷`, `26.84B` junctions) | OOM at `2²⁸` (`268.4M`) | 13,057.6 MB | 136.81 W | **22.42 ± 0.24** J/batch-tick | **1.671 × 10⁻⁷ ± 1.79 × 10⁻⁹** J/machine-tick | **5.986 × 10⁶** machine-ticks / J |
+| **3. Fluid (`d=8`)** | **4,096** junctions (`25.96M` fluid nodes) | OOM at `8,192` | 7,536.1 MB | 133.93 W | **32,445.3** J/run (`129,781.1` J/4-input cycle) | **7.921** J/settle (`3,675.4` J/Fib tick) | **0.1262** settles / J (`2.721 × 10⁻⁴` Fib ticks / J) |
+
+### Uphill Climb Trace (`2 × Tesla T4`)
+
+- **Native (`M = 2²¹ .. 2³³`):** Capacity per joule holds flat at `6.87 × 10¹⁰ – 7.26 × 10¹⁰` machine-ticks/J from `2M` through `4.29B` machines (`133–135 W`), dipping slightly to `6.20 × 10¹⁰` at `8.59B` (`4.60 × 10¹²` machine-ticks/s) as 8 GiB/GPU register-to-VRAM checkpoint traffic rises.
+- **Junction (`M = 2²¹ .. 2²⁷`):** Capacity per joule holds flat at `6.09 × 10⁶ – 6.44 × 10⁶` machine-ticks/J from `2M` through `134.2M` machines (`136–138 W`, `4.59 × 10⁸` machine-ticks/s, `5.99 × 10⁶` machine-ticks/J over 3 repeats at `2²⁷`).
+- **Fluid 3D `d = 8` (`N = 512 .. 4,096`):** Linear in `N` throughout saturation (`0.216%` max error at every `N`):
+  - `N = 512` (`3.25M` nodes, `0.95 GB/GPU`, `236.1 s`): `4,180.5 J/run`, `8.165 J/settle` (`0.1225` settles/J)
+  - `N = 1,024` (`6.49M` nodes, `1.89 GB/GPU`, `467.7 s`): `8,244.4 J/run`, `8.051 J/settle` (`0.1242` settles/J)
+  - `N = 2,048` (`12.98M` nodes, `3.77 GB/GPU`, `898.6 s`): `16,243.5 J/run`, `7.931 J/settle` (`0.1261` settles/J)
+  - `N = 4,096` (`25.96M` nodes, `7.54 GB/GPU`, `1,763.1 s`): `32,445.3 J/run`, `7.921 J/settle` (`0.1262` settles/J)
+
+Command run for the dual-T4 upper ceiling:
+```bash
+cd job_ceiling && python3 run.py
+```
+
+---
+
+## Fixed-Simulation-Cost Capacity & Engine-vs-Native Crossover (Tesla T4, GPU 0)
+
+One dense 3D D3Q19 TRT-LBM domain was held **completely fixed** in grid size (`120 × 132 × 24 = 380,160` lattice nodes), resolution (`Δx = 0.1667 mm`), step count (`1,500` steps per run), and initial state (zero gauge pressure `P = 0` everywhere, independent of inputs `(a, b)`, so pressure reaches `{ΔP/3, 2ΔP/3}` strictly through open fluid channels). Increasing numbers of shrunk A10 triodos junctions were packed inside that same fixed box with zero voxel overlap, and every density was metered over all four inputs `{(0,0), (0,1), (1,0), (1,1)}` on GPU 0 using the same NVML counter (`nvmlDeviceGetTotalEnergyConsumption`), repeated three times (`job_fixed_domain/kaggle-output/fixed_domain_results.json`).
+
+- **Idle baseline (3 repeats × 32.0 s, P0 CUDA-context idle on GPU 0):** **`31.34 ± 0.66 W`** (`30.61, 31.91, 31.50 W`).
+- **Plot:** [`engine_vs_native_crossover.svg`](engine_vs_native_crossover.svg) plots the fixed-domain engine energy line and the native Boolean / direct A10 energy lines against work `K`, marking both breakdown thresholds and the crossover points.
+
+### Engine Energy vs. Native Boolean Energy Across Every Packed Density (Same Card & Protocol)
+
+| Packed Layout (`gx×gy×gz`) | `K` Junctions | Channel `d` (cells) | Engine Net J / Run (± Stdev) | Engine Gross J / Run | Worst Level Err (% ΔP) | Bit Errors (4-Input Cycle) | Exact Bit Answers / Run | Exact `<1% ΔP` Answers / Run | Engine Exact Gate Answers / J (Net) | Native Boolean Net J for Same `K` (Direct Per-`K` Run) | Native Boolean Net J for Same `K` (Saturated Scalar) |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| **`1×1×1`** | **1** | 12.00 | **820.25 ± 16.18** | 1,529.39 | **0.53%** | **0 / 4** | **1.0 / 1** | **1.0 / 1** | **1.220 × 10⁻³** | 3.577 × 10⁻⁸ | 1.122 × 10⁻¹¹ |
+| **`2×2×1`** | **4** | 6.00 | **820.52 ± 15.69** | 1,529.52 | **1.83%** | **0 / 16** | **4.0 / 4** | 2.0 / 4 | **4.876 × 10⁻³** | 3.437 × 10⁻⁸ | 4.486 × 10⁻¹¹ |
+| **`4×4×1`** | **16** | 3.00 | **821.73 ± 15.25** | 1,530.80 | **5.24%** | **0 / 64** | **16.0 / 16** | 4.0 / 16 | **1.948 × 10⁻²** | 3.536 × 10⁻⁸ | 1.795 × 10⁻¹⁰ |
+| **`8×8×1` (planar)** | **64** | 1.50 | **823.00 ± 15.12** | 1,532.09 | **4.10%** | **0 / 256** | **64.0 / 64** | 32.0 / 64 | **7.778 × 10⁻²** | 3.759 × 10⁻⁸ | 7.178 × 10⁻¹⁰ |
+| **`4×4×4` (3D)** | **64** | 3.00 | **827.36 ± 15.03** | 1,541.76 | **5.24%** | **0 / 256** | **64.0 / 64** | 16.0 / 64 | **7.737 × 10⁻²** | 3.759 × 10⁻⁸ | 7.178 × 10⁻¹⁰ |
+| **`12×12×1` (planar)** | **144** | 1.00 | **804.55 ± 14.71** | 1,495.23 | **66.66%** | **144 / 576** | **108.0 / 144** | 36.0 / 144 | 1.343 × 10⁻¹ *(broken)* | 5.696 × 10⁻⁸ | 1.615 × 10⁻⁹ |
+| **`8×8×4` (3D)** | **256** | 1.50 | **825.24 ± 14.82** | 1,539.21 | **4.10%** | **0 / 1,024** | **256.0 / 256** | 128.0 / 256 | **3.103 × 10⁻¹** | 5.984 × 10⁻⁸ | 2.871 × 10⁻⁹ |
+| **`16×16×1` (planar)** | **256** | 0.75 | **799.97 ± 14.54** | 1,481.77 | **100.00%** | **832 / 1,024** | **48.0 / 256** | 16.0 / 256 | 6.002 × 10⁻² *(broken)* | 5.984 × 10⁻⁸ | 2.871 × 10⁻⁹ |
+
+### Direct Comparison: Exact Gate Answers per Joule on the Same Card (Idle-Subtracted)
+
+All three methods were verified across all four NAND inputs `{(0,0), (0,1), (1,0), (1,1)}` in the same three-repeat run on Tesla T4 GPU 0 (`gate_kernels.ptx` confirmed zero compiler folding across gates):
+
+| Method | Gross / Net Power (W) | Exact Gate Answers / s | Net J / Gate | Exact Gate Answers / Joule (Net ± Stdev) | Bit Errors | Ratio vs. Best Exact Fixed-Domain Fluid (`K=256` 3D) |
+|---|---:|---:|---:|---:|---:|---:|
+| **Fixed-domain fluid (`K=1`, `<1% ΔP`)** | 67.59 / 36.25 | 0.0442 | 820.25 | **1.220 × 10⁻³ ± 2.4 × 10⁻⁵** | 0 / 4 | 0.0039× |
+| **Fixed-domain fluid (`K=64` planar, exact bits)** | 67.72 / 36.38 | 2.829 | 12.86 | **7.778 × 10⁻² ± 1.4 × 10⁻³** | 0 / 256 | 0.251× |
+| **Fixed-domain fluid (`K=256` 3D `8×8×4`, exact bits)** | 67.57 / 36.23 | 11.24 | 3.224 | **3.103 × 10⁻¹ ± 5.6 × 10⁻³** | 0 / 1,024 | **1.0×** |
+| **Direct A10 junction law (`(a+b)/3 < 0.5`)** | 68.03 / 36.69 | 1.531 × 10¹² | 2.397 × 10⁻¹¹ | **4.173 × 10¹⁰ ± 6.99 × 10⁸** | 0 | **1.345 × 10¹¹×** |
+| **Native Boolean NAND (scalar, 1 gate/op)** | 68.64 / 37.30 | 3.325 × 10¹² | 1.122 × 10⁻¹¹ | **8.917 × 10¹⁰ ± 1.56 × 10⁹** | 0 | **2.874 × 10¹¹×** |
+| **Native Boolean NAND (32-bit packed `~(a&b)`)** | 68.30 / 36.96 | 1.183 × 10¹⁴ | 3.126 × 10⁻¹³ | **3.200 × 10¹² ± 4.12 × 10¹⁰** | 0 | **1.031 × 10¹³×** |
+
+### Where Engine Answers Stop Being Exact vs. Where the Lines Cross
+
+1. **Engine energy stays flat:** Across all exact-bit densities (`K = 1` through `K = 256` 3D), engine cost is constant at **`820.25 – 827.36 J/run`** (mean **`821.4 J/run`** planar exact plateau; runtime `22.62 – 22.79 s/run`).
+2. **Where `< 1% ΔP` level accuracy stops:** Exact at **`K = 1`** (`d = 12.0` cells, worst error `0.53% ΔP`); breaks `< 1% ΔP` at **`K = 4`** (`d = 6.0` cells, worst error `1.83% ΔP`) and reaches `4.10–5.24% ΔP` at `d = 1.5–3.0` cells.
+3. **Where exact detector bits stop:**
+   - **Planar packing:** All `64` junctions remain bit-exact at `K = 64` (`8×8×1`, `d = 1.50` cells, `0/256` bit errors). At **`K = 144` (`12×12×1`, `d = 1.00` cell)**, channels disconnect from the ports at the 1-cell Nyquist cutoff: **`144 / 576` bit errors** (every `(1,1)` evaluation fails, worst level error `66.66% ΔP`). At **`K = 256` (`16×16×1`, `d = 0.75` cells)**, **`832 / 1,024` bit errors** (`100.00%` worst error).
+   - **3D volumetric packing:** Stacking 4 Z-layers (`8×8×4`) keeps `d = 1.50` cells up to **`K = 256`** (`0/1,024` bit errors, `0.310` exact gate answers/J), hitting the same `d = 1.00`-cell collapse at `12×12×4 = 576`.
+4. **Where the fixed-cost engine line crosses native:**
+   - Engine floor (`821.4 J/run`) crosses **direct A10 junction law** (`2.397 × 10⁻¹¹ J/gate`) at **`W_cross = 3.43 × 10¹³` gates/run**.
+   - Engine floor crosses **native scalar Boolean NAND** (`1.122 × 10⁻¹¹ J/gate`) at **`W_cross = 7.32 × 10¹³` gates/run**.
+   - Engine floor crosses **native 32-bit packed Boolean NAND** (`3.126 × 10⁻¹³ J/gate`) at **`W_cross = 2.63 × 10¹⁵` gates/run**.
+   - The fixed 380,160-node domain stops producing exact answers at `K = 4` (`1% ΔP`) and `K = 144` planar / `< 576` 3D (bit errors) — **11 to 13 orders of magnitude below the crossover**, and the crossover exceeds the total number of lattice nodes in the domain (`380,160`) by 8 to 10 orders of magnitude.
+
+Command run for the fixed-domain test and gate baselines:
+```bash
+cd job_fixed_domain && python3 run.py
+```
+
+
+

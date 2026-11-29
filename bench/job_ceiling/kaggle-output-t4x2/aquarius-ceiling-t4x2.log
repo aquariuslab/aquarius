@@ -1,0 +1,68 @@
+[{"stream_name":"stdout","time":8.300332553,"data":"=== Aquarius Upper-Ceiling Benchmark: 2x Tesla T4 (14.56 GiB/GPU) ===\n"}
+,{"stream_name":"stdout","time":8.300529191,"data":"NVIDIA-SMI version  : 580.178.04\n"}
+,{"stream_name":"stdout","time":8.300535725,"data":"NVML version        : 580.178\n"}
+,{"stream_name":"stdout","time":8.300541038,"data":"DRIVER version      : 580.178.04\n"}
+,{"stream_name":"stdout","time":8.300546328,"data":"CUDA Version        : 13.0\n"}
+,{"stream_name":"stdout","time":8.312461089,"data":"Energy meter: NVML nvmlDeviceGetTotalEnergyConsumption (libnvidia-ml.so.1, millijoules since driver load)\n"}
+,{"stream_name":"stdout","time":8.36050418,"data":"Compiling ceiling CUDA kernels: nvcc -O3 -arch=sm_75 -Xcompiler -fPIC -shared job_ceiling/kernels_ceiling.cu -o libfib_ceiling.so\n"}
+,{"stream_name":"stdout","time":11.644891697,"data":"Thermal warmup (25s)...\n"}
+,{"stream_name":"stdout","time":75.293538814,"data":"Initial Idle (2 GPUs): P_idle=60.32 W (per-GPU [29.34, 30.98])\n"}
+,{"stream_name":"stdout","time":75.293590918,"data":"\n"}
+,{"stream_name":"stdout","time":75.293598565,"data":"--- Climbing Way 1 (Native) ---\n"}
+,{"stream_name":"stdout","time":81.76775529,"data":"  Native M=    2,097,152 (   1,048,576/GPU, VRAM=    3.6 MB/GPU): P=134.07W, J/mtick=1.377e-11, cap=7.261e+10/J\n"}
+,{"stream_name":"stdout","time":87.480565943,"data":"  Native M=    4,194,304 (   2,097,152/GPU, VRAM=    5.6 MB/GPU): P=134.55W, J/mtick=1.399e-11, cap=7.146e+10/J\n"}
+,{"stream_name":"stdout","time":93.158665487,"data":"  Native M=    8,388,608 (   4,194,304/GPU, VRAM=    9.6 MB/GPU): P=135.25W, J/mtick=1.423e-11, cap=7.029e+10/J\n"}
+,{"stream_name":"stdout","time":98.844547189,"data":"  Native M=   16,777,216 (   8,388,608/GPU, VRAM=   17.6 MB/GPU): P=132.38W, J/mtick=1.390e-11, cap=7.193e+10/J\n"}
+,{"stream_name":"stdout","time":104.513830905,"data":"  Native M=   33,554,432 (  16,777,216/GPU, VRAM=   33.6 MB/GPU): P=134.77W, J/mtick=1.441e-11, cap=6.940e+10/J\n"}
+,{"stream_name":"stdout","time":110.12155341,"data":"  Native M=   67,108,864 (  33,554,432/GPU, VRAM=   65.6 MB/GPU): P=133.04W, J/mtick=1.405e-11, cap=7.115e+10/J\n"}
+,{"stream_name":"stdout","time":115.633306024,"data":"  Native M=  134,217,728 (  67,108,864/GPU, VRAM=  129.6 MB/GPU): P=132.68W, J/mtick=1.396e-11, cap=7.162e+10/J\n"}
+,{"stream_name":"stdout","time":120.952470859,"data":"  Native M=  268,435,456 ( 134,217,728/GPU, VRAM=  257.6 MB/GPU): P=135.30W, J/mtick=1.419e-11, cap=7.049e+10/J\n"}
+,{"stream_name":"stdout","time":128.623932698,"data":"  Native M=  536,870,912 ( 268,435,456/GPU, VRAM=  513.6 MB/GPU): P=134.41W, J/mtick=1.397e-11, cap=7.160e+10/J\n"}
+,{"stream_name":"stdout","time":135.708894876,"data":"  Native M=1,073,741,824 ( 536,870,912/GPU, VRAM= 1025.6 MB/GPU): P=135.01W, J/mtick=1.410e-11, cap=7.094e+10/J\n"}
+,{"stream_name":"stdout","time":142.457504072,"data":"  Native M=2,147,483,648 (1,073,741,824/GPU, VRAM= 2049.6 MB/GPU): P=133.97W, J/mtick=1.405e-11, cap=7.116e+10/J\n"}
+,{"stream_name":"stdout","time":148.395974804,"data":"  Native M=4,294,967,296 (2,147,483,648/GPU, VRAM= 4097.6 MB/GPU): P=133.18W, J/mtick=1.457e-11, cap=6.866e+10/J\n"}
+,{"stream_name":"stdout","time":154.698427302,"data":"  Native M=8,589,934,592 (4,294,967,296/GPU, VRAM= 8193.6 MB/GPU): P=134.86W, J/mtick=1.556e-11, cap=6.428e+10/J\n"}
+,{"stream_name":"stdout","time":155.315725835,"data":"  Native STOPPED: OOM at M=17,179,869,184 (8,589,934,592/GPU): OutOfMemoryError: CUDA out of memory. Tried to allocate 8.00 GiB. GPU 0 has a total capacity of 14.56 GiB of which 6.43 GiB is free. Including non-PyTorch memory, this process has 8.12 GiB memory in use. Of the allocated memory 8.00 GiB is allocated by PyTorch, and 8.42 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://docs.pytorch.org/docs/stable/notes/cuda.html#optimizing-memory-usage-with-pytorch-cuda-alloc-conf)\n"}
+,{"stream_name":"stdout","time":155.365299014,"data":"\n"}
+,{"stream_name":"stdout","time":155.365334208,"data":"--- Climbing Way 2 (Junction) ---\n"}
+,{"stream_name":"stdout","time":160.631311516,"data":"  Junction M=  2,097,152 ( 1,048,576/GPU, VRAM=  205.6 MB/GPU): P=137.49W, J/mtick=1.565e-07, cap=6.389e+06/J, A10_err=0\n"}
+,{"stream_name":"stdout","time":168.344877675,"data":"  Junction M=  4,194,304 ( 2,097,152/GPU, VRAM=  409.6 MB/GPU): P=136.84W, J/mtick=1.552e-07, cap=6.444e+06/J, A10_err=0\n"}
+,{"stream_name":"stdout","time":175.789564544,"data":"  Junction M=  8,388,608 ( 4,194,304/GPU, VRAM=  817.6 MB/GPU): P=138.00W, J/mtick=1.583e-07, cap=6.316e+06/J, A10_err=0\n"}
+,{"stream_name":"stdout","time":183.018578081,"data":"  Junction M= 16,777,216 ( 8,388,608/GPU, VRAM= 1633.6 MB/GPU): P=136.69W, J/mtick=1.579e-07, cap=6.334e+06/J, A10_err=0\n"}
+,{"stream_name":"stdout","time":190.522381206,"data":"  Junction M= 33,554,432 (16,777,216/GPU, VRAM= 3265.6 MB/GPU): P=137.28W, J/mtick=1.595e-07, cap=6.268e+06/J, A10_err=0\n"}
+,{"stream_name":"stdout","time":198.456171568,"data":"  Junction M= 67,108,864 (33,554,432/GPU, VRAM= 6529.6 MB/GPU): P=137.09W, J/mtick=1.617e-07, cap=6.185e+06/J, A10_err=0\n"}
+,{"stream_name":"stdout","time":207.707339173,"data":"  Junction M=134,217,728 (67,108,864/GPU, VRAM=13057.6 MB/GPU): P=135.73W, J/mtick=1.643e-07, cap=6.086e+06/J, A10_err=0\n"}
+,{"stream_name":"stdout","time":208.548231004,"data":"  Junction STOPPED: OOM at M=268,435,456 (134,217,728/GPU): OutOfMemoryError: CUDA out of memory. Tried to allocate 25.50 GiB. GPU 0 has a total capacity of 14.56 GiB of which 14.44 GiB is free. Including non-PyTorch memory, this process has 120.00 MiB memory in use. Of the allocated memory 1.58 MiB is allocated by PyTorch, and 432.50 KiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://docs.pytorch.org/docs/stable/notes/cuda.html#optimizing-memory-usage-with-pytorch-cuda-alloc-conf)\n"}
+,{"stream_name":"stdout","time":208.586607264,"data":"\n"}
+,{"stream_name":"stdout","time":208.586645201,"data":"--- Climbing Way 3 (Fluid 3D d=8) ---\n"}
+,{"stream_name":"stdout","time":509.462697422,"data":"  Fluid N=  512 ( 256/GPU, nodes= 3,245,056, peakVRAM=  950.5 MB/GPU): dt= 236.1s, P=131.16W, J/run= 4180.47, J/settle=8.1650, err=0.216%\n"}
+,{"stream_name":"stdout","time":977.388721765,"data":"  Fluid N= 1024 ( 512/GPU, nodes= 6,490,112, peakVRAM= 1891.3 MB/GPU): dt= 467.7s, P=130.83W, J/run= 8244.40, J/settle=8.0512, err=0.216%\n"}
+,{"stream_name":"stdout","time":1876.384455513,"data":"  Fluid N= 2048 (1024/GPU, nodes=12,980,224, peakVRAM= 3772.9 MB/GPU): dt= 898.6s, P=132.63W, J/run=16243.54, J/settle=7.9314, err=0.216%\n"}
+,{"stream_name":"stdout","time":3640.100245459,"data":"  Fluid N= 4096 (2048/GPU, nodes=25,960,448, peakVRAM= 7536.1 MB/GPU): dt=1763.1s, P=133.93W, J/run=32445.28, J/settle=7.9212, err=0.216%\n"}
+,{"stream_name":"stdout","time":3641.107028462,"data":"  Fluid STOPPED: OOM at N=8192 (4096/GPU): OutOfMemoryError: CUDA out of memory. Tried to allocate 3.68 GiB. GPU 0 has a total capacity of 14.56 GiB of which 3.38 GiB is free. Including non-PyTorch memory, this process has 11.18 GiB memory in use. Of the allocated memory 11.03 GiB is allocated by PyTorch, and 22.73 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://docs.pytorch.org/docs/stable/notes/cuda.html#optimizing-memory-usage-with-pytorch-cuda-alloc-conf)\n"}
+,{"stream_name":"stdout","time":3641.155377398,"data":"\n"}
+,{"stream_name":"stdout","time":3641.155412558,"data":"=== Verified Repeats at Top Ceilings: Native M=8,589,934,592, Junction M=134,217,728, Fluid N=4096 (cycle=1763.1s, extra_reps=0) ===\n"}
+,{"stream_name":"stdout","time":3641.155416297,"data":"\n"}
+,{"stream_name":"stdout","time":3641.155433081,"data":"--- Ceiling Repeat 1/3 ---\n"}
+,{"stream_name":"stdout","time":3678.169922121,"data":"  Idle: P=60.86 W\n"}
+,{"stream_name":"stdout","time":3713.358763012,"data":"  Way 1 Ceiling M=8,589,934,592: dt=33.4s, P=133.77W, J/btick=1.3526e-01, J/mtick=1.5746e-11, cap=6.3508e+10/J\n"}
+,{"stream_name":"stdout","time":3747.989729631,"data":"  Way 2 Ceiling M=134,217,728: dt=32.6s, P=137.06W, J/btick=2.2155e+01, J/mtick=1.6507e-07, cap=6.0582e+06/J\n"}
+,{"stream_name":"stdout","time":3747.989767804,"data":"\n"}
+,{"stream_name":"stdout","time":3747.989773319,"data":"--- Ceiling Repeat 2/3 ---\n"}
+,{"stream_name":"stdout","time":3785.004425687,"data":"  Idle: P=59.74 W\n"}
+,{"stream_name":"stdout","time":3818.483472607,"data":"  Way 1 Ceiling M=8,589,934,592: dt=32.0s, P=134.29W, J/btick=1.3964e-01, J/mtick=1.6256e-11, cap=6.1517e+10/J\n"}
+,{"stream_name":"stdout","time":3853.368455251,"data":"  Way 2 Ceiling M=134,217,728: dt=32.8s, P=136.56W, J/btick=2.2499e+01, J/mtick=1.6763e-07, cap=5.9654e+06/J\n"}
+,{"stream_name":"stdout","time":3853.368510923,"data":"\n"}
+,{"stream_name":"stdout","time":3853.368517195,"data":"--- Ceiling Repeat 3/3 ---\n"}
+,{"stream_name":"stdout","time":3890.381652631,"data":"  Idle: P=59.63 W\n"}
+,{"stream_name":"stdout","time":3924.880848252,"data":"  Way 1 Ceiling M=8,589,934,592: dt=33.0s, P=134.60W, J/btick=1.4077e-01, J/mtick=1.6387e-11, cap=6.1023e+10/J\n"}
+,{"stream_name":"stdout","time":3959.781565361,"data":"  Way 2 Ceiling M=134,217,728: dt=32.8s, P=136.81W, J/btick=2.2616e+01, J/mtick=1.6850e-07, cap=5.9347e+06/J\n"}
+,{"stream_name":"stdout","time":3959.784040176,"data":"\n"}
+,{"stream_name":"stdout","time":3959.784058276,"data":"DONE: wrote job_ceiling/kaggle-output-t4x2/ceiling_results.json\n"}
+,{"stream_name":"stderr","time":3964.340377052,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":3964.340409075,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":3964.577547194,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":3964.577570821,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":3965.396414623,"data":"[NbConvertApp] Converting notebook __script__.ipynb to html\n"}
+,{"stream_name":"stderr","time":3966.4949086,"data":"[NbConvertApp] Writing 463342 bytes to __results__.html\n"}
+]

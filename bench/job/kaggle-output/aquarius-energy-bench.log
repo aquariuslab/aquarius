@@ -1,0 +1,136 @@
+[{"stream_name":"stdout","time":8.011183229,"data":"=== Aquarius Energy-per-Step GPU Benchmark on Tesla T4 (cuda:0) ===\n"}
+,{"stream_name":"stdout","time":8.011258176,"data":"NVIDIA-SMI version  : 580.178.04\n"}
+,{"stream_name":"stdout","time":8.011265886,"data":"NVML version        : 580.178\n"}
+,{"stream_name":"stdout","time":8.011270126,"data":"DRIVER version      : 580.178.04\n"}
+,{"stream_name":"stdout","time":8.011274238,"data":"CUDA Version        : 13.0\n"}
+,{"stream_name":"stdout","time":8.063876644,"data":"Levelised netlist: P1=35 levels (232 evals), P2=27 levels (232 evals), total=464 evals/tick\n"}
+,{"stream_name":"stdout","time":8.063976088,"data":"Compiling CUDA kernels: nvcc -O3 -arch=sm_75 -Xcompiler -fPIC -shared job/kernels.cu -o libfib_kernels.so\n"}
+,{"stream_name":"stdout","time":12.440765769,"data":"Calibration (M=1,048,576): Way1 ~3,767,016 ticks/s/machine -\u003e K1_chk=13,180,000; Way2 ~200.8 ticks/s/machine -\u003e K2_chk=700\n"}
+,{"stream_name":"stdout","time":12.821880024,"data":"LBM solvers ready: 3D d=8 (6338 nodes), 3D d=16 (52634 nodes)\n"}
+,{"stream_name":"stdout","time":12.821915573,"data":"\n"}
+,{"stream_name":"stdout","time":12.821918643,"data":"================ REPEAT 1/3 ================\n"}
+,{"stream_name":"stdout","time":12.821921098,"data":"[Rep 1] Idle baseline (65s)...\n"}
+,{"stream_name":"stdout","time":82.833336426,"data":"  Idle: 65.00s, dE=2073.923 J, P_idle=31.905 W\n"}
+,{"stream_name":"stdout","time":82.833375371,"data":"[Rep 1] Way 2 — Junction level (65s, M=1,048,576)...\n"}
+,{"stream_name":"stdout","time":150.910061305,"data":"  Way 2: 66.39s, steps=15,414,067,200, P=66.86 W, net=1.5058e-07 J/step, A10_err=0\n"}
+,{"stream_name":"stdout","time":150.910096142,"data":"[Rep 1] Way 1 — Native (65s, M=1,048,576)...\n"}
+,{"stream_name":"stdout","time":219.568979071,"data":"  Way 1: 66.33s, steps=193,483,243,520,000, P=65.90 W, net=1.1655e-11 J/step, parity_chks=21\n"}
+,{"stream_name":"stdout","time":219.56905133,"data":"[Rep 1] Way 3a — Fluid level 3D d=8 (65s)...\n"}
+,{"stream_name":"stdout","time":288.952056867,"data":"  Way 3a (d=8): 67.73s, settles=52, P=53.50 W, max_err=0.216%, net=28.124 J/settle -\u003e 1.3050e+04 J/step\n"}
+,{"stream_name":"stdout","time":288.952096456,"data":"[Rep 1] Way 3b — Fluid level 3D d=16 (65s)...\n"}
+,{"stream_name":"stdout","time":375.031949144,"data":"  Way 3b (d=16): 80.92s, settles=20, P=66.95 W, max_err=0.681%, net=141.789 J/settle -\u003e 6.5790e+04 J/step\n"}
+,{"stream_name":"stdout","time":375.032003471,"data":"\n"}
+,{"stream_name":"stdout","time":375.032009821,"data":"================ REPEAT 2/3 ================\n"}
+,{"stream_name":"stdout","time":375.032014264,"data":"[Rep 2] Idle baseline (65s)...\n"}
+,{"stream_name":"stdout","time":445.042453414,"data":"  Idle: 65.00s, dE=2113.076 J, P_idle=32.507 W\n"}
+,{"stream_name":"stdout","time":445.04250019,"data":"[Rep 2] Way 2 — Junction level (65s, M=1,048,576)...\n"}
+,{"stream_name":"stdout","time":513.033336941,"data":"  Way 2: 66.26s, steps=15,414,067,200, P=66.96 W, net=1.4810e-07 J/step, A10_err=0\n"}
+,{"stream_name":"stdout","time":513.033386298,"data":"[Rep 2] Way 1 — Native (65s, M=1,048,576)...\n"}
+,{"stream_name":"stdout","time":581.704702378,"data":"  Way 1: 66.33s, steps=193,483,243,520,000, P=65.93 W, net=1.1459e-11 J/step, parity_chks=21\n"}
+,{"stream_name":"stdout","time":581.704770824,"data":"[Rep 2] Way 3a — Fluid level 3D d=8 (65s)...\n"}
+,{"stream_name":"stdout","time":651.482728075,"data":"  Way 3a (d=8): 68.30s, settles=52, P=53.42 W, max_err=0.216%, net=27.467 J/settle -\u003e 1.2745e+04 J/step\n"}
+,{"stream_name":"stdout","time":651.482768751,"data":"[Rep 2] Way 3b — Fluid level 3D d=16 (65s)...\n"}
+,{"stream_name":"stdout","time":737.63529733,"data":"  Way 3b (d=16): 80.99s, settles=20, P=66.94 W, max_err=0.681%, net=139.425 J/settle -\u003e 6.4693e+04 J/step\n"}
+,{"stream_name":"stdout","time":737.635348713,"data":"\n"}
+,{"stream_name":"stdout","time":737.635356347,"data":"================ REPEAT 3/3 ================\n"}
+,{"stream_name":"stdout","time":737.635361572,"data":"[Rep 3] Idle baseline (65s)...\n"}
+,{"stream_name":"stdout","time":807.645192804,"data":"  Idle: 65.00s, dE=2093.996 J, P_idle=32.214 W\n"}
+,{"stream_name":"stdout","time":807.64524335,"data":"[Rep 3] Way 2 — Junction level (65s, M=1,048,576)...\n"}
+,{"stream_name":"stdout","time":875.335952432,"data":"  Way 2: 65.92s, steps=15,414,067,200, P=67.50 W, net=1.5092e-07 J/step, A10_err=0\n"}
+,{"stream_name":"stdout","time":875.335992393,"data":"[Rep 3] Way 1 — Native (65s, M=1,048,576)...\n"}
+,{"stream_name":"stdout","time":943.91858418,"data":"  Way 1: 66.24s, steps=193,483,243,520,000, P=65.94 W, net=1.1545e-11 J/step, parity_chks=21\n"}
+,{"stream_name":"stdout","time":943.918643175,"data":"[Rep 3] Way 3a — Fluid level 3D d=8 (65s)...\n"}
+,{"stream_name":"stdout","time":1015.431077836,"data":"  Way 3a (d=8): 70.12s, settles=52, P=52.96 W, max_err=0.216%, net=27.969 J/settle -\u003e 1.2977e+04 J/step\n"}
+,{"stream_name":"stdout","time":1015.431119941,"data":"[Rep 3] Way 3b — Fluid level 3D d=16 (65s)...\n"}
+,{"stream_name":"stdout","time":1101.684926922,"data":"  Way 3b (d=16): 81.08s, settles=20, P=66.90 W, max_err=0.681%, net=140.600 J/settle -\u003e 6.5238e+04 J/step\n"}
+,{"stream_name":"stdout","time":1101.68625173,"data":"\n"}
+,{"stream_name":"stdout","time":1101.686269758,"data":"DONE: wrote job/kaggle-output/energy_bench_results.json\n"}
+,{"stream_name":"stdout","time":1101.686376168,"data":"{\n"}
+,{"stream_name":"stdout","time":1101.686384645,"data":"  \"gpu_name\": \"Tesla T4\",\n"}
+,{"stream_name":"stdout","time":1101.686395446,"data":"  \"gpu_index\": 0,\n"}
+,{"stream_name":"stdout","time":1101.686398811,"data":"  \"driver_info\": \"NVIDIA-SMI version  : 580.178.04\\nNVML version        : 580.178\\nDRIVER version      : 580.178.04\\nCUDA Version        : 13.0\",\n"}
+,{"stream_name":"stdout","time":1101.686402403,"data":"  \"torch_version\": \"2.11.0+cu130\",\n"}
+,{"stream_name":"stdout","time":1101.686419658,"data":"  \"cuda_capability\": [\n"}
+,{"stream_name":"stdout","time":1101.686424714,"data":"    7,\n"}
+,{"stream_name":"stdout","time":1101.686429763,"data":"    5\n"}
+,{"stream_name":"stdout","time":1101.686434508,"data":"  ],\n"}
+,{"stream_name":"stdout","time":1101.686439077,"data":"  \"energy_method\": \"NVML nvmlDeviceGetTotalEnergyConsumption (libnvidia-ml.so.1, millijoules since driver load)\",\n"}
+,{"stream_name":"stdout","time":1101.686444211,"data":"  \"batch_machines_M\": 1048576,\n"}
+,{"stream_name":"stdout","time":1101.686448636,"data":"  \"target_window_s\": 65.0,\n"}
+,{"stream_name":"stdout","time":1101.686452958,"data":"  \"n_repeats\": 3,\n"}
+,{"stream_name":"stdout","time":1101.686457678,"data":"  \"netlist_junction_count\": 200,\n"}
+,{"stream_name":"stdout","time":1101.686461908,"data":"  \"netlist_evals_per_phase\": {\n"}
+,{"stream_name":"stdout","time":1101.686466059,"data":"    \"phase1\": 232,\n"}
+,{"stream_name":"stdout","time":1101.686470139,"data":"    \"phase2\": 232\n"}
+,{"stream_name":"stdout","time":1101.686474293,"data":"  },\n"}
+,{"stream_name":"stdout","time":1101.686478203,"data":"  \"netlist_evals_per_tick\": 464,\n"}
+,{"stream_name":"stdout","time":1101.686482355,"data":"  \"idle_power_W\": {\n"}
+,{"stream_name":"stdout","time":1101.686499916,"data":"    \"values\": [\n"}
+,{"stream_name":"stdout","time":1101.686502649,"data":"      31.904789690064263,\n"}
+,{"stream_name":"stdout","time":1101.686504851,"data":"      32.50715861995039,\n"}
+,{"stream_name":"stdout","time":1101.686507001,"data":"      32.21386156871554\n"}
+,{"stream_name":"stdout","time":1101.686509157,"data":"    ],\n"}
+,{"stream_name":"stdout","time":1101.68651136,"data":"    \"mean\": 32.20860329291006,\n"}
+,{"stream_name":"stdout","time":1101.686513599,"data":"    \"stdev\": 0.3012188888854314,\n"}
+,{"stream_name":"stdout","time":1101.686515814,"data":"    \"min\": 31.904789690064263,\n"}
+,{"stream_name":"stdout","time":1101.686518029,"data":"    \"max\": 32.50715861995039\n"}
+,{"stream_name":"stdout","time":1101.686520304,"data":"  },\n"}
+,{"stream_name":"stdout","time":1101.686522419,"data":"  \"way1_native_J_per_step_net\": {\n"}
+,{"stream_name":"stdout","time":1101.686524746,"data":"    \"values\": [\n"}
+,{"stream_name":"stdout","time":1101.686526884,"data":"      1.1654951250247828e-11,\n"}
+,{"stream_name":"stdout","time":1101.686529055,"data":"      1.14586021479308e-11,\n"}
+,{"stream_name":"stdout","time":1101.686531321,"data":"      1.1544995483812334e-11\n"}
+,{"stream_name":"stdout","time":1101.686533482,"data":"    ],\n"}
+,{"stream_name":"stdout","time":1101.686535591,"data":"    \"mean\": 1.155284962733032e-11,\n"}
+,{"stream_name":"stdout","time":1101.686537808,"data":"    \"stdev\": 9.840989875503619e-14,\n"}
+,{"stream_name":"stdout","time":1101.686540008,"data":"    \"min\": 1.14586021479308e-11,\n"}
+,{"stream_name":"stdout","time":1101.686542222,"data":"    \"max\": 1.1654951250247828e-11\n"}
+,{"stream_name":"stdout","time":1101.686544394,"data":"  },\n"}
+,{"stream_name":"stdout","time":1101.686546663,"data":"  \"way2_junction_J_per_step_net\": {\n"}
+,{"stream_name":"stdout","time":1101.686548921,"data":"    \"values\": [\n"}
+,{"stream_name":"stdout","time":1101.686551104,"data":"      1.5058131347109348e-07,\n"}
+,{"stream_name":"stdout","time":1101.68655325,"data":"      1.480994049934831e-07,\n"}
+,{"stream_name":"stdout","time":1101.68655539,"data":"      1.5092005763016247e-07\n"}
+,{"stream_name":"stdout","time":1101.686557528,"data":"    ],\n"}
+,{"stream_name":"stdout","time":1101.686559643,"data":"    \"mean\": 1.49866925364913e-07,\n"}
+,{"stream_name":"stdout","time":1101.686561848,"data":"    \"stdev\": 1.5400594465443976e-09,\n"}
+,{"stream_name":"stdout","time":1101.686564058,"data":"    \"min\": 1.480994049934831e-07,\n"}
+,{"stream_name":"stdout","time":1101.686566265,"data":"    \"max\": 1.5092005763016247e-07\n"}
+,{"stream_name":"stdout","time":1101.686568457,"data":"  },\n"}
+,{"stream_name":"stdout","time":1101.686570553,"data":"  \"way3_fluid_3d_d8_J_per_step_net\": {\n"}
+,{"stream_name":"stdout","time":1101.686572763,"data":"    \"values\": [\n"}
+,{"stream_name":"stdout","time":1101.686574896,"data":"      13049.587609302063,\n"}
+,{"stream_name":"stdout","time":1101.686577033,"data":"      12744.543385883791,\n"}
+,{"stream_name":"stdout","time":1101.686579173,"data":"      12977.42379347098\n"}
+,{"stream_name":"stdout","time":1101.686581308,"data":"    ],\n"}
+,{"stream_name":"stdout","time":1101.686583386,"data":"    \"mean\": 12923.851596218945,\n"}
+,{"stream_name":"stdout","time":1101.686585606,"data":"    \"stdev\": 159.42233155685048,\n"}
+,{"stream_name":"stdout","time":1101.686587773,"data":"    \"min\": 12744.543385883791,\n"}
+,{"stream_name":"stdout","time":1101.686589958,"data":"    \"max\": 13049.587609302063\n"}
+,{"stream_name":"stdout","time":1101.686592136,"data":"  },\n"}
+,{"stream_name":"stdout","time":1101.686596782,"data":"  \"way3_fluid_3d_d16_J_per_step_net\": {\n"}
+,{"stream_name":"stdout","time":1101.686599083,"data":"    \"values\": [\n"}
+,{"stream_name":"stdout","time":1101.686601254,"data":"      65789.9563101989,\n"}
+,{"stream_name":"stdout","time":1101.686603395,"data":"      64693.14783103846,\n"}
+,{"stream_name":"stdout","time":1101.686605549,"data":"      65238.36063227283\n"}
+,{"stream_name":"stdout","time":1101.686607701,"data":"    ],\n"}
+,{"stream_name":"stdout","time":1101.686609793,"data":"    \"mean\": 65240.48825783673,\n"}
+,{"stream_name":"stdout","time":1101.686611996,"data":"    \"stdev\": 548.4073350006046,\n"}
+,{"stream_name":"stdout","time":1101.68661424,"data":"    \"min\": 64693.14783103846,\n"}
+,{"stream_name":"stdout","time":1101.686616428,"data":"    \"max\": 65789.9563101989\n"}
+,{"stream_name":"stdout","time":1101.686618628,"data":"  },\n"}
+,{"stream_name":"stdout","time":1101.686620708,"data":"  \"ratios_net_mean\": {\n"}
+,{"stream_name":"stdout","time":1101.686622928,"data":"    \"way2_over_way1\": 12972.290837264612,\n"}
+,{"stream_name":"stdout","time":1101.686625608,"data":"    \"way3_d8_over_way2\": 86235515706.68767,\n"}
+,{"stream_name":"stdout","time":1101.686627962,"data":"    \"way3_d8_over_way1\": 1118672190248653.0,\n"}
+,{"stream_name":"stdout","time":1101.686630193,"data":"    \"way3_d16_over_way2\": 435322791196.1347,\n"}
+,{"stream_name":"stdout","time":1101.686632476,"data":"    \"way3_d16_over_way1\": 5647133855486074.0\n"}
+,{"stream_name":"stdout","time":1101.686634696,"data":"  }\n"}
+,{"stream_name":"stdout","time":1101.686636826,"data":"}\n"}
+,{"stream_name":"stderr","time":1106.013297921,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":1106.013323219,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":1106.248236229,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":1106.248270207,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":1107.022365282,"data":"[NbConvertApp] Converting notebook __script__.ipynb to html\n"}
+,{"stream_name":"stderr","time":1108.032391326,"data":"[NbConvertApp] Writing 417768 bytes to __results__.html\n"}
+]

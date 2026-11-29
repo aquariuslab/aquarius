@@ -1,0 +1,1432 @@
+{
+  "n_gpus": 2,
+  "gpu_names": [
+    "Tesla T4",
+    "Tesla T4"
+  ],
+  "vram_per_gpu_GiB": [
+    14.56219482421875,
+    14.56219482421875
+  ],
+  "total_vram_GiB": 29.1243896484375,
+  "driver_info": "NVIDIA-SMI version  : 580.178.04\nNVML version        : 580.178\nDRIVER version      : 580.178.04\nCUDA Version        : 13.0",
+  "torch_version": "2.11.0+cu130",
+  "cuda_capability": [
+    7,
+    5
+  ],
+  "energy_method": "NVML nvmlDeviceGetTotalEnergyConsumption (libnvidia-ml.so.1, millijoules since driver load)",
+  "netlist_evals_per_tick": 464,
+  "idle_initial": {
+    "dt_s": 32.00753935099999,
+    "e0_mJ": [
+      3636222,
+      3704409
+    ],
+    "e1_mJ": [
+      4575447,
+      4695920
+    ],
+    "dE_per_gpu_J": [
+      939.225,
+      991.511
+    ],
+    "dE_gross_J": 1930.7359999999999,
+    "power_gross_W": 60.321288019901445,
+    "power_per_gpu_W": [
+      29.343867696304383,
+      30.977420323597066
+    ],
+    "temps_start_C": [
+      69,
+      72
+    ],
+    "temps_end_C": [
+      67,
+      70
+    ]
+  },
+  "idle_ceiling_repeats_W": {
+    "values": [
+      60.85701957816748,
+      59.740065575406206,
+      59.634172562942496
+    ],
+    "mean": 60.07708590550539,
+    "stdev": 0.6775143783243928,
+    "min": 59.634172562942496,
+    "max": 60.85701957816748
+  },
+  "way1_native": {
+    "max_M": 8589934592,
+    "stop_reason": "OOM at M=17,179,869,184 (8,589,934,592/GPU): OutOfMemoryError: CUDA out of memory. Tried to allocate 8.00 GiB. GPU 0 has a total capacity of 14.56 GiB of which 6.43 GiB is free. Including non-PyTorch memory, this process has 8.12 GiB memory in use. Of the allocated memory 8.00 GiB is allocated by PyTorch, and 8.42 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://docs.pytorch.org/docs/stable/notes/cuda.html#optimizing-memory-usage-with-pytorch-cuda-alloc-conf)",
+    "climb": [
+      {
+        "M": 2097152,
+        "M_per_gpu": 1048576,
+        "n_gpus": 2,
+        "vram_allocated_per_gpu_MB": [
+          3.578125,
+          3.578125
+        ],
+        "ticks_per_machine": 15737000,
+        "total_machine_ticks": 33002881024000,
+        "checkpoints": 5,
+        "k_chunk": 3147400,
+        "dt_s": 6.163108874000017,
+        "dE_gross_J": 826.265,
+        "dE_idle_matched_J": 371.7666654865655,
+        "dE_net_J": 454.4983345134345,
+        "power_gross_W": 134.0662670240535,
+        "power_per_gpu_W": [
+          67.54788995473437,
+          66.51837706931913
+        ],
+        "power_net_W": 73.74497900415206,
+        "machine_ticks_per_s": 5354908001581.396,
+        "J_per_batch_tick_net": 2.888087529474706e-05,
+        "J_per_batch_tick_gross": 5.250460697718752e-05,
+        "J_per_machine_tick_net": 1.3771474501966028e-11,
+        "J_per_machine_tick_gross": 2.5036147583574065e-11,
+        "machine_ticks_per_J_net": 72613865701.68932,
+        "temps_end_C": [
+          72,
+          75
+        ]
+      },
+      {
+        "M": 4194304,
+        "M_per_gpu": 2097152,
+        "n_gpus": 2,
+        "vram_allocated_per_gpu_MB": [
+          5.578125,
+          5.578125
+        ],
+        "ticks_per_machine": 6977200,
+        "total_machine_ticks": 29264497868800,
+        "checkpoints": 2,
+        "k_chunk": 3488600,
+        "dt_s": 5.517214206999995,
+        "dE_gross_J": 742.318,
+        "dE_idle_matched_J": 332.80546724793885,
+        "dE_net_J": 409.51253275206113,
+        "power_gross_W": 134.54580013554306,
+        "power_per_gpu_W": [
+          67.29755018917292,
+          67.24824994637015
+        ],
+        "power_net_W": 74.2245121156416,
+        "machine_ticks_per_s": 5304216361886.133,
+        "J_per_batch_tick_net": 5.869296175429415e-05,
+        "J_per_batch_tick_gross": 0.0001063919623917904,
+        "J_per_machine_tick_net": 1.3993492544721163e-11,
+        "J_per_machine_tick_gross": 2.536582050127754e-11,
+        "machine_ticks_per_J_net": 71461788170.76193,
+        "temps_end_C": [
+          74,
+          77
+        ]
+      },
+      {
+        "M": 8388608,
+        "M_per_gpu": 4194304,
+        "n_gpus": 2,
+        "vram_allocated_per_gpu_MB": [
+          9.578125,
+          9.578125
+        ],
+        "ticks_per_machine": 3445000,
+        "total_machine_ticks": 28898754560000,
+        "checkpoints": 2,
+        "k_chunk": 1722500,
+        "dt_s": 5.486701987999993,
+        "dE_gross_J": 742.086,
+        "dE_idle_matched_J": 330.9649308975134,
+        "dE_net_J": 411.1210691024866,
+        "power_gross_W": 135.25174168799796,
+        "power_per_gpu_W": [
+          67.44470554612532,
+          67.80703614187264
+        ],
+        "power_net_W": 74.93045366809653,
+        "machine_ticks_per_s": 5267053800845.149,
+        "J_per_batch_tick_net": 0.00011933848159723849,
+        "J_per_batch_tick_gross": 0.00021540957910014515,
+        "J_per_machine_tick_net": 1.4226255607275783e-11,
+        "J_per_machine_tick_gross": 2.567882288696112e-11,
+        "machine_ticks_per_J_net": 70292565212.20992,
+        "temps_end_C": [
+          76,
+          79
+        ]
+      },
+      {
+        "M": 16777216,
+        "M_per_gpu": 8388608,
+        "n_gpus": 2,
+        "vram_allocated_per_gpu_MB": [
+          17.578125,
+          17.578125
+        ],
+        "ticks_per_machine": 1699400,
+        "total_machine_ticks": 28511200870400,
+        "checkpoints": 2,
+        "k_chunk": 849700,
+        "dt_s": 5.500721218999985,
+        "dE_gross_J": 728.162,
+        "dE_idle_matched_J": 331.81058896848145,
+        "dE_net_J": 396.3514110315186,
+        "power_gross_W": 132.37573238303062,
+        "power_per_gpu_W": [
+          66.7399756111874,
+          65.63575677184323
+        ],
+        "power_net_W": 72.05444436312919,
+        "machine_ticks_per_s": 5183175030197.813,
+        "J_per_batch_tick_net": 0.00023323020538514687,
+        "J_per_batch_tick_gross": 0.0004284818171119219,
+        "J_per_machine_tick_net": 1.3901603542873077e-11,
+        "J_per_machine_tick_gross": 2.5539506501669996e-11,
+        "machine_ticks_per_J_net": 71934147518.73492,
+        "temps_end_C": [
+          78,
+          81
+        ]
+      },
+      {
+        "M": 33554432,
+        "M_per_gpu": 16777216,
+        "n_gpus": 2,
+        "vram_allocated_per_gpu_MB": [
+          33.578125,
+          33.578125
+        ],
+        "ticks_per_machine": 844000,
+        "total_machine_ticks": 28319940608000,
+        "checkpoints": 2,
+        "k_chunk": 422000,
+        "dt_s": 5.480799017999999,
+        "dE_gross_J": 738.6659999999999,
+        "dE_idle_matched_J": 330.60885614397097,
+        "dE_net_J": 408.057143856029,
+        "power_gross_W": 134.7734148933538,
+        "power_per_gpu_W": [
+          67.03110236179802,
+          67.74231253155578
+        ],
+        "power_net_W": 74.45212687345234,
+        "machine_ticks_per_s": 5167118975717.202,
+        "J_per_batch_tick_net": 0.0004834800282654372,
+        "J_per_batch_tick_gross": 0.0008751966824644549,
+        "J_per_machine_tick_net": 1.4408827670378601e-11,
+        "J_per_machine_tick_gross": 2.608289368344709e-11,
+        "machine_ticks_per_J_net": 69401898813.44624,
+        "temps_end_C": [
+          79,
+          82
+        ]
+      },
+      {
+        "M": 67108864,
+        "M_per_gpu": 33554432,
+        "n_gpus": 2,
+        "vram_allocated_per_gpu_MB": [
+          65.578125,
+          65.578125
+        ],
+        "ticks_per_machine": 417400,
+        "total_machine_ticks": 28011239833600,
+        "checkpoints": 2,
+        "k_chunk": 208700,
+        "dt_s": 5.413502542999993,
+        "dE_gross_J": 720.232,
+        "dE_idle_matched_J": 326.54944609277146,
+        "dE_net_J": 393.6825539072285,
+        "power_gross_W": 133.0436245811515,
+        "power_per_gpu_W": [
+          65.52652320422129,
+          67.51710137693021
+        ],
+        "power_net_W": 72.72233656125005,
+        "machine_ticks_per_s": 5174328378181.023,
+        "J_per_batch_tick_net": 0.0009431781358582379,
+        "J_per_batch_tick_gross": 0.0017255198850023958,
+        "J_per_machine_tick_net": 1.4054449436936347e-11,
+        "J_per_machine_tick_gross": 2.571224994961017e-11,
+        "machine_ticks_per_J_net": 71151844438.09735,
+        "temps_end_C": [
+          78,
+          81
+        ]
+      },
+      {
+        "M": 134217728,
+        "M_per_gpu": 67108864,
+        "n_gpus": 2,
+        "vram_allocated_per_gpu_MB": [
+          129.578125,
+          129.578125
+        ],
+        "ticks_per_machine": 205000,
+        "total_machine_ticks": 27514634240000,
+        "checkpoints": 2,
+        "k_chunk": 102500,
+        "dt_s": 5.309711479000015,
+        "dE_gross_J": 704.469,
+        "dE_idle_matched_J": 320.28863542733677,
+        "dE_net_J": 384.1803645726633,
+        "power_gross_W": 132.67557056276692,
+        "power_per_gpu_W": [
+          67.19065648124248,
+          65.48491408152444
+        ],
+        "power_net_W": 72.35428254286549,
+        "machine_ticks_per_s": 5181945261775.668,
+        "J_per_batch_tick_net": 0.0018740505588910404,
+        "J_per_batch_tick_gross": 0.0034364341463414636,
+        "J_per_machine_tick_net": 1.3962764731727841e-11,
+        "J_per_machine_tick_gross": 2.5603429573338208e-11,
+        "machine_ticks_per_J_net": 71619053906.11374,
+        "temps_end_C": [
+          76,
+          79
+        ]
+      },
+      {
+        "M": 268435456,
+        "M_per_gpu": 134217728,
+        "n_gpus": 2,
+        "vram_allocated_per_gpu_MB": [
+          257.578125,
+          257.578125
+        ],
+        "ticks_per_machine": 100600,
+        "total_machine_ticks": 27004606873600,
+        "checkpoints": 2,
+        "k_chunk": 50300,
+        "dt_s": 5.10986560500001,
+        "dE_gross_J": 691.355,
+        "dE_idle_matched_J": 308.23367490219357,
+        "dE_net_J": 383.12132509780645,
+        "power_gross_W": 135.29807894037532,
+        "power_per_gpu_W": [
+          67.24462570283183,
+          68.05345323754348
+        ],
+        "power_net_W": 74.97679092047386,
+        "machine_ticks_per_s": 5284797871626.204,
+        "J_per_batch_tick_net": 0.0038083630725428076,
+        "J_per_batch_tick_gross": 0.006872316103379722,
+        "J_per_machine_tick_net": 1.4187258007164328e-11,
+        "J_per_machine_tick_gross": 2.5601372507884063e-11,
+        "machine_ticks_per_J_net": 70485783757.15848,
+        "temps_end_C": [
+          75,
+          78
+        ]
+      },
+      {
+        "M": 536870912,
+        "M_per_gpu": 268435456,
+        "n_gpus": 2,
+        "vram_allocated_per_gpu_MB": [
+          513.578125,
+          513.578125
+        ],
+        "ticks_per_machine": 73500,
+        "total_machine_ticks": 39460012032000,
+        "checkpoints": 3,
+        "k_chunk": 24500,
+        "dt_s": 7.438294929999984,
+        "dE_gross_J": 999.795,
+        "dE_idle_matched_J": 448.6875308495017,
+        "dE_net_J": 551.1074691504982,
+        "power_gross_W": 134.41185236789235,
+        "power_per_gpu_W": [
+          66.94128220054338,
+          67.47057016734897
+        ],
+        "power_net_W": 74.09056434799089,
+        "machine_ticks_per_s": 5304980832751.154,
+        "J_per_batch_tick_net": 0.007498060804768683,
+        "J_per_batch_tick_gross": 0.01360265306122449,
+        "J_per_machine_tick_net": 1.3966226586641153e-11,
+        "J_per_machine_tick_gross": 2.5336915741161425e-11,
+        "machine_ticks_per_J_net": 71601301453.64467,
+        "temps_end_C": [
+          74,
+          76
+        ]
+      },
+      {
+        "M": 1073741824,
+        "M_per_gpu": 536870912,
+        "n_gpus": 2,
+        "vram_allocated_per_gpu_MB": [
+          1025.578125,
+          1025.578125
+        ],
+        "ticks_per_machine": 33600,
+        "total_machine_ticks": 36077725286400,
+        "checkpoints": 3,
+        "k_chunk": 11200,
+        "dt_s": 6.809721091999961,
+        "dE_gross_J": 919.3520000000001,
+        "dE_idle_matched_J": 410.77114732572744,
+        "dE_net_J": 508.58085267427265,
+        "power_gross_W": 135.0058229374551,
+        "power_per_gpu_W": [
+          67.40217312853238,
+          67.6036498089227
+        ],
+        "power_net_W": 74.68453491755365,
+        "machine_ticks_per_s": 5297973999079.639,
+        "J_per_batch_tick_net": 0.015136334901020019,
+        "J_per_batch_tick_gross": 0.02736166666666667,
+        "J_per_machine_tick_net": 1.4096810390260088e-11,
+        "J_per_machine_tick_gross": 2.548253784577052e-11,
+        "machine_ticks_per_J_net": 70938032953.25092,
+        "temps_end_C": [
+          73,
+          75
+        ]
+      },
+      {
+        "M": 2147483648,
+        "M_per_gpu": 1073741824,
+        "n_gpus": 2,
+        "vram_allocated_per_gpu_MB": [
+          2049.578125,
+          2049.578125
+        ],
+        "ticks_per_machine": 15600,
+        "total_machine_ticks": 33500744908800,
+        "checkpoints": 3,
+        "k_chunk": 5200,
+        "dt_s": 6.392914345000008,
+        "dE_gross_J": 856.4269999999999,
+        "dE_idle_matched_J": 385.6288274913051,
+        "dE_net_J": 470.7981725086948,
+        "power_gross_W": 133.96503594167876,
+        "power_per_gpu_W": [
+          67.4413853733558,
+          66.52365056832299
+        ],
+        "power_net_W": 73.64374792177732,
+        "machine_ticks_per_s": 5240293096528.256,
+        "J_per_batch_tick_net": 0.030179370032608642,
+        "J_per_batch_tick_gross": 0.05489916666666666,
+        "J_per_machine_tick_net": 1.4053364299521149e-11,
+        "J_per_machine_tick_gross": 2.5564416622122125e-11,
+        "machine_ticks_per_J_net": 71157338462.65366,
+        "temps_end_C": [
+          73,
+          75
+        ]
+      },
+      {
+        "M": 4294967296,
+        "M_per_gpu": 2147483648,
+        "n_gpus": 2,
+        "vram_allocated_per_gpu_MB": [
+          4097.578125,
+          4097.578125
+        ],
+        "ticks_per_machine": 6300,
+        "total_machine_ticks": 27058293964800,
+        "checkpoints": 3,
+        "k_chunk": 2100,
+        "dt_s": 5.409027392999974,
+        "dE_gross_J": 720.396,
+        "dE_idle_matched_J": 326.27949928068807,
+        "dE_net_J": 394.1165007193119,
+        "power_gross_W": 133.1840176909238,
+        "power_per_gpu_W": [
+          67.11243512461941,
+          66.0715825663044
+        ],
+        "power_net_W": 72.86272967102235,
+        "machine_ticks_per_s": 5002432415080.233,
+        "J_per_batch_tick_net": 0.06255817471735109,
+        "J_per_batch_tick_gross": 0.11434857142857142,
+        "J_per_machine_tick_net": 1.4565460085252088e-11,
+        "J_per_machine_tick_gross": 2.662385148661477e-11,
+        "machine_ticks_per_J_net": 68655572439.65993,
+        "temps_end_C": [
+          73,
+          74
+        ]
+      },
+      {
+        "M": 8589934592,
+        "M_per_gpu": 4294967296,
+        "n_gpus": 2,
+        "vram_allocated_per_gpu_MB": [
+          8193.578125,
+          8193.578125
+        ],
+        "ticks_per_machine": 3000,
+        "total_machine_ticks": 25769803776000,
+        "checkpoints": 3,
+        "k_chunk": 1000,
+        "dt_s": 5.378820926000003,
+        "dE_gross_J": 725.374,
+        "dE_idle_matched_J": 324.4574062847192,
+        "dE_net_J": 400.91659371528084,
+        "power_gross_W": 134.85743622616366,
+        "power_per_gpu_W": [
+          66.81166838310166,
+          68.045767843062
+        ],
+        "power_net_W": 74.53614820626223,
+        "machine_ticks_per_s": 4790976336734.804,
+        "J_per_batch_tick_net": 0.13363886457176027,
+        "J_per_batch_tick_gross": 0.24179133333333333,
+        "J_per_machine_tick_net": 1.555761142770763e-11,
+        "J_per_machine_tick_gross": 2.814821588496367e-11,
+        "machine_ticks_per_J_net": 64277219202.10905,
+        "temps_end_C": [
+          73,
+          75
+        ]
+      }
+    ],
+    "ceiling_J_per_batch_tick_net": {
+      "values": [
+        0.13525693960878774,
+        0.13963581945323558,
+        0.14076518608568667
+      ],
+      "mean": 0.13855264838257,
+      "stdev": 0.0029094912766345423,
+      "min": 0.13525693960878774,
+      "max": 0.14076518608568667
+    },
+    "ceiling_J_per_machine_tick_net": {
+      "values": [
+        1.574598015388331e-11,
+        1.6255748860216185e-11,
+        1.638722444019358e-11
+      ],
+      "mean": 1.6129651151431026e-11,
+      "stdev": 3.3870936332206967e-13,
+      "min": 1.574598015388331e-11,
+      "max": 1.638722444019358e-11
+    },
+    "ceiling_machine_ticks_per_J_net": {
+      "values": [
+        63508272602.095055,
+        61516698406.14781,
+        61023146637.77115
+      ],
+      "mean": 62016039215.338005,
+      "stdev": 1315662835.7718568,
+      "min": 61023146637.77115,
+      "max": 63508272602.095055
+    },
+    "ceiling_power_gross_W": {
+      "values": [
+        133.7683240415795,
+        134.2867359601591,
+        134.5989620669082
+      ],
+      "mean": 134.2180073562156,
+      "stdev": 0.41956238872247764,
+      "min": 133.7683240415795,
+      "max": 134.5989620669082
+    },
+    "ceiling_machine_ticks_per_s": {
+      "values": [
+        4630470999636.72,
+        4585865039241.354,
+        4574587342570.146
+      ],
+      "mean": 4596974460482.74,
+      "stdev": 29551822482.25168,
+      "min": 4574587342570.146,
+      "max": 4630470999636.72
+    }
+  },
+  "way2_junction": {
+    "max_M": 134217728,
+    "stop_reason": "OOM at M=268,435,456 (134,217,728/GPU): OutOfMemoryError: CUDA out of memory. Tried to allocate 25.50 GiB. GPU 0 has a total capacity of 14.56 GiB of which 14.44 GiB is free. Including non-PyTorch memory, this process has 120.00 MiB memory in use. Of the allocated memory 1.58 MiB is allocated by PyTorch, and 432.50 KiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://docs.pytorch.org/docs/stable/notes/cuda.html#optimizing-memory-usage-with-pytorch-cuda-alloc-conf)",
+    "climb": [
+      {
+        "M": 2097152,
+        "M_per_gpu": 1048576,
+        "n_gpus": 2,
+        "total_junctions": 419430400,
+        "vram_allocated_per_gpu_MB": [
+          205.57861328125,
+          205.57861328125
+        ],
+        "ticks_per_machine": 1186,
+        "total_machine_ticks": 2487222272,
+        "checkpoints": 2,
+        "k_chunk": 593,
+        "a10_mismatches": 0,
+        "dt_s": 5.044318235999981,
+        "dE_gross_J": 693.565,
+        "dE_idle_matched_J": 304.279773177796,
+        "dE_net_J": 389.28522682220404,
+        "power_gross_W": 137.49429904128726,
+        "power_per_gpu_W": [
+          69.00456785534206,
+          68.4897311859452
+        ],
+        "power_net_W": 77.17301102138583,
+        "machine_ticks_per_s": 493074020.2410991,
+        "J_per_batch_tick_net": 0.3282337494285026,
+        "J_per_batch_tick_gross": 0.5847934232715009,
+        "J_per_machine_tick_net": 1.5651404830384378e-07,
+        "J_per_machine_tick_gross": 2.788512340886597e-07,
+        "machine_ticks_per_J_net": 6389202.82771474,
+        "temps_end_C": [
+          73,
+          75
+        ]
+      },
+      {
+        "M": 4194304,
+        "M_per_gpu": 2097152,
+        "n_gpus": 2,
+        "total_junctions": 838860800,
+        "vram_allocated_per_gpu_MB": [
+          409.57861328125,
+          409.57861328125
+        ],
+        "ticks_per_machine": 879,
+        "total_machine_ticks": 3686793216,
+        "checkpoints": 3,
+        "k_chunk": 293,
+        "a10_mismatches": 0,
+        "dt_s": 7.47617599900002,
+        "dE_gross_J": 1023.06,
+        "dE_idle_matched_J": 450.9725657231546,
+        "dE_net_J": 572.0874342768453,
+        "power_gross_W": 136.84268536974517,
+        "power_per_gpu_W": [
+          68.276616289969,
+          68.56606907977617
+        ],
+        "power_net_W": 76.52139734984371,
+        "machine_ticks_per_s": 493138901.02281284,
+        "J_per_batch_tick_net": 0.6508389468451028,
+        "J_per_batch_tick_gross": 1.1638907849829352,
+        "J_per_machine_tick_net": 1.5517209693076677e-07,
+        "J_per_machine_tick_gross": 2.774931871850336e-07,
+        "machine_ticks_per_J_net": 6444457.604037991,
+        "temps_end_C": [
+          75,
+          76
+        ]
+      },
+      {
+        "M": 8388608,
+        "M_per_gpu": 4194304,
+        "n_gpus": 2,
+        "total_junctions": 1677721600,
+        "vram_allocated_per_gpu_MB": [
+          817.57861328125,
+          817.57861328125
+        ],
+        "ticks_per_machine": 420,
+        "total_machine_ticks": 3523215360,
+        "checkpoints": 3,
+        "k_chunk": 140,
+        "a10_mismatches": 0,
+        "dt_s": 7.180998540000019,
+        "dE_gross_J": 990.9559999999999,
+        "dE_idle_matched_J": 433.1670812018329,
+        "dE_net_J": 557.7889187981671,
+        "power_gross_W": 137.99696441659455,
+        "power_per_gpu_W": [
+          68.60201923951355,
+          69.394945177081
+        ],
+        "power_net_W": 77.6756763966931,
+        "machine_ticks_per_s": 490630284.9631259,
+        "J_per_batch_tick_net": 1.3280688542813501,
+        "J_per_batch_tick_gross": 2.3594190476190473,
+        "J_per_machine_tick_net": 1.5831814459339978e-07,
+        "J_per_machine_tick_gross": 2.8126466841924754e-07,
+        "machine_ticks_per_J_net": 6316395.398444365,
+        "temps_end_C": [
+          76,
+          78
+        ]
+      },
+      {
+        "M": 16777216,
+        "M_per_gpu": 8388608,
+        "n_gpus": 2,
+        "total_junctions": 3355443200,
+        "vram_allocated_per_gpu_MB": [
+          1633.57861328125,
+          1633.57861328125
+        ],
+        "ticks_per_machine": 198,
+        "total_machine_ticks": 3321888768,
+        "checkpoints": 3,
+        "k_chunk": 66,
+        "a10_mismatches": 0,
+        "dt_s": 6.867512062999992,
+        "dE_gross_J": 938.688,
+        "dE_idle_matched_J": 414.2571731323701,
+        "dE_net_J": 524.4308268676299,
+        "power_gross_W": 136.68530777795897,
+        "power_per_gpu_W": [
+          68.26169298277365,
+          68.42361479518533
+        ],
+        "power_net_W": 76.36401975805754,
+        "machine_ticks_per_s": 483710656.4249516,
+        "J_per_batch_tick_net": 2.6486405397355046,
+        "J_per_batch_tick_gross": 4.740848484848485,
+        "J_per_machine_tick_net": 1.5787127850863365e-07,
+        "J_per_machine_tick_gross": 2.825765898733428e-07,
+        "machine_ticks_per_J_net": 6334274.412969374,
+        "temps_end_C": [
+          76,
+          78
+        ]
+      },
+      {
+        "M": 33554432,
+        "M_per_gpu": 16777216,
+        "n_gpus": 2,
+        "total_junctions": 6710886400,
+        "vram_allocated_per_gpu_MB": [
+          3265.57861328125,
+          3265.57861328125
+        ],
+        "ticks_per_machine": 99,
+        "total_machine_ticks": 3321888768,
+        "checkpoints": 3,
+        "k_chunk": 33,
+        "a10_mismatches": 0,
+        "dt_s": 6.886360830000001,
+        "dE_gross_J": 945.347,
+        "dE_idle_matched_J": 415.3941550353976,
+        "dE_net_J": 529.9528449646024,
+        "power_gross_W": 137.2781681554726,
+        "power_per_gpu_W": [
+          68.25506411925846,
+          69.02310403621414
+        ],
+        "power_net_W": 76.95688013557115,
+        "machine_ticks_per_s": 482386684.34689033,
+        "J_per_batch_tick_net": 5.353059040046489,
+        "J_per_batch_tick_gross": 9.548959595959596,
+        "J_per_machine_tick_net": 1.5953359127183225e-07,
+        "J_per_machine_tick_gross": 2.8458117234586466e-07,
+        "machine_ticks_per_J_net": 6268272.3558581555,
+        "temps_end_C": [
+          77,
+          78
+        ]
+      },
+      {
+        "M": 67108864,
+        "M_per_gpu": 33554432,
+        "n_gpus": 2,
+        "total_junctions": 13421772800,
+        "vram_allocated_per_gpu_MB": [
+          6529.57861328125,
+          6529.57861328125
+        ],
+        "ticks_per_machine": 48,
+        "total_machine_ticks": 3221225472,
+        "checkpoints": 3,
+        "k_chunk": 16,
+        "a10_mismatches": 0,
+        "dt_s": 6.783521662999988,
+        "dE_gross_J": 929.9739999999999,
+        "dE_idle_matched_J": 409.1907640230631,
+        "dE_net_J": 520.7832359769368,
+        "power_gross_W": 137.09309798072087,
+        "power_per_gpu_W": [
+          68.20100575832727,
+          68.89209222239361
+        ],
+        "power_net_W": 76.77180996081943,
+        "machine_ticks_per_s": 474860350.129025,
+        "J_per_batch_tick_net": 10.849650749519517,
+        "J_per_batch_tick_gross": 19.374458333333333,
+        "J_per_machine_tick_net": 1.6167239471554037e-07,
+        "J_per_machine_tick_gross": 2.88701926668485e-07,
+        "machine_ticks_per_J_net": 6185347.855825862,
+        "temps_end_C": [
+          77,
+          78
+        ]
+      },
+      {
+        "M": 134217728,
+        "M_per_gpu": 67108864,
+        "n_gpus": 2,
+        "total_junctions": 26843545600,
+        "vram_allocated_per_gpu_MB": [
+          13057.57861328125,
+          13057.57861328125
+        ],
+        "ticks_per_machine": 24,
+        "total_machine_ticks": 3221225472,
+        "checkpoints": 3,
+        "k_chunk": 8,
+        "a10_mismatches": 0,
+        "dt_s": 7.018722010000033,
+        "dE_gross_J": 952.665,
+        "dE_idle_matched_J": 423.3783518968336,
+        "dE_net_J": 529.2866481031664,
+        "power_gross_W": 135.73197494396783,
+        "power_per_gpu_W": [
+          68.52116372678475,
+          67.21081121718308
+        ],
+        "power_net_W": 75.41068692406638,
+        "machine_ticks_per_s": 458947578.69174886,
+        "J_per_batch_tick_net": 22.053610337631934,
+        "J_per_batch_tick_gross": 39.694375,
+        "J_per_machine_tick_net": 1.6431220127367924e-07,
+        "J_per_machine_tick_gross": 2.957461401820183e-07,
+        "machine_ticks_per_J_net": 6085975.309492659,
+        "temps_end_C": [
+          76,
+          77
+        ]
+      }
+    ],
+    "ceiling_J_per_batch_tick_net": {
+      "values": [
+        22.154881005179522,
+        22.499282880498523,
+        22.61564660355626
+      ],
+      "mean": 22.4232701630781,
+      "stdev": 0.23960318042358306,
+      "min": 22.154881005179522,
+      "max": 22.61564660355626
+    },
+    "ceiling_J_per_machine_tick_net": {
+      "values": [
+        1.6506672654434683e-07,
+        1.6763272047414275e-07,
+        1.6849969777134255e-07
+      ],
+      "mean": 1.670663815966107e-07,
+      "stdev": 1.7851828070251871e-09,
+      "min": 1.6506672654434683e-07,
+      "max": 1.6849969777134255e-07
+    },
+    "ceiling_machine_ticks_per_J_net": {
+      "values": [
+        6058156.122283918,
+        5965422.485368836,
+        5934728.745668256
+      ],
+      "mean": 5986102.451107003,
+      "stdev": 64259.82463215222,
+      "min": 5934728.745668256,
+      "max": 6058156.122283918
+    },
+    "ceiling_power_gross_W": {
+      "values": [
+        137.05819608918466,
+        136.56311486775473,
+        136.8123357283106
+      ],
+      "mean": 136.81121556175,
+      "stdev": 0.24754251156716467,
+      "min": 136.56311486775473,
+      "max": 137.05819608918466
+    },
+    "ceiling_machine_ticks_per_s": {
+      "values": [
+        461638624.00545627,
+        458281945.6431743,
+        458031463.4753849
+      ],
+      "mean": 459317344.3746718,
+      "stdev": 2014184.6172375113,
+      "min": 458031463.4753849,
+      "max": 461638624.00545627
+    }
+  },
+  "way3_fluid_d8": {
+    "max_N": 4096,
+    "stop_reason": "OOM at N=8192 (4096/GPU): OutOfMemoryError: CUDA out of memory. Tried to allocate 3.68 GiB. GPU 0 has a total capacity of 14.56 GiB of which 3.38 GiB is free. Including non-PyTorch memory, this process has 11.18 GiB memory in use. Of the allocated memory 11.03 GiB is allocated by PyTorch, and 22.73 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://docs.pytorch.org/docs/stable/notes/cuda.html#optimizing-memory-usage-with-pytorch-cuda-alloc-conf)",
+    "n_ceiling_repeats": 1,
+    "climb": [
+      {
+        "N": 512,
+        "N_per_gpu": 256,
+        "n_gpus": 2,
+        "total_fluid_nodes": 3245056,
+        "peak_vram_per_gpu_MB": [
+          950.50146484375,
+          950.50146484375
+        ],
+        "batched_runs": 4,
+        "full_4input_cycles": 1,
+        "total_junction_settles": 2048,
+        "mean_lbm_steps_per_run": 687.5,
+        "max_err_of_dP": 0.002158550110920171,
+        "dt_s": 236.07070096100006,
+        "dE_gross_J": 30961.966,
+        "dE_idle_matched_J": 14240.08874572851,
+        "dE_net_J": 16721.87725427149,
+        "power_gross_W": 131.155479582852,
+        "power_per_gpu_W": [
+          65.7596005637507,
+          65.3958790191013
+        ],
+        "power_net_W": 70.83419156295054,
+        "settles_per_s": 8.675367132231877,
+        "J_per_run_net": 4180.469313567873,
+        "J_per_run_gross": 7740.4915,
+        "J_per_4input_cycle_net": 16721.87725427149,
+        "J_per_settle_net": 8.164979128062251,
+        "J_per_settle_gross": 15.1181474609375,
+        "J_per_fib_step_net": 3788.5503154208845,
+        "settles_per_J_net": 0.12247428735770993,
+        "fib_steps_per_J_net": 0.0002639532055123059,
+        "temps_end_C": [
+          75,
+          77
+        ]
+      },
+      {
+        "N": 1024,
+        "N_per_gpu": 512,
+        "n_gpus": 2,
+        "total_fluid_nodes": 6490112,
+        "peak_vram_per_gpu_MB": [
+          1891.30029296875,
+          1891.30029296875
+        ],
+        "batched_runs": 4,
+        "full_4input_cycles": 1,
+        "total_junction_settles": 4096,
+        "mean_lbm_steps_per_run": 687.5,
+        "max_err_of_dP": 0.002158550110920171,
+        "dt_s": 467.70783548300005,
+        "dE_gross_J": 61190.356,
+        "dE_idle_matched_J": 28212.739053334728,
+        "dE_net_J": 32977.61694666527,
+        "power_gross_W": 130.83029908363403,
+        "power_per_gpu_W": [
+          65.48088502381562,
+          65.34941405981841
+        ],
+        "power_net_W": 70.50901106373259,
+        "settles_per_s": 8.757603976786228,
+        "J_per_run_net": 8244.404236666318,
+        "J_per_run_gross": 15297.589,
+        "J_per_4input_cycle_net": 32977.61694666527,
+        "J_per_settle_net": 8.051176012369451,
+        "J_per_settle_gross": 14.9390517578125,
+        "J_per_fib_step_net": 3735.7456697394255,
+        "settles_per_J_net": 0.12420545749635167,
+        "fib_steps_per_J_net": 0.00026768417563868894,
+        "temps_end_C": [
+          74,
+          77
+        ]
+      },
+      {
+        "N": 2048,
+        "N_per_gpu": 1024,
+        "n_gpus": 2,
+        "total_fluid_nodes": 12980224,
+        "peak_vram_per_gpu_MB": [
+          3772.89794921875,
+          3772.89794921875
+        ],
+        "batched_runs": 4,
+        "full_4input_cycles": 1,
+        "total_junction_settles": 8192,
+        "mean_lbm_steps_per_run": 687.5,
+        "max_err_of_dP": 0.002158550110920171,
+        "dt_s": 898.5835365659998,
+        "dE_gross_J": 119177.884,
+        "dE_idle_matched_J": 54203.71631913931,
+        "dE_net_J": 64974.16768086069,
+        "power_gross_W": 132.6286084156924,
+        "power_per_gpu_W": [
+          66.43596012023669,
+          66.19264829545573
+        ],
+        "power_net_W": 72.30732039579097,
+        "settles_per_s": 9.116570320558402,
+        "J_per_run_net": 16243.541920215173,
+        "J_per_run_gross": 29794.471,
+        "J_per_4input_cycle_net": 64974.16768086069,
+        "J_per_settle_net": 7.931416953230065,
+        "J_per_settle_gross": 14.54808154296875,
+        "J_per_fib_step_net": 3680.17746629875,
+        "settles_per_J_net": 0.12608087632976483,
+        "fib_steps_per_J_net": 0.000271726026572769,
+        "temps_end_C": [
+          74,
+          77
+        ]
+      },
+      {
+        "N": 4096,
+        "N_per_gpu": 2048,
+        "n_gpus": 2,
+        "total_fluid_nodes": 25960448,
+        "peak_vram_per_gpu_MB": [
+          7536.09326171875,
+          7536.09326171875
+        ],
+        "batched_runs": 4,
+        "full_4input_cycles": 1,
+        "total_junction_settles": 16384,
+        "mean_lbm_steps_per_run": 687.5,
+        "max_err_of_dP": 0.002158550110920171,
+        "dt_s": 1763.068807852,
+        "dE_gross_J": 236131.686,
+        "dE_idle_matched_J": 106350.58135734477,
+        "dE_net_J": 129781.10464265522,
+        "power_gross_W": 133.93220102832308,
+        "power_per_gpu_W": [
+          67.06726446148207,
+          66.86493656684102
+        ],
+        "power_net_W": 73.61091300842165,
+        "settles_per_s": 9.292887451148955,
+        "J_per_run_net": 32445.276160663805,
+        "J_per_run_gross": 59032.9215,
+        "J_per_4input_cycle_net": 129781.10464265522,
+        "J_per_settle_net": 7.921210000162062,
+        "J_per_settle_gross": 14.412334350585937,
+        "J_per_fib_step_net": 3675.4414400751966,
+        "settles_per_J_net": 0.12624333908323865,
+        "fib_steps_per_J_net": 0.0002720761618173247,
+        "temps_end_C": [
+          74,
+          77
+        ]
+      }
+    ],
+    "ceiling_J_per_run_net": {
+      "values": [
+        32445.276160663805
+      ],
+      "mean": 32445.276160663805,
+      "stdev": 0.0,
+      "min": 32445.276160663805,
+      "max": 32445.276160663805
+    },
+    "ceiling_J_per_4input_cycle_net": {
+      "values": [
+        129781.10464265522
+      ],
+      "mean": 129781.10464265522,
+      "stdev": 0.0,
+      "min": 129781.10464265522,
+      "max": 129781.10464265522
+    },
+    "ceiling_J_per_settle_net": {
+      "values": [
+        7.921210000162062
+      ],
+      "mean": 7.921210000162062,
+      "stdev": 0.0,
+      "min": 7.921210000162062,
+      "max": 7.921210000162062
+    },
+    "ceiling_J_per_fib_step_net": {
+      "values": [
+        3675.4414400751966
+      ],
+      "mean": 3675.4414400751966,
+      "stdev": 0.0,
+      "min": 3675.4414400751966,
+      "max": 3675.4414400751966
+    },
+    "ceiling_settles_per_J_net": {
+      "values": [
+        0.12624333908323865
+      ],
+      "mean": 0.12624333908323865,
+      "stdev": 0.0,
+      "min": 0.12624333908323865,
+      "max": 0.12624333908323865
+    },
+    "ceiling_fib_steps_per_J_net": {
+      "values": [
+        0.0002720761618173247
+      ],
+      "mean": 0.0002720761618173247,
+      "stdev": 0.0,
+      "min": 0.0002720761618173247,
+      "max": 0.0002720761618173247
+    },
+    "ceiling_power_gross_W": {
+      "values": [
+        133.93220102832308
+      ],
+      "mean": 133.93220102832308,
+      "stdev": 0.0,
+      "min": 133.93220102832308,
+      "max": 133.93220102832308
+    },
+    "ceiling_settles_per_s": {
+      "values": [
+        9.292887451148955
+      ],
+      "mean": 9.292887451148955,
+      "stdev": 0.0,
+      "min": 9.292887451148955,
+      "max": 9.292887451148955
+    },
+    "ceiling_runs": [
+      {
+        "N": 4096,
+        "N_per_gpu": 2048,
+        "n_gpus": 2,
+        "total_fluid_nodes": 25960448,
+        "peak_vram_per_gpu_MB": [
+          7536.09326171875,
+          7536.09326171875
+        ],
+        "batched_runs": 4,
+        "full_4input_cycles": 1,
+        "total_junction_settles": 16384,
+        "mean_lbm_steps_per_run": 687.5,
+        "max_err_of_dP": 0.002158550110920171,
+        "dt_s": 1763.068807852,
+        "dE_gross_J": 236131.686,
+        "dE_idle_matched_J": 106350.58135734477,
+        "dE_net_J": 129781.10464265522,
+        "power_gross_W": 133.93220102832308,
+        "power_per_gpu_W": [
+          67.06726446148207,
+          66.86493656684102
+        ],
+        "power_net_W": 73.61091300842165,
+        "settles_per_s": 9.292887451148955,
+        "J_per_run_net": 32445.276160663805,
+        "J_per_run_gross": 59032.9215,
+        "J_per_4input_cycle_net": 129781.10464265522,
+        "J_per_settle_net": 7.921210000162062,
+        "J_per_settle_gross": 14.412334350585937,
+        "J_per_fib_step_net": 3675.4414400751966,
+        "settles_per_J_net": 0.12624333908323865,
+        "fib_steps_per_J_net": 0.0002720761618173247,
+        "temps_end_C": [
+          74,
+          77
+        ]
+      }
+    ]
+  },
+  "ceiling_repeats": [
+    {
+      "repeat": 1,
+      "idle": {
+        "dt_s": 32.00641460099996,
+        "e0_mJ": [
+          242093961,
+          241495519
+        ],
+        "e1_mJ": [
+          243047511,
+          242489784
+        ],
+        "dE_per_gpu_J": [
+          953.55,
+          994.265
+        ],
+        "dE_gross_J": 1947.815,
+        "power_gross_W": 60.85701957816748,
+        "power_per_gpu_W": [
+          29.792465413174043,
+          31.064554164993435
+        ],
+        "temps_start_C": [
+          72,
+          73
+        ],
+        "temps_end_C": [
+          69,
+          71
+        ]
+      },
+      "way1_ceiling": {
+        "M": 8589934592,
+        "M_per_gpu": 4294967296,
+        "n_gpus": 2,
+        "vram_allocated_per_gpu_MB": [
+          8201.703125,
+          8201.703125
+        ],
+        "ticks_per_machine": 18000,
+        "total_machine_ticks": 154618822656000,
+        "checkpoints": 18,
+        "k_chunk": 1000,
+        "dt_s": 33.391597241,
+        "dE_gross_J": 4466.737999999999,
+        "dE_idle_matched_J": 2032.11308704182,
+        "dE_net_J": 2434.6249129581793,
+        "power_gross_W": 133.7683240415795,
+        "power_per_gpu_W": [
+          67.12077843488265,
+          66.64754560669684
+        ],
+        "power_net_W": 72.91130446341201,
+        "machine_ticks_per_s": 4630470999636.72,
+        "J_per_batch_tick_net": 0.13525693960878774,
+        "J_per_batch_tick_gross": 0.24815211111111107,
+        "J_per_machine_tick_net": 1.574598015388331e-11,
+        "J_per_machine_tick_gross": 2.8888707877033282e-11,
+        "machine_ticks_per_J_net": 63508272602.095055,
+        "temps_end_C": [
+          79,
+          81
+        ]
+      },
+      "way2_ceiling": {
+        "M": 134217728,
+        "M_per_gpu": 67108864,
+        "n_gpus": 2,
+        "total_junctions": 26843545600,
+        "vram_allocated_per_gpu_MB": [
+          13065.70361328125,
+          13065.70361328125
+        ],
+        "ticks_per_machine": 112,
+        "total_machine_ticks": 15032385536,
+        "checkpoints": 14,
+        "k_chunk": 8,
+        "a10_mismatches": 0,
+        "dt_s": 32.56310186000019,
+        "dE_gross_J": 4463.04,
+        "dE_idle_matched_J": 1981.6933274198934,
+        "dE_net_J": 2481.3466725801063,
+        "power_gross_W": 137.05819608918466,
+        "power_per_gpu_W": [
+          68.69965919149654,
+          68.35853689768813
+        ],
+        "power_net_W": 76.20117651101718,
+        "machine_ticks_per_s": 461638624.00545627,
+        "J_per_batch_tick_net": 22.154881005179522,
+        "J_per_batch_tick_gross": 39.848571428571425,
+        "J_per_machine_tick_net": 1.6506672654434683e-07,
+        "J_per_machine_tick_gross": 2.968949931008475e-07,
+        "machine_ticks_per_J_net": 6058156.122283918,
+        "temps_end_C": [
+          74,
+          75
+        ]
+      },
+      "way3_ceiling": null
+    },
+    {
+      "repeat": 2,
+      "idle": {
+        "dt_s": 32.00799968299998,
+        "e0_mJ": [
+          247907914,
+          247306363
+        ],
+        "e1_mJ": [
+          248848213,
+          248278224
+        ],
+        "dE_per_gpu_J": [
+          940.299,
+          971.861
+        ],
+        "dE_gross_J": 1912.1599999999999,
+        "power_gross_W": 59.740065575406206,
+        "power_per_gpu_W": [
+          29.376999791068155,
+          30.363065784338055
+        ],
+        "temps_start_C": [
+          69,
+          70
+        ],
+        "temps_end_C": [
+          67,
+          68
+        ]
+      },
+      "way1_ceiling": {
+        "M": 8589934592,
+        "M_per_gpu": 4294967296,
+        "n_gpus": 2,
+        "vram_allocated_per_gpu_MB": [
+          8201.703125,
+          8201.703125
+        ],
+        "ticks_per_machine": 17100,
+        "total_machine_ticks": 146887881523200,
+        "checkpoints": 19,
+        "k_chunk": 900,
+        "dt_s": 32.03057226200008,
+        "dE_gross_J": 4301.281,
+        "dE_idle_matched_J": 1913.5084873496717,
+        "dE_net_J": 2387.7725126503283,
+        "power_gross_W": 134.2867359601591,
+        "power_per_gpu_W": [
+          67.33101682852458,
+          66.95571913163451
+        ],
+        "power_net_W": 74.54667038475289,
+        "machine_ticks_per_s": 4585865039241.354,
+        "J_per_batch_tick_net": 0.13963581945323558,
+        "J_per_batch_tick_gross": 0.25153690058479533,
+        "J_per_machine_tick_net": 1.6255748860216185e-11,
+        "J_per_machine_tick_gross": 2.9282749232928656e-11,
+        "machine_ticks_per_J_net": 61516698406.14781,
+        "temps_end_C": [
+          80,
+          82
+        ]
+      },
+      "way2_ceiling": {
+        "M": 134217728,
+        "M_per_gpu": 67108864,
+        "n_gpus": 2,
+        "total_junctions": 26843545600,
+        "vram_allocated_per_gpu_MB": [
+          13065.70361328125,
+          13065.70361328125
+        ],
+        "ticks_per_machine": 112,
+        "total_machine_ticks": 15032385536,
+        "checkpoints": 14,
+        "k_chunk": 8,
+        "a10_mismatches": 0,
+        "dt_s": 32.80160974900036,
+        "dE_gross_J": 4479.49,
+        "dE_idle_matched_J": 1959.5703173841653,
+        "dE_net_J": 2519.9196826158345,
+        "power_gross_W": 136.56311486775473,
+        "power_per_gpu_W": [
+          68.38889972673869,
+          68.17421514101605
+        ],
+        "power_net_W": 76.82304929234851,
+        "machine_ticks_per_s": 458281945.6431743,
+        "J_per_batch_tick_net": 22.499282880498523,
+        "J_per_batch_tick_gross": 39.99544642857143,
+        "J_per_machine_tick_net": 1.6763272047414275e-07,
+        "J_per_machine_tick_gross": 2.979892971260207e-07,
+        "machine_ticks_per_J_net": 5965422.485368836,
+        "temps_end_C": [
+          75,
+          76
+        ]
+      },
+      "way3_ceiling": null
+    },
+    {
+      "repeat": 3,
+      "idle": {
+        "dt_s": 32.0064975829996,
+        "e0_mJ": [
+          253620544,
+          253031055
+        ],
+        "e1_mJ": [
+          254557691,
+          254002589
+        ],
+        "dE_per_gpu_J": [
+          937.147,
+          971.534
+        ],
+        "dE_gross_J": 1908.681,
+        "power_gross_W": 59.634172562942496,
+        "power_per_gpu_W": [
+          29.27989848216851,
+          30.354274080773987
+        ],
+        "temps_start_C": [
+          70,
+          71
+        ],
+        "temps_end_C": [
+          67,
+          68
+        ]
+      },
+      "way1_ceiling": {
+        "M": 8589934592,
+        "M_per_gpu": 4294967296,
+        "n_gpus": 2,
+        "vram_allocated_per_gpu_MB": [
+          8201.703125,
+          8201.703125
+        ],
+        "ticks_per_machine": 17600,
+        "total_machine_ticks": 151182848819200,
+        "checkpoints": 22,
+        "k_chunk": 800,
+        "dt_s": 33.048412348000056,
+        "dE_gross_J": 4448.282,
+        "dE_idle_matched_J": 1970.814724891915,
+        "dE_net_J": 2477.4672751080852,
+        "power_gross_W": 134.5989620669082,
+        "power_per_gpu_W": [
+          67.62827141181118,
+          66.97069065509702
+        ],
+        "power_net_W": 74.9647895039657,
+        "machine_ticks_per_s": 4574587342570.146,
+        "J_per_batch_tick_net": 0.14076518608568667,
+        "J_per_batch_tick_gross": 0.25274329545454544,
+        "J_per_machine_tick_net": 1.638722444019358e-11,
+        "J_per_machine_tick_gross": 2.942319207994098e-11,
+        "machine_ticks_per_J_net": 61023146637.77115,
+        "temps_end_C": [
+          80,
+          81
+        ]
+      },
+      "way2_ceiling": {
+        "M": 134217728,
+        "M_per_gpu": 67108864,
+        "n_gpus": 2,
+        "total_junctions": 26843545600,
+        "vram_allocated_per_gpu_MB": [
+          13065.70361328125,
+          13065.70361328125
+        ],
+        "ticks_per_machine": 112,
+        "total_machine_ticks": 15032385536,
+        "checkpoints": 14,
+        "k_chunk": 8,
+        "a10_mismatches": 0,
+        "dt_s": 32.81954785799962,
+        "dE_gross_J": 4490.119000000001,
+        "dE_idle_matched_J": 1957.1665804016993,
+        "dE_net_J": 2532.9524195983013,
+        "power_gross_W": 136.8123357283106,
+        "power_per_gpu_W": [
+          68.51136431643238,
+          68.30097141187818
+        ],
+        "power_net_W": 77.17816316536808,
+        "machine_ticks_per_s": 458031463.4753849,
+        "J_per_batch_tick_net": 22.61564660355626,
+        "J_per_batch_tick_gross": 40.09034821428572,
+        "J_per_machine_tick_net": 1.6849969777134255e-07,
+        "J_per_machine_tick_gross": 2.98696370529277e-07,
+        "machine_ticks_per_J_net": 5934728.745668256,
+        "temps_end_C": [
+          75,
+          76
+        ]
+      },
+      "way3_ceiling": null
+    }
+  ]
+}
