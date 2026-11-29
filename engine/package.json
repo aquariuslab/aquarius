@@ -1,7 +1,7 @@
 {
   "name": "aquarius",
   "version": "1.2.0",
-  "description": "Aquarius junction-level computer engine: Theorem A10 three-water junctions, Theorem A13 universal program networks U_n, and the 180,737-junction AQ-8R virtual computer.",
+  "description": "Aquarius junction-level computer engine: Theorem A10 three-water junctions, Theorem A13 universal and reversible program networks, and the 180,737-junction AQ-8R virtual computer.",
   "type": "module",
   "engines": {
     "node": ">=20"

@@ -26,6 +26,18 @@ export {
 } from './program.js';
 
 export {
+  type ComputeCopyUncomputeResult,
+  cswap,
+  cswapOnes,
+  leafOnes,
+  reversibleSwapCount,
+  reversibleNet,
+  reversibleNetInverse,
+  reversibleNetPermutation,
+  computeCopyUncompute,
+} from './reversible.js';
+
+export {
   type JunctionKind,
   type JunctionDef,
   type NetlistState,

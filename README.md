@@ -57,10 +57,40 @@ while (!cpu.snapshot().halt) cpu.stepCycle();
 console.log({ trit, pressure, nand, majority, r0: cpu.snapshot().regs[0] });
 ```
 
+## Reversible form
+
+Replacing every multiplexer in the fixed-wiring network $U_n$ of Theorem A13 with one controlled swap (`cswap`) gives a reversible program network that erases no information.
+
+- `cswap` exchanges its two data wires when the control wire is `1` and passes them unchanged when it is `0`. The gate is its own inverse (`cswap_involutive`), delivers the Theorem A13 multiplexer on its first data output (`cswap_mux`), conserves the number of ones across its three wires (`cswap_conserves`), and copies its control wire onto `(c, !c)` on the constants `(0, 1)` (`cswap_copy`).
+- `net` arranges $2^n - 1$ controlled swaps in a binary tree on $2^n$ program leaves. It places the selected program bit $p(a)$ at the root slot (`net_root`), acts as a bijection $\sigma$ on the $2^n$ leaf slots so $\mathrm{net}_n(a, p) = p \circ \sigma$ for every program $p$ (`net_perm`), and conserves the number of ones across all leaves (`net_conserves`).
+- Running the tree forward ($2^n - 1$ controlled swaps), adding the root into a fresh target bit $y$, and running the tree backward ($2^n - 1$ controlled swaps) returns $(p, y \oplus p(a))$ with the program leaves unchanged. The cycle is an involution (`compute_copy_uncompute`) and erases zero bits.
+
+All eight theorems are proved in Lean 4.35.0 with Mathlib in `proofs/lean/Reversible.lean`, depending only on the standard axioms `propext`, `Classical.choice`, and `Quot.sound`.
+
+In the Theorem A9 coupled-vessel model ($M q'' = -k q - \kappa (q - q_{\text{other}})$), two vessels with ground stiffness $k = 0.8$ and coupling $\kappa = 5k/8 = 0.5$ have normal-mode frequencies $\omega_s = 0.894427$ and $\omega_d = 1.341641$ in an exact $3:2$ ratio. At one period of the slower mode ($T = 2\pi / \sqrt{k} = 7.024815$), `proofs/swap_check.py` checks both channel settings:
+
+- with the coupling channel open ($\kappa = 0.5$), the two vessels exchange their phase-space states with maximum error $2.52 \times 10^{-14}$;
+- with the coupling channel closed ($\kappa = 0$), each vessel returns to its starting state at $T$ with maximum error $4.64 \times 10^{-14}$.
+
+The same network is implemented in `engine/src/reversible.ts` and tested exhaustively over every program, every input, and both target bits for $n = 1, 2, 3$ ($4$, $16$, and $256$ Boolean functions), with sampled tests across $n = 4$ to $n = 8$.
+
+Run one reversible compute, copy, and uncompute cycle in the terminal:
+
+```sh
+npx aquarius reversible
+```
+
+Build the Lean proofs, check the two-vessel swap, and run the test suite:
+
+```sh
+make proofs
+```
+
 ## Files
 
 - `engine/` holds the standalone TypeScript engine package (`aquarius`, zero runtime dependencies, ESM, Node 20+) with the `aquarius` CLI, Theorem A10/A13 primitives (`junction.ts`, `program.ts`, `fibonacci.ts`), AQ-8R ISA, assembler, monitor ROM, junction memory, and netlist (`isa.ts`, `assembler.ts`, `monitorRom.ts`, `junctionMemory.ts`, `netlist.ts`), and the test suite in `engine/tests/`.
 - `examples/` contains runnable AQ-8R assembly programs (`hello.asm`, `fibonacci.asm`) and the library example (`library-demo.mjs`).
+- `proofs/` holds the Lean 4 proofs of the reversible form (`Reversible.lean`) and the two-vessel swap check (`swap_check.py`).
 - `paper/` holds the version 1.2.0 paper bundle: `paper.tex`, `paper.pdf`, `verify.py`, the Lean 4.35.0 development in `lean/` (12 files, 91 axiom-audited declarations), `evidence/`, `figures/`, `visual/`, `CHANGELOG.md`, `CITATION.bib`, `CITATION.cff`, and `VERIFICATION.md`. The 30-second loop `Aquarius_Loop.mp4` for `figures/` is fetched from the Zenodo record.
 - `QUICKSTART.md` covers the terminal monitor, running `.asm` files, and using the library.
 - `Makefile` defines `test`, `verify`, and `run` targets.

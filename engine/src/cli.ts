@@ -3,12 +3,14 @@ import { readFileSync } from 'node:fs';
 import { createInterface } from 'node:readline';
 import { assembleAq8r } from './assembler.js';
 import { Aq8rRefMachine, USER_CODE_BASE } from './isa.js';
+import type { Bit } from './junction.js';
 import { MONITOR_ROM_ASSEMBLED, MONITOR_ROM_WORDS } from './monitorRom.js';
 import {
   AQ8R_NETLIST,
   Aq8rJunctionMachine,
   getAq8rJunctionBreakdown,
 } from './netlist.js';
+import { computeCopyUncompute, leafOnes } from './reversible.js';
 
 const VERSION = '1.2.0';
 const DEFAULT_CYCLE_LIMIT = 100_000;
@@ -26,6 +28,7 @@ function printHelp(): void {
       '  aquarius monitor [--verify]     Open the interactive AQ-8R monitor',
       '  aquarius run <file.asm> [opts]  Assemble and run an AQ-8R program',
       '  aquarius assemble <file.asm>    Assemble AQ-8R source to 16-bit hex words',
+      '  aquarius reversible [opts]      Compute, copy, and uncompute on the cswap network',
       '  aquarius info                   Print the AQ-8R junction breakdown',
       '  aquarius --help | --version     Show help or version',
       '',
@@ -34,6 +37,11 @@ function printHelp(): void {
       '  --input <text>   Pre-load ASCII bytes into TERM_IN (0xF1)',
       '  --verify         Run lockstep against the ISA reference and audit all A10 junctions',
       '  --regs           Print final registers, flags, and cycle count to stderr',
+      '',
+      'Options for reversible:',
+      '  --table <bits>   Binary truth table of length 2^n (default: 00010111, 3-bit majority)',
+      '  --input <idx>    Input index 0..2^n-1 in LSB-first order (default: 5)',
+      '  --target <0|1>   Initial target bit y (default: 0)',
       '',
       'Monitor commands (inside the AQ-8R ROM):',
       '  help | echo <text> | fib [n] | peek <a> | poke <a> <v> | <a> <op> <b> | run <hex|asm>',
@@ -392,6 +400,64 @@ function runInfo(): void {
   );
 }
 
+function runReversible(args: string[]): void {
+  // Default: 3-bit majority (index v = a0 + 2*a1 + 4*a2), input a = 5 (a0=1, a1=0, a2=1), y = 0.
+  let tableStr = '00010111';
+  let inputIdx = 5;
+  let targetBit: Bit = 0;
+
+  for (let i = 0; i < args.length; i++) {
+    const arg = args[i];
+    if (arg === '--table' && i + 1 < args.length) {
+      tableStr = args[++i].trim();
+    } else if (arg === '--input' && i + 1 < args.length) {
+      inputIdx = Number(args[++i]);
+    } else if (arg === '--target' && i + 1 < args.length) {
+      const t = Number(args[++i]);
+      if (t !== 0 && t !== 1) throw new Error(`Invalid --target value: "${args[i]}" (expected 0 or 1)`);
+      targetBit = t as Bit;
+    } else {
+      throw new Error(`Unknown option for reversible: "${arg}"`);
+    }
+  }
+
+  if (!/^[01]+$/.test(tableStr)) {
+    throw new Error(`Invalid --table "${tableStr}": expected binary digits 0 and 1`);
+  }
+  const len = tableStr.length;
+  if ((len & (len - 1)) !== 0 || len < 2) {
+    throw new Error(`Invalid --table length ${len}: expected 2^n (n >= 1)`);
+  }
+  const n = Math.round(Math.log2(len));
+  if (!Number.isInteger(inputIdx) || inputIdx < 0 || inputIdx >= len) {
+    throw new Error(`Invalid --input ${inputIdx}: expected integer in 0..${len - 1}`);
+  }
+
+  const program: Bit[] = Array.from(tableStr, (ch) => (ch === '1' ? 1 : 0));
+  const inputs: Bit[] = Array.from({ length: n }, (_, k) => ((inputIdx >> k) & 1) as Bit);
+
+  const step1 = computeCopyUncompute(n, inputs, program, targetBit);
+  const step2 = computeCopyUncompute(n, inputs, step1.program, step1.target);
+
+  const fmt = (bits: readonly Bit[]) => bits.join('');
+  const restoredOk = fmt(step1.program) === fmt(program);
+  const involutiveOk = fmt(step2.program) === fmt(program) && step2.target === targetBit;
+
+  process.stdout.write(
+    [
+      `Aquarius reversible controlled-swap network (n=${n}, ${step1.swapsPerPass} cswaps/pass)`,
+      `  program leaves p:        ${fmt(program)}  (ones=${leafOnes(program)})`,
+      `  input a (LSB..MSB):      ${inputs.join('')}  (index=${inputIdx}, p(a)=${program[inputIdx]})`,
+      `  target y (before):       ${targetBit}`,
+      `  1. compute (forward):    ${fmt(step1.forwardWires)}  (root=${step1.root}, ones=${leafOnes(step1.forwardWires)}, ${step1.swapsPerPass} cswaps)`,
+      `  2. copy (y xor root):    ${step1.target}`,
+      `  3. uncompute (backward): ${fmt(step1.program)}  (restored=${restoredOk}, ones=${leafOnes(step1.program)}, ${step1.swapsPerPass} cswaps)`,
+      `  involution check (2x):   p=${fmt(step2.program)} y=${step2.target} (exact=${involutiveOk})`,
+      '',
+    ].join('\n')
+  );
+}
+
 function main(): void {
   const argv = process.argv.slice(2);
   const cmd = argv[0];
@@ -418,6 +484,10 @@ function main(): void {
   }
   if (cmd === 'assemble') {
     runAssemble(argv.slice(1));
+    return;
+  }
+  if (cmd === 'reversible') {
+    runReversible(argv.slice(1));
     return;
   }
   if (cmd === 'info') {
