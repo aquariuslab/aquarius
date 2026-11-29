@@ -14,7 +14,7 @@ This directory holds the measured NVIDIA Tesla T4 GPU speed and energy benchmark
   - Single-channel on-chip (`K = 12`, `T = 1`): **3.664 × 10¹⁰** updates/s and **3.371 × 10⁹** net bits/J on one T4 (**7.229 × 10¹⁰** updates/s and **3.431 × 10⁹** net bits/J on two T4s; `0` errors over `6.805 × 10¹³` checks). Multi-step advance reaches **8.253 × 10¹⁰** updates/s on one T4 and **1.602 × 10¹¹** updates/s on two T4s.
   - Three-channel fused particles (Pass C, `(4096, 4096, 64)`): 30 bits per particle at **7.50×10^9** updates per second (`7.497 × 10⁹`, `1.444 × 10¹⁰` on two T4s) and **6.13×10^9** bits per joule (`6.128 × 10⁹`, `6.022 × 10⁹` on two T4s), with `0` errors over `1.042 × 10¹⁴` checks.
   - Computing inside particle registers (Pass D): 32-bit adds computed inside particle registers at **6.86×10^9** per second (`6.863 × 10⁹`) and **4.8 nJ** each (`0.004796 µJ`). The 200-junction Fibonacci machine in 13 multi-channel particles runs at **9.3×10^8** steps per second (`9.275 × 10⁸`) and **36 nJ** per step (`0.03604 µJ`), **219×** better than the earlier `7.89 µJ` particle-computing tier.
-  - Neutral same-card native baselines: native GPU memory at **1.40×10^10** bits per joule (`2.37×10^10` for single-pass 32-bit words); the native 8-bit Fibonacci kernel at **16.1 pJ** per step (`11.55 pJ` at `M = 1,048,576` on 1× T4); the compiled LUT-3 network at **1.03×10^12** junction evaluations per joule.
+  - Neutral same-card native baselines: native GPU memory at **1.40×10^10** bits per joule (`2.37×10^10` for single-pass 32-bit words); the native 8-bit Fibonacci kernel at **11.55 pJ** per step at `M = 1,048,576` on one T4; the compiled LUT-3 network at **1.03×10^12** junction evaluations per joule.
 
 ## Measured Results
 
