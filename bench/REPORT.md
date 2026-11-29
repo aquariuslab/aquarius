@@ -289,5 +289,44 @@ Command run for the fixed-domain test and gate baselines:
 cd job_fixed_domain && python3 run.py
 ```
 
+---
+
+## Virtual Particles Only: Closed-Form Circulation & Static-Load Differential (Tesla T4, GPU 0)
+
+Exact closed-form Aquarius circulation (`generate_exact_data.py` & `FlowParticles.ts`, 5 rational shells `n ∈ {16, 15, 14, 13, 12}`, `W = 2,048` inverse-phase lookup table, 12 vessels on `Z/12Z`, positions `(x_w, y_w, z_l)` only with nothing visual) was run on Tesla T4 GPU 0 using the same NVML counter (`nvmlDeviceGetTotalEnergyConsumption`, idle-subtracted, 3 repeats × ≥ 32 s; `job_particles/kaggle-output/particles_results.json`).
+
+- **Idle baseline (3 repeats × 32.0 s, P0 CUDA-context idle on GPU 0):** **`29.77 ± 0.82 W`** (`28.83, 30.25, 30.24 W`).
+- **Maximum particle capacity reached on one Tesla T4:** **`N_max = 536,870,912` (`2²⁹` = 536.9 million particles, `13,312.1 MB` VRAM)**; stopped by VRAM OOM at `N = 2³⁰ = 1,073,741,824`.
+- **State encoding & geometric readout:** 1 bit per particle is written as a `+π` rectified meridional phase offset (`psi0 = (psi_base + bit * π) mod 2π`), particles advance by `T` time steps (`dt = 1/30 s`) writing 3D world positions `(x_w, y_w, z_l)` every step, and each bit is read back strictly from `(x_w, y_w, z_l)` by inverting the ring transform and comparing recovered meridional angle `θ` against the two phase branches.
+- **Exactness:** **`0` bit errors** across every single particle in every climb step (`N = 2²⁰ .. 2²⁹`) and across all three saturated repeats (`> 2 × 10¹¹` bit write/read checks verified).
+
+### Saturated Particle Throughput, State Throughput & Direct GPU Memory Comparison (`N_max = 536,870,912`, Idle-Subtracted)
+
+| Measurement (Tesla T4 GPU 0, 3 Repeats × ≥ 32 s) | Gross Power (W) | Particle Updates / s | Particle Updates / J (Net) | Bits Written & Read / s | Bits Written & Read / J (Net ± Stdev) | Bit Errors |
+|---|---:|---:|---:|---:|---:|---:|
+| **Static particle load alone** (`T = 420–440` steps/rep) | 69.04 | **7.044 × 10⁹ ± 2.84 × 10⁸** | **1.794 × 10⁸ ± 2.45 × 10⁶** | — | — | **0** *(verified at final `T`)* |
+| **Particle load + state R/W (`T = 1` step)** | 67.86 | 2.605 × 10⁹ | 6.841 × 10⁷ | **2.605 × 10⁹ ± 4.31 × 10⁷** | **6.841 × 10⁷ ± 2.23 × 10⁶** | **0** |
+| **Particle load + state R/W (`T = 30` steps = 1.0 s)** | 69.07 | 6.700 × 10⁹ | 1.705 × 10⁸ | **2.233 × 10⁸ ± 9.92 × 10⁵** | **5.685 × 10⁶ ± 1.03 × 10⁵** | **0** |
+| **Direct GPU memory R/W (`uint8`, 1 bit/byte)** | 68.36 | — | — | **3.189 × 10¹⁰ ± 1.52 × 10⁷** | **8.267 × 10⁸ ± 1.69 × 10⁷** | **0** |
+| **Direct GPU memory R/W (`uint32`, 32 bits/word)** | 68.37 | — | — | **5.398 × 10¹¹ ± 1.98 × 10⁸** | **1.399 × 10¹⁰ ± 3.00 × 10⁸** | **0** |
+
+### Separate Particle-Load Cost vs. Incremental State-Throughput Cost at Saturation (`N_max = 536,870,912`)
+
+Subtracting the static particle-only load energy (`2.9938 ± 0.0406 J` per `536.9M` particle-step update, `5.576 nJ/update`) from the combined particle + state R/W energy isolates the incremental state-throughput cost:
+
+| Cycle Config (`536,870,912` Bits / Cycle) | Total Cycle Cost (Net J) | Static Particle-Load Cost (Net J) | Incremental State-Throughput Cost (Net J) | Incremental Cost / Bit (Net J) | State Throughput / Marginal J (Bits / J) | State Throughput / Total J (Bits / J) | State Throughput (Bits / s) | Bit Errors |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| **`T = 1` step** (`536.9M` updates/cyc) | **7.853 ± 0.261** | **2.994 ± 0.041** | **4.860 ± 0.301** | **9.052 × 10⁻⁹** | **1.108 × 10⁸ ± 6.63 × 10⁶** | 6.841 × 10⁷ | 2.605 × 10⁹ | **0** |
+| **`T = 30` steps** (`16.11B` updates/cyc) | **94.463 ± 1.731** | **89.813 ± 1.217** | **4.650 ± 2.936** | **8.662 × 10⁻⁹** | **1.434 × 10⁸ ± 6.64 × 10⁷** | 5.685 × 10⁶ | 2.233 × 10⁸ | **0** |
+
+- **Incremental state step (net of static particle load):** **4.65 to 4.86 J** per **536.9M** bits (**8.9 nJ/bit**, or **1.11 × 10⁸** bits per marginal joule at one step).
+- **Same-card GPU memory baselines (measured):** **8.27 × 10⁸** bits/J at one bit per byte (`uint8`), and **1.40 × 10¹⁰** bits/J packed **32** to a word (`uint32`).
+- **Fixed-domain fluid comparison (measured):** At one flow step between write and read, the particle tier delivers **2.2 × 10⁸** times the fixed-domain fluid's **0.31** exact answers per joule on the same card.
+
+Command run for the virtual-particles test:
+```bash
+cd job_particles && python3 run.py
+```
+
 
 

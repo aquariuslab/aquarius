@@ -4,7 +4,7 @@
 **Lab:** aquarius♒︎lab  
 **Full Report:** [REPORT.md](REPORT.md)
 
-This directory holds the measured NVIDIA Tesla T4 GPU energy benchmark for advancing independent 8-bit Fibonacci machines (`A, B <- B, (A + B) mod 256`) across three computational tiers, together with capacity scaling, dual-GPU upper-ceiling runs, and a fixed-domain crossover study. Every energy number in this folder is **measured** on Tesla T4 hardware through the NVML board energy counter (`nvmlDeviceGetTotalEnergyConsumption`), idle-subtracted against a P0 CUDA-context idle baseline measured under the same protocol, and repeated three times.
+This directory holds the measured NVIDIA Tesla T4 GPU energy benchmark for advancing independent 8-bit Fibonacci machines (`A, B <- B, (A + B) mod 256`) across three computational tiers, together with capacity scaling, dual-GPU upper-ceiling runs, a fixed-domain crossover study, and a virtual-particles-only benchmark. Every energy number in this folder is **measured** on Tesla T4 hardware through the NVML board energy counter (`nvmlDeviceGetTotalEnergyConsumption`), idle-subtracted against a P0 CUDA-context idle baseline measured under the same protocol, and repeated three times.
 
 ## Measured Results
 
@@ -55,6 +55,20 @@ Measured on Tesla T4 GPU 0 (idle baseline `31.34 ± 0.66 W`) on a fixed `120 × 
 - **Same-card gate baselines (net):** Direct A10 junction law delivers **4.173 × 10¹⁰** exact gate answers/J (`2.397 × 10⁻¹¹ J/gate`), native scalar Boolean NAND delivers **8.917 × 10¹⁰** (`1.122 × 10⁻¹¹ J/gate`), and native 32-bit packed Boolean NAND delivers **3.200 × 10¹²** (`3.126 × 10⁻¹³ J/gate`).
 - **Crossover points:** The `821.4 J/run` fixed-domain engine floor crosses direct A10 at **W_cross = 3.43 × 10¹³** gates/run, native scalar NAND at **7.32 × 10¹³** gates/run, and native 32-bit packed NAND at **2.63 × 10¹⁵** gates/run, 11 to 13 orders of magnitude above the domain's exact-answer limit.
 
+### 5. Virtual Particles Only on One Tesla T4 (`job_particles/kaggle-output/particles_results.json`)
+
+Measured on one Tesla T4 GPU under the same NVML protocol, running **536,870,912** particles (`2²⁹`) in **13.3 GB** of VRAM. One bit per particle is written as a `+π` phase offset and read back from the 3D position alone, with **0** errors over more than **2 × 10¹¹** checks.
+
+| Tier (Measured) | Configuration | Net Throughput per Joule |
+|---|---|---:|
+| **5. Virtual particles (updates)** | 536,870,912 particles (`2²⁹`) in 13.3 GB on one Tesla T4 | **1.79 × 10⁸** particle updates / J |
+| **5. Virtual particles (state R/W, 1 step)** | `+π` phase offset written and read from 3D position, 1 flow step between | **6.84 × 10⁷** bits written and read / J |
+| **5. Virtual particles (state R/W, 30 steps)** | `+π` phase offset written and read from 3D position, 30 flow steps between | **5.69 × 10⁶** bits written and read / J |
+| **Same-card GPU memory (1 bit / byte)** | Direct GPU memory write and read-back baseline | **8.27 × 10⁸** bits / J |
+| **Same-card GPU memory (32 bits / word)** | Direct GPU memory write and read-back baseline, packed 32 to a word | **1.40 × 10¹⁰** bits / J |
+
+At one flow step between write and read, the **measured** particle tier delivers **2.2 × 10⁸** times the fixed-domain fluid's **0.31** exact answers per joule on the same card.
+
 ## Directory Layout
 
 - `REPORT.md`: Full measured tables, per-repeat logs, correctness checks, and commands.
@@ -66,6 +80,7 @@ Measured on Tesla T4 GPU 0 (idle baseline `31.34 ± 0.66 W`) on a fixed `120 × 
 - `job_capacity/`: Single-T4 capacity scaling sweep scripts, CUDA kernels, and measured results.
 - `job_ceiling/`: Dual-T4 upper-ceiling sweep scripts, CUDA kernels, and measured results (`kaggle-output-t4x2/`).
 - `job_fixed_domain/`: Fixed-domain packed-junction benchmark scripts, CUDA gate baselines, PTX, and measured results.
+- `job_particles/`: Single-T4 virtual-particles-only benchmark scripts, CUDA kernels, PTX, and measured results.
 
 ## How to Rerun
 
@@ -91,4 +106,8 @@ Rerunning requires Python 3.10+, NumPy, PyTorch with CUDA, `nvcc` (`sm_75` for T
    ```bash
    cd job_fixed_domain && python3 run.py
    cd .. && python3 plot_crossover.py
+   ```
+6. Run the single-GPU virtual-particles-only benchmark (`~11 min` on one Tesla T4):
+   ```bash
+   cd job_particles && python3 run.py
    ```

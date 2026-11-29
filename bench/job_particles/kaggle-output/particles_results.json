@@ -1,0 +1,997 @@
+{
+  "gpu_name": "Tesla T4",
+  "gpu_index": 0,
+  "driver_info": "NVIDIA-SMI version  : 580.178.04\nNVML version        : 580.178\nDRIVER version      : 580.178.04\nCUDA Version        : 13.0",
+  "torch_version": "2.11.0+cu130",
+  "energy_method": "NVML nvmlDeviceGetTotalEnergyConsumption (libnvidia-ml.so.1, millijoules since driver load)",
+  "N_max": 536870912,
+  "stop_reason": "OOM at N=1,073,741,824: OutOfMemoryError: CUDA out of memory. Tried to allocate 4.00 GiB. GPU 0 has a total capacity of 14.56 GiB of which 1.43 GiB is free. Including non-PyTorch memory, this process has 13.12 GiB memory in use. Of the allocated memory 13.00 GiB is allocated by PyTorch, and 9.92 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://docs.pytorch.org/docs/stable/notes/cuda.html#optimizing-memory-usage-with-pytorch-cuda-alloc-conf)",
+  "n_climb": [
+    {
+      "N": 1048576,
+      "T_steps": 1,
+      "cycles": 5355,
+      "vram_allocated_MB": 26.07861328125,
+      "total_particle_updates": 5615124480,
+      "total_bits_rw": 5615124480,
+      "bit_errors": 0,
+      "dt_s": 2.000257593000015,
+      "dE_gross_J": 132.512,
+      "dE_net_J": 77.14923323817959,
+      "power_gross_W": 66.24746755804416,
+      "power_net_W": 38.56964898329423,
+      "updates_per_s": 2807200682.377291,
+      "updates_per_J_net": 72782634.95717011,
+      "updates_per_J_gross": 42374460.275295824,
+      "bits_rw_per_s": 2807200682.377291,
+      "bits_rw_per_J_net": 72782634.95717011,
+      "bits_rw_per_J_gross": 42374460.275295824
+    },
+    {
+      "N": 2097152,
+      "T_steps": 1,
+      "cycles": 2848,
+      "vram_allocated_MB": 52.07861328125,
+      "total_particle_updates": 5972688896,
+      "total_bits_rw": 5972688896,
+      "bit_errors": 0,
+      "dt_s": 2.0004206929999953,
+      "dE_gross_J": 137.132,
+      "dE_net_J": 81.76471898597059,
+      "power_gross_W": 68.5515804149904,
+      "power_net_W": 40.87376184024046,
+      "updates_per_s": 2985716413.0025396,
+      "updates_per_J_net": 73047262.56106634,
+      "updates_per_J_gross": 43554304.582446106,
+      "bits_rw_per_s": 2985716413.0025396,
+      "bits_rw_per_J_net": 73047262.56106634,
+      "bits_rw_per_J_gross": 43554304.582446106
+    },
+    {
+      "N": 4194304,
+      "T_steps": 1,
+      "cycles": 1447,
+      "vram_allocated_MB": 104.07861328125,
+      "total_particle_updates": 6069157888,
+      "total_bits_rw": 6069157888,
+      "bit_errors": 0,
+      "dt_s": 2.000991239000001,
+      "dE_gross_J": 131.824,
+      "dE_net_J": 76.44092751729389,
+      "power_gross_W": 65.87934891003286,
+      "power_net_W": 38.20153033528292,
+      "updates_per_s": 3033075692.5417986,
+      "updates_per_J_net": 79396706.51728974,
+      "updates_per_J_gross": 46039855.32224784,
+      "bits_rw_per_s": 3033075692.5417986,
+      "bits_rw_per_J_net": 79396706.51728974,
+      "bits_rw_per_J_gross": 46039855.32224784
+    },
+    {
+      "N": 8388608,
+      "T_steps": 1,
+      "cycles": 729,
+      "vram_allocated_MB": 208.07861328125,
+      "total_particle_updates": 6115295232,
+      "total_bits_rw": 6115295232,
+      "bit_errors": 0,
+      "dt_s": 2.0007898389999923,
+      "dE_gross_J": 136.949,
+      "dE_net_J": 81.57150182995508,
+      "power_gross_W": 68.44746875986137,
+      "power_net_W": 40.769650185111416,
+      "updates_per_s": 3056440568.0191097,
+      "updates_per_J_net": 74968525.70825553,
+      "updates_per_J_gross": 44653814.42726854,
+      "bits_rw_per_s": 3056440568.0191097,
+      "bits_rw_per_J_net": 74968525.70825553,
+      "bits_rw_per_J_gross": 44653814.42726854
+    },
+    {
+      "N": 16777216,
+      "T_steps": 1,
+      "cycles": 363,
+      "vram_allocated_MB": 416.07861328125,
+      "total_particle_updates": 6090129408,
+      "total_bits_rw": 6090129408,
+      "bit_errors": 0,
+      "dt_s": 2.0045137909999937,
+      "dE_gross_J": 137.198,
+      "dE_net_J": 81.71743096211796,
+      "power_gross_W": 68.44452785308896,
+      "power_net_W": 40.766709278339015,
+      "updates_per_s": 3038207786.518551,
+      "updates_per_J_net": 74526687.1008613,
+      "updates_per_J_gross": 44389345.3840435,
+      "bits_rw_per_s": 3038207786.518551,
+      "bits_rw_per_J_net": 74526687.1008613,
+      "bits_rw_per_J_gross": 44389345.3840435
+    },
+    {
+      "N": 33554432,
+      "T_steps": 1,
+      "cycles": 180,
+      "vram_allocated_MB": 832.07861328125,
+      "total_particle_updates": 6039797760,
+      "total_bits_rw": 6039797760,
+      "bit_errors": 0,
+      "dt_s": 2.0014030969999794,
+      "dE_gross_J": 137.144,
+      "dE_net_J": 81.74952818629191,
+      "power_gross_W": 68.52392714170034,
+      "power_net_W": 40.84610856695039,
+      "updates_per_s": 3017781759.733163,
+      "updates_per_J_net": 73881744.56782709,
+      "updates_per_J_gross": 44039825.00145832,
+      "bits_rw_per_s": 3017781759.733163,
+      "bits_rw_per_J_net": 73881744.56782709,
+      "bits_rw_per_J_gross": 44039825.00145832
+    },
+    {
+      "N": 67108864,
+      "T_steps": 1,
+      "cycles": 90,
+      "vram_allocated_MB": 1664.07861328125,
+      "total_particle_updates": 6039797760,
+      "total_bits_rw": 6039797760,
+      "bit_errors": 0,
+      "dt_s": 2.0015311129999986,
+      "dE_gross_J": 139.275,
+      "dE_net_J": 83.87698498266872,
+      "power_gross_W": 69.5842293409306,
+      "power_net_W": 41.90641076618067,
+      "updates_per_s": 3017588745.3216944,
+      "updates_per_J_net": 72007807.1624533,
+      "updates_per_J_gross": 43365986.429725364,
+      "bits_rw_per_s": 3017588745.3216944,
+      "bits_rw_per_J_net": 72007807.1624533,
+      "bits_rw_per_J_gross": 43365986.429725364
+    },
+    {
+      "N": 134217728,
+      "T_steps": 1,
+      "cycles": 45,
+      "vram_allocated_MB": 3328.07861328125,
+      "total_particle_updates": 6039797760,
+      "total_bits_rw": 6039797760,
+      "bit_errors": 0,
+      "dt_s": 2.0132687079999982,
+      "dE_gross_J": 138.132,
+      "dE_net_J": 82.40911395775484,
+      "power_gross_W": 68.61081158769996,
+      "power_net_W": 40.93299301295002,
+      "updates_per_s": 2999995845.562015,
+      "updates_per_J_net": 73290410.1249792,
+      "updates_per_J_gross": 43724826.68751629,
+      "bits_rw_per_s": 2999995845.562015,
+      "bits_rw_per_J_net": 73290410.1249792,
+      "bits_rw_per_J_gross": 43724826.68751629
+    },
+    {
+      "N": 268435456,
+      "T_steps": 1,
+      "cycles": 23,
+      "vram_allocated_MB": 6656.07861328125,
+      "total_particle_updates": 6174015488,
+      "total_bits_rw": 6174015488,
+      "bit_errors": 0,
+      "dt_s": 2.0898580260000017,
+      "dE_gross_J": 137.525,
+      "dE_net_J": 79.68228870938691,
+      "power_gross_W": 65.80590561131251,
+      "power_net_W": 38.12808703656257,
+      "updates_per_s": 2954275080.5025234,
+      "updates_per_J_net": 77482908.53589243,
+      "updates_per_J_gross": 44893768.31848755,
+      "bits_rw_per_s": 2954275080.5025234,
+      "bits_rw_per_J_net": 77482908.53589243,
+      "bits_rw_per_J_gross": 44893768.31848755
+    },
+    {
+      "N": 536870912,
+      "T_steps": 1,
+      "cycles": 11,
+      "vram_allocated_MB": 13312.07861328125,
+      "total_particle_updates": 5905580032,
+      "total_bits_rw": 5905580032,
+      "bit_errors": 0,
+      "dt_s": 2.0279598580000027,
+      "dE_gross_J": 137.662,
+      "dE_net_J": 81.53249497340028,
+      "power_gross_W": 67.88201426026443,
+      "power_net_W": 40.204195685514485,
+      "updates_per_s": 2912079353.397138,
+      "updates_per_J_net": 72432225.13829213,
+      "updates_per_J_gross": 42899129.98503581,
+      "bits_rw_per_s": 2912079353.397138,
+      "bits_rw_per_J_net": 72432225.13829213,
+      "bits_rw_per_J_gross": 42899129.98503581
+    }
+  ],
+  "idle_power_W": {
+    "values": [
+      28.826235651274395,
+      30.251290919677025,
+      30.238706591765006
+    ],
+    "mean": 29.772077720905475,
+    "stdev": 0.8191474268043899,
+    "min": 28.826235651274395,
+    "max": 30.251290919677025
+  },
+  "summary": {
+    "pure_advance_Nmax": {
+      "N": 536870912,
+      "T_steps_per_repeat": [
+        440,
+        420,
+        420
+      ],
+      "updates_per_s": {
+        "values": [
+          7372467727.023656,
+          6872407984.083297,
+          6888277185.455631
+        ],
+        "mean": 7044384298.854195,
+        "stdev": 284239352.95384145,
+        "min": 6872407984.083297,
+        "max": 7372467727.023656
+      },
+      "updates_per_J_net": {
+        "values": [
+          182166986.3567716,
+          178187793.08739793,
+          177702673.1974012
+        ],
+        "mean": 179352484.2138569,
+        "stdev": 2449469.7510422776,
+        "min": 177702673.1974012,
+        "max": 182166986.3567716
+      },
+      "power_gross_W": {
+        "values": [
+          69.29716770361004,
+          68.81963426692586,
+          69.00164167605483
+        ],
+        "mean": 69.03948121553024,
+        "stdev": 0.24100501830591672,
+        "min": 68.81963426692586,
+        "max": 69.29716770361004
+      },
+      "total_bit_errors": 0
+    },
+    "rw_T1_Nmax": {
+      "N": 536870912,
+      "T_steps": 1,
+      "updates_per_s": {
+        "values": [
+          2554852123.9839315,
+          2631670621.4232593,
+          2627180952.9363093
+        ],
+        "mean": 2604567899.4478335,
+        "stdev": 43113606.06889089,
+        "min": 2554852123.9839315,
+        "max": 2631670621.4232593
+      },
+      "updates_per_J_net": {
+        "values": [
+          65839967.87607016,
+          69836524.21585703,
+          69555812.51489082
+        ],
+        "mean": 68410768.20227267,
+        "stdev": 2230798.1761394376,
+        "min": 65839967.87607016,
+        "max": 69836524.21585703
+      },
+      "bits_rw_per_s": {
+        "values": [
+          2554852123.9839315,
+          2631670621.4232593,
+          2627180952.9363093
+        ],
+        "mean": 2604567899.4478335,
+        "stdev": 43113606.06889089,
+        "min": 2554852123.9839315,
+        "max": 2631670621.4232593
+      },
+      "bits_rw_per_J_net": {
+        "values": [
+          65839967.87607016,
+          69836524.21585703,
+          69555812.51489082
+        ],
+        "mean": 68410768.20227267,
+        "stdev": 2230798.1761394376,
+        "min": 65839967.87607016,
+        "max": 69836524.21585703
+      },
+      "power_gross_W": {
+        "values": [
+          67.63020543438397,
+          67.93458989499622,
+          68.00953922166018
+        ],
+        "mean": 67.85811151701346,
+        "stdev": 0.2008985745755413,
+        "min": 67.63020543438397,
+        "max": 68.00953922166018
+      },
+      "total_bit_errors": 0
+    },
+    "rw_T30_Nmax": {
+      "N": 536870912,
+      "T_steps": 30,
+      "updates_per_s": {
+        "values": [
+          6733308170.318823,
+          6690232406.108335,
+          6676216074.745299
+        ],
+        "mean": 6699918883.724153,
+        "stdev": 29753112.95806523,
+        "min": 6676216074.745299,
+        "max": 6733308170.318823
+      },
+      "updates_per_J_net": {
+        "values": [
+          166981758.43301415,
+          172599728.82165828,
+          172037492.73041454
+        ],
+        "mean": 170539659.995029,
+        "stdev": 3094030.542724971,
+        "min": 166981758.43301415,
+        "max": 172599728.82165828
+      },
+      "bits_rw_per_s": {
+        "values": [
+          224443605.6772941,
+          223007746.87027782,
+          222540535.82484332
+        ],
+        "mean": 223330629.45747176,
+        "stdev": 991770.4319355102,
+        "min": 222540535.82484332,
+        "max": 224443605.6772941
+      },
+      "bits_rw_per_J_net": {
+        "values": [
+          5566058.6144338045,
+          5753324.294055276,
+          5734583.091013818
+        ],
+        "mean": 5684655.333167633,
+        "stdev": 103134.35142416591,
+        "min": 5566058.6144338045,
+        "max": 5753324.294055276
+      },
+      "power_gross_W": {
+        "values": [
+          69.14985083837841,
+          69.01283737043151,
+          69.0454571947108
+        ],
+        "mean": 69.06938180117358,
+        "stdev": 0.07157138181918743,
+        "min": 69.01283737043151,
+        "max": 69.14985083837841
+      },
+      "total_bit_errors": 0
+    },
+    "differential_decomposition": {
+      "T1": {
+        "J_total_per_cycle_net": {
+          "values": [
+            8.154179434147753,
+            7.687537689312701,
+            7.718562871867311
+          ],
+          "mean": 7.8534266651092555,
+          "stdev": 0.2609210829951844,
+          "min": 7.687537689312701,
+          "max": 8.154179434147753
+        },
+        "J_particle_load_per_cycle_net": {
+          "values": [
+            2.947136156430373,
+            3.012950004586871,
+            3.0211752155445426
+          ],
+          "mean": 2.9937537921872623,
+          "stdev": 0.04058098688420528,
+          "min": 2.947136156430373,
+          "max": 3.0211752155445426
+        },
+        "J_state_delta_per_cycle_net": {
+          "values": [
+            5.20704327771738,
+            4.6745876847258305,
+            4.697387656322769
+          ],
+          "mean": 4.859672872921993,
+          "stdev": 0.30104751829568144,
+          "min": 4.6745876847258305,
+          "max": 5.20704327771738
+        },
+        "J_state_delta_per_bit_net": {
+          "values": [
+            9.698873903075941e-09,
+            8.707098075609339e-09,
+            8.749566332106979e-09
+          ],
+          "mean": 9.05184610359742e-09,
+          "stdev": 5.607446996414688e-10,
+          "min": 8.707098075609339e-09,
+          "max": 9.698873903075941e-09
+        },
+        "state_bits_per_marginal_J_net": {
+          "values": [
+            103104753.19024983,
+            114848826.93594998,
+            114291378.80016397
+          ],
+          "mean": 110748319.64212126,
+          "stdev": 6625388.153470982,
+          "min": 103104753.19024983,
+          "max": 114848826.93594998
+        },
+        "state_bits_per_total_J_net": {
+          "values": [
+            65839967.87607016,
+            69836524.21585703,
+            69555812.51489082
+          ],
+          "mean": 68410768.20227267,
+          "stdev": 2230798.1761394376,
+          "min": 65839967.87607016,
+          "max": 69836524.21585703
+        },
+        "state_bits_per_s_total": {
+          "values": [
+            2554852123.9839315,
+            2631670621.4232593,
+            2627180952.9363093
+          ],
+          "mean": 2604567899.4478335,
+          "stdev": 43113606.06889089,
+          "min": 2554852123.9839315,
+          "max": 2631670621.4232593
+        },
+        "total_bit_errors": 0
+      },
+      "T30": {
+        "J_total_per_cycle_net": {
+          "values": [
+            96.45441221330222,
+            93.31490535910368,
+            93.61986799725426
+          ],
+          "mean": 94.46306185655338,
+          "stdev": 1.731287883386158,
+          "min": 93.31490535910368,
+          "max": 96.45441221330222
+        },
+        "J_particle_load_per_cycle_net": {
+          "values": [
+            88.41408469291119,
+            90.38850013760613,
+            90.63525646633627
+          ],
+          "mean": 89.81261376561787,
+          "stdev": 1.2174296065261592,
+          "min": 88.41408469291119,
+          "max": 90.63525646633627
+        },
+        "J_state_delta_per_cycle_net": {
+          "values": [
+            8.040327520391031,
+            2.9264052214975464,
+            2.984611530917988
+          ],
+          "mean": 4.650448090935522,
+          "stdev": 2.9358659545861925,
+          "min": 2.9264052214975464,
+          "max": 8.040327520391031
+        },
+        "J_state_delta_per_bit_net": {
+          "values": [
+            1.4976277054084523e-08,
+            5.450854490506549e-09,
+            5.559272190403171e-09
+          ],
+          "mean": 8.662134578331415e-09,
+          "stdev": 5.468476479102285e-09,
+          "min": 5.450854490506549e-09,
+          "max": 1.4976277054084523e-08
+        },
+        "state_bits_per_marginal_J_net": {
+          "values": [
+            66772268.995068245,
+            183457474.73935407,
+            179879661.53668
+          ],
+          "mean": 143369801.75703412,
+          "stdev": 66359526.111505896,
+          "min": 66772268.995068245,
+          "max": 183457474.73935407
+        },
+        "state_bits_per_total_J_net": {
+          "values": [
+            5566058.6144338045,
+            5753324.294055276,
+            5734583.091013818
+          ],
+          "mean": 5684655.333167633,
+          "stdev": 103134.35142416591,
+          "min": 5566058.6144338045,
+          "max": 5753324.294055276
+        },
+        "state_bits_per_s_total": {
+          "values": [
+            224443605.6772941,
+            223007746.87027782,
+            222540535.82484332
+          ],
+          "mean": 223330629.45747176,
+          "stdev": 991770.4319355102,
+          "min": 222540535.82484332,
+          "max": 224443605.6772941
+        },
+        "total_bit_errors": 0
+      }
+    },
+    "direct_gpu_mem_u8": {
+      "bits_rw_per_s": {
+        "values": [
+          31906840928.047268,
+          31878674488.92689,
+          31882819718.454086
+        ],
+        "mean": 31889445045.14275,
+        "stdev": 15207178.846817544,
+        "min": 31878674488.92689,
+        "max": 31906840928.047268
+      },
+      "bits_rw_per_J_net": {
+        "values": [
+          807127560.410497,
+          836980147.4174685,
+          835923307.74496
+        ],
+        "mean": 826677005.1909752,
+        "stdev": 16938560.179131866,
+        "min": 807127560.410497,
+        "max": 836980147.4174685
+      },
+      "power_gross_W": {
+        "values": [
+          68.35758421756516,
+          68.33902165891816,
+          68.37954968473153
+        ],
+        "mean": 68.35871852040495,
+        "stdev": 0.02028780917895319,
+        "min": 68.33902165891816,
+        "max": 68.37954968473153
+      },
+      "total_bit_errors": 0
+    },
+    "direct_gpu_mem_u32_packed": {
+      "bits_rw_per_s": {
+        "values": [
+          540068870381.5862,
+          539715169359.009,
+          539736173144.19824
+        ],
+        "mean": 539840070961.5978,
+        "stdev": 198424219.0064877,
+        "min": 539715169359.009,
+        "max": 540068870381.5862
+      },
+      "bits_rw_per_J_net": {
+        "values": [
+          13650330599.595211,
+          14214759924.187244,
+          14107644744.086409
+        ],
+        "mean": 13990911755.956287,
+        "stdev": 299775013.1401797,
+        "min": 13650330599.595211,
+        "max": 14214759924.187244
+      },
+      "power_gross_W": {
+        "values": [
+          68.3907624179449,
+          68.21993564090457,
+          68.49712484194407
+        ],
+        "mean": 68.36927430026451,
+        "stdev": 0.13983836274182554,
+        "min": 68.21993564090457,
+        "max": 68.49712484194407
+      },
+      "total_bit_errors": 0
+    }
+  },
+  "repeats": [
+    {
+      "repeat": 1,
+      "idle": {
+        "dt_s": 32.000154691000006,
+        "dE_J": 922.444,
+        "power_W": 28.826235651274395,
+        "temp_start_C": 65,
+        "temp_end_C": 64
+      },
+      "pure_advance_Nmax": {
+        "N": 536870912,
+        "T_steps_total": 440,
+        "t_final_s": 14.666666666666666,
+        "vram_allocated_MB": 13312.07861328125,
+        "total_particle_updates": 236223201280,
+        "bit_errors_at_T": 0,
+        "dt_s": 32.04126623899998,
+        "dE_gross_J": 2220.369,
+        "dE_net_J": 1296.7399088293641,
+        "power_gross_W": 69.29716770361004,
+        "power_net_W": 40.47093205233564,
+        "updates_per_s": 7372467727.023656,
+        "updates_per_J_net": 182166986.3567716,
+        "updates_per_J_gross": 106389163.81916699,
+        "bits_rw_per_J_net": 414015.8780835718
+      },
+      "rw_T1_Nmax": {
+        "N": 536870912,
+        "T_steps": 1,
+        "cycles": 153,
+        "vram_allocated_MB": 13312.07861328125,
+        "total_particle_updates": 82141249536,
+        "total_bits_rw": 82141249536,
+        "bit_errors": 0,
+        "dt_s": 32.15107785099997,
+        "dE_gross_J": 2174.384,
+        "dE_net_J": 1247.5894534246063,
+        "power_gross_W": 67.63020543438397,
+        "power_net_W": 38.80396978310957,
+        "updates_per_s": 2554852123.9839315,
+        "updates_per_J_net": 65839967.87607016,
+        "updates_per_J_gross": 37776790.82259619,
+        "bits_rw_per_s": 2554852123.9839315,
+        "bits_rw_per_J_net": 65839967.87607016,
+        "bits_rw_per_J_gross": 37776790.82259619
+      },
+      "rw_T30_Nmax": {
+        "N": 536870912,
+        "T_steps": 30,
+        "cycles": 14,
+        "vram_allocated_MB": 13312.07861328125,
+        "total_particle_updates": 225485783040,
+        "total_bits_rw": 7516192768,
+        "bit_errors": 0,
+        "dt_s": 33.488112727999976,
+        "dE_gross_J": 2315.698,
+        "dE_net_J": 1350.361770986231,
+        "power_gross_W": 69.14985083837841,
+        "power_net_W": 40.32361518710401,
+        "updates_per_s": 6733308170.318823,
+        "updates_per_J_net": 166981758.43301415,
+        "updates_per_J_gross": 97372707.08011149,
+        "bits_rw_per_s": 224443605.6772941,
+        "bits_rw_per_J_net": 5566058.6144338045,
+        "bits_rw_per_J_gross": 3245756.902670383
+      },
+      "differential_decomposition": {
+        "T1": {
+          "T_steps": 1,
+          "N_bits_per_cycle": 536870912,
+          "J_total_per_cycle_net": 8.154179434147753,
+          "J_particle_load_per_cycle_net": 2.947136156430373,
+          "J_state_delta_per_cycle_net": 5.20704327771738,
+          "J_state_delta_per_bit_net": 9.698873903075941e-09,
+          "state_bits_per_marginal_J_net": 103104753.19024983,
+          "state_bits_per_total_J_net": 65839967.87607016,
+          "dt_total_per_cycle_s": 0.21013776373202595,
+          "dt_particle_load_per_cycle_s": 0.07282105963409087,
+          "dt_state_delta_per_cycle_s": 0.13731670409793506,
+          "state_bits_per_s_total": 2554852123.9839315,
+          "bit_errors": 0
+        },
+        "T30": {
+          "T_steps": 30,
+          "N_bits_per_cycle": 536870912,
+          "J_total_per_cycle_net": 96.45441221330222,
+          "J_particle_load_per_cycle_net": 88.41408469291119,
+          "J_state_delta_per_cycle_net": 8.040327520391031,
+          "J_state_delta_per_bit_net": 1.4976277054084523e-08,
+          "state_bits_per_marginal_J_net": 66772268.995068245,
+          "state_bits_per_total_J_net": 5566058.6144338045,
+          "dt_total_per_cycle_s": 2.392008051999998,
+          "dt_particle_load_per_cycle_s": 2.1846317890227263,
+          "dt_state_delta_per_cycle_s": 0.20737626297727196,
+          "state_bits_per_s_total": 224443605.6772941,
+          "bit_errors": 0
+        }
+      },
+      "direct_memory": {
+        "gpu_mem_u8_1bit_per_byte": {
+          "N_bits": 536870912,
+          "cycles": 1920,
+          "total_bits_rw": 1030792151040,
+          "bit_errors": 0,
+          "dt_s": 32.30630551499996,
+          "power_gross_W": 68.35758421756516,
+          "power_net_W": 39.531348566290774,
+          "bits_rw_per_s": 31906840928.047268,
+          "bits_rw_per_J_net": 807127560.410497,
+          "bits_rw_per_J_gross": 466763729.19346803
+        },
+        "gpu_mem_u32_packed": {
+          "N_bits": 2147483648,
+          "cycles": 8060,
+          "total_bits_rw": 17308718202880,
+          "bit_errors": 0,
+          "dt_s": 32.049094388000015,
+          "power_gross_W": 68.3907624179449,
+          "power_net_W": 39.564526766670504,
+          "bits_rw_per_s": 540068870381.5862,
+          "bits_rw_per_J_net": 13650330599.595211,
+          "bits_rw_per_J_gross": 7896810201.956144
+        }
+      }
+    },
+    {
+      "repeat": 2,
+      "idle": {
+        "dt_s": 32.00018811000001,
+        "dE_J": 968.047,
+        "power_W": 30.251290919677025,
+        "temp_start_C": 73,
+        "temp_end_C": 70
+      },
+      "pure_advance_Nmax": {
+        "N": 536870912,
+        "T_steps_total": 420,
+        "t_final_s": 14.0,
+        "vram_allocated_MB": 13312.07861328125,
+        "total_particle_updates": 225485783040,
+        "bit_errors_at_T": 0,
+        "dt_s": 32.810302234999995,
+        "dE_gross_J": 2257.993,
+        "dE_net_J": 1265.4390019264858,
+        "power_gross_W": 68.81963426692586,
+        "power_net_W": 38.56834334724884,
+        "updates_per_s": 6872407984.083297,
+        "updates_per_J_net": 178187793.08739793,
+        "updates_per_J_gross": 99861152.37735458,
+        "bits_rw_per_J_net": 424256.6502080903
+      },
+      "rw_T1_Nmax": {
+        "N": 536870912,
+        "T_steps": 1,
+        "cycles": 157,
+        "vram_allocated_MB": 13312.07861328125,
+        "total_particle_updates": 84288733184,
+        "total_bits_rw": 84288733184,
+        "bit_errors": 0,
+        "dt_s": 32.02860285700001,
+        "dE_gross_J": 2175.85,
+        "dE_net_J": 1206.943417222094,
+        "power_gross_W": 67.93458989499622,
+        "power_net_W": 37.6832989753192,
+        "updates_per_s": 2631670621.4232593,
+        "updates_per_J_net": 69836524.21585703,
+        "updates_per_J_gross": 38738301.43805869,
+        "bits_rw_per_s": 2631670621.4232593,
+        "bits_rw_per_J_net": 69836524.21585703,
+        "bits_rw_per_J_gross": 38738301.43805869
+      },
+      "rw_T30_Nmax": {
+        "N": 536870912,
+        "T_steps": 30,
+        "cycles": 14,
+        "vram_allocated_MB": 13312.07861328125,
+        "total_particle_updates": 225485783040,
+        "total_bits_rw": 7516192768,
+        "bit_errors": 0,
+        "dt_s": 33.70372945999998,
+        "dE_gross_J": 2325.99,
+        "dE_net_J": 1306.4086750274514,
+        "power_gross_W": 69.01283737043151,
+        "power_net_W": 38.76154645075448,
+        "updates_per_s": 6690232406.108335,
+        "updates_per_J_net": 172599728.82165828,
+        "updates_per_J_gross": 96941854.0234481,
+        "bits_rw_per_s": 223007746.87027782,
+        "bits_rw_per_J_net": 5753324.294055276,
+        "bits_rw_per_J_gross": 3231395.1341149365
+      },
+      "differential_decomposition": {
+        "T1": {
+          "T_steps": 1,
+          "N_bits_per_cycle": 536870912,
+          "J_total_per_cycle_net": 7.687537689312701,
+          "J_particle_load_per_cycle_net": 3.012950004586871,
+          "J_state_delta_per_cycle_net": 4.6745876847258305,
+          "J_state_delta_per_bit_net": 8.707098075609339e-09,
+          "state_bits_per_marginal_J_net": 114848826.93594998,
+          "state_bits_per_total_J_net": 69836524.21585703,
+          "dt_total_per_cycle_s": 0.20400383985350326,
+          "dt_particle_load_per_cycle_s": 0.07811976722619046,
+          "dt_state_delta_per_cycle_s": 0.1258840726273128,
+          "state_bits_per_s_total": 2631670621.4232593,
+          "bit_errors": 0
+        },
+        "T30": {
+          "T_steps": 30,
+          "N_bits_per_cycle": 536870912,
+          "J_total_per_cycle_net": 93.31490535910368,
+          "J_particle_load_per_cycle_net": 90.38850013760613,
+          "J_state_delta_per_cycle_net": 2.9264052214975464,
+          "J_state_delta_per_bit_net": 5.450854490506549e-09,
+          "state_bits_per_marginal_J_net": 183457474.73935407,
+          "state_bits_per_total_J_net": 5753324.294055276,
+          "dt_total_per_cycle_s": 2.4074092471428554,
+          "dt_particle_load_per_cycle_s": 2.343593016785714,
+          "dt_state_delta_per_cycle_s": 0.06381623035714146,
+          "state_bits_per_s_total": 223007746.87027782,
+          "bit_errors": 0
+        }
+      },
+      "direct_memory": {
+        "gpu_mem_u8_1bit_per_byte": {
+          "N_bits": 536870912,
+          "cycles": 1920,
+          "total_bits_rw": 1030792151040,
+          "bit_errors": 0,
+          "dt_s": 32.33484978800004,
+          "power_gross_W": 68.33902165891816,
+          "power_net_W": 38.08773073924113,
+          "bits_rw_per_s": 31878674488.92689,
+          "bits_rw_per_J_net": 836980147.4174685,
+          "bits_rw_per_J_gross": 466478356.21695304
+        },
+        "gpu_mem_u32_packed": {
+          "N_bits": 2147483648,
+          "cycles": 8060,
+          "total_bits_rw": 17308718202880,
+          "bit_errors": 0,
+          "dt_s": 32.07009768399996,
+          "power_gross_W": 68.21993564090457,
+          "power_net_W": 37.96864472122755,
+          "bits_rw_per_s": 539715169359.009,
+          "bits_rw_per_J_net": 14214759924.187244,
+          "bits_rw_per_J_gross": 7911399568.008336
+        }
+      }
+    },
+    {
+      "repeat": 3,
+      "idle": {
+        "dt_s": 32.00011207700004,
+        "dE_J": 967.642,
+        "power_W": 30.238706591765006,
+        "temp_start_C": 73,
+        "temp_end_C": 70
+      },
+      "pure_advance_Nmax": {
+        "N": 536870912,
+        "T_steps_total": 420,
+        "t_final_s": 14.0,
+        "vram_allocated_MB": 13312.07861328125,
+        "total_particle_updates": 225485783040,
+        "bit_errors_at_T": 0,
+        "dt_s": 32.73471391600003,
+        "dE_gross_J": 2258.749,
+        "dE_net_J": 1268.893590528708,
+        "power_gross_W": 69.00164167605483,
+        "power_net_W": 38.76293508428983,
+        "updates_per_s": 6888277185.455631,
+        "updates_per_J_net": 177702673.1974012,
+        "updates_per_J_gross": 99827728.99512076,
+        "bits_rw_per_J_net": 423101.6028509552
+      },
+      "rw_T1_Nmax": {
+        "N": 536870912,
+        "T_steps": 1,
+        "cycles": 157,
+        "vram_allocated_MB": 13312.07861328125,
+        "total_particle_updates": 84288733184,
+        "total_bits_rw": 84288733184,
+        "bit_errors": 0,
+        "dt_s": 32.08333749899998,
+        "dE_gross_J": 2181.973,
+        "dE_net_J": 1211.8143708831678,
+        "power_gross_W": 68.00953922166018,
+        "power_net_W": 37.770832629895175,
+        "updates_per_s": 2627180952.9363093,
+        "updates_per_J_net": 69555812.51489082,
+        "updates_per_J_gross": 38629594.9509916,
+        "bits_rw_per_s": 2627180952.9363093,
+        "bits_rw_per_J_net": 69555812.51489082,
+        "bits_rw_per_J_gross": 38629594.9509916
+      },
+      "rw_T30_Nmax": {
+        "N": 536870912,
+        "T_steps": 30,
+        "cycles": 14,
+        "vram_allocated_MB": 13312.07861328125,
+        "total_particle_updates": 225485783040,
+        "total_bits_rw": 7516192768,
+        "bit_errors": 0,
+        "dt_s": 33.77448849999996,
+        "dE_gross_J": 2331.975,
+        "dE_net_J": 1310.6781519615597,
+        "power_gross_W": 69.0454571947108,
+        "power_net_W": 38.806750602945804,
+        "updates_per_s": 6676216074.745299,
+        "updates_per_J_net": 172037492.73041454,
+        "updates_per_J_gross": 96693053.3303316,
+        "bits_rw_per_s": 222540535.82484332,
+        "bits_rw_per_J_net": 5734583.091013818,
+        "bits_rw_per_J_gross": 3223101.7776777195
+      },
+      "differential_decomposition": {
+        "T1": {
+          "T_steps": 1,
+          "N_bits_per_cycle": 536870912,
+          "J_total_per_cycle_net": 7.718562871867311,
+          "J_particle_load_per_cycle_net": 3.0211752155445426,
+          "J_state_delta_per_cycle_net": 4.697387656322769,
+          "J_state_delta_per_bit_net": 8.749566332106979e-09,
+          "state_bits_per_marginal_J_net": 114291378.80016397,
+          "state_bits_per_total_J_net": 69555812.51489082,
+          "dt_total_per_cycle_s": 0.20435246814649669,
+          "dt_particle_load_per_cycle_s": 0.07793979503809532,
+          "dt_state_delta_per_cycle_s": 0.12641267310840137,
+          "state_bits_per_s_total": 2627180952.9363093,
+          "bit_errors": 0
+        },
+        "T30": {
+          "T_steps": 30,
+          "N_bits_per_cycle": 536870912,
+          "J_total_per_cycle_net": 93.61986799725426,
+          "J_particle_load_per_cycle_net": 90.63525646633627,
+          "J_state_delta_per_cycle_net": 2.984611530917988,
+          "J_state_delta_per_bit_net": 5.559272190403171e-09,
+          "state_bits_per_marginal_J_net": 179879661.53668,
+          "state_bits_per_total_J_net": 5734583.091013818,
+          "dt_total_per_cycle_s": 2.4124634642857115,
+          "dt_particle_load_per_cycle_s": 2.3381938511428597,
+          "dt_state_delta_per_cycle_s": 0.07426961314285174,
+          "state_bits_per_s_total": 222540535.82484332,
+          "bit_errors": 0
+        }
+      },
+      "direct_memory": {
+        "gpu_mem_u8_1bit_per_byte": {
+          "N_bits": 536870912,
+          "cycles": 1920,
+          "total_bits_rw": 1030792151040,
+          "bit_errors": 0,
+          "dt_s": 32.33064578799997,
+          "power_gross_W": 68.37954968473153,
+          "power_net_W": 38.14084309296653,
+          "bits_rw_per_s": 31882819718.454086,
+          "bits_rw_per_J_net": 835923307.74496,
+          "bits_rw_per_J_gross": 466262499.0286124
+        },
+        "gpu_mem_u32_packed": {
+          "N_bits": 2147483648,
+          "cycles": 8060,
+          "total_bits_rw": 17308718202880,
+          "bit_errors": 0,
+          "dt_s": 32.06884967899998,
+          "power_gross_W": 68.49712484194407,
+          "power_net_W": 38.25841825017907,
+          "bits_rw_per_s": 539736173144.19824,
+          "bits_rw_per_J_net": 14107644744.086409,
+          "bits_rw_per_J_gross": 7879690927.022559
+        }
+      }
+    }
+  ]
+}
