@@ -7,7 +7,7 @@
   "sorry_count": 0,
   "native_decide_count": 0,
   "custom_axiom_count": 0,
-  "axiom_checked_declarations": 121,
+  "axiom_checked_declarations": 147,
   "allowed_axioms": [
     "propext",
     "Classical.choice",
@@ -43,6 +43,10 @@
       "sha256": "8d987d916e60bc4e6e16d7b710853b0411df5fc8d42a45df11fa2de916bed49b"
     },
     {
+      "path": "lean/Aquarius/OddRing.lean",
+      "sha256": "bccd1a4e6356649e0898d351838467fca6b5a33a525d1fc26e54420ceb1a6952"
+    },
+    {
       "path": "lean/Aquarius/Program.lean",
       "sha256": "0a8523f409538bdd45aa06cbc327373e40dfce2a5f9282800fed10711071c448"
     },
@@ -59,8 +63,16 @@
       "sha256": "4209cd90ca1b0ba40ad82a22a0ffd0f867a737416ad76df349fc27f176b9c226"
     },
     {
+      "path": "lean/Aquarius/SapphireFormFactors.lean",
+      "sha256": "17c5fc58cf7ec9e18a9a4ce4bf2aca9dd01200e4809fd21ed02d23986207aff4"
+    },
+    {
       "path": "lean/Aquarius/StateContraction.lean",
       "sha256": "95bc6c7cbdc795e7f1498378f5d92900df8f64a208f042d78211cce1b9ad31d4"
+    },
+    {
+      "path": "lean/Aquarius/SwitchAtRest.lean",
+      "sha256": "9b4970d3d9d521b32fbd92c409d4330fc0eaba7ee4d8a6054c73e8d733e7873a"
     },
     {
       "path": "lean/Aquarius/Synthesis.lean",
@@ -72,7 +84,7 @@
     },
     {
       "path": "lean/Aquarius.lean",
-      "sha256": "75b3207d919904edc2fb467d41aab5e5bdf0e1cd37f43144bd5f70c8d82d5e28"
+      "sha256": "ecad3ded333a85207f9c9befa3b03fbffbfde2fb776f3a3fc0b5013234f17e3d"
     }
   ]
 }

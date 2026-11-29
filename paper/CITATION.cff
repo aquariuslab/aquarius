@@ -3,16 +3,16 @@ message: "Please cite the paper when using this result from aquarius♒︎lab."
 title: "Aquarius: Exact Reading and Writing in a Closed Circulation"
 authors:
   - name: "🜘lmtlssss🜐"
-version: 1.5.1
+version: 1.7.0
 date-released: 2026-11-29
-doi: 10.5281/zenodo.24658896
+doi: 10.5281/zenodo.24660792
 identifiers:
   - type: doi
     value: 10.5281/zenodo.24620018
     description: Concept DOI representing all versions
   - type: doi
-    value: 10.5281/zenodo.24658896
-    description: Version 1.5.1 DOI
+    value: 10.5281/zenodo.24660792
+    description: Version 1.7.0 DOI
 url: "https://github.com/aquariuslab/aquarius"
 license: CC-BY-4.0
 type: article

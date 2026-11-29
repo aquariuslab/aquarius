@@ -1,9 +1,9 @@
 .PHONY: build test verify proofs run clean
 
 LOOP_FILE := paper/figures/Aquarius_Loop.mp4
-LOOP_URL  := https://zenodo.org/records/24658038/files/Aquarius_Loop.mp4?download=1
+LOOP_URL  := https://zenodo.org/records/24660792/files/Aquarius_Loop.mp4?download=1
 UE5_FILE  := paper/figures/Aquarius_Loop_UE5_4K.mp4
-UE5_URL   := https://zenodo.org/records/24658038/files/Aquarius_Loop_UE5_4K.mp4?download=1
+UE5_URL   := https://zenodo.org/records/24660792/files/Aquarius_Loop_UE5_4K.mp4?download=1
 
 build:
 	npm run build

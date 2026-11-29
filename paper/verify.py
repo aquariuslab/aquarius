@@ -39,6 +39,15 @@ Independently verifies:
            with c_- = (2/3)c_0 open and c_- = (1/3)c_0 held: signed outputs, five-channel root
            word, even-harmonic return, total energy, and DFT recovery with Parseval's identity
            on M in {12, 19, 64} boundary samples (< 1e-12).
+     - A17: Twelve-vessel circulant ring from g_1, g_3, g_5: positive couplings, twelve odd
+           eigenvalues 2 min(m, 12-m) + 1 (numerically and against Fourier eigenvectors), and
+           one opening and one hold on all twelve modes at their odd harmonics (< 1e-12).
+     - A18: Coherent seam intensity |U_0|^2 cos^2(delta_phi / 2) on 64 phase steps, Fresnel
+           propagation of an antisymmetric pi-seam over depths 0.5 to 100 mm confirming the dark
+           axis, and three- and twelve-sector vortex cores (< 1e-12).
+     - A19: Channel network on odd harmonics h in {1,3,5,7,9} for every program and input with
+           n <= 3 encoded with x = (0, 0.7): zero displacement on every vessel before and after,
+           zero switch work from K = 0.8 to K' = 0.3, and total energy conservation (< 1e-12).
   2. High-Precision Numerical Elliptic, 3D Torus ODE, 24D Ring Modal, and A12 Turn Checks:
      - Arithmetic-Geometric Mean (AGM) complete elliptic integral K(m) + quadrature
        cross-checked against 4th-order Runge-Kutta (and SciPy solve_ivp/quad when installed)
@@ -52,7 +61,7 @@ Independently verifies:
        3D phase-torus quadrature of shifted-amplitude connected write vs. unshifted
        cancellation (< 1e-12), and constant-inertia silence K = Q_g = D = 0 (< 1e-14).
   3. Formal, Visual, Video, PDF, and Zero-Leakage Hygiene Audits:
-     - Verifies `evidence/lean_receipt.json` and `evidence/lean_axioms.txt` (121 declarations).
+     - Verifies `evidence/lean_receipt.json` and `evidence/lean_axioms.txt` (147 declarations).
      - Verifies the four 4K plates (the cover `05-aquarius-pole`, the main plate
        `04-aquarius-equator`, `06-aquarius-oblique` and the ring `03-aquarius-plate`): each
        receipt's float64 residuals (< 1e-12), Blender float32 readbacks (< 5e-6), PNG size
@@ -758,6 +767,165 @@ for M_dft in (12, 19, 64):
     assert parseval_rel_err < 1e-12, f"A16 Parseval relative error {parseval_rel_err} at M={M_dft}"
     a16_dft_err = max(a16_dft_err, rec_err, parseval_rel_err)
 
+# A17: the ring in odd harmonics. Build the 12x12 circulant stiffness matrix A from positive
+# couplings g_1, g_3, g_5, confirm its twelve eigenvalues 2 min(m, 12-m) + 1 and Fourier
+# eigenvectors, and run one opening and one hold on all twelve modes at their odd harmonics.
+A17_G1 = (4.0 + 2.0 * math.sqrt(3.0)) / 3.0
+A17_G3 = 1.0 / 3.0
+A17_G5 = (4.0 - 2.0 * math.sqrt(3.0)) / 3.0
+assert A17_G1 > 0.0 and A17_G3 > 0.0 and A17_G5 > 0.0
+
+A17_DIAG = 1.0 + 2.0 * (A17_G1 + A17_G3 + A17_G5)
+A17_A = [[0.0] * 12 for _ in range(12)]
+for i in range(12):
+    A17_A[i][i] = A17_DIAG
+    for dist, gk in ((1, A17_G1), (3, A17_G3), (5, A17_G5)):
+        A17_A[i][(i + dist) % 12] = -gk
+        A17_A[i][(i - dist) % 12] = -gk
+
+a17_vec_err = 0.0
+for m in range(12):
+    lam_exact = 2 * min(m, 12 - m) + 1
+    v_m = [cmath.exp(2j * math.pi * j * m / 12.0) for j in range(12)]
+    Av_m = [sum(A17_A[i][j] * v_m[j] for j in range(12)) for i in range(12)]
+    vec_err = max(abs(Av_m[i] - lam_exact * v_m[i]) for i in range(12))
+    assert vec_err < 1e-12, f"A17 eigenvector error {vec_err} at m={m}"
+    a17_vec_err = max(a17_vec_err, vec_err)
+
+def a17_sym_eigs(mat: list[list[float]], tol: float = 1e-15, max_iter: int = 2000) -> list[float]:
+    n = len(mat)
+    a = [list(row) for row in mat]
+    max_off = 0.0
+    for _ in range(max_iter):
+        p, q, max_off = 0, 1, 0.0
+        for i in range(n):
+            for j in range(i + 1, n):
+                val = abs(a[i][j])
+                if val > max_off:
+                    max_off = val
+                    p, q = i, j
+        if max_off < tol:
+            break
+        theta = 0.5 * math.atan2(2.0 * a[p][q], a[q][q] - a[p][p])
+        c = math.cos(theta)
+        s = math.sin(theta)
+        app, aqq, apq = a[p][p], a[q][q], a[p][q]
+        a[p][p] = c * c * app - 2.0 * s * c * apq + s * s * aqq
+        a[q][q] = s * s * app + 2.0 * s * c * apq + c * c * aqq
+        a[p][q] = 0.0
+        a[q][p] = 0.0
+        for k in range(n):
+            if k != p and k != q:
+                akp, akq = a[k][p], a[k][q]
+                a[k][p] = a[p][k] = c * akp - s * akq
+                a[k][q] = a[q][k] = s * akp + c * akq
+    assert max_off < tol, f"A17 Jacobi eigensolver did not converge: {max_off}"
+    return sorted(a[i][i] for i in range(n))
+
+a17_num_eigs = a17_sym_eigs(A17_A)
+a17_exact_eigs = sorted(2 * min(m, 12 - m) + 1 for m in range(12))
+a17_eig_err = max(abs(e_num - e_ex) for e_num, e_ex in zip(a17_num_eigs, a17_exact_eigs))
+assert a17_eig_err < 1e-12, f"A17 eigenvalue error {a17_eig_err}"
+
+a17_sample_pairs = [
+    ((0.7, -0.3), (-0.2, 0.5)),
+    ((1.1, 0.4), (-0.6, -0.9)),
+    ((-0.8, 0.25), (0.35, -0.75)),
+]
+a17_flow_err = 0.0
+for m in range(12):
+    h = 2 * min(m, 12 - m) + 1
+    for x1, x2 in a17_sample_pairs:
+        o1, o2 = a15_pair_flow(h * A16_OM_P, h * A16_OM_OPEN, A16_T, x1, x2)
+        open_err = max(
+            abs(o1[0] + x2[0]), abs(o1[1] + x2[1]),
+            abs(o2[0] + x1[0]), abs(o2[1] + x1[1]),
+        )
+        h1, h2 = a15_pair_flow(h * A16_OM_P, h * A16_OM_HOLD, A16_T, x1, x2)
+        hold_err = max(
+            abs(h1[0] + x1[0]), abs(h1[1] + x1[1]),
+            abs(h2[0] + x2[0]), abs(h2[1] + x2[1]),
+        )
+        assert open_err < 1e-12, f"A17 open flow error {open_err} at m={m}, h={h}"
+        assert hold_err < 1e-12, f"A17 held flow error {hold_err} at m={m}, h={h}"
+        a17_flow_err = max(a17_flow_err, open_err, hold_err)
+
+# A18: the shadow seam and the common spine. Seam intensity |U_0|^2 cos^2(delta_phi / 2) on 64
+# phase steps, Fresnel propagation of an antisymmetric pi-seam over depths 0.5 to 100 mm, and
+# three- and twelve-sector vortex cores.
+a18_seam_err = 0.0
+for u0 in (1.0 + 0.0j, 0.7 - 0.4j, -1.2 + 0.9j):
+    for phi in (0.0, 0.37, 1.25, -2.1):
+        for k in range(64):
+            dphi = k * math.tau / 64.0
+            field = 0.5 * u0 * (cmath.exp(1j * phi) + cmath.exp(1j * (phi + dphi)))
+            expected_i = (abs(u0) ** 2) * (math.cos(0.5 * dphi) ** 2)
+            err = abs(abs(field) ** 2 - expected_i)
+            assert err < 1e-12, f"A18 seam intensity error {err} at k={k}"
+            a18_seam_err = max(a18_seam_err, err)
+
+a18_dx = 1.0e-5
+a18_xs = [(i - 127.5) * a18_dx for i in range(256)]
+for i in range(128):
+    assert a18_xs[i] == -a18_xs[255 - i]
+a18_u = [1.0 if x > 0.0 else -1.0 for x in a18_xs]
+a18_lam = 532.0e-9
+a18_fresnel_axis = 0.0
+for z_mm in (0.5, 1.0, 2.0, 5.0, 10.0, 20.0, 50.0, 100.0):
+    z_m = z_mm * 1.0e-3
+    k_vals = [cmath.exp(1j * math.pi * (x * x) / (a18_lam * z_m)) for x in a18_xs]
+    axis_amp = sum(kv * uv for kv, uv in zip(k_vals, a18_u))
+    norm_sq = sum(abs(kv) for kv in k_vals) ** 2
+    rel_axis = (abs(axis_amp) ** 2) / norm_sq
+    assert rel_axis < 1e-12, f"A18 Fresnel dark axis error {rel_axis} at z={z_mm} mm"
+    a18_fresnel_axis = max(a18_fresnel_axis, rel_axis)
+
+a18_vortex_err = 0.0
+for n_sec in (3, 12):
+    zeta = cmath.exp(2j * math.pi / n_sec)
+    for m in range(n_sec + 1):
+        core = sum(zeta ** (m * k) for k in range(n_sec)) / n_sec
+        expected_core = 1.0 + 0.0j if (m % n_sec == 0) else 0.0j
+        v_err = abs(core - expected_core)
+        assert v_err < 1e-12, f"A18 vortex core error {v_err} at N={n_sec}, m={m}"
+        a18_vortex_err = max(a18_vortex_err, v_err)
+
+# A19: switching at rest. Run the A16 channel network on every odd harmonic h in {1,3,5,7,9},
+# every program and every input for n <= 3 with signal x = (0, 0.7), confirming zero displacement
+# on every vessel before and after, zero switch work for K = 0.8 -> K' = 0.3, and conserved energy.
+A19_X = (0.0, 0.7)
+A19_K, A19_KP = 0.8, 0.3
+
+def a19_switch_work(state: list, k_from: float, k_to: float) -> float:
+    return sum(0.5 * (k_to - k_from) * q * q for rail in state for q, _v in rail)
+
+def a19_total_energy(state: list, stiffness: float) -> float:
+    return sum(0.5 * A14_M * v * v + 0.5 * stiffness * q * q for rail in state for q, v in rail)
+
+a19_rest_err = 0.0
+a19_work = 0.0
+a19_energy_err = 0.0
+for h in A16_ODD_HARMONICS:
+    for n in range(1, 4):
+        for a in itertools.product((0, 1), repeat=n):
+            for tt in range(2 ** (2 ** n)):
+                prog = [(tt >> i) & 1 for i in range(2 ** n)]
+                start = [a16_encode_bit(b, A19_X) for b in prog]
+                out = channel_net(h, n, a, start)
+                rest_before = max(abs(q) for rail in start for q, _v in rail)
+                rest_after = max(abs(q) for rail in out for q, _v in rail)
+                w_before = abs(a19_switch_work(start, A19_K, A19_KP))
+                w_after = abs(a19_switch_work(out, A19_K, A19_KP))
+                e_err = abs(a19_total_energy(out, A19_KP) - a19_total_energy(start, A19_K))
+                assert rest_before < 1e-12, f"A19 initial rest error {rest_before}: h={h}, n={n}, tt={tt}, a={a}"
+                assert rest_after < 1e-12, f"A19 final rest error {rest_after}: h={h}, n={n}, tt={tt}, a={a}"
+                assert w_before < 1e-12, f"A19 initial switch work {w_before}: h={h}, n={n}, tt={tt}, a={a}"
+                assert w_after < 1e-12, f"A19 final switch work {w_after}: h={h}, n={n}, tt={tt}, a={a}"
+                assert e_err < 1e-12, f"A19 energy error {e_err}: h={h}, n={n}, tt={tt}, a={a}"
+                a19_rest_err = max(a19_rest_err, rest_before, rest_after)
+                a19_work = max(a19_work, w_before, w_after)
+                a19_energy_err = max(a19_energy_err, e_err)
+
 # ---------------------------------------------------------------------------
 # 2. High-Precision Elliptic Integral, ODE, & Theorem A12 Cross-Checks
 # ---------------------------------------------------------------------------
@@ -1079,7 +1247,7 @@ def read_png_header(path: Path) -> tuple[int, int, int, int]:
     w, h, bit_depth, color_type = struct.unpack(">IIBB", raw[16:26])
     return w, h, bit_depth, color_type
 
-# 3a. Lean receipt & axiom audit (121 declarations across 14 submodules)
+# 3a. Lean receipt & axiom audit (147 declarations across 17 submodules)
 lean_receipt_path = EVID_DIR / "lean_receipt.json"
 lean_axioms_path = EVID_DIR / "lean_axioms.txt"
 assert lean_receipt_path.exists(), "Missing evidence/lean_receipt.json"
@@ -1089,7 +1257,7 @@ assert lean_receipt["exit_code"] == 0
 assert lean_receipt["sorry_count"] == 0
 assert lean_receipt["native_decide_count"] == 0
 assert lean_receipt["custom_axiom_count"] == 0
-assert lean_receipt["axiom_checked_declarations"] == 121
+assert lean_receipt["axiom_checked_declarations"] == 147
 expected_lean_paths = sorted(
     str(p.relative_to(ROOT))
     for p in (ROOT / "lean").rglob("*.lean")
@@ -1103,7 +1271,7 @@ for rel_p, rec_sha in receipt_mod_map.items():
 
 allowed_axioms = {"propext", "Classical.choice", "Quot.sound"}
 axiom_lines = [ln.strip() for ln in lean_axioms_path.read_text(encoding="utf-8").splitlines() if ln.strip()]
-assert len(axiom_lines) == 121, f"Expected 121 axiom checks, got {len(axiom_lines)}"
+assert len(axiom_lines) == 147, f"Expected 147 axiom checks, got {len(axiom_lines)}"
 for ln in axiom_lines:
     if "does not depend on any axioms" in ln:
         continue
@@ -1341,6 +1509,15 @@ print("PASS", json.dumps({
     "a16_max_err": a16_max_err,
     "a16_energy_err": a16_energy_err,
     "a16_dft_err": a16_dft_err,
+    "a17_eig_err": a17_eig_err,
+    "a17_vec_err": a17_vec_err,
+    "a17_flow_err": a17_flow_err,
+    "a18_seam_err": a18_seam_err,
+    "a18_fresnel_axis": a18_fresnel_axis,
+    "a18_vortex_err": a18_vortex_err,
+    "a19_rest_err": a19_rest_err,
+    "a19_work": a19_work,
+    "a19_energy_err": a19_energy_err,
     "max_ode_err": max_ode_return_err,
     "max_modal_err": max_modal_ode_err,
     "a12_rec_err": a12_max_rec_err,

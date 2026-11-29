@@ -12,6 +12,9 @@ import Aquarius.Program
 import Aquarius.Reversible
 import Aquarius.ReversibleWater
 import Aquarius.Channels
+import Aquarius.OddRing
+import Aquarius.SapphireFormFactors
+import Aquarius.SwitchAtRest
 
 /-!
 # Aquarius Master Formal Ledger & Axiom Audit (Paper #17)
@@ -168,3 +171,35 @@ Imports all ten submodules and verifies the foundational axiom footprint of ever
 #print axioms Aquarius.A16_readout
 #print axioms Aquarius.A16_parseval
 #print axioms Aquarius.A16_readout_exp
+
+-- A17: The Ring in Odd Harmonics
+#print axioms Aquarius.A17_couplings_pos
+#print axioms Aquarius.A17_ring_odd
+#print axioms Aquarius.A17_eigen
+#print axioms Aquarius.A17_freq
+#print axioms Aquarius.A17_one_opening
+#print axioms Aquarius.A17_word
+
+-- A18: The Shadow Seam and the Common Spine
+#print axioms Aquarius.A18_seam_bright
+#print axioms Aquarius.A18_pi_seam_shadow
+#print axioms Aquarius.A18_seam_contrast_law
+#print axioms Aquarius.A18_energy_gradient_shadow
+#print axioms Aquarius.A18_antisym_dark_all_z
+#print axioms Aquarius.A18_vortex_bright
+#print axioms Aquarius.A18_trit_vortex_shadow
+#print axioms Aquarius.A18_vortex12_shadow
+#print axioms Aquarius.A18_birefringent_orthogonality
+#print axioms Aquarius.A18_sapphire_ray_card
+#print axioms Aquarius.A18_form_factor_eval
+#print axioms Aquarius.A18_cross_medium_transfer
+#print axioms Aquarius.A18_compression_lifts_to_all_media
+
+-- A19: Switching at Rest
+#print axioms Aquarius.A19_switch_work
+#print axioms Aquarius.A19_switch_at_rest
+#print axioms Aquarius.A19_gate_keeps_rest
+#print axioms Aquarius.A19_net_keeps_rest
+#print axioms Aquarius.A19_no_switch_work
+#print axioms Aquarius.A19_energy_through_switches
+#print axioms Aquarius.A19_ring
