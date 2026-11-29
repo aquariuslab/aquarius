@@ -68,7 +68,7 @@ SHELL_N_TURNS = (16, 15, 14, 13, 12)  # 5 exact rational shells
 TWIN_SHELL_IDX = 1  # n = 15 (a ~ 0.2953, winding = 2/5 exact)
 STREAM_TORUS_INDICES = (0, 1, 2)
 
-# Fable v3 art direction: fewer, longer coherent trails (0.40 s exact curved path)
+# v3 art direction: fewer, longer coherent trails (0.40 s exact curved path)
 # Hero Aquarius: 12,000 flow + 180 reciprocal twins; 11 receding vessels: 1,500 flow + 20 twins each
 HERO_FLOW_COUNTS = (2200, 2800, 2800, 2400, 1800)  # 12,000 in Aquarius
 BG_FLOW_COUNTS = (280, 350, 350, 300, 220)         # 1,500 per background vessel (16,500 across 11)
@@ -241,7 +241,7 @@ def exact_vz_color_v3(
     is_hero: np.ndarray,
     shimmer: np.ndarray,
 ) -> np.ndarray:
-    """Saturated v_z color law (Fable v3 notes):
+    """Saturated v_z color law (v3 notes):
     - v_z > 0 (rising inner column): deep incandescent amber-gold
     - v_z < 0 (falling outer wall): deep saturated cobalt-sapphire
     - v_z ~ 0 (overturning surface): pale cool-silver and quiet so overlaps never clip to white

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Aquarius v4 Smooth-Orbit, 12-Equal-Vessels & Theorem A9 Ring Coupling Renderer.
 
-Implements every v4 requirement (Fable & Owner, 21:38–21:46 UTC) strictly from
+Implements every v4 requirement strictly from
 `aquarius/paper.tex` (Theorems A0–A5, A9, Definition 7.2, Theorem A12(b)):
   1. CAMERA: One continuous C-infinity 360-deg orbit around the ring centre at
      constant angular speed (-12 deg/s, opposite to the +j A9 travelling wave),

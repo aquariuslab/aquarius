@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Aquarius Cinema Lookdev & Renderer — v3 (Blender 5.2.5 Cycles OptiX).
 
-Implements every v3 note from Fable using the exact engine-neutral data in `data/`:
+Implements every v3 note using the exact engine-neutral data in `data/`:
   1. 12,180 coherent trails in hero Aquarius + 1,520 in each receding vessel (28,900 total),
      each tracing its exact 0.40 s curved path (11 exact points on Psi(u,w) = c_a, < 1e-12),
      ultra-thin with soft additive/translucent emission so overlaps accumulate smoothly
