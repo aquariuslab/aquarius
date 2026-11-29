@@ -131,36 +131,51 @@ At `T = 30` flow steps between write and read, `3-ch 12 × 12 × 5` delivers **4
 
 Rerunning requires Python 3.10+, NumPy, PyTorch with CUDA, `nvcc` (`sm_75` for Tesla T4 or matching GPU architecture), and NVML (`libnvidia-ml.so.1`).
 
-1. Verify the 200-junction levelised netlist locally on CPU over 1,000 ticks:
-   ```bash
-   python3 levelise.py
-   ```
-2. Run the single-GPU three-tier benchmark (`~19 min` on one Tesla T4):
-   ```bash
-   cd job && python3 run.py
-   ```
-3. Run the single-GPU capacity scaling sweep (`~48 min` on one Tesla T4):
-   ```bash
-   cd job_capacity && python3 run.py
-   ```
-4. Run the dual-GPU upper-ceiling sweep (`~66 min` on two Tesla T4 GPUs):
-   ```bash
-   cd job_ceiling && python3 run.py
-   ```
-5. Run the fixed-domain capacity and crossover benchmark (`~47 min` on one Tesla T4) and regenerate the SVG plot:
-   ```bash
-   cd job_fixed_domain && python3 run.py
-   cd .. && python3 plot_crossover.py
-   ```
-6. Run the single-GPU virtual-particles-only multi-radix benchmark (`~28 min` on one Tesla T4; use `python3 run_binary.py` for the `~11 min` binary-only run):
-   ```bash
-   cd job_particles && python3 run.py
-   ```
-7. Run the single-GPU particle-engine Fibonacci computing benchmark (`~16 min` on one Tesla T4):
-   ```bash
-   cd job_particle_compute && python3 run.py
-   ```
-8. Run the single-GPU multi-channel particle state benchmark (`~31 min` on one Tesla T4):
-   ```bash
-   cd job_particle_channels && python3 run.py
-   ```
+Verify the 200-junction levelised netlist locally on CPU over 1,000 ticks:
+
+```bash
+python3 levelise.py
+```
+
+Run the single-GPU three-tier benchmark (`~19 min` on one Tesla T4):
+
+```bash
+cd job && python3 run.py
+```
+
+Run the single-GPU capacity scaling sweep (`~48 min` on one Tesla T4):
+
+```bash
+cd job_capacity && python3 run.py
+```
+
+Run the dual-GPU upper-ceiling sweep (`~66 min` on two Tesla T4 GPUs):
+
+```bash
+cd job_ceiling && python3 run.py
+```
+
+Run the fixed-domain capacity and crossover benchmark (`~47 min` on one Tesla T4) and regenerate the SVG plot:
+
+```bash
+cd job_fixed_domain && python3 run.py
+cd .. && python3 plot_crossover.py
+```
+
+Run the single-GPU virtual-particles-only multi-radix benchmark (`~28 min` on one Tesla T4; use `python3 run_binary.py` for the `~11 min` binary-only run):
+
+```bash
+cd job_particles && python3 run.py
+```
+
+Run the single-GPU particle-engine Fibonacci computing benchmark (`~16 min` on one Tesla T4):
+
+```bash
+cd job_particle_compute && python3 run.py
+```
+
+Run the single-GPU multi-channel particle state benchmark (`~31 min` on one Tesla T4):
+
+```bash
+cd job_particle_channels && python3 run.py
+```

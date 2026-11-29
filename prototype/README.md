@@ -124,58 +124,65 @@ Every result below is **simulated** at `300 K` (`data/frequency_channels_wdm_300
 
 Rerunning requires Python 3.10+, NumPy, SciPy, PyTorch with CUDA for the 3D GPU jobs, and OpenSCAD for `cad/aquarius_benchtop.scad`.
 
-1. Run the Theorem A12 sweep and local analytical/axisymmetric studies on CPU:
-   ```bash
-   python3 scripts/a12_sweep.py
-   python3 sim/cavity_ns.py
-   python3 sim/a12_read_from_ns.py
-   python3 sim/drive_comparison_axisym.py
-   python3 sim/gate_energy_budget.py
-   python3 sim/fredkin_valve_design.py
-   python3 sim/sub_landauer_search.py
-   python3 sim/controlled_swap_300k_search.py
-   python3 sim/cooptimize_controlled_swap_300k.py
-   python3 sim/a14_network_model.py
-   python3 sim/a15_s3_network_model.py
-   python3 sim/acoustic_parametron.py
-   python3 sim/a15_6_hybrid_s3_and_envelope.py
-   python3 sim/speed_scaling_vs_size.py
-   python3 sim/speed_scaling_regenerated_exact.py
-   python3 sim/frequency_channels_wdm.py
-   python3 sim/s18_0_ring12_commensurate.py
-   python3 sim/s18_1_exact_hold_3to1.py
-   python3 sim/s18_3_micrometre_exact.py
-   python3 sim/s18_4_micro_wdm.py
-   python3 sim/s18_5_static_2w.py
-   python3 sim/s18_6_optical_io.py
-   ```
-2. Run fast local CPU self-tests of the 3D Fredkin and sub-Landauer solvers:
-   ```bash
-   python3 jobs/fredkin_3d/run.py --local-test
-   python3 jobs/sub_landauer_3d/run.py --selftest
-   ```
-3. Run any full 3D GPU simulation job on a CUDA GPU host (dual Tesla T4 or equivalent):
-   ```bash
-   cd jobs/triodos_3d_fine && python3 run.py
-   cd jobs/cavity_3d_re3500 && python3 run.py
-   cd jobs/drive_3d_compare && python3 run.py
-   cd jobs/drive_3d_iter2 && python3 run.py
-   cd jobs/swap_gate_3d && python3 run.py
-   cd jobs/fredkin_3d && python3 run.py
-   cd jobs/sub_landauer_3d && python3 run.py
-   cd jobs/sub_landauer_3d && python3 audit_energy_balance.py
-   cd jobs/coopt_controlled_swap_3d && python3 run.py
-   cd jobs/a14_network_3d && python3 run.py
-   cd jobs/a15_s3_high_alpha_3d && python3 run.py
-   cd jobs/parametron_2w0_3d && python3 run.py
-   cd jobs/speed_scaling_3d && python3 run.py
-   cd jobs/freq_channels_3d && python3 run.py
-   cd jobs/s18_0_ring12_3d && python3 run.py
-   cd jobs/s18_1_hold_3to1_3d && python3 run.py
-   cd jobs/s18_2_n7_n9_fix_3d && python3 run.py
-   cd jobs/s18_3_micro_cells_3d && python3 run.py
-   ```
-4. Render the CAD geometry in OpenSCAD:
-   ```bash
-   openscad cad/aquarius_benchtop.scad
-   ```
+Run the Theorem A12 sweep and local analytical/axisymmetric studies on CPU:
+
+```bash
+python3 scripts/a12_sweep.py
+python3 sim/cavity_ns.py
+python3 sim/a12_read_from_ns.py
+python3 sim/drive_comparison_axisym.py
+python3 sim/gate_energy_budget.py
+python3 sim/fredkin_valve_design.py
+python3 sim/sub_landauer_search.py
+python3 sim/controlled_swap_300k_search.py
+python3 sim/cooptimize_controlled_swap_300k.py
+python3 sim/a14_network_model.py
+python3 sim/a15_s3_network_model.py
+python3 sim/acoustic_parametron.py
+python3 sim/a15_6_hybrid_s3_and_envelope.py
+python3 sim/speed_scaling_vs_size.py
+python3 sim/speed_scaling_regenerated_exact.py
+python3 sim/frequency_channels_wdm.py
+python3 sim/s18_0_ring12_commensurate.py
+python3 sim/s18_1_exact_hold_3to1.py
+python3 sim/s18_3_micrometre_exact.py
+python3 sim/s18_4_micro_wdm.py
+python3 sim/s18_5_static_2w.py
+python3 sim/s18_6_optical_io.py
+```
+
+Run fast local CPU self-tests of the 3D Fredkin and sub-Landauer solvers:
+
+```bash
+python3 jobs/fredkin_3d/run.py --local-test
+python3 jobs/sub_landauer_3d/run.py --selftest
+```
+
+Run any full 3D GPU simulation job on a CUDA GPU host (dual Tesla T4 or equivalent):
+
+```bash
+cd jobs/triodos_3d_fine && python3 run.py
+cd jobs/cavity_3d_re3500 && python3 run.py
+cd jobs/drive_3d_compare && python3 run.py
+cd jobs/drive_3d_iter2 && python3 run.py
+cd jobs/swap_gate_3d && python3 run.py
+cd jobs/fredkin_3d && python3 run.py
+cd jobs/sub_landauer_3d && python3 run.py
+cd jobs/sub_landauer_3d && python3 audit_energy_balance.py
+cd jobs/coopt_controlled_swap_3d && python3 run.py
+cd jobs/a14_network_3d && python3 run.py
+cd jobs/a15_s3_high_alpha_3d && python3 run.py
+cd jobs/parametron_2w0_3d && python3 run.py
+cd jobs/speed_scaling_3d && python3 run.py
+cd jobs/freq_channels_3d && python3 run.py
+cd jobs/s18_0_ring12_3d && python3 run.py
+cd jobs/s18_1_hold_3to1_3d && python3 run.py
+cd jobs/s18_2_n7_n9_fix_3d && python3 run.py
+cd jobs/s18_3_micro_cells_3d && python3 run.py
+```
+
+Render the CAD geometry in OpenSCAD:
+
+```bash
+openscad cad/aquarius_benchtop.scad
+```
