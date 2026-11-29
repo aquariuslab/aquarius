@@ -323,10 +323,103 @@ Subtracting the static particle-only load energy (`2.9938 ± 0.0406 J` per `536.
 - **Same-card GPU memory baselines (measured):** **8.27 × 10⁸** bits/J at one bit per byte (`uint8`), and **1.40 × 10¹⁰** bits/J packed **32** to a word (`uint32`).
 - **Fixed-domain fluid comparison (measured):** At one flow step between write and read, the particle tier delivers **2.2 × 10⁸** times the fixed-domain fluid's **0.31** exact answers per joule on the same card.
 
-Command run for the virtual-particles test:
+Command run for the binary virtual-particles test:
+```bash
+cd job_particles && python3 run_binary.py
+```
+
+### Multi-Radix Phase State: Binary (`B = 2`), Ternary Trit (`B = 3`), and `Z/12 = Trit × Z/4` (`B = 12`)
+
+On the same exact closed-form circulation and Tesla T4 GPU 0 (`job_particles/run.py`, `particles_radix_kernels.cu`, `job_particles/results/particles_radix_results.json`), three phase-encoded symbol radices were measured side by side from `N = 1,048,576` up to the VRAM ceiling **`N_max = 536,870,912`** (`13,312.2 MB` VRAM; OOM at `1,073,741,824`), three repeats × ≥ 32 s, NVML idle-subtracted:
+
+- **Idle baseline (3 repeats × 32.0 s, GPU 0):** **`29.68 ± 1.02 W`**.
+- **Static particle load alone (`N_max = 536,870,912`):** `67.68 W` gross, `6.920 × 10⁹` updates/s, `1.820 × 10⁸` updates/J (net), **`2.951 ± 0.058 J`** per `536.9M` particle-step update.
+- **Radices & 3D-position readout:**
+  - **Binary (`B = 2`, `1.00000` bit/sym):** offsets `{0, π}`.
+  - **Ternary trit (`B = 3`, `log₂ 3 = 1.58496` bits/sym):** offsets `{0, 2π/3, 4π/3}` (the trit of Theorem A10).
+  - **12-branch dial (`B = 12`, `Z/12 = Trit × Z/4`, `log₂ 12 = 3.58496` bits/sym):** offsets `2πk/12` (`k = 0..11`).
+  - Each symbol is read back strictly from the 3D world position `(x_w, y_w, z_l)` alone via ring inverse transform → `(u, w)` → meridional angle `θ` → forward shell phase table `ψ(θ)` → nearest branch `k = round(B · Δψ / 2π) mod B`.
+- **Exactness:** **`0` symbol errors across all `3,507,747,815,424` (`3.51 × 10¹²`) verified symbol write/advance/readback checks** across every `N`, `T`, radix, and repeat.
+
+#### Throughput & Energy at the VRAM Ceiling (`N_max = 536,870,912`, Idle-Subtracted)
+
+| Radix & Horizon (`N = 536,870,912`) | Bits / Sym | Gross Power (W) | Symbols / s | Bits / s | Symbols / J (Net ± Stdev) | Bits / J Total (Net ± Stdev) | Bits / Marginal J (Above Static Load) | Errors / Checked |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| **Binary `B = 2` (`T = 1`)** | 1.00000 | 67.25 | 2.936 × 10⁹ | 2.936 × 10⁹ | **7.818 × 10⁷ ± 2.17 × 10⁶** | **7.818 × 10⁷ ± 2.17 × 10⁶** | 1.373 × 10⁸ ± 8.48 × 10⁶ | **0** / 2.824 × 10¹¹ |
+| **Ternary `B = 3` (`T = 1`)** | 1.58496 | 67.25 | 2.935 × 10⁹ | 4.652 × 10⁹ | **7.817 × 10⁷ ± 2.12 × 10⁶** | **1.239 × 10⁸ ± 3.35 × 10⁶** | 2.176 × 10⁸ ± 1.32 × 10⁷ | **0** / 2.824 × 10¹¹ |
+| **`Z/12` `B = 12` (`T = 1`)** | 3.58496 | 67.36 | 2.931 × 10⁹ | 1.051 × 10¹⁰ | **7.782 × 10⁷ ± 2.15 × 10⁶** | **2.790 × 10⁸ ± 7.72 × 10⁶** | 4.883 × 10⁸ ± 2.99 × 10⁷ | **0** / 2.824 × 10¹¹ |
+| **Binary `B = 2` (`T = 30`)** | 1.00000 | 67.59 | 2.176 × 10⁸ | 2.176 × 10⁸ | **5.742 × 10⁶ ± 1.59 × 10⁵** | **5.742 × 10⁶ ± 1.59 × 10⁵** | 1.615 × 10⁸ ± 9.64 × 10⁷ | **0** / 2.094 × 10¹⁰ |
+| **Ternary `B = 3` (`T = 30`)** | 1.58496 | 67.54 | 2.176 × 10⁸ | 3.448 × 10⁸ | **5.749 × 10⁶ ± 1.56 × 10⁵** | **9.112 × 10⁶ ± 2.47 × 10⁵** | 2.646 × 10⁸ ± 1.59 × 10⁸ | **0** / 2.094 × 10¹⁰ |
+| **`Z/12` `B = 12` (`T = 30`)** | 3.58496 | 67.51 | 2.176 × 10⁸ | 7.801 × 10⁸ | **5.754 × 10⁶ ± 1.51 × 10⁵** | **2.063 × 10⁷ ± 5.41 × 10⁵** | 6.189 × 10⁸ ± 3.96 × 10⁸ | **0** / 2.094 × 10¹⁰ |
+
+- **Scaling across `N` (`T = 1`, net bits/J):**
+  - `N = 1,048,576`: Binary `8.185 × 10⁷`, Ternary `1.333 × 10⁸`, `Z/12` `2.961 × 10⁸` (`0` errors across `9.00 × 10¹¹` symbols).
+  - `N = 16,777,216`: Binary `7.882 × 10⁷`, Ternary `1.257 × 10⁸`, `Z/12` `2.815 × 10⁸` (`0` errors across `8.56 × 10¹¹` symbols).
+  - `N = 134,217,728`: Binary `7.810 × 10⁷`, Ternary `1.238 × 10⁸`, `Z/12` `2.792 × 10⁸` (`0` errors across `8.41 × 10¹¹` symbols).
+  - `N = 536,870,912`: Binary `7.818 × 10⁷`, Ternary `1.239 × 10⁸`, `Z/12` `2.790 × 10⁸` (`0` errors across `8.47 × 10¹¹` symbols).
+- **Multi-radix gain vs. direct GPU memory:** Because O(1) forward-table readout costs the same per particle regardless of `B` (`~7.8 × 10⁷` symbols/J at `T = 1`, `~5.75 × 10⁶` symbols/J at `T = 30`), bits/J scales directly by `log₂ B`: Ternary yields `1.585×` Binary and `Z/12` yields `3.57–3.59×` Binary. At `Z/12` (`T = 1`), total throughput (`2.79 × 10⁸` bits/J) remains `2.96×` below direct `uint8` GPU memory (`8.27 × 10⁸` bits/J) and `50.2×` below packed `uint32` GPU memory (`1.40 × 10¹⁰` bits/J); on marginal state cost alone (`4.88 × 10⁸` bits/marginal-J at `T = 1`, `6.19 × 10⁸` at `T = 30`), it remains `1.69×` / `1.34×` below `uint8` and `28.7×` / `22.6×` below packed `uint32`.
+
+#### Exhaustive Worst-Case Readout Margins Over All `536,870,912` Particles
+
+Every single particle at `N_max = 536,870,912` was audited on GPU for the smallest distance to any adjacent branch against the largest single-particle readout error across all 3 repeats:
+
+| Radix & Horizon (`N = 536,870,912`) | Phase `ψ` Min Branch Sep / Max Err (Ratio) | Phase Half-Margin / Max Err | Meridional `θ` Min Branch Sep / Max Err (Ratio) | 3D Euclidean Min Branch Sep / Max Err (Ratio) |
+|---|---:|---:|---:|---:|
+| **Binary `B = 2` (`T = 1`)** | **3.1416 rad** / **8.23 × 10⁻⁶ rad** (**381,936×**) | 190,968× | **1.7488 rad** / **8.58 × 10⁻⁶ rad** (**203,752×**) | **0.2933 m** / **1.75 × 10⁻⁶ m** (**167,389×**) |
+| **Ternary `B = 3` (`T = 1`)** | **2.0944 rad** / **8.58 × 10⁻⁶ rad** (**244,015×**) | 122,007× | **0.9874 rad** / **8.58 × 10⁻⁶ rad** (**115,046×**) | **0.2525 m** / **1.86 × 10⁻⁶ m** (**135,574×**) |
+| **`Z/12` `B = 12` (`T = 1`)** | **0.5236 rad** / **8.70 × 10⁻⁶ rad** (**60,168×**) | 30,084× | **0.2154 rad** / **8.70 × 10⁻⁶ rad** (**24,755×**) | **0.0744 m** / **1.88 × 10⁻⁶ m** (**39,691×**) |
+| **Binary `B = 2` (`T = 30`)** | **3.1416 rad** / **8.70 × 10⁻⁶ rad** (**361,008×**) | 180,504× | **1.7488 rad** / **8.82 × 10⁻⁶ rad** (**198,245×**) | **0.2933 m** / **1.84 × 10⁻⁶ m** (**159,528×**) |
+| **Ternary `B = 3` (`T = 30`)** | **2.0944 rad** / **8.82 × 10⁻⁶ rad** (**237,420×**) | 118,710× | **0.9874 rad** / **9.06 × 10⁻⁶ rad** (**108,991×**) | **0.2525 m** / **2.11 × 10⁻⁶ m** (**119,949×**) |
+| **`Z/12` `B = 12` (`T = 30`)** | **0.5236 rad** / **8.82 × 10⁻⁶ rad** (**59,355×**) | 29,678× | **0.2154 rad** / **9.06 × 10⁻⁶ rad** (**23,778×**) | **0.0744 m** / **2.07 × 10⁻⁶ m** (**35,886×**) |
+
+Command run for the multi-radix (`B = 2, 3, 12`) virtual-particles test:
 ```bash
 cd job_particles && python3 run.py
 ```
 
+---
 
+## The Particle Engine Computing: 200-Junction Fibonacci Machine in Circulation Particles (Tesla T4, GPU 0)
 
+The complete state of the 200-junction Aquarius Fibonacci processor (`204` signals: `64` Register A + `64` Register B + `72` Ripple-Carry Adder + `CONST0`, `CONST1`, `PHI1`, `PHI2`) was held directly in live particles of the exact closed-form Aquarius circulation (`generate_exact_data.py` & `FlowParticles.ts`, 5 rational shells `n ∈ {16, 15, 14, 13, 12}`, `W = 2,048` inverse-phase lookup table, 12 vessels on `Z/12Z`), with every junction output and latch bit encoded as a `+π` rectified meridional phase offset on its own particle (`204 × M` live circulating particles). On every clock tick:
+
+1. The closed-form circulation flow advances all `204 × M` particles by one time step (`dt = 1/30 s`, modulo the exact 900-frame / 30.0 s rational closure period), writing updated 3D world positions `(x_w, y_w, z_l)`.
+2. Across both levelised clock phases (`464` Theorem A10 junction evaluations/tick), every input bit is read strictly from its particle's 3D world position `(x_w, y_w, z_l)` (ring inverse transform → local `(x_l, y_l, z_l)` → `(u, w)` → meridional `atan2` → nearest phase branch), Theorem A10 (`p = (a + b) / 3`, `y = [p < 0.5]`) is evaluated, and every output bit is written back as a `+π` phase offset and updated 3D world position.
+
+Measured on one NVIDIA Tesla T4 (GPU 0, Driver `580.178.04`, CUDA `13.0`, PyTorch `2.11.0+cu130`) using NVML `nvmlDeviceGetTotalEnergyConsumption`, ≥ 32 s per size, idle-subtracted, repeated three times from `M = 1` up to the VRAM ceiling (`job_particle_compute/results/particle_compute_results.json`, `particle_compute_kernels.ptx`).
+
+- **Idle baseline (3 repeats × 32.0 s, P0 CUDA-context idle on GPU 0):** **`29.85 ± 0.27 W`** (`30.16, 29.69, 29.69 W`).
+- **Maximum capacity reached on one Tesla T4:** **`M_max = 4,194,304` (`2²²`) parallel 200-junction Fibonacci machines = `855,638,016` live circulating particles (`13,056.1 MB` VRAM)**; stopped by VRAM OOM at `M = 8,388,608` (`1,711,276,032` particles, requiring `25.50 GiB`).
+- **Exactness:** **`0` register mismatches** against `F(k) mod 256` across **`2,095,114,363` total verified Fibonacci machine-steps** across all `M` and all 3 repeats, and **`0` Theorem A10 mismatches** across all `200 × M` junctions audited strictly from 3D particle positions after every repeat (including `838,860,800` junctions audited per repeat at `M = 4,194,304`).
+
+### Scaling Curve: `M = 1` to `M = 4,194,304` Machines on One Tesla T4 (Idle-Subtracted)
+
+| `M` Machines | Live Particles (`204 × M`) | VRAM (MB) | Gross / Net Power (W) | Machine-Steps / s | J / Batch-Tick (Net ± Stdev) | J / Fibonacci Step (Net ± Stdev) | Gross J / Step | Machine-Steps / J (Net ± Stdev) | Reg / A10 Errors |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| **1** | 204 | 0.1 | 47.51 / 17.66 | 1.018 × 10³ | **1.735 × 10⁻² ± 3.40 × 10⁻⁴** | **1.735 × 10⁻² ± 3.40 × 10⁻⁴** | 4.668 × 10⁻² | **5.765 × 10¹ ± 1.13** | 0 / 0 |
+| **16** | 3,264 | 0.1 | 47.77 / 17.92 | 1.447 × 10⁴ | **1.982 × 10⁻² ± 7.56 × 10⁻⁴** | **1.239 × 10⁻³ ± 4.72 × 10⁻⁵** | 3.302 × 10⁻³ | **8.081 × 10² ± 31.5** | 0 / 0 |
+| **256** | 52,224 | 0.9 | 48.46 / 18.61 | 2.149 × 10⁵ | **2.217 × 10⁻² ± 3.93 × 10⁻⁴** | **8.661 × 10⁻⁵ ± 1.54 × 10⁻⁶** | 2.255 × 10⁻⁴ | **1.155 × 10⁴ ± 2.07 × 10²** | 0 / 0 |
+| **4,096** | 835,584 | 12.8 | 68.19 / 38.35 | 2.256 × 10⁶ | **6.963 × 10⁻² ± 7.10 × 10⁻⁴** | **1.700 × 10⁻⁵ ± 1.73 × 10⁻⁷** | 3.023 × 10⁻⁵ | **5.883 × 10⁴ ± 6.03 × 10²** | 0 / 0 |
+| **65,536** | 13,369,344 | 204.1 | 66.87 / 37.03 | 4.300 × 10⁶ | **5.643 × 10⁻¹ ± 4.97 × 10⁻³** | **8.610 × 10⁻⁶ ± 7.58 × 10⁻⁸** | 1.555 × 10⁻⁵ | **1.162 × 10⁵ ± 1.03 × 10³** | 0 / 0 |
+| **1,048,576** | 213,909,504 | 3,264.1 | 67.05 / 37.21 | 4.690 × 10⁶ | **8.318 ± 0.073** | **7.933 × 10⁻⁶ ± 6.94 × 10⁻⁸** | 1.430 × 10⁻⁵ | **1.261 × 10⁵ ± 1.11 × 10³** | 0 / 0 |
+| **2,097,152** | 427,819,008 | 6,528.1 | 67.06 / 37.22 | 4.711 × 10⁶ | **16.57 ± 0.14** | **7.900 × 10⁻⁶ ± 6.46 × 10⁻⁸** | 1.424 × 10⁻⁵ | **1.266 × 10⁵ ± 1.04 × 10³** | 0 / 0 |
+| **4,194,304** | **855,638,016** | **13,056.1** | **67.23 / 37.38** | **4.737 × 10⁶** | **33.10 ± 0.14** | **7.891 × 10⁻⁶ ± 3.22 × 10⁻⁸** | **1.419 × 10⁻⁵** | **1.267 × 10⁵ ± 5.18 × 10²** | **0 / 0** |
+
+- **Saturation:** Batch-tick energy is nearly flat from `M = 1` to `M = 256` (`1.74 × 10⁻²` to `2.22 × 10⁻² J/batch-tick`), power hits the T4's board limit (`68.2 W`) at `M = 4,096`, and throughput saturates cleanly from `M = 1,048,576` through the VRAM ceiling at `M = 4,194,304` (`4.69 × 10⁶` to `4.74 × 10⁶` machine-steps/s, `7.891 × 10⁻⁶ J/step` = **`1.267 × 10⁵` machine-steps/J**, a `2,199×` efficiency gain over `M = 1`).
+
+### Four-Tier Comparison on the Same Tesla T4 (GPU 0, Idle-Subtracted)
+
+| Tier (Same Card & NVML Protocol) | Configuration | Net J / Fibonacci Step | Gross J / Step | Machine-Steps / Joule (Net) | Ratio vs. Native | Ratio vs. Particle Engine (`M = 4M`) |
+|---|---|---:|---:|---:|---:|---:|
+| **1. Native** | 8-bit `A, B ← B, (A + B) mod 256` (`M = 1,048,576`) | **1.155 × 10⁻¹¹** | 2.259 × 10⁻¹¹ | **8.658 × 10¹⁰** | **1.0×** | 1.46 × 10⁻⁶× |
+| **2. Junction** | Levelised 200-junction A10 processor (`M = 1,048,576`, `464` evals/tick) | **1.499 × 10⁻⁷** | 2.882 × 10⁻⁷ | **6.671 × 10⁶** | 1.30 × 10⁴× | 1.90 × 10⁻²× (`52.6×` cheaper) |
+| **3. Particle Engine** | 200-junction A10 in `204` live circulation particles (`M = 4,194,304`, `855.6M` pts) | **7.891 × 10⁻⁶** | 1.419 × 10⁻⁵ | **1.267 × 10⁵** | **6.83 × 10⁵×** | **1.0×** |
+| **3. Particle Engine (matched `M`)** | 200-junction A10 in `204` live circulation particles (`M = 1,048,576`, `213.9M` pts) | **7.933 × 10⁻⁶** | 1.430 × 10⁻⁵ | **1.261 × 10⁵** | 6.87 × 10⁵× | 1.005× |
+| **4. Fluid (3D `d=8`, batched)** | Batched 3D D3Q19 `N = 256` (`7.70 J/settle × 464`) | **3.573 × 10³** | 6.965 × 10³ | **2.799 × 10⁻⁴** | 3.09 × 10¹⁴× | **4.53 × 10⁸×** |
+| **4. Fluid (3D `d=8`, unbatched)** | Unmodified `triodos_lbm.py` (`27.85 J/settle × 464`) | **1.292 × 10⁴** | 3.267 × 10⁴ | **7.740 × 10⁻⁵** | 1.12 × 10¹⁵× | **1.64 × 10⁹×** |
+| **4. Fluid (3D `d=16`, unbatched)** | Unmodified `triodos_lbm.py` (`140.60 J/settle × 464`) | **6.524 × 10⁴** | 1.258 × 10⁵ | **1.533 × 10⁻⁵** | 5.65 × 10¹⁵× | **8.27 × 10⁹×** |
+
+Command run for the particle-engine computing benchmark:
+```bash
+cd job_particle_compute && python3 run.py
+```

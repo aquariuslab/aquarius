@@ -4,7 +4,7 @@
 **Lab:** aquarius♒︎lab  
 **Full Report:** [REPORT.md](REPORT.md)
 
-This directory holds the measured NVIDIA Tesla T4 GPU energy benchmark for advancing independent 8-bit Fibonacci machines (`A, B <- B, (A + B) mod 256`) across three computational tiers, together with capacity scaling, dual-GPU upper-ceiling runs, a fixed-domain crossover study, and a virtual-particles-only benchmark. Every energy number in this folder is **measured** on Tesla T4 hardware through the NVML board energy counter (`nvmlDeviceGetTotalEnergyConsumption`), idle-subtracted against a P0 CUDA-context idle baseline measured under the same protocol, and repeated three times.
+This directory holds the measured NVIDIA Tesla T4 GPU energy benchmark for advancing independent 8-bit Fibonacci machines (`A, B <- B, (A + B) mod 256`) across three computational tiers, together with capacity scaling, dual-GPU upper-ceiling runs, a fixed-domain crossover study, virtual-particles-only binary and multi-radix state benchmarks, and particle-engine Fibonacci computing. Every energy number in this folder is **measured** on Tesla T4 hardware through the NVML board energy counter (`nvmlDeviceGetTotalEnergyConsumption`), idle-subtracted against a P0 CUDA-context idle baseline measured under the same protocol, and repeated three times.
 
 ## Measured Results
 
@@ -67,7 +67,32 @@ Measured on one Tesla T4 GPU under the same NVML protocol, running **536,870,912
 | **Same-card GPU memory (1 bit / byte)** | Direct GPU memory write and read-back baseline | **8.27 × 10⁸** bits / J |
 | **Same-card GPU memory (32 bits / word)** | Direct GPU memory write and read-back baseline, packed 32 to a word | **1.40 × 10¹⁰** bits / J |
 
-At one flow step between write and read, the **measured** particle tier delivers **2.2 × 10⁸** times the fixed-domain fluid's **0.31** exact answers per joule on the same card.
+At one flow step between write and read, the **measured** particle tier delivers **2.2 × 10⁸** times the fixed-domain fluid's **0.31** exact answers per joule against simulating the water on the same GPU.
+
+### 6. Particle Engine Computing on One Tesla T4 (`job_particle_compute/results/particle_compute_results.json`)
+
+Measured on one Tesla T4 GPU (GPU 0, idle baseline `29.85 ± 0.27 W`), holding all **204** signals of the 200-junction Fibonacci machine (`464` Theorem A10 junction evaluations per tick across both clock phases) directly in live particles of the exact closed-form circulation, with every input read back strictly from its 3D world position. At the VRAM ceiling of **4,194,304** machines (`2²²`, **855,638,016** live particles in **13,056.1 MB** VRAM, OOM at `8,388,608` machines), the **measured** particle engine runs with **0** register errors and **0** Theorem A10 errors across **2,095,114,363** (`2.1 × 10⁹`) verified Fibonacci steps.
+
+| Tier (Measured, Same Tesla T4) | Configuration | Net Energy / Fibonacci Step | Machine-Steps / J (Net) |
+|---|---|---:|---:|
+| **6. Particle engine computing** | 200-junction Fibonacci machine in 204 live circulation particles (`4,194,304` machines, `855,638,016` particles) | **7.891 × 10⁻⁶ J** (`7.89 µJ`) | **1.267 × 10⁵** (`1.27 × 10⁵`) |
+| **Batched 3D `d=8` fluid (same card)** | Batched 3D D3Q19 `N = 256` (`7.70 J/settle × 464`) | **3.573 × 10³ J** | **2.799 × 10⁻⁴** |
+| **Discrete junction machine (same card)** | Levelised 200-junction A10 processor (`M = 1,048,576`) | **1.499 × 10⁻⁷ J** | **6.671 × 10⁶** |
+| **Native 8-bit add (same card)** | 8-bit `A, B <- B, (A + B) mod 256` (`M = 1,048,576`) | **1.155 × 10⁻¹¹ J** | **8.658 × 10¹⁰** |
+
+Per Fibonacci step, the **measured** particle engine delivers **4.53 × 10⁸** (`4.5 × 10⁸`) times the batched 3D `d=8` fluid rate against simulating the water on the same GPU (`1.64 × 10⁹` times unbatched `d=8` and `8.27 × 10⁹` times unbatched `d=16`).
+
+### 7. Multi-Radix Particle State on One Tesla T4 (`job_particles/results/particles_radix_results.json`)
+
+Measured on one Tesla T4 GPU (GPU 0, idle baseline `29.68 ± 1.02 W`) across **536,870,912** particles (`2²⁹`, **13,312.2 MB** VRAM, OOM at `1,073,741,824`), encoding binary (`B = 2`, `1.00000` bit/symbol), ternary trit (`B = 3`, `1.58496` bits/symbol), and `Z/12` dial (`B = 12`, `3.58496` bits/symbol) phase states read back strictly from 3D world positions. Across all sizes, horizons, radices, and repeats, the run records **0** errors over **3,507,747,815,424** (`3.51 × 10¹²`) verified checks, with exhaustive worst-case phase separation-to-error readout margins of **60,168×** or more at `T = 1` (**59,355×** or more at `T = 30`).
+
+| Tier (Measured, `N = 536,870,912`) | Configuration | Net Bits / J (`T = 1`) | Net Bits / J (`T = 30`) | Worst-Case Phase Readout Margin (`T = 1`) |
+|---|---|---:|---:|---:|
+| **7. Binary particle state (`B = 2`)** | Offsets `{0, π}`, `1.00000` bit/symbol | **7.818 × 10⁷** (`7.8 × 10⁷`) | **5.742 × 10⁶** | **381,936×** |
+| **7. Ternary trit particle state (`B = 3`)** | Offsets `{0, 2π/3, 4π/3}`, `1.58496` bits/symbol (`1.585×` binary) | **1.239 × 10⁸** (`1.24 × 10⁸`) | **9.112 × 10⁶** | **244,015×** |
+| **7. `Z/12` particle state (`B = 12`)** | Offsets `2πk/12`, `3.58496` bits/symbol (`3.57×` binary) | **2.790 × 10⁸** (`2.79 × 10⁸`) | **2.063 × 10⁷** | **60,168×** |
+| **Same-card GPU memory (1 bit / byte)** | Direct GPU memory write and read-back baseline | **8.27 × 10⁸** | n/a | n/a |
+| **Same-card GPU memory (32 bits / word)** | Direct GPU memory write and read-back baseline, packed 32 to a word | **1.40 × 10¹⁰** | n/a | n/a |
 
 ## Directory Layout
 
@@ -80,7 +105,8 @@ At one flow step between write and read, the **measured** particle tier delivers
 - `job_capacity/`: Single-T4 capacity scaling sweep scripts, CUDA kernels, and measured results.
 - `job_ceiling/`: Dual-T4 upper-ceiling sweep scripts, CUDA kernels, and measured results (`kaggle-output-t4x2/`).
 - `job_fixed_domain/`: Fixed-domain packed-junction benchmark scripts, CUDA gate baselines, PTX, and measured results.
-- `job_particles/`: Single-T4 virtual-particles-only benchmark scripts, CUDA kernels, PTX, and measured results.
+- `job_particles/`: Single-T4 virtual-particles-only binary (`run_binary.py`, `particles_kernels.cu`) and multi-radix (`run.py`, `particles_radix_kernels.cu`, `results/`) benchmark scripts, CUDA kernels, PTX, and measured results.
+- `job_particle_compute/`: Single-T4 particle-engine 200-junction Fibonacci computing benchmark scripts, CUDA kernels, PTX, and measured results (`results/`).
 - `engine-opt/`: Matched-width bit-sliced GPU benchmark ([engine-opt/REPORT.md](engine-opt/REPORT.md)): 1.1× the speed and energy efficiency of matched-width native code, Tesla T4, measured (`1.11×` to `1.14×` ticks/s and `1.09×` to `1.13×` ticks/J at widths 32, 64, and 128; `4.031 × 10¹³` junction evals/s at `1.028 × 10¹²` per joule on full AQ-8R on one T4).
 
 ## How to Rerun
@@ -108,7 +134,11 @@ Rerunning requires Python 3.10+, NumPy, PyTorch with CUDA, `nvcc` (`sm_75` for T
    cd job_fixed_domain && python3 run.py
    cd .. && python3 plot_crossover.py
    ```
-6. Run the single-GPU virtual-particles-only benchmark (`~11 min` on one Tesla T4):
+6. Run the single-GPU virtual-particles-only multi-radix benchmark (`~28 min` on one Tesla T4; use `python3 run_binary.py` for the `~11 min` binary-only run):
    ```bash
    cd job_particles && python3 run.py
+   ```
+7. Run the single-GPU particle-engine Fibonacci computing benchmark (`~16 min` on one Tesla T4):
+   ```bash
+   cd job_particle_compute && python3 run.py
    ```

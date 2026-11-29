@@ -1,0 +1,53 @@
+[{"stream_name":"stdout","time":7.767929268,"data":"=== Aquarius Particle-Engine Computing Benchmark on Tesla T4 (14.56 GiB, cuda:0) ===\n"}
+,{"stream_name":"stdout","time":7.767995574,"data":"NVIDIA-SMI version  : 580.178.04\n"}
+,{"stream_name":"stdout","time":7.768001966,"data":"NVML version        : 580.178\n"}
+,{"stream_name":"stdout","time":7.768007556,"data":"DRIVER version      : 580.178.04\n"}
+,{"stream_name":"stdout","time":7.768015746,"data":"CUDA Version        : 13.0\n"}
+,{"stream_name":"stdout","time":8.15723197,"data":"Levelised 200-junction netlist: 464 junction evals/tick across both phases\n"}
+,{"stream_name":"stdout","time":14.899049487,"data":"VRAM probe M=2,097,152 (427,819,008 particles, 6.38 GiB): FITS\n"}
+,{"stream_name":"stdout","time":15.370704544,"data":"VRAM probe M=4,194,304 (855,638,016 particles, 12.75 GiB): FITS\n"}
+,{"stream_name":"stdout","time":15.917802001,"data":"VRAM probe STOPPED: OOM at M=8,388,608 (1,711,276,032 particles, needs 25.50 GiB): OutOfMemoryError\n"}
+,{"stream_name":"stdout","time":15.9178428,"data":"Sweep list: [1, 16, 256, 4096, 65536, 1048576, 2097152, 4194304] (M_max=4,194,304 machines = 855,638,016 particles)\n"}
+,{"stream_name":"stdout","time":15.917846689,"data":"Thermal stabilization warmup (20s)...\n"}
+,{"stream_name":"stdout","time":36.84116143,"data":"\n"}
+,{"stream_name":"stdout","time":36.841212561,"data":"================ PARTICLE-COMPUTE REPEAT 1/3 ================\n"}
+,{"stream_name":"stdout","time":73.849347061,"data":"[Rep 1] Idle: 32.00s, P_idle=30.162 W (T=74-\u003e74 C)\n"}
+,{"stream_name":"stdout","time":106.366465018,"data":"  M=        1 (        204 pts, VRAM=    0.1MB) | P=48.21W (net 18.05W) | steps/s=1.019e+03 | J/btick=1.771e-02 | J/step=1.771e-02 | steps/J=5.646e+01 | errs=0/0\n"}
+,{"stream_name":"stdout","time":139.221941545,"data":"  M=       16 (      3,264 pts, VRAM=    0.1MB) | P=47.28W (net 17.12W) | steps/s=1.446e+04 | J/btick=1.895e-02 | J/step=1.184e-03 | steps/J=8.444e+02 | errs=0/0\n"}
+,{"stream_name":"stdout","time":172.039152888,"data":"  M=      256 (     52,224 pts, VRAM=    0.9MB) | P=48.35W (net 18.18W) | steps/s=2.143e+05 | J/btick=2.172e-02 | J/step=8.484e-05 | steps/J=1.179e+04 | errs=0/0\n"}
+,{"stream_name":"stdout","time":206.601779396,"data":"  M=    4,096 (    835,584 pts, VRAM=   12.8MB) | P=68.13W (net 37.96W) | steps/s=2.259e+06 | J/btick=6.884e-02 | J/step=1.681e-05 | steps/J=5.950e+04 | errs=0/0\n"}
+,{"stream_name":"stdout","time":239.730343737,"data":"  M=   65,536 ( 13,369,344 pts, VRAM=  204.1MB) | P=66.79W (net 36.62W) | steps/s=4.297e+06 | J/btick=5.586e-01 | J/step=8.524e-06 | steps/J=1.173e+05 | errs=0/0\n"}
+,{"stream_name":"stdout","time":275.329611846,"data":"  M=1,048,576 (213,909,504 pts, VRAM= 3264.1MB) | P=66.98W (net 36.82W) | steps/s=4.688e+06 | J/btick=8.236e+00 | J/step=7.854e-06 | steps/J=1.273e+05 | errs=0/0\n"}
+,{"stream_name":"stdout","time":310.878874541,"data":"  M=2,097,152 (427,819,008 pts, VRAM= 6528.1MB) | P=67.12W (net 36.96W) | steps/s=4.723e+06 | J/btick=1.641e+01 | J/step=7.826e-06 | steps/J=1.278e+05 | errs=0/0\n"}
+,{"stream_name":"stdout","time":347.188294166,"data":"  M=4,194,304 (855,638,016 pts, VRAM=13056.1MB) | P=67.36W (net 37.19W) | steps/s=4.735e+06 | J/btick=3.294e+01 | J/step=7.854e-06 | steps/J=1.273e+05 | errs=0/0\n"}
+,{"stream_name":"stdout","time":347.188337233,"data":"\n"}
+,{"stream_name":"stdout","time":347.188343354,"data":"================ PARTICLE-COMPUTE REPEAT 2/3 ================\n"}
+,{"stream_name":"stdout","time":384.196878699,"data":"[Rep 2] Idle: 32.00s, P_idle=29.691 W (T=73-\u003e72 C)\n"}
+,{"stream_name":"stdout","time":417.575096798,"data":"  M=        1 (        204 pts, VRAM=    0.1MB) | P=47.29W (net 17.60W) | steps/s=1.017e+03 | J/btick=1.730e-02 | J/step=1.730e-02 | steps/J=5.780e+01 | errs=0/0\n"}
+,{"stream_name":"stdout","time":450.377465837,"data":"  M=       16 (      3,264 pts, VRAM=    0.1MB) | P=47.97W (net 18.27W) | steps/s=1.447e+04 | J/btick=2.021e-02 | J/step=1.263e-03 | steps/J=7.918e+02 | errs=0/0\n"}
+,{"stream_name":"stdout","time":483.193648403,"data":"  M=      256 (     52,224 pts, VRAM=    0.9MB) | P=48.53W (net 18.84W) | steps/s=2.152e+05 | J/btick=2.241e-02 | J/step=8.755e-05 | steps/J=1.142e+04 | errs=0/0\n"}
+,{"stream_name":"stdout","time":515.824565315,"data":"  M=    4,096 (    835,584 pts, VRAM=   12.8MB) | P=68.18W (net 38.49W) | steps/s=2.258e+06 | J/btick=6.983e-02 | J/step=1.705e-05 | steps/J=5.865e+04 | errs=0/0\n"}
+,{"stream_name":"stdout","time":548.635044917,"data":"  M=   65,536 ( 13,369,344 pts, VRAM=  204.1MB) | P=66.96W (net 37.27W) | steps/s=4.312e+06 | J/btick=5.665e-01 | J/step=8.644e-06 | steps/J=1.157e+05 | errs=0/0\n"}
+,{"stream_name":"stdout","time":581.947940218,"data":"  M=1,048,576 (213,909,504 pts, VRAM= 3264.1MB) | P=67.17W (net 37.48W) | steps/s=4.694e+06 | J/btick=8.373e+00 | J/step=7.985e-06 | steps/J=1.252e+05 | errs=0/0\n"}
+,{"stream_name":"stdout","time":614.95358674,"data":"  M=2,097,152 (427,819,008 pts, VRAM= 6528.1MB) | P=67.00W (net 37.31W) | steps/s=4.703e+06 | J/btick=1.663e+01 | J/step=7.932e-06 | steps/J=1.261e+05 | errs=0/0\n"}
+,{"stream_name":"stdout","time":651.237641235,"data":"  M=4,194,304 (855,638,016 pts, VRAM=13056.1MB) | P=67.21W (net 37.52W) | steps/s=4.740e+06 | J/btick=3.320e+01 | J/step=7.915e-06 | steps/J=1.263e+05 | errs=0/0\n"}
+,{"stream_name":"stdout","time":651.237696747,"data":"\n"}
+,{"stream_name":"stdout","time":651.237703758,"data":"================ PARTICLE-COMPUTE REPEAT 3/3 ================\n"}
+,{"stream_name":"stdout","time":688.244602214,"data":"[Rep 3] Idle: 32.00s, P_idle=29.690 W (T=73-\u003e71 C)\n"}
+,{"stream_name":"stdout","time":721.379213592,"data":"  M=        1 (        204 pts, VRAM=    0.1MB) | P=47.02W (net 17.33W) | steps/s=1.017e+03 | J/btick=1.704e-02 | J/step=1.704e-02 | steps/J=5.869e+01 | errs=0/0\n"}
+,{"stream_name":"stdout","time":754.171830804,"data":"  M=       16 (      3,264 pts, VRAM=    0.1MB) | P=48.05W (net 18.36W) | steps/s=1.447e+04 | J/btick=2.030e-02 | J/step=1.269e-03 | steps/J=7.882e+02 | errs=0/0\n"}
+,{"stream_name":"stdout","time":787.022652963,"data":"  M=      256 (     52,224 pts, VRAM=    0.9MB) | P=48.50W (net 18.81W) | steps/s=2.151e+05 | J/btick=2.239e-02 | J/step=8.746e-05 | steps/J=1.143e+04 | errs=0/0\n"}
+,{"stream_name":"stdout","time":819.801539359,"data":"  M=    4,096 (    835,584 pts, VRAM=   12.8MB) | P=68.27W (net 38.58W) | steps/s=2.251e+06 | J/btick=7.021e-02 | J/step=1.714e-05 | steps/J=5.834e+04 | errs=0/0\n"}
+,{"stream_name":"stdout","time":852.76657232,"data":"  M=   65,536 ( 13,369,344 pts, VRAM=  204.1MB) | P=66.87W (net 37.18W) | steps/s=4.292e+06 | J/btick=5.678e-01 | J/step=8.664e-06 | steps/J=1.154e+05 | errs=0/0\n"}
+,{"stream_name":"stdout","time":888.346028663,"data":"  M=1,048,576 (213,909,504 pts, VRAM= 3264.1MB) | P=67.01W (net 37.32W) | steps/s=4.689e+06 | J/btick=8.346e+00 | J/step=7.959e-06 | steps/J=1.256e+05 | errs=0/0\n"}
+,{"stream_name":"stdout","time":921.337432023,"data":"  M=2,097,152 (427,819,008 pts, VRAM= 6528.1MB) | P=67.08W (net 37.38W) | steps/s=4.707e+06 | J/btick=1.666e+01 | J/step=7.943e-06 | steps/J=1.259e+05 | errs=0/0\n"}
+,{"stream_name":"stdout","time":957.630791506,"data":"  M=4,194,304 (855,638,016 pts, VRAM=13056.1MB) | P=67.13W (net 37.44W) | steps/s=4.736e+06 | J/btick=3.315e+01 | J/step=7.904e-06 | steps/J=1.265e+05 | errs=0/0\n"}
+,{"stream_name":"stdout","time":957.636829925,"data":"\n"}
+,{"stream_name":"stdout","time":957.636851155,"data":"DONE: wrote job_particle_compute/results/particle_compute_results.json\n"}
+,{"stream_name":"stderr","time":961.959746537,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":961.959787229,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":962.193817341,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":962.193850774,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":962.997320623,"data":"[NbConvertApp] Converting notebook __script__.ipynb to html\n"}
+,{"stream_name":"stderr","time":964.048101076,"data":"[NbConvertApp] Writing 400476 bytes to __results__.html\n"}
+]
