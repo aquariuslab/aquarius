@@ -11,6 +11,13 @@ import {
   getAq8rJunctionBreakdown,
 } from './netlist.js';
 import { computeCopyUncompute, leafOnes } from './reversible.js';
+import {
+  BitSlicedAq8rArray,
+  TOTAL_JUNCTIONS_PER_MACHINE,
+  formatJunctionRateAscii,
+  measureDeviceOperatingPoints,
+  runElasticMonitorWorkload,
+} from './elasticArray.js';
 
 const VERSION = '1.2.0';
 const DEFAULT_CYCLE_LIMIT = 100_000;
@@ -26,10 +33,13 @@ function printHelp(): void {
       'Usage:',
       '  aquarius                        Open the interactive AQ-8R monitor',
       '  aquarius monitor [--verify]     Open the interactive AQ-8R monitor',
+      '  aquarius fib [N] [--machines M] Run fib N on the elastic AQ-8R array (default N=10)',
       '  aquarius run <file.asm> [opts]  Assemble and run an AQ-8R program',
+      '  aquarius run --batch IN1 IN2..  Run a batch on the elastic AQ-8R array',
+      '  aquarius bench [cycles]         Measure light and heavy elastic operating points on this device',
       '  aquarius assemble <file.asm>    Assemble AQ-8R source to 16-bit hex words',
       '  aquarius reversible [opts]      Compute, copy, and uncompute on the cswap network',
-      '  aquarius info                   Print the AQ-8R junction breakdown',
+      '  aquarius info                   Print the AQ-8R breakdown and live elastic device profile',
       '  aquarius --help | --version     Show help or version',
       '',
       'Options for run:',
@@ -273,6 +283,11 @@ function readSourceArg(filePath: string): string {
 }
 
 function runProgram(args: string[]): void {
+  if (args.includes('--batch') || args.includes('-b')) {
+    runElasticBatch(args);
+    return;
+  }
+
   let filePath: string | null = null;
   let cycleLimit = DEFAULT_CYCLE_LIMIT;
   let inputText = '';
@@ -376,8 +391,169 @@ function runAssemble(args: string[]): void {
   process.stdout.write(inline ? `${hexWords.join(' ')}\n` : `${hexWords.join('\n')}\n`);
 }
 
+function runElasticBatch(args: string[]): void {
+  let requestedMachines: number | undefined;
+  const commands: string[] = [];
+  for (let i = 0; i < args.length; i++) {
+    const arg = args[i];
+    if (arg === '--batch' || arg === '-b') continue;
+    if ((arg === '--machines' || arg === '-m') && i + 1 < args.length) {
+      const m = Number(args[++i]);
+      if (!Number.isInteger(m) || m < 1) throw new Error(`Invalid --machines value: "${args[i]}"`);
+      requestedMachines = m;
+    } else if (arg.startsWith('--machines=')) {
+      const m = Number(arg.slice('--machines='.length));
+      if (!Number.isInteger(m) || m < 1) throw new Error(`Invalid --machines value: "${arg}"`);
+      requestedMachines = m;
+    } else if (arg.startsWith('-')) {
+      throw new Error(`Unknown option for run --batch: "${arg}"`);
+    } else {
+      commands.push(arg);
+    }
+  }
+  if (commands.length === 0) {
+    throw new Error('Missing batch inputs. Usage: aquarius run --batch IN1 IN2 ...');
+  }
+  const res = runElasticMonitorWorkload(commands, { requestedMachines });
+  for (const item of res.items.slice(0, 32)) {
+    const tag = item.matched ? 'ok' : `MISMATCH (expected ${item.expected})`;
+    process.stdout.write(`m[${item.index}] (${item.input}): ${item.output} [${tag}]\n`);
+  }
+  if (res.items.length > 32) {
+    process.stdout.write(`... (${res.items.length - 32} more batch items verified)\n`);
+  }
+  process.stdout.write(
+    [
+      `chosen:       ${res.chosenMachineCount} AQ-8R machines (${res.mode} demand, ${res.queuedItems} queued, ${res.waves} wave${res.waves === 1 ? '' : 's'})`,
+      `light point:  ${res.lightPoint.machineCount} machines @ ${res.lightPoint.perMachineCyclesPerSec.toLocaleString('en-US')} cycles/s/machine (${formatJunctionRateAscii(res.lightPoint.aggregateJunctionEvalsPerSec)}, verified ${res.lightPoint.verifiedMachines}/${res.lightPoint.machineCount})`,
+      `heavy point:  ${res.heavyPoint.machineCount} machines @ ${formatJunctionRateAscii(res.heavyPoint.aggregateJunctionEvalsPerSec)} (${res.heavyPoint.perMachineCyclesPerSec.toLocaleString('en-US')} cycles/s/machine, verified ${res.heavyPoint.verifiedMachines}/${res.heavyPoint.machineCount})`,
+      `rate:         ${formatJunctionRateAscii(res.junctionEvalsPerSec)} (${res.perMachineCyclesPerSec.toLocaleString('en-US')} cycles/s/machine, ${res.elapsedMs} ms)`,
+      `verified:     ${res.matchedCount}/${res.totalVerified} machines matched (exact against AQ-8R ISA reference)`,
+      '',
+    ].join('\n')
+  );
+  if (!res.exactMatch) process.exitCode = 1;
+}
+
+function runFibCli(args: string[]): void {
+  let n = 10;
+  let requestedMachines: number | undefined;
+  let nSeen = false;
+  for (let i = 0; i < args.length; i++) {
+    const arg = args[i];
+    if ((arg === '--machines' || arg === '-m') && i + 1 < args.length) {
+      const m = Number(args[++i]);
+      if (!Number.isInteger(m) || m < 1) throw new Error(`Invalid --machines value: "${args[i]}"`);
+      requestedMachines = m;
+    } else if (arg.startsWith('--machines=')) {
+      const m = Number(arg.slice('--machines='.length));
+      if (!Number.isInteger(m) || m < 1) throw new Error(`Invalid --machines value: "${arg}"`);
+      requestedMachines = m;
+    } else if (!arg.startsWith('-') && !nSeen) {
+      n = Number(arg);
+      nSeen = true;
+    } else {
+      throw new Error(`Unknown option for fib: "${arg}"`);
+    }
+  }
+  if (!Number.isInteger(n) || n < 1 || n > 32) {
+    throw new Error(`Invalid fib N: expected integer between 1 and 32`);
+  }
+  const res = runElasticMonitorWorkload([`fib ${n}`], { requestedMachines });
+  const firstOut = res.items[0]?.output ?? '';
+  process.stdout.write(
+    [
+      firstOut,
+      `chosen:       ${res.chosenMachineCount} AQ-8R machines (${res.mode} demand)`,
+      `light point:  ${res.lightPoint.machineCount} machines @ ${res.lightPoint.perMachineCyclesPerSec.toLocaleString('en-US')} cycles/s/machine (${formatJunctionRateAscii(res.lightPoint.aggregateJunctionEvalsPerSec)}, verified ${res.lightPoint.verifiedMachines}/${res.lightPoint.machineCount})`,
+      `heavy point:  ${res.heavyPoint.machineCount} machines @ ${formatJunctionRateAscii(res.heavyPoint.aggregateJunctionEvalsPerSec)} (${res.heavyPoint.perMachineCyclesPerSec.toLocaleString('en-US')} cycles/s/machine, verified ${res.heavyPoint.verifiedMachines}/${res.heavyPoint.machineCount})`,
+      `rate:         ${formatJunctionRateAscii(res.junctionEvalsPerSec)} (${res.perMachineCyclesPerSec.toLocaleString('en-US')} cycles/s/machine, ${res.elapsedMs} ms)`,
+      `verified:     ${res.matchedCount}/${res.totalVerified} machines matched (exact against AQ-8R ISA reference)`,
+      '',
+    ].join('\n')
+  );
+  if (!res.exactMatch) process.exitCode = 1;
+}
+
+function runBenchCli(args: string[]): void {
+  let cycles = 16;
+  let stepBudgetMs = 40;
+  let cycSeen = false;
+  for (let i = 0; i < args.length; i++) {
+    const arg = args[i];
+    if (arg === '--budget' && i + 1 < args.length) {
+      stepBudgetMs = Number(args[++i]);
+      if (!Number.isFinite(stepBudgetMs) || stepBudgetMs < 1) {
+        throw new Error(`Invalid --budget value: "${args[i]}"`);
+      }
+    } else if (!arg.startsWith('-') && !cycSeen) {
+      cycles = Number(arg);
+      if (!Number.isInteger(cycles) || cycles < 1 || cycles > 2048) {
+        throw new Error(`Invalid cycle count: "${arg}"`);
+      }
+      cycSeen = true;
+    } else {
+      throw new Error(`Unknown option for bench: "${arg}"`);
+    }
+  }
+
+  const profile = measureDeviceOperatingPoints({ stepBudgetMs });
+  const chosenM = profile.heavyPoint.machineCount;
+  const arr = new BitSlicedAq8rArray(chosenM);
+  arr.resetSharedRom(MONITOR_ROM_WORDS);
+  arr.enqueueRxAll('fib 10\n');
+  arr.stepCycles(4);
+  const t0 = performance.now();
+  arr.stepCycles(cycles);
+  const elapsedMs = Math.max(0.05, performance.now() - t0);
+
+  const ref = new Aq8rRefMachine(MONITOR_ROM_WORDS);
+  const cmd = 'fib 10\n';
+  for (let i = 0; i < cmd.length; i++) ref.bus.rxQueue.push(cmd.charCodeAt(i) & 0xff);
+  for (let i = 0; i < 4 + cycles; i++) ref.step();
+  const rSnap = ref.snapshot();
+  const snaps = arr.readSnapshots(Array.from({ length: chosenM }, (_, i) => i));
+  let verifiedMachines = 0;
+  for (const s of snaps) {
+    if (
+      s.pc === rSnap.pc &&
+      s.z === rSnap.z &&
+      s.c === rSnap.c &&
+      s.halt === rSnap.halt &&
+      s.regs[0] === rSnap.regs[0] &&
+      s.regs[1] === rSnap.regs[1] &&
+      s.regs[2] === rSnap.regs[2] &&
+      s.regs[3] === rSnap.regs[3]
+    ) {
+      verifiedMachines++;
+    }
+  }
+  const exact = verifiedMachines === chosenM;
+  const totalJunctions = chosenM * cycles * TOTAL_JUNCTIONS_PER_MACHINE;
+  const jps = Math.round(totalJunctions / (elapsedMs / 1000));
+  const cps = Math.round((cycles / elapsedMs) * 1000);
+  const ladder = profile.growthSteps
+    .map((s) => `${s.machineCount}${s.accepted ? '' : '!'}`)
+    .join(' -> ');
+
+  process.stdout.write(
+    [
+      `sized to demand: ${chosenM} machines, headroom ${profile.headroomPct}% (${profile.heavyPoint.elapsedMs}ms/${profile.stepBudgetMs}ms budget)`,
+      `light point:     ${profile.lightPoint.machineCount} machines @ ${profile.lightPoint.perMachineCyclesPerSec.toLocaleString('en-US')} cycles/s/machine (${formatJunctionRateAscii(profile.lightPoint.aggregateJunctionEvalsPerSec)}, verified ${profile.lightPoint.verifiedMachines}/${profile.lightPoint.machineCount})`,
+      `heavy point:     ${profile.heavyPoint.machineCount} machines @ ${formatJunctionRateAscii(profile.heavyPoint.aggregateJunctionEvalsPerSec)} (${profile.heavyPoint.perMachineCyclesPerSec.toLocaleString('en-US')} cycles/s/machine, verified ${profile.heavyPoint.verifiedMachines}/${profile.heavyPoint.machineCount})`,
+      `growth curve:    ${ladder}`,
+      `sustained run:   ${chosenM} machines x ${cycles} cycles = ${totalJunctions.toLocaleString('en-US')} junctions in ${elapsedMs.toFixed(2)} ms`,
+      `rate:            ${exact ? `${formatJunctionRateAscii(jps)} (${cps.toLocaleString('en-US')} cycles/s/machine)` : 'withheld (verification failed)'}`,
+      `verified:        ${verifiedMachines}/${chosenM} machines matched (exact against AQ-8R ISA reference)`,
+      '',
+    ].join('\n')
+  );
+  if (!exact) process.exitCode = 1;
+}
+
 function runInfo(): void {
   const b = getAq8rJunctionBreakdown();
+  const profile = measureDeviceOperatingPoints();
   process.stdout.write(
     [
       'AQ-8R Aquarius Junction Breakdown',
@@ -395,6 +571,11 @@ function runInfo(): void {
       `    1,920 gated SR latches:      ${b.ramLatches.toLocaleString('en-US')}`,
       `    8 x 240:1 read mux trees:    ${b.ramReadMux.toLocaleString('en-US')}`,
       `  Grand total:                   ${b.grandTotal.toLocaleString('en-US')} junctions`,
+      '',
+      `Elastic array on this device:`,
+      `  sized to demand: ${profile.lightPoint.machineCount} machines (light) -> ${profile.heavyPoint.machineCount} machines (heavy), headroom ${profile.headroomPct}%`,
+      `  light point:     ${profile.lightPoint.machineCount} machines @ ${profile.lightPoint.perMachineCyclesPerSec.toLocaleString('en-US')} cycles/s/machine (${formatJunctionRateAscii(profile.lightPoint.aggregateJunctionEvalsPerSec)}, verified ${profile.lightPoint.verifiedMachines}/${profile.lightPoint.machineCount})`,
+      `  heavy point:     ${profile.heavyPoint.machineCount} machines @ ${formatJunctionRateAscii(profile.heavyPoint.aggregateJunctionEvalsPerSec)} (${profile.heavyPoint.perMachineCyclesPerSec.toLocaleString('en-US')} cycles/s/machine, verified ${profile.heavyPoint.verifiedMachines}/${profile.heavyPoint.machineCount})`,
       '',
     ].join('\n')
   );
@@ -476,6 +657,14 @@ function main(): void {
   }
   if (cmd === 'monitor') {
     runMonitor(argv.includes('--verify'));
+    return;
+  }
+  if (cmd === 'fib') {
+    runFibCli(argv.slice(1));
+    return;
+  }
+  if (cmd === 'bench') {
+    runBenchCli(argv.slice(1));
     return;
   }
   if (cmd === 'run') {

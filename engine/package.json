@@ -15,7 +15,8 @@
     }
   },
   "bin": {
-    "aquarius": "./bin/aquarius.js"
+    "aquarius": "./bin/aquarius.js",
+    "aq": "./bin/aquarius.js"
   },
   "files": [
     "bin",

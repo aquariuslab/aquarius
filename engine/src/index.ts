@@ -119,3 +119,16 @@ export {
   MONITOR_ROM_ASSEMBLED,
   MONITOR_ROM_WORDS,
 } from './monitorRom.js';
+
+export {
+  LANES_PER_GROUP,
+  TOTAL_JUNCTIONS_PER_MACHINE,
+  type ArrayMachineSnapshot,
+  type OperatingPointMeasurement,
+  type ElasticDeviceProfile,
+  type ElasticBatchResult,
+  BitSlicedAq8rArray,
+  measureDeviceOperatingPoints,
+  runElasticMonitorWorkload,
+  formatJunctionRateAscii,
+} from './elasticArray.js';
