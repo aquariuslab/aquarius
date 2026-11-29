@@ -1,0 +1,353 @@
+{
+  "section": "18.5",
+  "items": [
+    {
+      "item": "Master reference oscillator & PLL",
+      "powers": "Phase-locked clock f_gate and 2*omega_0 pump reference (sigma_phi < 0.5 deg)",
+      "budget_2W_mW": 250.0,
+      "budget_20W_mW": 1500.0,
+      "floor_mW": 1.2,
+      "floor_basis": "MEMS/crystal oscillator (Q=1e5) + low-power CMOS fractional-N PLL at 40-120 MHz (-140 dBc/Hz phase noise)"
+    },
+    {
+      "item": "Resonant clock & 2*omega_0 driver (quiescent)",
+      "powers": "Class-E/resonant H-bridge quiescent bias & pre-driver stage for global flexure clock tank",
+      "budget_2W_mW": 750.0,
+      "budget_20W_mW": 3500.0,
+      "floor_mW": 8.0,
+      "floor_basis": "CMOS gate-charge + resonant Class-E bias floor for high-Q piezo/electrostatic clock manifold (load-dependent P_bus tracked separately)"
+    },
+    {
+      "item": "Boundary optical readout (64 ch)",
+      "powers": "CW probe laser(s), homodyne/heterodyne photoreceivers, and transimpedance amplifiers (TIAs)",
+      "budget_2W_mW": 450.0,
+      "budget_20W_mW": 3000.0,
+      "floor_mW": 15.3,
+      "floor_basis": "Shot-noise optical power at SNR=10 (0.3 mW across 64 ch @ 60 MHz, Sec 18.6) + laser threshold & low-noise CMOS TIA floor (15.0 mW)"
+    },
+    {
+      "item": "Boundary control & input drivers (64 ch)",
+      "powers": "Edge-cell input state excitation and pre-gate control-bit steering DACs",
+      "budget_2W_mW": 200.0,
+      "budget_20W_mW": 2000.0,
+      "floor_mW": 3.5,
+      "floor_basis": "64-ch low-swing capacitive DAC drivers (50 fF/ch @ 60 MHz, C*V^2*f + static bias)"
+    },
+    {
+      "item": "Thermal sensing & frequency-tracking servo",
+      "powers": "Getter-sealed 1 mPa shell temperature readout & PLL speed-of-sound tracking (no active TEC)",
+      "budget_2W_mW": 150.0,
+      "budget_20W_mW": 8000.0,
+      "floor_mW": 0.5,
+      "floor_basis": "Passive vacuum insulation + bandgap/RTD sensor (0.1 mW) + digital clock-rate tracking of c_0(T) (0.4 mW; benchtop 20 W includes active TEC + vacuum pump)"
+    },
+    {
+      "item": "Host digital interface & DC-DC regulation",
+      "powers": "Sequencing FSM, serial host I/O, and buck/LDO power-conversion overhead",
+      "budget_2W_mW": 200.0,
+      "budget_20W_mW": 2000.0,
+      "floor_mW": 4.5,
+      "floor_basis": "Low-power ASIC sequencer (3.0 mW) + 95% synchronous buck conversion overhead on 28.5 mW core (1.5 mW)"
+    }
+  ],
+  "totals_mW": {
+    "integrated_2W": 2000.0,
+    "benchtop_20W": 20000.0,
+    "physical_floor": 33.0
+  },
+  "reduction_factor_2W_over_floor": 60.60606060606061,
+  "ops_per_J_vs_static_power": {
+    "mercury_a3um_smallest_Hg": {
+      "fluid": "mercury",
+      "a_um": 3.0,
+      "ops_per_s_L": 5.9314802264018534e+19,
+      "P_dyn_W": 1.4401031327392635,
+      "P_bus_Q1e4_W": 2117.6185820279743,
+      "ops_per_J_intrinsic": 4.118788503097974e+19,
+      "sweep": [
+        {
+          "P_static_W": 0.001,
+          "P_tot_gross_W": 2119.0596851607133,
+          "P_tot_busfree_W": 1.4411031327392634,
+          "ops_per_J_gross": 2.7991095616318136e+16,
+          "ops_per_J_busfree": 4.115930422777748e+19,
+          "static_share_gross_pct": 4.719074252616713e-05,
+          "static_share_busfree_pct": 0.06939128625022069
+        },
+        {
+          "P_static_W": 0.033,
+          "P_tot_gross_W": 2119.0916851607135,
+          "P_tot_busfree_W": 1.4731031327392634,
+          "ops_per_J_gross": 2.7990672928113564e+16,
+          "ops_per_J_busfree": 4.026520679086571e+19,
+          "static_share_gross_pct": 0.0015572709869557748,
+          "static_share_busfree_pct": 2.2401690191667623
+        },
+        {
+          "P_static_W": 0.1,
+          "P_tot_gross_W": 2119.1586851607135,
+          "P_tot_busfree_W": 1.5401031327392636,
+          "ops_per_J_gross": 2.798978796602964e+16,
+          "ops_per_J_busfree": 3.85135261419278e+19,
+          "static_share_gross_pct": 0.0047188537932644796,
+          "static_share_busfree_pct": 6.493071656969988
+        },
+        {
+          "P_static_W": 0.5,
+          "P_tot_gross_W": 2119.5586851607136,
+          "P_tot_busfree_W": 1.9401031327392635,
+          "ops_per_J_gross": 2.7984505774380596e+16,
+          "ops_per_J_busfree": 3.0573015043932738e+19,
+          "static_share_gross_pct": 0.023589816290558993,
+          "static_share_busfree_pct": 25.771825814952518
+        },
+        {
+          "P_static_W": 2.0,
+          "P_tot_gross_W": 2121.0586851607136,
+          "P_tot_busfree_W": 3.4401031327392637,
+          "ops_per_J_gross": 2.7964715299484616e+16,
+          "ops_per_J_busfree": 1.724215814913308e+19,
+          "static_share_gross_pct": 0.09429253485499196,
+          "static_share_busfree_pct": 58.137791886705806
+        },
+        {
+          "P_static_W": 20.0,
+          "P_tot_gross_W": 2139.0586851607136,
+          "P_tot_busfree_W": 21.440103132739264,
+          "ops_per_J_gross": 2.7729394558224588e+16,
+          "ops_per_J_busfree": 2.7665353052077537e+18,
+          "static_share_gross_pct": 0.934990710574981,
+          "static_share_busfree_pct": 93.28313337009928
+        },
+        {
+          "P_static_W": 100.0,
+          "P_tot_gross_W": 2219.0586851607136,
+          "P_tot_busfree_W": 101.44010313273927,
+          "ops_per_J_gross": 2.6729713216089508e+16,
+          "ops_per_J_busfree": 5.847273458151186e+17,
+          "static_share_gross_pct": 4.506415295310569,
+          "static_share_busfree_pct": 98.58034141501727
+        }
+      ]
+    },
+    "pentane_a3um_bus_practical": {
+      "fluid": "pentane",
+      "a_um": 3.0,
+      "ops_per_s_L": 4.111129398299217e+19,
+      "P_dyn_W": 1.3827462687429837,
+      "P_bus_Q1e4_W": 23.100503269539473,
+      "ops_per_J_intrinsic": 2.9731625325856285e+19,
+      "sweep": [
+        {
+          "P_static_W": 0.001,
+          "P_tot_gross_W": 24.484249538282455,
+          "P_tot_busfree_W": 1.3837462687429836,
+          "ops_per_J_gross": 1.679091446879449e+18,
+          "ops_per_J_busfree": 2.9710138998487278e+19,
+          "static_share_gross_pct": 0.004084258324668868,
+          "static_share_busfree_pct": 0.07226758420880264
+        },
+        {
+          "P_static_W": 0.033,
+          "P_tot_gross_W": 24.516249538282455,
+          "P_tot_busfree_W": 1.4157462687429836,
+          "ops_per_J_gross": 1.6768998014478653e+18,
+          "ops_per_J_busfree": 2.903860309622724e+19,
+          "static_share_gross_pct": 0.1346046015254905,
+          "static_share_busfree_pct": 2.330926150298113
+        },
+        {
+          "P_static_W": 0.1,
+          "P_tot_gross_W": 24.583249538282455,
+          "P_tot_busfree_W": 1.4827462687429838,
+          "ops_per_J_gross": 1.6723295233598508e+18,
+          "ops_per_J_busfree": 2.772645249537183e+19,
+          "static_share_gross_pct": 0.4067810475758066,
+          "static_share_busfree_pct": 6.744242228630002
+        },
+        {
+          "P_static_W": 0.5,
+          "P_tot_gross_W": 24.983249538282458,
+          "P_tot_busfree_W": 1.8827462687429837,
+          "ops_per_J_gross": 1.645554311099375e+18,
+          "ops_per_J_busfree": 2.1835812220432732e+19,
+          "static_share_gross_pct": 2.001340935388879,
+          "static_share_busfree_pct": 26.556950785186004
+        },
+        {
+          "P_static_W": 2.0,
+          "P_tot_gross_W": 26.483249538282458,
+          "P_tot_busfree_W": 3.3827462687429835,
+          "ops_per_J_gross": 1.5523508141840512e+18,
+          "ops_per_J_busfree": 1.215323016179661e+19,
+          "static_share_gross_pct": 7.551943341050087,
+          "static_share_busfree_pct": 59.12355941325723
+        },
+        {
+          "P_static_W": 20.0,
+          "P_tot_gross_W": 44.48324953828246,
+          "P_tot_busfree_W": 21.382746268742984,
+          "ops_per_J_gross": 9.241971845517183e+17,
+          "ops_per_J_busfree": 1.9226386295893207e+18,
+          "static_share_gross_pct": 44.960744117373714,
+          "static_share_busfree_pct": 93.5333551108715
+        },
+        {
+          "P_static_W": 100.0,
+          "P_tot_gross_W": 124.48324953828245,
+          "P_tot_busfree_W": 101.38274626874298,
+          "ops_per_J_gross": 3.302556298576474e+17,
+          "ops_per_J_busfree": 4.055058231902234e+17,
+          "static_share_gross_pct": 80.33209316989023,
+          "static_share_busfree_pct": 98.6361128302072
+        }
+      ]
+    },
+    "pentane_a1um_smallest_C5H12": {
+      "fluid": "pentane",
+      "a_um": 1.0,
+      "ops_per_s_L": 3.3300148126223654e+21,
+      "P_dyn_W": 180.66305609363525,
+      "P_bus_Q1e4_W": 506.8128515229723,
+      "ops_per_J_intrinsic": 1.8432184668106484e+19,
+      "sweep": [
+        {
+          "P_static_W": 0.001,
+          "P_tot_gross_W": 687.4769076166076,
+          "P_tot_busfree_W": 180.66405609363525,
+          "ops_per_J_gross": 4.843820607978078e+18,
+          "ops_per_J_busfree": 1.8432082643469892e+19,
+          "static_share_gross_pct": 0.00014545943127993477,
+          "static_share_busfree_pct": 0.0005535135331411558
+        },
+        {
+          "P_static_W": 0.033,
+          "P_tot_gross_W": 687.5089076166075,
+          "P_tot_busfree_W": 180.69605609363524,
+          "ops_per_J_gross": 4.843595153067258e+18,
+          "ops_per_J_busfree": 1.8428818451337857e+19,
+          "static_share_gross_pct": 0.004799937809446187,
+          "static_share_busfree_pct": 0.01826271182305145
+        },
+        {
+          "P_static_W": 0.1,
+          "P_tot_gross_W": 687.5759076166075,
+          "P_tot_busfree_W": 180.76305609363524,
+          "ops_per_J_gross": 4.843123174814878e+18,
+          "ops_per_J_busfree": 1.84219877921151e+19,
+          "static_share_gross_pct": 0.014543848743426306,
+          "static_share_busfree_pct": 0.055321038580029326
+        },
+        {
+          "P_static_W": 0.5,
+          "P_tot_gross_W": 687.9759076166076,
+          "P_tot_busfree_W": 181.16305609363525,
+          "ops_per_J_gross": 4.840307306921135e+18,
+          "ops_per_J_busfree": 1.8381312859401239e+19,
+          "static_share_gross_pct": 0.07267696360649854,
+          "static_share_busfree_pct": 0.27599446089139273
+        },
+        {
+          "P_static_W": 2.0,
+          "P_tot_gross_W": 689.4759076166076,
+          "P_tot_busfree_W": 182.66305609363525,
+          "ops_per_J_gross": 4.829776901318596e+18,
+          "ops_per_J_busfree": 1.8230368438133217e+19,
+          "static_share_gross_pct": 0.29007540044635277,
+          "static_share_busfree_pct": 1.0949121528848047
+        },
+        {
+          "P_static_W": 20.0,
+          "P_tot_gross_W": 707.4759076166076,
+          "P_tot_busfree_W": 200.66305609363525,
+          "ops_per_J_gross": 4.706895000623757e+18,
+          "ops_per_J_busfree": 1.6595056795449598e+19,
+          "static_share_gross_pct": 2.826951389394636,
+          "static_share_busfree_pct": 9.966956742982832
+        },
+        {
+          "P_static_W": 100.0,
+          "P_tot_gross_W": 787.4759076166076,
+          "P_tot_busfree_W": 280.66305609363525,
+          "ops_per_J_gross": 4.228719609595503e+18,
+          "ops_per_J_busfree": 1.1864813484790819e+19,
+          "static_share_gross_pct": 12.698801199221734,
+          "static_share_busfree_pct": 35.62991203467757
+        }
+      ]
+    },
+    "mercury_a10um_low_bus_Hg": {
+      "fluid": "mercury",
+      "a_um": 10.0,
+      "ops_per_s_L": 4.8044989833855046e+17,
+      "P_dyn_W": 0.00875008124297583,
+      "P_bus_Q1e4_W": 22.69764320226267,
+      "ops_per_J_intrinsic": 5.490804999373394e+19,
+      "sweep": [
+        {
+          "P_static_W": 0.001,
+          "P_tot_gross_W": 22.70739328350565,
+          "P_tot_busfree_W": 0.009750081242975831,
+          "ops_per_J_gross": 2.1158302599512508e+16,
+          "ops_per_J_busfree": 4.9276502048090825e+19,
+          "static_share_gross_pct": 0.004403852029666421,
+          "static_share_busfree_pct": 10.25632479442591
+        },
+        {
+          "P_static_W": 0.033,
+          "P_tot_gross_W": 22.73939328350565,
+          "P_tot_busfree_W": 0.04175008124297583,
+          "ops_per_J_gross": 2.1128527588598936e+16,
+          "ops_per_J_busfree": 1.1507759602728507e+19,
+          "static_share_gross_pct": 0.14512260546519082,
+          "static_share_busfree_pct": 79.04176235717394
+        },
+        {
+          "P_static_W": 0.1,
+          "P_tot_gross_W": 22.80639328350565,
+          "P_tot_busfree_W": 0.10875008124297583,
+          "ops_per_J_gross": 2.106645677666306e+16,
+          "ops_per_J_busfree": 4.4179267992002785e+18,
+          "static_share_gross_pct": 0.4384735401029998,
+          "static_share_busfree_pct": 91.95395429321484
+        },
+        {
+          "P_static_W": 0.5,
+          "P_tot_gross_W": 23.206393283505648,
+          "P_tot_busfree_W": 0.5087500812429758,
+          "ops_per_J_gross": 2.0703342069102944e+16,
+          "ops_per_J_busfree": 9.443731137392991e+17,
+          "static_share_gross_pct": 2.154578671022454,
+          "static_share_busfree_pct": 98.28008258561893
+        },
+        {
+          "P_static_W": 2.0,
+          "P_tot_gross_W": 24.706393283505648,
+          "P_tot_busfree_W": 2.008750081242976,
+          "ops_per_J_gross": 1.9446379438123244e+16,
+          "ops_per_J_busfree": 2.391785333699936e+17,
+          "static_share_gross_pct": 8.095070684943842,
+          "static_share_busfree_pct": 99.5644016981166
+        },
+        {
+          "P_static_W": 20.0,
+          "P_tot_gross_W": 42.70639328350565,
+          "P_tot_busfree_W": 20.008750081242976,
+          "ops_per_J_gross": 1.1250069635922944e+16,
+          "ops_per_J_busfree": 2.401198957394865e+16,
+          "static_share_gross_pct": 46.831395634911964,
+          "static_share_busfree_pct": 99.95626872639497
+        },
+        {
+          "P_static_W": 100.0,
+          "P_tot_gross_W": 122.70639328350565,
+          "P_tot_busfree_W": 100.00875008124298,
+          "ops_per_J_gross": 3915443079061905.5,
+          "ops_per_J_busfree": 4804078622603050.0,
+          "static_share_gross_pct": 81.49534618702066,
+          "static_share_busfree_pct": 99.99125068432924
+        }
+      ]
+    }
+  }
+}
