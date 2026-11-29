@@ -3,16 +3,16 @@ message: "Please cite this dataset and simulation bundle when using this result 
 title: "Aquarius Benchtop Prototype and Simulated Fluidic Gates"
 authors:
   - name: "🜘lmtlssss🜐"
-version: 1.4.0
+version: 1.5.0
 date-released: 2026-11-29
-doi: 10.5281/zenodo.24659142
+doi: 10.5281/zenodo.24665054
 identifiers:
   - type: doi
     value: 10.5281/zenodo.24644515
     description: Concept DOI representing all versions
   - type: doi
-    value: 10.5281/zenodo.24659142
-    description: Version 1.4.0 DOI
+    value: 10.5281/zenodo.24665054
+    description: Version 1.5.0 DOI
 url: "https://github.com/aquariuslab/aquarius/tree/main/prototype"
 license: CC-BY-4.0
 type: dataset

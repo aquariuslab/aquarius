@@ -1,0 +1,200 @@
+{
+  "schema": "aquarius.sapphire_shadow_unifier.v1",
+  "theorem": "A18",
+  "status": "PASS",
+  "fresnel_pi_seam_verification": {
+    "n_grid": 1024,
+    "max_antisymmetry_error": 1.2246394997053634e-16,
+    "max_axis_intensity_across_all_z": 1.0037999613779904e-31,
+    "max_contrast_law_error": 2.220446049250313e-16,
+    "depths": [
+      {
+        "z_mm": 0.5,
+        "axis_intensity_norm": 1.0037999613779904e-31,
+        "bright_flank_intensity_norm": 7.843793
+      },
+      {
+        "z_mm": 2.0,
+        "axis_intensity_norm": 3.561368864911775e-32,
+        "bright_flank_intensity_norm": 0.637385
+      },
+      {
+        "z_mm": 5.0,
+        "axis_intensity_norm": 1.4348377513535826e-32,
+        "bright_flank_intensity_norm": 1.483295
+      },
+      {
+        "z_mm": 15.0,
+        "axis_intensity_norm": 0.0,
+        "bright_flank_intensity_norm": 0.743773
+      },
+      {
+        "z_mm": 30.0,
+        "axis_intensity_norm": 3.01656866268628e-33,
+        "bright_flank_intensity_norm": 0.717011
+      },
+      {
+        "z_mm": 60.0,
+        "axis_intensity_norm": 3.017257928654603e-32,
+        "bright_flank_intensity_norm": 0.647441
+      },
+      {
+        "z_mm": 100.0,
+        "axis_intensity_norm": 3.6213261371919405e-33,
+        "bright_flank_intensity_norm": 1.311515
+      }
+    ],
+    "seam_curve_sample": [
+      {
+        "delta_phi_rad": 0.0,
+        "intensity": 1.0
+      },
+      {
+        "delta_phi_rad": 0.785398,
+        "intensity": 0.853553
+      },
+      {
+        "delta_phi_rad": 1.570796,
+        "intensity": 0.5
+      },
+      {
+        "delta_phi_rad": 2.356194,
+        "intensity": 0.146447
+      },
+      {
+        "delta_phi_rad": 3.141593,
+        "intensity": 0.0
+      }
+    ]
+  },
+  "sapphire_3bar_m_vortices_and_birefringence": {
+    "trit_c_axis_vortices": {
+      "m=1": {
+        "amplitude_abs": 1.1102230246251565e-16,
+        "intensity": 1.232595164407831e-32,
+        "state": "dark_filament"
+      },
+      "m=2": {
+        "amplitude_abs": 1.8503717077085943e-16,
+        "intensity": 3.4238754566884197e-32,
+        "state": "dark_filament"
+      },
+      "m=3": {
+        "amplitude_abs": 0.9999999999999997,
+        "intensity": 0.9999999999999993,
+        "state": "bright_core"
+      }
+    },
+    "ring12_max_dark_amplitude_m1_to_11": 1.1688748215771567e-15,
+    "ring12_bright_amplitude_m12": 1.0000000000000004,
+    "birefringent_dual_seams": {
+      "bright_both (0, 0)": {
+        "I_o": 1.0,
+        "I_e": 1.0,
+        "I_total": 2.0
+      },
+      "shadow_o_only (pi, 0)": {
+        "I_o": 0.0,
+        "I_e": 1.0,
+        "I_total": 1.0
+      },
+      "shadow_e_only (0, pi)": {
+        "I_o": 1.0,
+        "I_e": 0.0,
+        "I_total": 1.0
+      },
+      "total_extinction (pi, pi)": {
+        "I_o": 0.0,
+        "I_e": 0.0,
+        "I_total": 0.0
+      }
+    },
+    "sapphire_ray_topological_states": 72
+  },
+  "stage1_passive_sapphire_prism": {
+    "material": "monocrystalline alpha-Al2O3 (c-plane sapphire, trigonal 3bar-m)",
+    "flat_to_flat_mm": 30.0,
+    "thickness_mm": 15.0,
+    "probe_wavelength_nm": 532.0,
+    "n_ordinary": 1.768,
+    "n_extraordinary": 1.76,
+    "fs_index_shift": -0.0015,
+    "pi_seam_voxel_depth_um": 177.333,
+    "trit_2pi3_voxel_depth_um": 118.222,
+    "birefringence_beat_length_um": 66.5,
+    "bragg_grating_pitch_nm_at_45deg": 393.15,
+    "thermal_conductivity_W_mK": 38.0,
+    "longitudinal_sound_speed_m_s": 11100.0,
+    "mechanical_Q": 200000000.0
+  },
+  "stage2_monolithic_sle_sapphire_core": [
+    {
+      "radius_um": 100.0,
+      "cavity_volume_pL": 4188.7902,
+      "water_neckless_mode_MHz": 3.743,
+      "sapphire_lattice_mode_MHz": 27.75,
+      "finesse_effective": 30000.0,
+      "finesse_absorption_ceiling": 165347.0,
+      "p_50kT_Pa": 10.52,
+      "delta_phi_FP_50kT_rad": 0.0693,
+      "photons_SNR10_at_50kT": 20814.3,
+      "optical_readout_fJ_at_50kT": 7.7719,
+      "exact_pi_shadow_pressure_Pa": 476.98,
+      "exact_pi_shadow_energy_fJ": 0.2127
+    },
+    {
+      "radius_um": 30.0,
+      "cavity_volume_pL": 113.0973,
+      "water_neckless_mode_MHz": 12.475,
+      "sapphire_lattice_mode_MHz": 92.5,
+      "finesse_effective": 30000.0,
+      "finesse_absorption_ceiling": 247369.5,
+      "p_50kT_Pa": 64.04,
+      "delta_phi_FP_50kT_rad": 0.1265,
+      "photons_SNR10_at_50kT": 6244.3,
+      "optical_readout_fJ_at_50kT": 2.3316,
+      "exact_pi_shadow_pressure_Pa": 1589.92,
+      "exact_pi_shadow_energy_fJ": 0.0638
+    },
+    {
+      "radius_um": 10.0,
+      "cavity_volume_pL": 4.1888,
+      "water_neckless_mode_MHz": 37.425,
+      "sapphire_lattice_mode_MHz": 277.5,
+      "finesse_effective": 30000.0,
+      "finesse_absorption_ceiling": 288219.5,
+      "p_50kT_Pa": 332.79,
+      "delta_phi_FP_50kT_rad": 0.2192,
+      "photons_SNR10_at_50kT": 2081.4,
+      "optical_readout_fJ_at_50kT": 0.7772,
+      "exact_pi_shadow_pressure_Pa": 4769.77,
+      "exact_pi_shadow_energy_fJ": 0.0213
+    }
+  ],
+  "unified_form_factor_spine": [
+    {
+      "form_factor": "1. Boolean LUT-6 Silicon (EPFL / AQ-8R / RV32IMA)",
+      "state_carrier": "A0 retained quotient boundary & A10 carry-trit cones",
+      "control_law": "Bit-sliced LOP3 / LUT-6 technology map + recursive self-shave fixpoint",
+      "verified_anchor": "1.11x-1.14x matched-width T4 speed & 1.09x-1.13x steps/J (1.08e13 ticks/s); 41,667-junction RV32IMA Linux boot; EPFL #97/#101 + 7 Round 3 winners"
+    },
+    {
+      "form_factor": "2. GPU Mathematical Particle Accelerator (Pass C / Pass D)",
+      "state_carrier": "Closed-form 3D circulation (psi, lambda, shell a_s) in wrapped-turn [0, 1)",
+      "control_law": "Fused register write-advance-read + live A10 junction evaluation",
+      "verified_anchor": "3.67e10 upd/s, 3.43e9 bits/J (K=12, 0 errors over 6.8e13 checks); Pass C climbing to 4096x4096x64 (30 b/p) & Pass D fused register compute"
+    },
+    {
+      "form_factor": "3. Closed-Circulation Liquid & Acoustic Waveguides (Prototype S15-S18)",
+      "state_carrier": "Dual-rail pressure modes & commensurate odd-harmonic ring (1,3,...,13)",
+      "control_law": "Shared compliant septum: s=5/8 (3:2 swap) & s=4 (3:1 exact hold) + buckled Si regenerator",
+      "verified_anchor": "S_3 2,048/2,048 >= 96.64% at 0.838 kT ln 2; 5-ch 3D water swap 0.527 kT ln 2/bit (crosstalk <= 3.7e-30); Theorem A16 & A17 Lean proofs"
+    },
+    {
+      "form_factor": "4. Monocrystalline Sapphire Shadow-Holographic Core (Theorem A18)",
+      "state_carrier": "c-plane alpha-Al2O3 (3bar-m): pi-seams, trit/12-ring vortices, o/e birefringence, optical wavelength",
+      "control_law": "Psi = dLambda/dt -> grad E = delta_phi_s; I(delta_phi) = |U0|^2 cos^2(delta_phi/2) -> 0 at pi",
+      "verified_anchor": "72 topological ray states/wavelength; depth-invariant dark axis (<=1e-30); 30 mm passive prism (h_pi=177.33 um) & SLE monolithic MHz micro-core"
+    }
+  ]
+}

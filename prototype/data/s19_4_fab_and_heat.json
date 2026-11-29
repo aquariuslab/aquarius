@@ -1,0 +1,144 @@
+{
+  "section": "19.4",
+  "cell_10um_pentane": {
+    "a_um": 10.0,
+    "L_um": 20.0,
+    "W_um": 17.72453850905516,
+    "H_um": 17.72453850905516,
+    "V_guide_um3": 6283.185307179586,
+    "V_cell_pair_um3": 25132.741228718343,
+    "cells_per_L": 39788735772.97384,
+    "C_fl_m3_Pa": 1.0017426040146543e-23,
+    "C_wall_tot_m3_Pa": 3.0052278120439627e-23,
+    "C_eff_m3_Pa": 4.006970416058617e-23,
+    "C_sep_open_m3_Pa": 2.5043565100366358e-23,
+    "C_sep_hold_m3_Pa": 1.6027881664234468e-22
+  },
+  "biharmonic_plate_solution": {
+    "full_face": {
+      "alpha_v": 0.0004948801415354128,
+      "alpha_w": 0.0015834929630849405,
+      "lambda_1_freq": 32.53243312608555
+    },
+    "micro_bay_4x": {
+      "alpha_v": 0.0011907497825301085,
+      "alpha_w": 0.0026307682491925914,
+      "lambda_1_freq": 23.125948100495524
+    }
+  },
+  "fabrication_stack": {
+    "N_bays_per_face": 4,
+    "W_bay_um": 4.43113462726379,
+    "outer_wall_Cw4_3faces_4bays_Si_nm": 103.15557028616612,
+    "outer_wall_Cw4_3faces_4bays_Si3N4_nm": 90.08390363815974,
+    "outer_wall_Cw4_unribbed_2faces_Si_nm": 427.00742334075323,
+    "outer_wall_bay_f_dry_MHz": 48.74423298723919,
+    "outer_wall_bay_f_wet_MHz": 21.779965382785118,
+    "outer_wall_stress_50kT_MPa": 0.0663275153082864,
+    "outer_wall_defl_50kT_pm": 4.488409742437802,
+    "septum_4bay_s58_Si_nm": 76.00567403888967,
+    "septum_4bay_s4_Si_nm": 40.93731519715991,
+    "septum_unribbed_s58_Si_nm": 360.15200917192385,
+    "septum_unribbed_s4_Si_nm": 193.9809955611685,
+    "septum_bay_s58_f_dry_MHz": 35.91505794041099,
+    "septum_bay_s58_f_wet_MHz": 10.419353933477474,
+    "septum_active_diaphragm_4bay_Si_nm": 28.000729723466343,
+    "septum_active_diaphragm_unribbed_Si_nm": 132.6811346087989,
+    "switch_ribbon_Si": {
+      "h_nm": 10.0,
+      "b_nm": 100.0,
+      "L_um": 0.2784259000518386,
+      "slenderness_L_over_h": 27.84259000518386,
+      "aspect_L_over_b": 2.7842590005183863,
+      "lever_G": 4.0,
+      "eps_open": 0.15,
+      "eps_hold": 0.016776315789473684,
+      "P_c_uN": 0.7172093303565196,
+      "dP_uN": 0.09554926934026,
+      "du_ax_nm": 0.15741651665891976,
+      "f_beam_hold_MHz": 149.04460408986665
+    }
+  },
+  "septum_share_tolerance_01pct_hold_leak": {
+    "n=1": {
+      "n": 1,
+      "ds_abs_linear": 0.18121537470039742,
+      "rel_ds_over_s_linear_pct": 4.530384367509935,
+      "rel_ds_over_s_plus_exact_pct": 4.670981743366642,
+      "rel_ds_over_s_minus_exact_pct": 4.397138293834946,
+      "equiv_thickness_tol_pct": 1.5101281225033116,
+      "equiv_thickness_tol_nm_on_bay": 0.6182059093901339,
+      "equiv_thickness_tol_nm_on_full": 2.929361566281106,
+      "equiv_width_tol_nm_on_bay": 40.14948609137567
+    },
+    "n=3": {
+      "n": 3,
+      "ds_abs_linear": 0.06040512490013248,
+      "rel_ds_over_s_linear_pct": 1.510128122503312,
+      "rel_ds_over_s_plus_exact_pct": 1.5254685719470418,
+      "rel_ds_over_s_minus_exact_pct": 1.4950597963333534,
+      "equiv_thickness_tol_pct": 0.5033760408344373,
+      "equiv_thickness_tol_nm_on_bay": 0.20606863646337797,
+      "equiv_thickness_tol_nm_on_full": 0.9764538554270354,
+      "equiv_width_tol_nm_on_bay": 13.383162030458559
+    },
+    "n=5": {
+      "n": 5,
+      "ds_abs_linear": 0.03624307494007949,
+      "rel_ds_over_s_linear_pct": 0.9060768735019872,
+      "rel_ds_over_s_plus_exact_pct": 0.9115795781480696,
+      "rel_ds_over_s_minus_exact_pct": 0.9006329449411821,
+      "equiv_thickness_tol_pct": 0.3020256245006624,
+      "equiv_thickness_tol_nm_on_bay": 0.12364118187802679,
+      "equiv_thickness_tol_nm_on_full": 0.5858723132562214,
+      "equiv_width_tol_nm_on_bay": 8.029897218275137
+    },
+    "n=9": {
+      "n": 9,
+      "ds_abs_linear": 0.020135041633377496,
+      "rel_ds_over_s_linear_pct": 0.5033760408344374,
+      "rel_ds_over_s_plus_exact_pct": 0.5050703435333315,
+      "rel_ds_over_s_minus_exact_pct": 0.5016918161699468,
+      "equiv_thickness_tol_pct": 0.16779201361147913,
+      "equiv_thickness_tol_nm_on_bay": 0.06868954548779267,
+      "equiv_thickness_tol_nm_on_full": 0.32548461847567856,
+      "equiv_width_tol_nm_on_bay": 4.461054010152854
+    }
+  },
+  "filling_and_sealing": {
+    "P_vap_300K_kPa": 73.15423818996081,
+    "P_vap_210K_kPa": 0.4727039331775096,
+    "backfill_T_K": 210.0,
+    "sealed_operating_P_kPa": 150.0,
+    "T_boil_101kPa_K": 309.21801777809947,
+    "T_boil_150kPa_K": 321.2267428551804,
+    "cavitation_margin_kPa": 76.84576181003919,
+    "shell_vacuum_mPa": 1.0
+  },
+  "thermal_and_cooling": {
+    "P_dyn_mW_L": 6.4839052257778915,
+    "P_bus_onchip_mW_L": 3.9125571888261463,
+    "P_bus_Q1e4_mW_L": 332.5520709404034,
+    "P_static_integrated_W_L": 2.0,
+    "P_static_floor_mW_L": 33.0,
+    "P_core_onchip_mW_L": 10.396462414604038,
+    "P_core_Q1e4_mW_L": 339.0359761661813,
+    "P_total_2W_onchip_W_L": 2.010396462414604,
+    "P_total_2W_Q1e4_W_L": 2.339035976166181,
+    "P_total_floor_onchip_mW_L": 43.396462414604045,
+    "dlnf_dT_per_K": -0.0004912499999999998,
+    "dlns_dT_per_K": -0.0024724999999999994,
+    "dT_spatial_max_95pct_K": 10.799317597414447,
+    "dT_spatial_max_99pct_K": 3.239795279224334,
+    "dT_hold_01pct_leak_K": 18.32309147627881,
+    "dT_hold_strict_K": 1.8323091476278812,
+    "k_eff_Si_skeleton_W_mK": 44.4,
+    "dT_core_onchip_mK": 0.29269319860934795,
+    "dT_core_Q1e4_mK": 9.544931761435286,
+    "dT_core_worst_all2W_mK": 56.59899950491567,
+    "R_th_water_plate_K_W": 0.0125,
+    "dT_water_plate_2W_K": 0.025129955780182553,
+    "R_th_passive_fin_K_W": 0.25,
+    "dT_passive_fin_2W_K": 0.502599115603651
+  }
+}
