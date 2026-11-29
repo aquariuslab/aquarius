@@ -8,9 +8,9 @@ This directory holds the measured NVIDIA Tesla T4 GPU speed and energy benchmark
 
 ## Primary Native-GPU Baselines (`engine-opt/REPORT.md`)
 
-- **Matched-width bit-sliced Fibonacci (1× and 2× Tesla T4, measured):** 1.1× the speed and energy efficiency of matched-width native code, Tesla T4, measured — **1.11× to 1.14×** faster in machine-ticks/s and **1.09× to 1.13×** more energy-efficient in ticks/J against the matched-width native 8-bit ripple adder across widths `32`, `64`, and `128`, reaching **1.084 × 10¹³** ticks/s and **1.456 × 10¹¹** ticks/J on two T4s (`16` `LOP3` instructions/tick against `20.4` emitted by `nvcc`).
+- **Matched-width bit-sliced Fibonacci (1× and 2× Tesla T4, measured):** 1.1× the speed and energy efficiency of matched-width native code, Tesla T4, measured: **1.11× to 1.14×** faster in machine-ticks/s and **1.09× to 1.13×** more energy-efficient in ticks/J against the matched-width native 8-bit ripple adder across widths `32`, `64`, and `128`, reaching **1.084 × 10¹³** ticks/s and **1.456 × 10¹¹** ticks/J on two T4s (`16` `LOP3` instructions/tick against `20.4` emitted by `nvcc`).
 - **Full 180,737-junction AQ-8R computer (1× and 2× Tesla T4, measured):** **4.031 × 10¹³** strict junction evaluations/s (**1.028 × 10¹²** je/J) on one T4 and **8.066 × 10¹³** strict (**9.620 × 10¹³** compiled, **1.246 × 10¹²** je/J) on two T4s (`0` mismatches over `1,000` differential programs × `24` cycles).
-- **Fused on-chip particle engine (`engine-opt/results/bench_particles_results.json`, measured):** Keeping particle state in registers and phase tables in 100%-occupancy shared memory reaches **3.664 × 10¹⁰** updates/s and **3.371 × 10⁹** net bits/J on one T4 (**7.229 × 10¹⁰** updates/s and **3.431 × 10⁹** net bits/J on two T4s) at `K = 12` (`T = 1`, `0` errors over `6.805 × 10¹³` checks), clearing native `uint8` GPU VRAM R/W (**8.267 × 10⁸** bits/J) by **4.15×** and sitting within **4.08×** of packed `uint32` GPU VRAM R/W (**1.399 × 10¹⁰** bits/J). Multi-step advance reaches **8.253 × 10¹⁰** updates/s on one T4 and **1.602 × 10¹¹** updates/s on two T4s.
+- **Fused on-chip particle engine (`engine-opt/results/bench_particles_results.json`, measured):** Keeping particle state in registers and phase tables in 100%-occupancy shared memory reaches **3.664 × 10¹⁰** updates/s and **3.371 × 10⁹** net bits/J on one T4 (**7.229 × 10¹⁰** updates/s and **3.431 × 10⁹** net bits/J on two T4s) at `K = 12` (`T = 1`, `0` errors over `6.805 × 10¹³` checks); native GPU memory on the same card measures **8.267 × 10⁸** net bits/J at one bit per byte and **1.399 × 10¹⁰** net bits/J packed 32 bits to a word. Multi-step advance reaches **8.253 × 10¹⁰** updates/s on one T4 and **1.602 × 10¹¹** updates/s on two T4s.
 
 ## Measured Results
 
@@ -27,7 +27,7 @@ Measured on Tesla T4 GPU 0 (`Driver 580.178.04`, `CUDA 13.0`, `PyTorch 2.11.0+cu
 
 Idle-subtracted measured ratios on one Tesla T4:
 
-- Junction / Native: **1.297 × 10⁴** (`12,972×`; legacy scalar FP32 table loop — matched-width bit-sliced LUT-3 netlist runs at **1.11×–1.14×** native speed and **1.09×–1.13×** energy efficiency, see Primary Native-GPU Baselines above)
+- Junction / Native: **1.297 × 10⁴** (`12,972×`; legacy scalar FP32 table loop; matched-width bit-sliced LUT-3 netlist runs at **1.11×–1.14×** native speed and **1.09×–1.13×** energy efficiency, see Primary Native-GPU Baselines above)
 - Fluid 3D `d=8` / Junction: **8.624 × 10¹⁰**
 - Fluid 3D `d=8` / Native: **1.119 × 10¹⁵**
 - Fluid 3D `d=16` / Junction: **4.353 × 10¹¹**
