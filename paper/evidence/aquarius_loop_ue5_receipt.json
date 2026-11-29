@@ -1,0 +1,150 @@
+{
+  "version": "v5_ue5_8_4_4k_all_axes_12_equal_theorem_A9",
+  "created_utc": "2026-11-29T04:03:18Z",
+  "engine": "Unreal Engine 5.8.4 (Vulkan Linux Headless, HWRT Lumen Hit-Lighting Reflections, MRQ Spatial 4 x Temporal 4 = 16x AA, 16 warmup, keyframed camera Motion Blur)",
+  "pipeline": "Exact IEEE-754 float32 OpenEXR WPO VAT (SM_Trails_VAT_Base with use_full_precision_u_vs=True + TC_HDR_F32 PosDelta & linear HDR RGBA)",
+  "paper_tex_sha256": "64161ae8f054e00939834e105edcfd2baae5aba4f439dc4e8fa0c7f6b5c5752c",
+  "output_video": {
+    "path": "aquarius/figures/Aquarius_Loop_UE5_4K.mp4",
+    "bytes": 330315205,
+    "sha256": "65281522e23d1438091384ea0f2652bd36bc24bfa6a6e54dcf3b185d6f59c53d",
+    "codec": "h264",
+    "profile": "High",
+    "level": "5.2",
+    "crf": 15,
+    "pix_fmt": "yuv420p",
+    "color_space": "bt709",
+    "width": 3840,
+    "height": 2160,
+    "fps": 30,
+    "nb_frames": 900,
+    "duration_s": 30.0,
+    "bit_rate_bps": 88084054,
+    "decode_errors": 0
+  },
+  "orbit_audit": {
+    "path_type": "Closed C-infinity arc-length constant-speed all-axes capsule-orbit (2 elevation cycles/loop, 1 ring revolution opposite +j A9 wave)",
+    "total_arc_length_m": 106.16965751539328,
+    "constant_speed_mps": 3.5389885838464425,
+    "max_speed_abs_variation_mps": 1.3322676295501878e-15,
+    "max_speed_rel_variation": 3.764543450722799e-16,
+    "spectral_speed_fit_err": 1.0658141036401503e-14,
+    "c0_pos_closure_m": 4.288827284622792e-15,
+    "c0_target_closure_m": 1.887379141862766e-15,
+    "c0_forward_closure": 2.42861286636753e-16,
+    "c1_velocity_closure_mps": 1.1472297103759172e-15,
+    "c2_acceleration_closure_mps2": 5.076976634578849e-16,
+    "min_vessel_clearance_m": 7.599999999999998,
+    "min_channel_clearance_m": 9.359795861951907,
+    "lens_mm_fixed": 50.0,
+    "elevation_range_deg": [
+      8.0,
+      80.0
+    ],
+    "elevation_cycles_per_loop": 2,
+    "showcase_pass_frames": {
+      "equator": {
+        "frame": 0,
+        "t_sec": 0.0,
+        "el_deg": 8.0
+      },
+      "oblique": {
+        "frame": 126,
+        "t_sec": 4.2,
+        "el_deg": 43.9
+      },
+      "pole": {
+        "frame": 225,
+        "t_sec": 7.5,
+        "el_deg": 80.0
+      }
+    }
+  },
+  "theorem_a9_ring_coupling": {
+    "theorem": "A9 (Twelve vessels, seven levels, Gamma = 0 travelling wave, degenerate k=1 & k=11 pair)",
+    "formula": "q_j(t) = A cos(Omega_1 t - 2 pi j / 12), J_{j,j+1}(t) = kappa (q_j(t) - q_{j+1}(t))",
+    "M": 1.0,
+    "k0": 0.2608095798280129,
+    "kappa": 0.5,
+    "A": 1.0,
+    "Lambda_1": 0.3947841760435743,
+    "Omega_1_rad_per_s": 0.6283185307179586,
+    "Omega_1_T_over_2pi": 3,
+    "wave_direction": "+j (counter-clockwise around ring, strictly opposite to -j camera orbit; 4 relative passes per 30 s)",
+    "seven_eigenvalue_levels": [
+      0.260809579828,
+      0.394784176044,
+      0.760809579828,
+      1.260809579828,
+      1.760809579828,
+      2.126834983612,
+      2.260809579828
+    ],
+    "max_eigenvalue_residual": 1.1102230246251565e-16,
+    "degenerate_k1_k11_residual": 3.3306690738754696e-16,
+    "max_K_eigenvector_residual": 1.5959455978986625e-15,
+    "max_undamped_ode_residual": 1.5959455978986625e-15,
+    "hamiltonian_energy_exact": 2.3687050562614456,
+    "max_energy_conservation_residual": 4.440892098500626e-16,
+    "q_loop_closure_residual": 2.511144918888662e-15,
+    "q_dot_loop_closure_residual": 8.881784197001252e-16,
+    "channel_flux_closure_residual": 1.4432899320127035e-15,
+    "vessel_breathing_brightness_pct": 24.0,
+    "vessel_breathing_swirl_rad": 0.22,
+    "channel_filaments_per_channel": 220
+  },
+  "exactness_across_901_frames": {
+    "checked_frames": 901,
+    "corrupt_frames": 0,
+    "n_trails_per_frame": 119592,
+    "n_ribbon_vertices": 2631024,
+    "max_flow_psi_residual": 1.5265566588595902e-16,
+    "max_twin_psi_residual": 2.220446049250313e-16,
+    "max_twin_exchange_u_residual": 1.4710455076283324e-15,
+    "max_twin_exchange_w_residual": 4.6629367034256575e-15,
+    "max_trail_f32_err_m": 4.7683715642676816e-07,
+    "max_cam_f32_err_m": 3.552713678800501e-15
+  },
+  "seam_audit": {
+    "frame_0000_gpu": "NVIDIA A100-SXM4-40GB",
+    "frame_0900_gpu": "NVIDIA L4 24GB",
+    "mae_255": 0.00073,
+    "mae_pct": 0.00029,
+    "rmse_255": 0.02727,
+    "psnr_db": 79.42,
+    "pct_within_2_of_255": 100.0
+  },
+  "cross_gpu_boundary_delta_luma_255": {
+    "0249->0250": 0.289,
+    "0449->0450": 0.134,
+    "0472->0473": 0.0842,
+    "0494->0495": 0.1714,
+    "0697->0698": 0.2374,
+    "0899->0000": 0.1268
+  },
+  "gpu_shards": [
+    {
+      "gpu": "NVIDIA A100-SXM4-40GB",
+      "frames": "0000..0249",
+      "count": 250,
+      "wall_s": 4247.5
+    },
+    {
+      "gpu": "NVIDIA A100-SXM4-40GB",
+      "frames": "0250..0449",
+      "count": 200
+    },
+    {
+      "gpu": "NVIDIA L4 24GB",
+      "frames": "0450..0472, 0698..0899",
+      "count": 225,
+      "wall_s": 4368.6
+    },
+    {
+      "gpu": "NVIDIA L4 24GB",
+      "frames": "0473..0494, 0495..0697, seam 0900",
+      "count": 226,
+      "wall_s": 4333.3
+    }
+  ]
+}

@@ -65,7 +65,7 @@ Replacing every multiplexer in the fixed-wiring network $U_n$ of Theorem A13 wit
 - `net` arranges $2^n - 1$ controlled swaps in a binary tree on $2^n$ program leaves. It places the selected program bit $p(a)$ at the root slot (`net_root`), acts as a bijection $\sigma$ on the $2^n$ leaf slots so $\mathrm{net}_n(a, p) = p \circ \sigma$ for every program $p$ (`net_perm`), and conserves the number of ones across all leaves (`net_conserves`).
 - Running the tree forward ($2^n - 1$ controlled swaps), adding the root into a fresh target bit $y$, and running the tree backward ($2^n - 1$ controlled swaps) returns $(p, y \oplus p(a))$ with the program leaves unchanged. The cycle is an involution (`compute_copy_uncompute`) and erases zero bits.
 
-All eight theorems are proved in Lean 4.35.0 with Mathlib in `proofs/lean/Reversible.lean`, depending only on the standard axioms `propext`, `Classical.choice`, and `Quot.sound`.
+All eight theorems are proved in Lean 4.35.0 with Mathlib in `proofs/lean/Reversible.lean`, depending only on the standard axioms `propext`, `Classical.choice`, and `Quot.sound`. Paper 1.3.0 states the network and the two-vessel exchange as Theorem A14 (*One network, no erasure*). The paper's Lean project proves the theorem and the coupled-vessel equations in `paper/lean/Aquarius/Reversible.lean`.
 
 In the Theorem A9 coupled-vessel model ($M q'' = -k q - \kappa (q - q_{\text{other}})$), two vessels with ground stiffness $k = 0.8$ and coupling $\kappa = 5k/8 = 0.5$ have normal-mode frequencies $\omega_s = 0.894427$ and $\omega_d = 1.341641$ in an exact $3:2$ ratio. At one period of the slower mode ($T = 2\pi / \sqrt{k} = 7.024815$), `proofs/swap_check.py` checks both channel settings:
 

@@ -1,0 +1,148 @@
+{
+  "version": "v5_ue5_8_4_smooth_orbit_12_equal_theorem_A9",
+  "paper_tex_sha256": "64161ae8f054e00939834e105edcfd2baae5aba4f439dc4e8fa0c7f6b5c5752c",
+  "geometry": {
+    "r_ring_loop_m": 8.4,
+    "r_ring_plate_m": 14.5,
+    "vessel_radius_m": 1.6,
+    "vessel_semi_height_m": 0.96,
+    "z_ground_m": -1.3,
+    "channel_loop": {
+      "path": "equatorial_glass_channel_loop.obj",
+      "r_ring_m": 8.4,
+      "length_cc_m": 4.348159957722349,
+      "verts": 2960,
+      "faces": 2880
+    },
+    "channel_plate": {
+      "path": "equatorial_glass_channel_plate.obj",
+      "r_ring_m": 14.5,
+      "length_cc_m": 7.505752307973103,
+      "verts": 2960,
+      "faces": 2880
+    }
+  },
+  "counts": {
+    "n_vessels": 12,
+    "n_flow_trails": 114792,
+    "n_twin_trails": 2160,
+    "n_channel_trails": 2640,
+    "n_total_trails": 119592,
+    "points_per_trail": 11
+  },
+  "orbit_audit": {
+    "path_type": "Closed C-infinity arc-length constant-speed all-axes capsule-orbit (2 elevation cycles/loop, 1 ring revolution opposite +j A9 wave)",
+    "total_arc_length_m": 106.16965751539328,
+    "constant_speed_mps": 3.5389885838464425,
+    "max_speed_abs_variation_mps": 1.3322676295501878e-15,
+    "max_speed_rel_variation": 3.764543450722799e-16,
+    "spectral_speed_fit_err": 1.0658141036401503e-14,
+    "c0_pos_closure_m": 4.288827284622792e-15,
+    "c0_target_closure_m": 1.887379141862766e-15,
+    "c0_forward_closure": 2.42861286636753e-16,
+    "c1_velocity_closure_mps": 1.1472297103759172e-15,
+    "c2_acceleration_closure_mps2": 5.076976634578849e-16,
+    "min_vessel_clearance_m": 7.599999999999998,
+    "min_channel_clearance_m": 9.359795861951907,
+    "lens_mm_fixed": 50.0,
+    "elevation_range_deg": [
+      8.0,
+      80.0
+    ],
+    "elevation_cycles_per_loop": 2,
+    "showcase_pass_frames": {
+      "equator": {
+        "frame": 0,
+        "t_sec": 0.0,
+        "el_deg": 8.0
+      },
+      "oblique": {
+        "frame": 126,
+        "t_sec": 4.2,
+        "el_deg": 43.9
+      },
+      "pole": {
+        "frame": 225,
+        "t_sec": 7.5,
+        "el_deg": 80.0
+      }
+    }
+  },
+  "theorem_a9_ring_coupling": {
+    "theorem": "A9 (Twelve vessels, seven levels, Gamma = 0 travelling wave, degenerate k=1 & k=11 pair)",
+    "formula": "q_j(t) = A cos(Omega_1 t - 2 pi j / 12), J_{j,j+1}(t) = kappa (q_j(t) - q_{j+1}(t))",
+    "M": 1.0,
+    "k0": 0.2608095798280129,
+    "kappa": 0.5,
+    "A": 1.0,
+    "Lambda_1": 0.3947841760435743,
+    "Omega_1_rad_per_s": 0.6283185307179586,
+    "Omega_1_T_over_2pi": 3,
+    "wave_direction": "+j (counter-clockwise around ring, strictly opposite to -j camera orbit; 4 relative passes per 30 s)",
+    "seven_eigenvalue_levels": [
+      0.260809579828,
+      0.394784176044,
+      0.760809579828,
+      1.260809579828,
+      1.760809579828,
+      2.126834983612,
+      2.260809579828
+    ],
+    "max_eigenvalue_residual": 1.1102230246251565e-16,
+    "degenerate_k1_k11_residual": 3.3306690738754696e-16,
+    "max_K_eigenvector_residual": 1.5959455978986625e-15,
+    "max_undamped_ode_residual": 1.5959455978986625e-15,
+    "hamiltonian_energy_exact": 2.3687050562614456,
+    "max_energy_conservation_residual": 4.440892098500626e-16,
+    "q_loop_closure_residual": 2.511144918888662e-15,
+    "q_dot_loop_closure_residual": 8.881784197001252e-16,
+    "channel_flux_closure_residual": 1.4432899320127035e-15,
+    "vessel_breathing_brightness_pct": 24.0,
+    "vessel_breathing_swirl_rad": 0.22,
+    "channel_filaments_per_channel": 220
+  },
+  "baked_frames": [
+    0,
+    126,
+    225
+  ],
+  "frame_audits": {
+    "frame_0000": {
+      "max_rectified_psi_inversion_residual": 1.7763568394002505e-15,
+      "max_flow_particle_psi_residual": 1.3183898417423734e-16,
+      "max_twin_arc_inversion_residual": 8.881784197001252e-16,
+      "max_twin_psi_residual": 1.942890293094024e-16,
+      "max_twin_exchange_u_residual": 2.220446049250313e-16,
+      "max_twin_exchange_w_residual": 8.049116928532385e-16,
+      "max_f32_position_readback_err_m": 4.7683664661235525e-07
+    },
+    "frame_0126": {
+      "max_rectified_psi_inversion_residual": 1.7763568394002505e-15,
+      "max_flow_particle_psi_residual": 1.249000902703301e-16,
+      "max_twin_arc_inversion_residual": 8.881784197001252e-16,
+      "max_twin_psi_residual": 1.942890293094024e-16,
+      "max_twin_exchange_u_residual": 3.608224830031759e-16,
+      "max_twin_exchange_w_residual": 1.582067810090848e-15,
+      "max_f32_position_readback_err_m": 4.7683531612108254e-07
+    },
+    "frame_0225": {
+      "max_rectified_psi_inversion_residual": 1.7763568394002505e-15,
+      "max_flow_particle_psi_residual": 1.3877787807814457e-16,
+      "max_twin_arc_inversion_residual": 8.881784197001252e-16,
+      "max_twin_psi_residual": 1.942890293094024e-16,
+      "max_twin_exchange_u_residual": 5.273559366969494e-16,
+      "max_twin_exchange_w_residual": 1.817990202823694e-15,
+      "max_f32_position_readback_err_m": 4.7683684911703494e-07
+    },
+    "plate03": {
+      "max_rectified_psi_inversion_residual": 1.7763568394002505e-15,
+      "max_flow_particle_psi_residual": 1.249000902703301e-16,
+      "max_twin_arc_inversion_residual": 8.881784197001252e-16,
+      "max_twin_psi_residual": 1.942890293094024e-16,
+      "max_twin_exchange_u_residual": 5.828670879282072e-16,
+      "max_twin_exchange_w_residual": 1.8769708010069053e-15,
+      "max_f32_position_readback_err_m": 9.498281414721532e-07
+    }
+  },
+  "bake_seconds": 68.16
+}

@@ -1,0 +1,97 @@
+{
+  "version": "v5_ue5_8_4_4k_plate03_12_equal_theorem_A9",
+  "created_utc": "2026-11-29T04:03:18Z",
+  "engine": "Unreal Engine 5.8.4 (Vulkan Linux Headless, HWRT Lumen Hit-Lighting Reflections, MRQ Spatial 8 x Temporal 4 = 32x AA, 16 warmup)",
+  "gpu": "NVIDIA A100-SXM4-40GB",
+  "paper_tex_sha256": "64161ae8f054e00939834e105edcfd2baae5aba4f439dc4e8fa0c7f6b5c5752c",
+  "outputs": {
+    "png": {
+      "path": "aquarius/figures/03-aquarius-plate-ue5-4k.png",
+      "width": 3840,
+      "height": 2705,
+      "bytes": 6544522,
+      "sha256": "c73b04b715e2bc69065af3d3d24e4ac7a3c10d54ae1fc9f8f8f499c07847a1f0"
+    },
+    "jpg": {
+      "path": "aquarius/figures/03-aquarius-plate-ue5-4k.jpg",
+      "width": 3840,
+      "height": 2705,
+      "bytes": 883376,
+      "sha256": "cc0ee5d284756d90f3c428bb9c8f32a5e8c2a84c249f48d0506fa67b0f9ee850"
+    }
+  },
+  "theorem_a9_ring_coupling": {
+    "theorem": "A9 (Twelve vessels, seven levels, Gamma = 0 travelling wave, degenerate k=1 & k=11 pair)",
+    "formula": "q_j(t) = A cos(Omega_1 t - 2 pi j / 12), J_{j,j+1}(t) = kappa (q_j(t) - q_{j+1}(t))",
+    "M": 1.0,
+    "k0": 0.2608095798280129,
+    "kappa": 0.5,
+    "A": 1.0,
+    "Lambda_1": 0.3947841760435743,
+    "Omega_1_rad_per_s": 0.6283185307179586,
+    "Omega_1_T_over_2pi": 3,
+    "wave_direction": "+j (counter-clockwise around ring, strictly opposite to -j camera orbit; 4 relative passes per 30 s)",
+    "seven_eigenvalue_levels": [
+      0.260809579828,
+      0.394784176044,
+      0.760809579828,
+      1.260809579828,
+      1.760809579828,
+      2.126834983612,
+      2.260809579828
+    ],
+    "max_eigenvalue_residual": 1.1102230246251565e-16,
+    "degenerate_k1_k11_residual": 3.3306690738754696e-16,
+    "max_K_eigenvector_residual": 1.5959455978986625e-15,
+    "max_undamped_ode_residual": 1.5959455978986625e-15,
+    "hamiltonian_energy_exact": 2.3687050562614456,
+    "max_energy_conservation_residual": 4.440892098500626e-16,
+    "q_loop_closure_residual": 2.511144918888662e-15,
+    "q_dot_loop_closure_residual": 8.881784197001252e-16,
+    "channel_flux_closure_residual": 1.4432899320127035e-15,
+    "vessel_breathing_brightness_pct": 24.0,
+    "vessel_breathing_swirl_rad": 0.22,
+    "channel_filaments_per_channel": 220
+  },
+  "flow_audit": {
+    "max_rectified_psi_inversion_residual": 1.7763568394002505e-15,
+    "max_flow_particle_psi_residual": 1.249000902703301e-16,
+    "max_twin_arc_inversion_residual": 8.881784197001252e-16,
+    "max_twin_psi_residual": 1.942890293094024e-16,
+    "max_twin_exchange_u_residual": 5.828670879282072e-16,
+    "max_twin_exchange_w_residual": 1.8769708010069053e-15,
+    "max_f32_position_readback_err_m": 9.498281414721532e-07
+  },
+  "ue5_build_item": {
+    "tag": "plate03",
+    "frame_idx": 300,
+    "map": "/Game/AquariusV5/L_V5_plate03",
+    "sequence": "/Game/AquariusV5/Seq_V5_plate03",
+    "n_trails": 119592,
+    "hdr_scale": 6.174941062927246,
+    "trail_f32_err": 9.53185640639731e-07,
+    "cam_f32_err": 0.0,
+    "niagara": {
+      "n_particles": 119592,
+      "tex_size": [
+        512,
+        234
+      ],
+      "bounds_min_cm": [
+        -1605.6182861328125,
+        -1602.900634765625,
+        -73.3019027709961
+      ],
+      "bounds_span_cm": [
+        3211.186767578125,
+        3208.068603515625,
+        146.6038055419922
+      ],
+      "hdr_color_scale": 11.9816255569458,
+      "pos_texture_asset": "/Game/AquariusV5/Niagara/T_NiagaraPos_plate03.T_NiagaraPos_plate03",
+      "col_texture_asset": "/Game/AquariusV5/Niagara/T_NiagaraCol_plate03.T_NiagaraCol_plate03",
+      "niagara_actor_spawned": false
+    }
+  },
+  "build_seconds": 89.65
+}

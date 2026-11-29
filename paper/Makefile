@@ -1,4 +1,4 @@
-.PHONY: all lean visual paper verify clean
+.PHONY: all lean visual visual-ue5 paper verify clean
 
 TEX := $(shell command -v xelatex 2>/dev/null)
 BLENDER := $(shell command -v blender 2>/dev/null)
@@ -11,6 +11,9 @@ lean:
 
 visual:
 	$(MAKE) -C visual/ue -f MAKE_VISUAL.mk all BLENDER=$(BLENDER)
+
+visual-ue5:
+	$(MAKE) -C visual/ue5 -f MAKE_UE5.mk all
 
 paper:
 ifneq ($(TEX),)

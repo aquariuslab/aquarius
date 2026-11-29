@@ -9,6 +9,7 @@ import Aquarius.Junction
 import Aquarius.Synthesis
 import Aquarius.ReciprocalResponse
 import Aquarius.Program
+import Aquarius.Reversible
 
 /-!
 # Aquarius Master Formal Ledger & Axiom Audit (Paper #17)
@@ -129,3 +130,17 @@ Imports all ten submodules and verifies the foundational axiom footprint of ever
 #print axioms Aquarius.A13_network_reads_program
 #print axioms Aquarius.A13_every_function_factors
 #print axioms Aquarius.A13_every_map_factors
+
+-- A14: One Network, No Erasure (the reversible form of A13 and the exact swap of the A9 pair)
+#print axioms Aquarius.A14_cswap_involutive
+#print axioms Aquarius.A14_cswap_mux
+#print axioms Aquarius.A14_cswap_conserves
+#print axioms Aquarius.A14_cswap_copy
+#print axioms Aquarius.A14_net_root
+#print axioms Aquarius.A14_net_perm
+#print axioms Aquarius.A14_net_conserves
+#print axioms Aquarius.A14_compute_copy_uncompute
+#print axioms Aquarius.A14_pair_swap
+#print axioms Aquarius.A14_pair_return
+#print axioms Aquarius.A14_pair_flow_ode
+#print axioms Aquarius.A14_coupled_pair_swaps

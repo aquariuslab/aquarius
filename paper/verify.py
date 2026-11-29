@@ -25,6 +25,11 @@ Independently verifies:
            the fixed network U_n (5 * 2^n - 4 junctions) on every Boolean function of n <= 3
            inputs and 256 random functions each for n = 4 and 5, with program and multiplexer
            biases inside and at the closed ends of the NAND and NOR windows.
+     - A14: CSWAP on all 8 inputs (involution, count of ones, multiplexer, copy), the reversible
+           network S_n on every program and input for n <= 3 (permutation of the wires, root p_a,
+           count of ones, compute-copy-uncompute), and RK4 integration of the coupled pair at
+           M = 1, kappa = 1/2, k = 4/5 over T = 2 pi / sqrt(0.8): exact exchange and closed-channel
+           return (< 1e-12).
   2. High-Precision Numerical Elliptic, 3D Torus ODE, 24D Ring Modal, and A12 Turn Checks:
      - Arithmetic-Geometric Mean (AGM) complete elliptic integral K(m) + quadrature
        cross-checked against 4th-order Runge-Kutta (and SciPy solve_ivp/quad when installed)
@@ -38,7 +43,7 @@ Independently verifies:
        3D phase-torus quadrature of shifted-amplitude connected write vs. unshifted
        cancellation (< 1e-12), and constant-inertia silence K = Q_g = D = 0 (< 1e-14).
   3. Formal, Visual, Video, PDF, and Zero-Leakage Hygiene Audits:
-     - Verifies `evidence/lean_receipt.json` and `evidence/lean_axioms.txt` (91 declarations).
+     - Verifies `evidence/lean_receipt.json` and `evidence/lean_axioms.txt` (103 declarations).
      - Verifies the four 4K plates (the cover `05-aquarius-pole`, the main plate
        `04-aquarius-equator`, `06-aquarius-oblique` and the ring `03-aquarius-plate`): each
        receipt's float64 residuals (< 1e-12), Blender float32 readbacks (< 5e-6), PNG size
@@ -456,6 +461,92 @@ for n in range(1, 6):
         a13_functions += 1
 assert a13_functions == 4 + 16 + 256 + 256 + 256
 
+# A14: one network, no erasure. CSWAP is an involution that keeps the ones and holds the multiplexer;
+# S_n (U_n with every multiplexer a controlled swap) permutes its wires and reads p_a at its root;
+# compute, copy and uncompute returns (p, y xor p_a); and two vessels joined by one channel at
+# k = 8 kappa / 5 exchange their states exactly at T = 2 pi / Omega_s, or return with the channel closed.
+def cswap3(c: int, x0, x1):
+    return (c, x1 if c else x0, x0 if c else x1)
+
+for c, x0, x1 in itertools.product((0, 1), repeat=3):
+    out3 = cswap3(c, x0, x1)
+    assert cswap3(*out3) == (c, x0, x1)
+    assert sum(out3) == c + x0 + x1
+    assert out3[1] == (x1 if c else x0)
+assert all(cswap3(c, 0, 1) == (c, c, 1 - c) for c in (0, 1))
+
+def swap_net(n: int, a: tuple, w: list) -> list:
+    """S_n on 2^n wires; wire v carries p_v with v_1 the lowest bit. The two halves (v_n = 0, 1) run
+    S_{n-1} with (a_1..a_{n-1}), then the root swap, controlled by a_n, acts on their two roots."""
+    if n == 0:
+        return list(w)
+    h = 2 ** (n - 1)
+    lo = swap_net(n - 1, a[:-1], w[:h])
+    hi = swap_net(n - 1, a[:-1], w[h:])
+    _, lo[0], hi[0] = cswap3(a[-1], lo[0], hi[0])
+    return lo + hi
+
+def swap_net_back(n: int, a: tuple, w: list) -> list:
+    """S_n run backward: the same swaps in reverse order."""
+    if n == 0:
+        return list(w)
+    h = 2 ** (n - 1)
+    w = list(w)
+    _, w[0], w[h] = cswap3(a[-1], w[0], w[h])
+    return swap_net_back(n - 1, a[:-1], w[:h]) + swap_net_back(n - 1, a[:-1], w[h:])
+
+a14_networks = 0
+for n in range(1, 4):
+    for a in itertools.product((0, 1), repeat=n):
+        a_idx = sum(bit << k for k, bit in enumerate(a))
+        sigma = swap_net(n, a, list(range(2 ** n)))
+        assert sorted(sigma) == list(range(2 ** n)), "A14: S_n is not a permutation of its wires"
+        assert sigma[0] == a_idx
+        for tt in range(2 ** (2 ** n)):
+            prog = [(tt >> i) & 1 for i in range(2 ** n)]
+            out = swap_net(n, a, prog)
+            assert out == [prog[sigma[i]] for i in range(2 ** n)]
+            assert out[0] == prog[a_idx], f"A14 root failed: n={n}, table={tt}, input={a}"
+            assert sum(out) == sum(prog)
+            for y in (0, 1):
+                y1 = y ^ out[0]
+                back = swap_net_back(n, a, out)
+                assert back == prog and y1 == y ^ prog[a_idx]
+                out2 = swap_net(n, a, back)
+                assert swap_net_back(n, a, out2) == prog and (y1 ^ out2[0]) == y
+            a14_networks += 1
+assert a14_networks == 2 * 4 + 4 * 16 + 8 * 256
+
+A14_M, A14_KAPPA = 1.0, 0.5
+A14_K = 8.0 * A14_KAPPA / 5.0
+a14_om_s = math.sqrt(A14_K / A14_M)
+a14_om_d = math.sqrt((A14_K + 2.0 * A14_KAPPA) / A14_M)
+assert abs(a14_om_d / a14_om_s - 1.5) < 1e-15 and abs(A14_K - 0.8) < 1e-15
+a14_T = math.tau / a14_om_s
+
+def a14_pair_flow(kappa: float, y0: list[float], t_end: float, steps: int) -> list[float]:
+    """RK4 for M q1'' + (k + kappa) q1 - kappa q2 = 0 and its mirror; state (q1, v1, q2, v2)."""
+    def rhs(y):
+        q1, v1, q2, v2 = y
+        return [v1, -((A14_K + kappa) * q1 - kappa * q2) / A14_M, v2, -((A14_K + kappa) * q2 - kappa * q1) / A14_M]
+    h = t_end / steps
+    y = list(y0)
+    for _ in range(steps):
+        k1 = rhs(y)
+        k2 = rhs([yi + 0.5 * h * ki for yi, ki in zip(y, k1)])
+        k3 = rhs([yi + 0.5 * h * ki for yi, ki in zip(y, k2)])
+        k4 = rhs([yi + h * ki for yi, ki in zip(y, k3)])
+        y = [yi + h / 6.0 * (a1 + 2.0 * a2 + 2.0 * a3 + a4) for yi, a1, a2, a3, a4 in zip(y, k1, k2, k3, k4)]
+    return y
+
+a14_y0 = [0.7, -0.3, -0.2, 0.5]
+a14_open = a14_pair_flow(A14_KAPPA, a14_y0, a14_T, 40000)
+a14_closed = a14_pair_flow(0.0, a14_y0, a14_T, 40000)
+a14_swap_err = max(abs(x - y) for x, y in zip(a14_open, a14_y0[2:] + a14_y0[:2]))
+a14_return_err = max(abs(x - y) for x, y in zip(a14_closed, a14_y0))
+assert a14_swap_err < 1e-12, f"A14 pair exchange error {a14_swap_err}"
+assert a14_return_err < 1e-12, f"A14 closed-channel return error {a14_return_err}"
+
 # ---------------------------------------------------------------------------
 # 2. High-Precision Elliptic Integral, ODE, & Theorem A12 Cross-Checks
 # ---------------------------------------------------------------------------
@@ -777,7 +868,7 @@ def read_png_header(path: Path) -> tuple[int, int, int, int]:
     w, h, bit_depth, color_type = struct.unpack(">IIBB", raw[16:26])
     return w, h, bit_depth, color_type
 
-# 3a. Lean receipt & axiom audit (91 declarations across 11 submodules)
+# 3a. Lean receipt & axiom audit (103 declarations across 12 submodules)
 lean_receipt_path = EVID_DIR / "lean_receipt.json"
 lean_axioms_path = EVID_DIR / "lean_axioms.txt"
 assert lean_receipt_path.exists(), "Missing evidence/lean_receipt.json"
@@ -787,7 +878,7 @@ assert lean_receipt["exit_code"] == 0
 assert lean_receipt["sorry_count"] == 0
 assert lean_receipt["native_decide_count"] == 0
 assert lean_receipt["custom_axiom_count"] == 0
-assert lean_receipt["axiom_checked_declarations"] == 91
+assert lean_receipt["axiom_checked_declarations"] == 103
 expected_lean_paths = sorted(
     str(p.relative_to(ROOT))
     for p in (ROOT / "lean").rglob("*.lean")
@@ -801,7 +892,7 @@ for rel_p, rec_sha in receipt_mod_map.items():
 
 allowed_axioms = {"propext", "Classical.choice", "Quot.sound"}
 axiom_lines = [ln.strip() for ln in lean_axioms_path.read_text(encoding="utf-8").splitlines() if ln.strip()]
-assert len(axiom_lines) == 91, f"Expected 91 axiom checks, got {len(axiom_lines)}"
+assert len(axiom_lines) == 103, f"Expected 103 axiom checks, got {len(axiom_lines)}"
 for ln in axiom_lines:
     if "does not depend on any axioms" in ln:
         continue
@@ -911,6 +1002,55 @@ assert (int(st0["width"]), int(st0["height"]), int(st0["nb_read_frames"])) == (1
 assert abs(dur_s - 30.0) < 0.05
 subprocess.run(["ffmpeg", "-v", "error", "-threads", "2", "-i", str(mp4_path), "-f", "null", "-"], check=True)
 
+# 3d'. The all-axes Unreal loop and the Unreal plate 03 (supplementary renders of the same exact data)
+ue_loop_rec = json.loads((EVID_DIR / "aquarius_loop_ue5_receipt.json").read_text(encoding="utf-8"))
+ue_orbit = ue_loop_rec["orbit_audit"]
+assert ue_orbit["max_speed_rel_variation"] < 1e-12, "all-axes camera speed is not constant"
+for key in ("c0_pos_closure_m", "c0_target_closure_m", "c0_forward_closure", "c1_velocity_closure_mps",
+            "c2_acceleration_closure_mps2"):
+    assert ue_orbit[key] < 1e-12, f"all-axes orbit {key} = {ue_orbit[key]}"
+assert float(ue_orbit["lens_mm_fixed"]) == 50.0 and int(ue_orbit["elevation_cycles_per_loop"]) == 2
+ue_x = ue_loop_rec["exactness_across_901_frames"]
+assert int(ue_x["checked_frames"]) == 901 and int(ue_x["corrupt_frames"]) == 0
+for key in ("max_flow_psi_residual", "max_twin_psi_residual", "max_twin_exchange_u_residual",
+            "max_twin_exchange_w_residual"):
+    assert ue_x[key] < 1e-12, f"Unreal loop {key} = {ue_x[key]}"
+assert ue_x["max_trail_f32_err_m"] < 5e-6 and ue_x["max_cam_f32_err_m"] < 5e-6
+ue_a9 = ue_loop_rec["theorem_a9_ring_coupling"]
+assert float(ue_a9["M"]) == 1.0 and float(ue_a9["kappa"]) == 0.5 and int(ue_a9["Omega_1_T_over_2pi"]) == 3
+assert abs(float(ue_a9["k0"]) - a9_k0) < 1e-14 and abs(float(ue_a9["Omega_1_rad_per_s"]) - A9_OMEGA1) < 1e-15
+assert max(abs(float(x) - y) for x, y in zip(sorted(ue_a9["seven_eigenvalue_levels"]), a9_levels)) < 1e-12
+for key in ("max_undamped_ode_residual", "q_loop_closure_residual", "q_dot_loop_closure_residual",
+            "channel_flux_closure_residual"):
+    assert float(ue_a9[key]) < 1e-12, f"Unreal A9 {key} = {ue_a9[key]}"
+assert float(ue_loop_rec["seam_audit"]["psnr_db"]) > 50.0
+ue_mp4 = FIG_DIR / "Aquarius_Loop_UE5_4K.mp4"
+assert ue_mp4.exists(), "Missing figures/Aquarius_Loop_UE5_4K.mp4"
+ue_hash = hashlib.sha256()
+with open(ue_mp4, "rb") as fh:
+    for chunk in iter(lambda: fh.read(1 << 22), b""):
+        ue_hash.update(chunk)
+assert ue_hash.hexdigest() == ue_loop_rec["output_video"]["sha256"], "sha256 of the Unreal loop"
+ue_probe = json.loads(subprocess.check_output(
+    ["ffprobe", "-v", "error", "-select_streams", "v:0", "-count_frames",
+     "-show_entries", "stream=width,height,nb_read_frames:format=duration", "-of", "json", str(ue_mp4)],
+    text=True,
+))
+ue_st = ue_probe["streams"][0]
+assert (int(ue_st["width"]), int(ue_st["height"]), int(ue_st["nb_read_frames"])) == (3840, 2160, 900)
+assert abs(float(ue_probe["format"]["duration"]) - 30.0) < 0.05
+ue_plate_rec = json.loads((EVID_DIR / "aquarius_plate03_ue5_receipt.json").read_text(encoding="utf-8"))
+for key in ("max_rectified_psi_inversion_residual", "max_flow_particle_psi_residual", "max_twin_arc_inversion_residual",
+            "max_twin_psi_residual", "max_twin_exchange_u_residual", "max_twin_exchange_w_residual"):
+    assert ue_plate_rec["flow_audit"][key] < 1e-12, f"Unreal plate {key} = {ue_plate_rec['flow_audit'][key]}"
+assert ue_plate_rec["flow_audit"]["max_f32_position_readback_err_m"] < 5e-6
+for fmt, ext in (("png", "png"), ("jpg", "jpg")):
+    out = ue_plate_rec["outputs"][fmt]
+    fpath = FIG_DIR / f"03-aquarius-plate-ue5-4k.{ext}"
+    assert fpath.exists(), f"Missing figures/03-aquarius-plate-ue5-4k.{ext}"
+    assert hashlib.sha256(fpath.read_bytes()).hexdigest() == out["sha256"], f"sha256 of the Unreal plate {ext}"
+    assert (int(out["width"]), int(out["height"])) == (3840, 2705)
+
 # 3e. Zero-leakage hygiene scan across all tracked text files
 leak_pattern = re.compile(
     r"(/Users/|/home/|/private/tmp|/srv/)",
@@ -980,6 +1120,9 @@ print("PASS", json.dumps({
     "a8_swirl_tuples": swirl_torsion_count,
     "axiom_checks": len(axiom_lines),
     "a13_functions": a13_functions,
+    "a14_networks": a14_networks,
+    "a14_pair_swap_err": a14_swap_err,
+    "a14_pair_return_err": a14_return_err,
     "max_ode_err": max_ode_return_err,
     "max_modal_err": max_modal_ode_err,
     "a12_rec_err": a12_max_rec_err,

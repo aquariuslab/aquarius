@@ -89,3 +89,15 @@
 'Aquarius.A13_network_reads_program' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Aquarius.A13_every_function_factors' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Aquarius.A13_every_map_factors' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Aquarius.A14_cswap_involutive' does not depend on any axioms
+'Aquarius.A14_cswap_mux' does not depend on any axioms
+'Aquarius.A14_cswap_conserves' depends on axioms: [propext, Quot.sound]
+'Aquarius.A14_cswap_copy' does not depend on any axioms
+'Aquarius.A14_net_root' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Aquarius.A14_net_perm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Aquarius.A14_net_conserves' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Aquarius.A14_compute_copy_uncompute' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Aquarius.A14_pair_swap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Aquarius.A14_pair_return' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Aquarius.A14_pair_flow_ode' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Aquarius.A14_coupled_pair_swaps' depends on axioms: [propext, Classical.choice, Quot.sound]
