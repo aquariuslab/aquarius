@@ -2,8 +2,8 @@
 
 **Author:** 🜘lmtlssss🜐  
 **Lab:** aquarius♒︎lab  
-**Version:** 1.4.0 (Concept DOI: `10.5281/zenodo.24644515`, Version 1.4.0 DOI: `10.5281/zenodo.PENDING`)  
-**Paper:** *Aquarius: Exact Reading and Writing in a Closed Circulation* (`doi:10.5281/zenodo.24620018`, Theorems A0–A15)  
+**Version:** 1.4.0 (Concept DOI: `10.5281/zenodo.24644515`, Version 1.4.0 DOI: `10.5281/zenodo.24659142`)  
+**Paper:** *Aquarius: Exact Reading and Writing in a Closed Circulation* (`doi:10.5281/zenodo.24620018`, Theorems A0–A19)  
 **Documents:** [DESIGN.md](DESIGN.md) | [REPORT.md](REPORT.md) | [CITATION.cff](CITATION.cff) | [CITATION.bib](CITATION.bib)
 
 This directory holds the parametric CAD, analytical sweep code, axisymmetric and full 3D Navier-Stokes simulation scripts, and 3D GPU simulation result files for the Aquarius benchtop circulation prototype, its physical fluidic logic junctions, its 3D **simulated** reversible Fredkin (CSWAP) cell, its 3D **simulated** hermetically sealed sub-Landauer dual-rail swap gate, its 3D **simulated** controlled swap with switching counted, its **simulated** Theorem A14 reversible networks (`S_1`, `S_2`, `S_3`) with buckled-flexure regeneration, its **simulated** exact-answer size scaling, and its **simulated** multi-channel acoustic exchange and optical photoelastic readout. Every physical fluidic gate and network result in this folder is **simulated** in 2D or 3D Navier-Stokes, Lattice Boltzmann, or 3D-validated reduced-order solvers.

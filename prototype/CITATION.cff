@@ -5,14 +5,14 @@ authors:
   - name: "🜘lmtlssss🜐"
 version: 1.4.0
 date-released: 2026-11-29
-doi: 10.5281/zenodo.PENDING
+doi: 10.5281/zenodo.24659142
 identifiers:
   - type: doi
     value: 10.5281/zenodo.24644515
     description: Concept DOI representing all versions
   - type: doi
-    value: 10.5281/zenodo.PENDING
-    description: Version 1.4.0 DOI (placeholder for publication)
+    value: 10.5281/zenodo.24659142
+    description: Version 1.4.0 DOI
 url: "https://github.com/aquariuslab/aquarius/tree/main/prototype"
 license: CC-BY-4.0
 type: dataset

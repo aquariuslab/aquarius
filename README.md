@@ -96,6 +96,8 @@ On NVIDIA Tesla T4 under the full NVML board energy protocol ([`bench/engine-opt
 - `examples/` contains runnable AQ-8R assembly programs (`hello.asm`, `fibonacci.asm`) and the library example (`library-demo.mjs`).
 - `proofs/` holds the Lean 4 proofs of the reversible form (`Reversible.lean`) and the two-vessel swap check (`swap_check.py`).
 - `paper/` holds the version 1.7.0 paper bundle (Theorems A0 to A19): `paper.tex`, `paper.pdf`, `verify.py`, the Lean 4.35.0 development in `lean/` (18 files, 147 axiom-audited declarations on the standard axioms alone, zero `sorry`, zero custom axioms), `evidence/`, `figures/`, `visual/`, `CHANGELOG.md`, `CITATION.bib`, `CITATION.cff`, and `VERIFICATION.md`. The 30-second loop `Aquarius_Loop.mp4` for `figures/` is fetched from the Zenodo record.
+- `prototype/` holds the version 1.4.0 benchtop circulation prototype and simulated fluidic gate bundle (`DESIGN.md`, `REPORT.md`, parametric CAD in `cad/`, sweep scripts and data in `scripts/` and `data/`, 2D/3D simulation jobs in `sim/` and `jobs/`, `CITATION.cff`, and `CITATION.bib`).
+- `bench/` holds the measured NVIDIA Tesla T4 NVML GPU energy and speed benchmarks (`README.md`, `REPORT.md`, `engine-opt/REPORT.md`, `levelise.py`, `batched_lbm.py`, and benchmark job outputs).
 - `QUICKSTART.md` covers the terminal monitor, running `.asm` files, and using the library.
 - `Makefile` defines `test`, `verify`, and `run` targets.
 
