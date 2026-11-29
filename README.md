@@ -86,6 +86,10 @@ Build the Lean proofs, check the two-vessel swap, and run the test suite:
 make proofs
 ```
 
+## Measured GPU benchmark
+
+On NVIDIA Tesla T4 under the full NVML board energy protocol ([`bench/engine-opt/REPORT.md`](bench/engine-opt/REPORT.md)), the bit-sliced LUT-3 netlist reaches 1.1× the speed and energy efficiency of matched-width native code, Tesla T4, measured (`1.11×` to `1.14×` in machine-ticks per second and `1.09×` to `1.13×` in ticks per joule across widths 32, 64, and 128; `1.084 × 10¹³` ticks/s and `1.456 × 10¹¹` ticks/J on two T4s; 16 `LOP3` per tick against 20.4 emitted by `nvcc` for the plain bitwise adder). The full 180,737-junction AQ-8R computer runs at `4.031 × 10¹³` junction evaluations/s and `1.028 × 10¹²` per joule on one T4.
+
 ## Files
 
 - `engine/` holds the standalone TypeScript engine package (`aquarius`, zero runtime dependencies, ESM, Node 20+) with the `aquarius` CLI, Theorem A10/A13 primitives (`junction.ts`, `program.ts`, `fibonacci.ts`), AQ-8R ISA, assembler, monitor ROM, junction memory, and netlist (`isa.ts`, `assembler.ts`, `monitorRom.ts`, `junctionMemory.ts`, `netlist.ts`), and the test suite in `engine/tests/`.

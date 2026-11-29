@@ -81,6 +81,7 @@ At one flow step between write and read, the **measured** particle tier delivers
 - `job_ceiling/`: Dual-T4 upper-ceiling sweep scripts, CUDA kernels, and measured results (`kaggle-output-t4x2/`).
 - `job_fixed_domain/`: Fixed-domain packed-junction benchmark scripts, CUDA gate baselines, PTX, and measured results.
 - `job_particles/`: Single-T4 virtual-particles-only benchmark scripts, CUDA kernels, PTX, and measured results.
+- `engine-opt/`: Matched-width bit-sliced GPU benchmark ([engine-opt/REPORT.md](engine-opt/REPORT.md)): 1.1× the speed and energy efficiency of matched-width native code, Tesla T4, measured (`1.11×` to `1.14×` ticks/s and `1.09×` to `1.13×` ticks/J at widths 32, 64, and 128; `4.031 × 10¹³` junction evals/s at `1.028 × 10¹²` per joule on full AQ-8R on one T4).
 
 ## How to Rerun
 
