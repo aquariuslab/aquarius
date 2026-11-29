@@ -1,0 +1,272 @@
+{
+  "landauer_300K_zJ": 2.870978885078724,
+  "E_0_SNR10_zJ": 207.09735,
+  "selftest": false,
+  "fluids": {
+    "water": {
+      "fluid": "water",
+      "fluid_name": "DI Water (300 K)",
+      "R_mm": 75.0,
+      "d_ch_mm": 37.5,
+      "L_ch_mm": 52.5,
+      "L_rail_3d_mm": 68.44155076096867,
+      "dx_mm": 1.5,
+      "grid_shape": [
+        247,
+        237,
+        105
+      ],
+      "n_fluid_voxels": 2170544,
+      "V_cav_num_mL": 1766.8799999999999,
+      "V_cav_exact_mL": 1767.1458676442583,
+      "A_ch_num_cm2": 122.52156936191084,
+      "A_ch_exact_cm2": 123.7002107350981,
+      "A_rail_num_cm2": 158.59819982362737,
+      "A_rail_exact_cm2": 161.26160480321406,
+      "calibration": [
+        {
+          "iter": 0,
+          "L_rail_mm": 73.58274715459477,
+          "f_plus_Hz": 821.586298337388,
+          "f_minus_Hz": 1248.157222178068,
+          "ratio": 1.519204038217184
+        },
+        {
+          "iter": 1,
+          "L_rail_mm": 68.90990808390798,
+          "f_plus_Hz": 837.8659395908575,
+          "f_minus_Hz": 1259.9654399623876,
+          "ratio": 1.5037792807016928
+        },
+        {
+          "iter": 2,
+          "L_rail_mm": 67.76499734516695,
+          "f_plus_Hz": 845.5765060405057,
+          "f_minus_Hz": 1263.748535495177,
+          "ratio": 1.4945407381442073
+        },
+        {
+          "iter": 3,
+          "L_rail_mm": 68.44155076096867,
+          "f_plus_Hz": 842.1084002214476,
+          "f_minus_Hz": 1263.702184931497,
+          "ratio": 1.5006407543247207
+        }
+      ],
+      "Q_numerical_zero_drag": 1000000000000.0,
+      "zero_drag_rel_E_drift": 1.270530705067422e-16,
+      "f_plus_3d_Hz": 842.2623074789745,
+      "f_minus_3d_Hz": 1263.78792578568,
+      "mode_ratio_3d": 1.500468339332908,
+      "kL_cavity_3d": 0.7930040339568126,
+      "Q_plus_3d": 1145.2442365589554,
+      "Q_minus_3d": 1423.783380192522,
+      "E_0_SNR10_zJ": 207.09735,
+      "open_swap": {
+        "T_swap_3d_ms": 1.1845006657789614,
+        "transfer_pct": 99.92452923449551,
+        "residual_pct": 0.1198101489543183,
+        "frac_diss_pct": 0.5990229298757821,
+        "Q_eff_3d": 1045.7609032459382,
+        "E_diss_zJ": 1.240560613665103,
+        "E_diss_over_kTln2": 0.432103705155284,
+        "sub_landauer": true,
+        "wall_time_s": 90.45309114456177
+      },
+      "modal_ringdown_cross_check": {
+        "frac_diss_pct": 0.6034487693054313,
+        "Q_eff_3d": 1038.0679519097519,
+        "E_diss_zJ": 1.2497264098391618,
+        "E_diss_over_kTln2": 0.43529627345374694,
+        "sub_landauer": true
+      },
+      "closed_identity": {
+        "T_ret_3d_ms": 1.181145139813582,
+        "return_pct": 100.1182583409515,
+        "isolation_pct": 99.99756181443928,
+        "frac_diss_pct": 0.5404981117765095,
+        "E_diss_zJ": 1.119357266289189,
+        "E_diss_over_kTln2": 0.3898869727349094,
+        "sub_landauer": true,
+        "wall_time_s": 90.44689416885376
+      }
+    },
+    "MnCl2_1.5M": {
+      "fluid": "MnCl2_1.5M",
+      "fluid_name": "1.5 M Aqueous MnCl2 (300 K)",
+      "R_mm": 75.0,
+      "d_ch_mm": 37.5,
+      "L_ch_mm": 52.5,
+      "L_rail_3d_mm": 68.44155076096877,
+      "dx_mm": 1.5,
+      "grid_shape": [
+        247,
+        237,
+        105
+      ],
+      "n_fluid_voxels": 2170544,
+      "V_cav_num_mL": 1766.8799999999999,
+      "V_cav_exact_mL": 1767.1458676442583,
+      "A_ch_num_cm2": 122.52156936191084,
+      "A_ch_exact_cm2": 123.7002107350981,
+      "A_rail_num_cm2": 158.59819982362737,
+      "A_rail_exact_cm2": 161.26160480321428,
+      "calibration": [
+        {
+          "iter": 0,
+          "L_rail_mm": 73.58274715459477,
+          "f_plus_Hz": 880.6617445560548,
+          "f_minus_Hz": 1337.9048786329486,
+          "ratio": 1.5192040382171839
+        },
+        {
+          "iter": 1,
+          "L_rail_mm": 68.90990808390801,
+          "f_plus_Hz": 898.1119592152337,
+          "f_minus_Hz": 1350.5621560182717,
+          "ratio": 1.5037792807016923
+        },
+        {
+          "iter": 2,
+          "L_rail_mm": 67.76499734516713,
+          "f_plus_Hz": 906.3769472205154,
+          "f_minus_Hz": 1354.617271735843,
+          "ratio": 1.494540738144208
+        },
+        {
+          "iter": 3,
+          "L_rail_mm": 68.44155076096877,
+          "f_plus_Hz": 902.659470277318,
+          "f_minus_Hz": 1354.567588375307,
+          "ratio": 1.5006407543247204
+        }
+      ],
+      "Q_numerical_zero_drag": 1000000000000.0,
+      "zero_drag_rel_E_drift": 1.6876105354386058e-16,
+      "f_plus_3d_Hz": 902.8226068527243,
+      "f_minus_3d_Hz": 1354.659093754605,
+      "mode_ratio_3d": 1.5004709490793553,
+      "kL_cavity_3d": 0.793003799451815,
+      "Q_plus_3d": 940.0745219684779,
+      "Q_minus_3d": 1169.4106142409157,
+      "E_0_SNR10_zJ": 207.09735,
+      "open_swap": {
+        "T_swap_3d_ms": 1.1050434782608696,
+        "transfer_pct": 99.85905382639866,
+        "residual_pct": 0.1214275310961889,
+        "frac_diss_pct": 0.7286530110198318,
+        "Q_eff_3d": 859.1560045156697,
+        "E_diss_zJ": 1.5090210765172796,
+        "E_diss_over_kTln2": 0.5256120427635612,
+        "sub_landauer": true,
+        "wall_time_s": 90.6347131729126
+      },
+      "modal_ringdown_cross_check": {
+        "frac_diss_pct": 0.7344229554053006,
+        "Q_eff_3d": 852.3813611193731,
+        "E_diss_zJ": 1.5209704784360594,
+        "E_diss_over_kTln2": 0.5297741778391217,
+        "sub_landauer": true
+      },
+      "closed_identity": {
+        "T_ret_3d_ms": 1.1019130434782607,
+        "return_pct": 100.05911446415996,
+        "isolation_pct": 99.99756211922039,
+        "frac_diss_pct": 0.658000604350394,
+        "E_diss_zJ": 1.3627018145936507,
+        "E_diss_over_kTln2": 0.4746471043991271,
+        "sub_landauer": true,
+        "wall_time_s": 90.62349700927734
+      }
+    },
+    "mercury": {
+      "fluid": "mercury",
+      "fluid_name": "Liquid Mercury (300 K)",
+      "R_mm": 75.0,
+      "d_ch_mm": 37.5,
+      "L_ch_mm": 52.5,
+      "L_rail_3d_mm": 68.4415507609685,
+      "dx_mm": 1.5,
+      "grid_shape": [
+        247,
+        237,
+        105
+      ],
+      "n_fluid_voxels": 2170544,
+      "V_cav_num_mL": 1766.8799999999999,
+      "V_cav_exact_mL": 1767.1458676442583,
+      "A_ch_num_cm2": 122.52156936191084,
+      "A_ch_exact_cm2": 123.7002107350981,
+      "A_rail_num_cm2": 158.59819982362737,
+      "A_rail_exact_cm2": 161.26160480321366,
+      "calibration": [
+        {
+          "iter": 0,
+          "L_rail_mm": 73.58274715459477,
+          "f_plus_Hz": 793.1425649728442,
+          "f_minus_Hz": 1204.9453875886804,
+          "ratio": 1.5192040382171843
+        },
+        {
+          "iter": 1,
+          "L_rail_mm": 68.9099080839079,
+          "f_plus_Hz": 808.8585968087502,
+          "f_minus_Hz": 1216.3447988984433,
+          "ratio": 1.5037792807016932
+        },
+        {
+          "iter": 2,
+          "L_rail_mm": 67.76499734516669,
+          "f_plus_Hz": 816.3022195464272,
+          "f_minus_Hz": 1219.9969217496719,
+          "ratio": 1.494540738144207
+        },
+        {
+          "iter": 3,
+          "L_rail_mm": 68.4415507609685,
+          "f_plus_Hz": 812.9541813056586,
+          "f_minus_Hz": 1219.9521758659591,
+          "ratio": 1.5006407543247204
+        }
+      ],
+      "Q_numerical_zero_drag": 1000000000000.0,
+      "zero_drag_rel_E_drift": 2.0096101282309342e-16,
+      "f_plus_3d_Hz": 813.1046298996705,
+      "f_minus_3d_Hz": 1220.0351700827457,
+      "mode_ratio_3d": 1.5004651618246063,
+      "kL_cavity_3d": 0.7930041780937505,
+      "Q_plus_3d": 1325.287976925744,
+      "Q_minus_3d": 1672.8884129926905,
+      "E_0_SNR10_zJ": 207.09735,
+      "open_swap": {
+        "T_swap_3d_ms": 1.2269793103448274,
+        "transfer_pct": 99.96816836191212,
+        "residual_pct": 0.11755788431049212,
+        "frac_diss_pct": 0.512893450553397,
+        "Q_eff_3d": 1221.902613153567,
+        "E_diss_zJ": 1.0621887444196454,
+        "E_diss_over_kTln2": 0.36997441880890725,
+        "sub_landauer": true,
+        "wall_time_s": 90.64046716690063
+      },
+      "modal_ringdown_cross_check": {
+        "frac_diss_pct": 0.5173885280385149,
+        "Q_eff_3d": 1211.2593679473844,
+        "E_diss_zJ": 1.0714979307717714,
+        "E_diss_over_kTln2": 0.3732169318070029,
+        "sub_landauer": true
+      },
+      "closed_identity": {
+        "T_ret_3d_ms": 1.2235034482758618,
+        "return_pct": 100.15476240722387,
+        "isolation_pct": 99.99756184063634,
+        "frac_diss_pct": 0.4679293814891466,
+        "E_diss_zJ": 0.9690693489354132,
+        "E_diss_over_kTln2": 0.33753969908031584,
+        "sub_landauer": true,
+        "wall_time_s": 90.63405156135559
+      }
+    }
+  },
+  "total_wall_time_s": 3302.810076713562
+}

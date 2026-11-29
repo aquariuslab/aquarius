@@ -1,0 +1,110 @@
+{
+  "profile": "local",
+  "config": {
+    "R_eff_m": 0.015,
+    "delta_comp_m": 0.00033,
+    "gamma": 2.0,
+    "c_shell": 0.12,
+    "rho_phys": 1152.0,
+    "mu_phys": 0.00165,
+    "Re_target": 3500.0,
+    "R_ring_m": 0.09
+  },
+  "single_3d_cavity": {
+    "U_center_ms": 0.29408121340799687,
+    "Re_R_actual": 3079.832344054658,
+    "r_star_3d_mm": 5.468821055555964,
+    "dp_well_3d_Pa": 0.35748369510494626,
+    "r_zero_vz_mm": 9.182589066171811,
+    "inner_area_ratio_eff": 0.3747552975919026,
+    "r_peak_down_mm": 12.435708724336896,
+    "delta_peak_from_wall_mm": 2.894291275663104,
+    "azimuthal_distortion_port35_pct": 0.8933210152882136,
+    "c_sim_at_port": 0.019600000000000006,
+    "K_sim": 230078.64838047558,
+    "Q_g_sim": -22183.904665100104,
+    "A12_read_amp_alpha010_rad": -0.03727274103763705,
+    "Re_R_mesh_eff": 109.99401228766634,
+    "dx_mm": 1.2,
+    "n_fluid": 17433,
+    "elapsed_s": 19.313502,
+    "backend": "numpy:cpu"
+  },
+  "coupled_ring_channel_sweep": [
+    {
+      "d_chan_mm": 2.5,
+      "L_chan_clear_mm": 15.927428118453733,
+      "n_fluid": 30932,
+      "elapsed_s": 37.686774375,
+      "cell1_metrics": {
+        "U_center_ms": 0.287849488442562,
+        "Re_R_actual": 3014.5691880530126,
+        "r_star_3d_mm": 6.036805478472876,
+        "dp_well_3d_Pa": 1.6015703201638019,
+        "r_zero_vz_mm": 8.838995991117518,
+        "inner_area_ratio_eff": 0.34723488947107345,
+        "r_peak_down_mm": 12.414440390383573,
+        "delta_peak_from_wall_mm": 2.9155596096164267,
+        "azimuthal_distortion_port35_pct": 6.281034482491601,
+        "c_sim_at_port": 0.019600000000000006,
+        "K_sim": 230078.64838047558,
+        "Q_g_sim": -22183.904665100104,
+        "A12_read_amp_alpha010_rad": -0.03727274103763705
+      },
+      "channel_rms_vy_ms": 0.007955103855750087,
+      "channel_flux_m3s": -4.7146059110533386e-08,
+      "channel_conductance_m3_Pa_s": 3.64813028458339e-08,
+      "channel_inertance_kg_m4": 3737904.7820713683
+    },
+    {
+      "d_chan_mm": 3.0,
+      "L_chan_clear_mm": 15.927428118453733,
+      "n_fluid": 30932,
+      "elapsed_s": 23.7945305,
+      "cell1_metrics": {
+        "U_center_ms": 0.28784926498389357,
+        "Re_R_actual": 3014.5668478313214,
+        "r_star_3d_mm": 6.036805478472876,
+        "dp_well_3d_Pa": 1.6560933450819562,
+        "r_zero_vz_mm": 8.838903746540653,
+        "inner_area_ratio_eff": 0.3472276419582684,
+        "r_peak_down_mm": 12.414440390383573,
+        "delta_peak_from_wall_mm": 2.9155596096164267,
+        "azimuthal_distortion_port35_pct": 6.246691522283634,
+        "c_sim_at_port": 0.019600000000000006,
+        "K_sim": 230078.64838047558,
+        "Q_g_sim": -22183.904665100104,
+        "A12_read_amp_alpha010_rad": -0.03727274103763705
+      },
+      "channel_rms_vy_ms": 0.011080178883783612,
+      "channel_flux_m3s": -6.813453004244248e-08,
+      "channel_conductance_m3_Pa_s": 7.564762958112118e-08,
+      "channel_inertance_kg_m4": 2595767.209771784
+    },
+    {
+      "d_chan_mm": 4.0,
+      "L_chan_clear_mm": 15.927428118453733,
+      "n_fluid": 30984,
+      "elapsed_s": 19.009298709000007,
+      "cell1_metrics": {
+        "U_center_ms": 0.288014714678742,
+        "Re_R_actual": 3016.299557362825,
+        "r_star_3d_mm": 7.305621996243555,
+        "dp_well_3d_Pa": 2.2787046894743526,
+        "r_zero_vz_mm": 8.842146052583804,
+        "inner_area_ratio_eff": 0.34748243028988157,
+        "r_peak_down_mm": 12.414440390383573,
+        "delta_peak_from_wall_mm": 2.9155596096164267,
+        "azimuthal_distortion_port35_pct": 6.024794519215292,
+        "c_sim_at_port": 0.019600000000000006,
+        "K_sim": 230078.64838047558,
+        "Q_g_sim": -22183.904665100104,
+        "A12_read_amp_alpha010_rad": -0.03727274103763705
+      },
+      "channel_rms_vy_ms": 0.015058425602401034,
+      "channel_flux_m3s": -1.572758761520247e-07,
+      "channel_conductance_m3_Pa_s": 2.390838663304571e-07,
+      "channel_inertance_kg_m4": 1460119.0554966284
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+[{"stream_name":"stdout","time":10.597666322,"data":"Kaggle GPU Job 2: cavity_3d_re3500 | CUDA GPUs: 2\n"}
+,{"stream_name":"stdout","time":12.343352629,"data":"[Single 3D on cuda:0] dx=0.28 mm, N_fluid=1372082\n"}
+,{"stream_name":"stdout","time":12.62394395,"data":"[Ring d=2.5mm on cuda:1] dx=0.35 mm, N_fluid=1406842\n"}
+,{"stream_name":"stdout","time":592.242445244,"data":"[Ring d=2.5mm DONE in 579.1s] Re_R=3294, r*=11.020mm, ch_pert_c010=0.13%, u_ch_rms=1.83mm/s\n"}
+,{"stream_name":"stdout","time":593.796262249,"data":"[Ring d=4.0mm on cuda:1] dx=0.35 mm, N_fluid=1409694\n"}
+,{"stream_name":"stdout","time":725.82400477,"data":"[Single 3D DONE in 713.3s] Re_R=3410, r*=10.694mm, dp=6.09Pa, area=0.4924, d99=1.10mm\n"}
+,{"stream_name":"stdout","time":727.48939401,"data":"[Ring d=3.0mm on cuda:0] dx=0.35 mm, N_fluid=1407670\n"}
+,{"stream_name":"stdout","time":1177.097280903,"data":"[Ring d=4.0mm DONE in 582.9s] Re_R=3248, r*=11.020mm, ch_pert_c010=0.53%, u_ch_rms=2.92mm/s\n"}
+,{"stream_name":"stdout","time":1296.045793366,"data":"[Ring d=3.0mm DONE in 568.2s] Re_R=3293, r*=11.020mm, ch_pert_c010=0.14%, u_ch_rms=1.56mm/s\n"}
+,{"stream_name":"stdout","time":1296.0511903,"data":"PASS: Wrote cavity_3d_re3500_results.json in 1285.5s\n"}
+,{"stream_name":"stderr","time":1301.951360022,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":1301.951391286,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":1302.279655049,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":1302.279682729,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":1303.184518725,"data":"[NbConvertApp] Converting notebook __script__.ipynb to html\n"}
+,{"stream_name":"stderr","time":1304.408403001,"data":"[NbConvertApp] Writing 413300 bytes to __results__.html\n"}
+]

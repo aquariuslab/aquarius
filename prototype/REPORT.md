@@ -1,0 +1,495 @@
+# Aquarius Benchtop Prototype: Design and Simulation Report
+
+**Date:** 28 November 2026  
+**Code, GPU Jobs & Data:** [`scripts/a12_sweep.py`](scripts/a12_sweep.py), [`sim/triodos_lbm.py`](sim/triodos_lbm.py), [`sim/cavity_ns.py`](sim/cavity_ns.py), [`sim/a12_read_from_ns.py`](sim/a12_read_from_ns.py), [`sim/cavity_3d_ring_lbm.py`](sim/cavity_3d_ring_lbm.py), [`sim/drive_comparison_axisym.py`](sim/drive_comparison_axisym.py), [`sim/gate_energy_budget.py`](sim/gate_energy_budget.py), [`sim/fredkin_valve_design.py`](sim/fredkin_valve_design.py), [`sim/sub_landauer_search.py`](sim/sub_landauer_search.py), [`jobs/triodos_3d_fine/run.py`](jobs/triodos_3d_fine/run.py), [`jobs/cavity_3d_re3500/run.py`](jobs/cavity_3d_re3500/run.py), [`jobs/drive_3d_compare/run.py`](jobs/drive_3d_compare/run.py), [`jobs/drive_3d_iter2/run.py`](jobs/drive_3d_iter2/run.py), [`jobs/swap_gate_3d/run.py`](jobs/swap_gate_3d/run.py), [`jobs/fredkin_3d/run.py`](jobs/fredkin_3d/run.py), [`jobs/sub_landauer_3d/run.py`](jobs/sub_landauer_3d/run.py), [`jobs/sub_landauer_3d/audit_energy_balance.py`](jobs/sub_landauer_3d/audit_energy_balance.py), [`cad/aquarius_benchtop.scad`](cad/aquarius_benchtop.scad), [`DESIGN.md`](DESIGN.md)
+
+---
+
+## 1. Summary of the Design and GPU Verification
+
+Our independent implementation of the Theorem A12 paired circulation chart (`scripts/a12_sweep.py`) computes the full $8 \times 7$ table for $K(\gamma, c)$, satisfies the reciprocity identity $Q_g = -K/S$ to relative residual $3.23 \times 10^{-13}$ across the entire grid, verifies $(m_p, R, H_{\mathrm{cav}})$ scale invariance to relative error $4.85 \times 10^{-13}$, and verifies the `verify.py` reference shells ($a \in \{0.15, 0.30, 0.42\}$) to $< 6 \times 10^{-12}$ absolute error.
+
+Four quantitative findings establish the finalized benchtop optimum **$(R_{\mathrm{eff}} = 15.00\text{ mm},\ R_{\mathrm{cut}} = 15.32\text{ mm},\ H_{\mathrm{cut}} = 30.64\text{ mm},\ \gamma = 2.00,\ c = 0.10,\ d_{\mathrm{chan}} = 3.00\text{ mm},\ \mathrm{Re}_R = 3500)$**:
+
+1. **The paper's exact shape constant $K$ and write prefactor $Q_g = -K/S$ grow sharply with aspect ratio $\gamma$ and outer-shell proximity.** At $(\gamma = 0.75, c = 0.1875)$, Theorem A12 gives $K = 0.4255$; moving outward to $c = 0.05$ at $\gamma = 0.75$ raises $K$ to $789.4$ and $Q_g$ to $-185.8$. Under Theorem A12(d)(iii), the write amplitude factor is $(\rho_0^2\rho_1^2 + \rho_0^2\rho_2^2 + \rho_1^2\rho_2^2) = 3\rho^4 = 0.3888$ at $\rho = 0.60$.
+2. **Boundary-layer displacement compensation restores exact Theorem A4 core geometry.** Axisymmetric no-slip Navier--Stokes CFD at $\mathrm{Re}_R = 3500$ (`sim/cavity_ns.py`) reveals an inward Prandtl--Batchelor core shift of $\delta_{\mathrm{disp}} = 0.32\text{ mm}$. Expanding the milled cavity wall to $R_{\mathrm{cut}} = 15.32\text{ mm}, H_{\mathrm{cut}} = 30.64\text{ mm}$ inside the same $240 \times 80\text{ mm}$ cast PMMA stack locks the midplane pressure minimum to $r_* = 10.614\text{ mm}$ (axisymmetric, $+0.008\text{ mm}$) and $10.694\text{ mm}$ (full 3D GPU at $\mathrm{Re}_R = 3410$, $+0.088\text{ mm}$), while adding $+0.32\text{ mm}$ of wall clearance to every core shell.
+3. **Full 3D GPU CFD at $\mathrm{Re}_R = 3410$ identifies $c = 0.10$ as the sharp outermost wall-clear shell.** Across $1.372\times 10^6$ fluid nodes on dual Tesla T4 GPUs (`jobs/cavity_3d_re3500/`), the real 3D equatorial boundary layer measures $\delta_{99,\mathrm{3D}} = 1.096\text{ mm}$ (within $2.0\%$ of Mangler--Thwaites $1.074\text{ mm}$) with downward peak velocity at $r_{\mathrm{peak}}^{\mathrm{3D}} = 14.201\text{ mm}$. Moving the measured shell from $c = 0.12$ to **$c = 0.10$** ($r_{\mathrm{out}} = 14.129\text{ mm}$, $d_{\mathrm{wall}} = 1.191\text{ mm} = 1.09\,\delta_{99,\mathrm{3D}}$, $+0.072\text{ mm}$ inside $r_{\mathrm{peak}}^{\mathrm{3D}}$, 3D velocity fidelity $0.953$, coupled-ring port distortion $0.142\%$ at $d_{\mathrm{chan}} = 3.00\text{ mm}$) raises $K$ by **$2.65\times$** to **$K = 936.50$** (real no-slip $K_{\mathrm{NS}} = 980.61$, $2{,}201\times$ the $(\gamma = 0.75, c = 0.1875)$ reference point), delivering **single-cycle Read ($N_{\mathrm{coh}} = 1$) on both encoders** and cutting narrowband MEMS Write averaging $5.8\times$ to **$N_{\mathrm{coh}} = 66$ cycles ($31\text{ s}$ in $\mathrm{MnCl}_2$)**. Stepping further to $c = 0.09$ ($r_{\mathrm{out}} = 14.230\text{ mm}$) crosses past $r_{\mathrm{peak}}^{\mathrm{3D}}$, drops below $1.00\,\delta_{99,\mathrm{3D}}$ ($0.995$), and increases coupled-ring port distortion $11\times$ to $1.596\%$.
+4. **Full 3D fine-grid GPU triodos simulation confirms physical-level logic computation.** On dual Tesla T4 GPUs (`jobs/triodos_3d_fine/`, $d = 16$ cells in 3D, $52{,}634$ fluid nodes), the unbiased triodos settles to $0, \Delta P/3, 2\Delta P/3$ within **$0.681\%\,\Delta P$**, live Theorem A6 Kelvin body forcing at $B = 12.36\text{ mT}$ switches $\operatorname{NAND}\to\operatorname{NOR}$ within **$1.817\%\,\Delta P$** ($3.1\times$ tighter than coarse 3D) with bulk velocity invariance $2.37\times 10^{-2}$ ($4.8\times$ tighter), and all three cascaded two-junction chains ($\operatorname{AND}$, $\operatorname{OR}$, and 3-input $\operatorname{NOR}(\operatorname{NAND}(a,b),c)$) pass $100\%$.
+
+---
+
+## 2. Paper-Exact Sweep Tables
+
+All scalars are evaluated by midpoint quadrature on the paired circulation chart of Definition 7.2 and Theorem A12(b) ($N = 4096$; convergence vs. $N = 8192$ is $2.44 \times 10^{-6}$ relative at $c = 0.01, \gamma = 3.00$) in normalized units ($m_p = 1, R = 1, H = \gamma$). Under any physical scaling $\lambda = \sqrt{m_p}\,R$ at fixed $\gamma$: $K$ is invariant, $S \propto \lambda$, $Q_g = -K/S \propto \lambda^{-1}$, and $D \propto \lambda$.
+
+### Table 2.1 — Shape Constant $K(\gamma, c)$ (Scale-Invariant)
+
+| aspect $\gamma = H/R$ | $c = 0.1875$ | $c = 0.12$ | **$c = 0.10$** | $c = 0.08$ | $c = 0.05$ | $c = 0.03$ | $c = 0.02$ | $c = 0.01$ |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| 0.30 | 0.0730 | 3.216 | 8.657 | 24.24 | 144.9 | 732.3 | 2,314.5 | 14,037 |
+| 0.45 | 0.1398 | 6.094 | 16.33 | 45.49 | 268.9 | 1,343.8 | 4,210.1 | 25,184 |
+| 0.60 | 0.2512 | 10.87 | 29.06 | 80.63 | 473.1 | 2,344.3 | 7,297.9 | 43,201 |
+| 0.75 | 0.4255 | 18.33 | 48.88 | 135.3 | 789.4 | 3,888.1 | 12,046 | 70,740 |
+| 1.00 | 0.9179 | 39.33 | 104.7 | 288.8 | 1,674.9 | 8,192.9 | 25,241 | 146,816 |
+| 1.50 | 3.161 | 134.7 | 357.6 | 983.9 | 5,668.3 | 27,517 | 84,243 | 484,650 |
+| **2.00** | 8.308 | 353.1 | **936.5** | 2,573.3 | 14,778 | 71,472 | 218,123 | 1,247,720 |
+| 3.00 | 35.58 | 1,509.1 | 3,998.0 | 10,972 | 62,836 | 302,877 | 921,677 | 5,244,347 |
+
+### Table 2.2 — Paired Full-Turn Arc Length $S(\gamma, c)$
+
+| aspect $\gamma = H/R$ | $c = 0.1875$ | $c = 0.12$ | **$c = 0.10$** | $c = 0.08$ | $c = 0.05$ | $c = 0.03$ | $c = 0.02$ | $c = 0.01$ |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| 0.30 | 1.331 | 2.038 | 2.241 | 2.450 | 2.801 | 3.091 | 3.276 | 3.529 |
+| 0.45 | 1.554 | 2.373 | 2.605 | 2.845 | 3.242 | 3.565 | 3.768 | 4.042 |
+| 0.60 | 1.799 | 2.742 | 3.008 | 3.281 | 3.730 | 4.091 | 4.316 | 4.615 |
+| 0.75 | 2.059 | 3.133 | 3.435 | 3.744 | 4.249 | 4.652 | 4.901 | 5.228 |
+| 1.00 | 2.513 | 3.817 | 4.182 | 4.554 | 5.159 | 5.637 | 5.928 | 6.306 |
+| 1.50 | 3.463 | 5.253 | 5.750 | 6.257 | 7.075 | 7.714 | 8.099 | 8.589 |
+| **2.00** | 4.443 | 6.736 | **7.372** | 8.018 | 9.059 | 9.867 | 10.35 | 10.96 |
+| 3.00 | 6.447 | 9.767 | 10.69 | 11.62 | 13.12 | 14.28 | 14.96 | 15.83 |
+
+### Table 2.3 — Reciprocity Scalar $Q_g(\gamma, c) = -K/S$
+
+| aspect $\gamma = H/R$ | $c = 0.1875$ | $c = 0.12$ | **$c = 0.10$** | $c = 0.08$ | $c = 0.05$ | $c = 0.03$ | $c = 0.02$ | $c = 0.01$ |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| 0.30 | -0.0549 | -1.578 | -3.864 | -9.891 | -51.72 | -236.9 | -706.6 | -3,977.6 |
+| 0.45 | -0.0900 | -2.568 | -6.270 | -15.99 | -82.96 | -377.0 | -1,117.3 | -6,230.0 |
+| 0.60 | -0.1396 | -3.965 | -9.661 | -24.58 | -126.8 | -573.0 | -1,690.9 | -9,360.4 |
+| 0.75 | -0.2067 | -5.849 | -14.23 | -36.13 | -185.8 | -835.8 | -2,457.9 | -13,531 |
+| 1.00 | -0.3653 | -10.30 | -25.03 | -63.42 | -324.7 | -1,453.4 | -4,257.5 | -23,281 |
+| 1.50 | -0.9127 | -25.64 | -62.18 | -157.2 | -801.1 | -3,567.1 | -10,402 | -56,428 |
+| **2.00** | -1.870 | -52.43 | **-127.0** | -320.9 | -1,631.4 | -7,243.8 | -21,074 | -113,842 |
+| 3.00 | -5.519 | -154.5 | -374.1 | -944.3 | -4,790.1 | -21,216 | -61,590 | -331,377 |
+
+### Table 2.4 — Primitive-Variation Scalar $D(\gamma, c) = -\int_0^S \chi(s)\,\mathrm{d}s$
+
+| aspect $\gamma = H/R$ | $c = 0.1875$ | $c = 0.12$ | **$c = 0.10$** | $c = 0.08$ | $c = 0.05$ | $c = 0.03$ | $c = 0.02$ | $c = 0.01$ |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| 0.30 | 0.0321 | 0.4126 | 0.7859 | 1.517 | 4.600 | 12.14 | 23.73 | 65.94 |
+| 0.45 | 0.0512 | 0.6513 | 1.237 | 2.376 | 7.144 | 18.68 | 36.27 | 99.68 |
+| 0.60 | 0.0779 | 0.9864 | 1.868 | 3.580 | 10.70 | 27.80 | 53.69 | 146.4 |
+| 0.75 | 0.1139 | 1.436 | 2.716 | 5.194 | 15.46 | 39.97 | 76.91 | 208.4 |
+| 1.00 | 0.1987 | 2.497 | 4.713 | 8.993 | 26.63 | 68.49 | 131.2 | 352.8 |
+| 1.50 | 0.4908 | 6.139 | 11.57 | 22.02 | 64.86 | 165.8 | 316.0 | 842.1 |
+| **2.00** | 1.001 | 12.49 | **23.51** | 44.70 | 131.3 | 334.7 | 636.2 | 1,687.8 |
+| 3.00 | 2.943 | 36.67 | 68.97 | 131.0 | 384.0 | 975.6 | 1,850.4 | 4,887.2 |
+
+### Table 2.5 — Exact Arc-ODE Asymptotic & Weak-Coupling Purity Verification at $(\gamma = 2.00, c = 0.10)$
+
+Integrating the paper's exact arc-parametrized Hamiltonian ODE (Theorem A12(a), eq. (499)) in cancellation-free perturbation and variational tangent form directly on the paired circulation chart verifies every asymptotic law:
+
+- **Asymptotic slopes ($\alpha \in \{5\times 10^{-4}, 10^{-3}\}$):** Read slope $= 6.0000$ (theory $6.0$), Write slope $= 5.0000$ (theory $5.0$); at $c = 0.12$ with unit seam weights: Read $= 5.9993$ (remainder $7.053$), Write $= 4.9947$ (remainder $6.043$, unshifted $8.772$).
+- **Sign opposition:** $\Delta\theta_{\mathrm{na}}(\psi = 0) < 0$ and $\partial_\ell\kappa_3^{\mathrm{sh}}(0) > 0$.
+- **Pairwise blindness ($\rho_m = 0$ individually):** $\max |\langle\Delta\theta_{\mathrm{na}}\rangle_{\T^2}| = 1.29 \times 10^{-26}\text{ rad}$.
+- **Constant-inertia control ($K = Q_g = D = 0$):** algebraic residual $\max(|K|, |Q_g|, |D|) = 5.33 \times 10^{-15}$; Arc-ODE read $= 0.0\text{ rad}$.
+
+In the weak-coupling regime ($b = (0.05, 0.05, 0.05)$ at fixed seam drive $b_m \rho_m = 0.60$, slow modes $\omega_m S = (0.10, 0.13, 0.18)$) at the finalized $(\gamma = 2.00, c = 0.10)$ optimum, the exact Arc-ODE tracks the leading Theorem A12(d) formulas with sub-percent read remainder and $< 0.05\%$ canonical unshifted leakage across the full band:
+
+| $\alpha$ | Leading Read $|\Delta\theta_{\mathrm{na}}|$ (rad) | Read Remainder $\eta_R$ | Leading Write $|\partial_\ell\kappa_3(0)|$ | Write Remainder $\eta_W$ | Unshifted / Shifted | $\max(2\alpha^2 |\Delta E_{\mathrm{int}}|)$ |
+|---:|---:|---:|---:|---:|---:|---:|
+| 0.03 | $1.106 \times 10^{-7}$ | 0.19% | $1.200 \times 10^{-5}$ | 1.12% | 0.004% | $1.94 \times 10^{-4}$ |
+| 0.05 | $2.371 \times 10^{-6}$ | 0.47% | $1.544 \times 10^{-4}$ | 2.19% | 0.012% | $1.49 \times 10^{-3}$ |
+| 0.08 | $3.977 \times 10^{-5}$ | 0.88% | $1.619 \times 10^{-3}$ | 0.07% | 0.030% | $9.72 \times 10^{-3}$ |
+| **0.10** | **$1.517 \times 10^{-4}$** | **0.91%** | **$4.939 \times 10^{-3}$** | **7.76%** | **0.044%** | **$2.36 \times 10^{-2}$** |
+
+### Table 2.6 — Sensor SNR and Required Coherent Cycles ($N_{\mathrm{coh}}$ for $\mathrm{SNR} \ge 10$) at Final Optimum $(\gamma = 2.00, c = 0.10)$
+
+Evaluated from Theorem A12(d) for the standardized triad $b = (1, 1, 1)$, $\rho = (0.60, 0.60, 0.60)$, $\ell = 0.25$ across all three benchtop sensor classes: optical Vernier encoder ($2\,\mu\mathrm{rad}$), optical quadrature encoder ($10\,\mu\mathrm{rad}$), ADS1256 24-bit ADC ($21$-bit ENOB, $\sigma = 2^{-21} = 4.77 \times 10^{-7}$), and MEMS differential pressure sensors ($125\text{ Pa}$ FS, $0.01\text{ Pa}$ narrowband / $0.05\text{ Pa}$ wideband RMS, scaled by $\sqrt{3}\rho^2 = 0.6235$ for the triple-cumulant estimator):
+
+| $\alpha$ | $|\Delta\theta_{\mathrm{na}}|$ (rad) | $N_{\mathrm{coh}}$ Vernier ($2\,\mu\mathrm{rad}$) | $N_{\mathrm{coh}}$ Quad ($10\,\mu\mathrm{rad}$) | $|\kappa_3(\ell)|$ | $N_{\mathrm{coh}}$ ADC (21-bit) | $N_{\mathrm{coh}}$ MEMS NB ($0.01\text{ Pa}$) | $N_{\mathrm{coh}}$ MEMS WB ($0.05\text{ Pa}$) |
+|---:|---:|---:|---:|---:|---:|---:|---:|
+| 0.030 | $1.106 \times 10^{-7}$ | 32,702 | 817,531 | $1.500 \times 10^{-7}$ | 1,011 | 11,054,140 | 276,353,483 |
+| 0.050 | $2.371 \times 10^{-6}$ | **72** | 1,780 | $1.929 \times 10^{-6}$ | **7** | 66,841 | 1,671,004 |
+| 0.080 | $3.977 \times 10^{-5}$ | **1** | **7** | $2.023 \times 10^{-5}$ | **1** | 608 | 15,198 |
+| **0.100** | **$1.517 \times 10^{-4}$** | **1** | **1** | **$6.174 \times 10^{-5}$** | **1** | **66** | **1,632** |
+| 0.114 | $3.330 \times 10^{-4}$ | 1 | 1 | $1.189 \times 10^{-4}$ | 1 | 18 | 441 |
+
+---
+
+## 3. Aspect Ratio and Wall Boundary-Layer Baseline
+
+### Table 3.1 — Analytical Mangler--Thwaites Boundary Layer Across Aspect Ratio ($R = 15.0\text{ mm}$, $\mathrm{Re}_R = 3500$)
+
+At fixed $\mathrm{Re}_R = 3500$ ($U = 0.208\text{ m/s}$ in DI water, $U = 0.334\text{ m/s}$ in $1.5\,\mathrm{M}$ $\mathrm{MnCl}_2$), the axisymmetric Mangler--Thwaites integral along $\partial\Omega$ predicts $\delta_{99,\mathrm{eq}}(\gamma)$ and sets the uncompensated clear shell $c_{\mathrm{clear}}(\gamma)$ before wall displacement compensation ($\delta_{\mathrm{comp}} = +0.32\text{ mm}$):
+
+| $\gamma$ | $H$ (mm) | Stack (mm) | $\delta^*_{\mathrm{eq}}$ (mm) | $\delta_{99,\mathrm{eq}}$ (mm) | $\mathrm{Re}_L$ | Uncomp. $c_{\mathrm{clear}}$ | $K(c_{\mathrm{clear}})$ | $K/S$ | $\Delta p_{\mathrm{well}}$ Water (Pa) | $\Delta p_{\mathrm{well}}$ $\mathrm{MnCl}_2$ (Pa) |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 0.75 | 11.25 | 42.5 | 0.296 | 0.847 | 4,835 | 0.0977 | 54.88 | 15.82 | 9.62 | 28.50 |
+| 1.00 | 15.00 | 50.0 | 0.298 | 0.851 | 5,498 | 0.0981 | 115.01 | 27.28 | 5.41 | 16.03 |
+| 1.25 | 18.75 | 57.5 | 0.314 | 0.898 | 6,204 | 0.1027 | 176.69 | 36.07 | 3.46 | 10.26 |
+| 1.50 | 22.50 | 65.0 | 0.335 | 0.956 | 6,941 | 0.1082 | 239.88 | 43.24 | 2.40 | 7.13 |
+| 1.75 | 26.25 | 72.5 | 0.355 | 1.015 | 7,701 | 0.1137 | 304.73 | 49.39 | 1.77 | 5.23 |
+| **2.00** | **30.00** | **80.0** | **0.376** | **1.074** | **8,477** | **0.1190** | **370.82** | **54.79** | **1.35** | **4.02** |
+| 2.25 | 33.75 | 87.5 | 0.396 | 1.131 | 9,267 | 0.1241 | 437.47 | 59.57 | 1.07 | 3.17 |
+| 2.50 | 37.50 | 95.0 | 0.415 | 1.186 | 10,068 | 0.1288 | 503.89 | 63.79 | 0.87 | 2.57 |
+| 3.00 | 45.00 | 110.0 | 0.452 | 1.291 | 11,694 | 0.1376 | 633.09 | 70.73 | 0.60 | 1.78 |
+
+Compensating the milled cavity wall by $+0.32\text{ mm}$ ($R_{\mathrm{cut}} = 15.32\text{ mm}, H_{\mathrm{cut}} = 30.64\text{ mm}$) at $\gamma = 2.00$ increases the equatorial wall clearance of every inviscid core shell by $+0.32\text{ mm}$, shifting the wall-clear optimum outward from $c = 0.12$ to **$c = 0.10$** as verified in full 3D GPU simulation (Section 7).
+
+---
+
+## 4. Predicted Gate Signals at the Finalized $c = 0.10$ Optimum (G1–G4)
+
+| Gate | Observable | Paper Prediction ($R_{\mathrm{eff}} = 15.0\text{ mm}, R_{\mathrm{cut}} = 15.32\text{ mm}, \gamma = 2.0, c = 0.10$) | Sensor | Required $N_{\mathrm{coh}}$ ($\mathrm{SNR} \ge 10$) |
+|---|---|---|---|---:|
+| **G1-01** | Midplane pressure well $r_*$, $\Delta p_{\mathrm{well}}$ | $r_* = 10.607\text{ mm}$ (3D GPU $10.694\text{ mm}$); $\Delta p_{\mathrm{well}} = 1.35\text{ Pa}$ (water) / $4.02\text{ Pa}$ ($\mathrm{MnCl}_2$, 3D GPU $6.09\text{ Pa}$); $p(r_{\mathrm{out}}) - p(r_*) = 0.81\text{ Pa}$ (water) / $2.41\text{ Pa}$ ($\mathrm{MnCl}_2$) | MEMS diff. ($0.05\text{ Pa}$ RMS) | $1$ cycle ($100$ cycles for $\pm 0.08\text{ mm}$ on $r_*$) |
+| **G1-02** | Equal-area flow split | Inner disc / outer annulus area $= 353.43\text{ mm}^2$ each; $Q_+ + Q_- = 0$ (3D GPU split $0.4924$) | Optical PIV ($10\,\mu\mathrm{m}$ tracers) | $10$ turns ($7.5\text{ s}$ water / $4.7\text{ s}$ $\mathrm{MnCl}_2$) |
+| **G2-01** | Triodos carry-trit plateaus | $0.0, 10.0, 20.0\text{ Pa}$ ($\Delta P = 30.0\text{ Pa}$); 3D fine GPU max error $0.681\%\,\Delta P$ | MEMS diff. at triodos node | $1$ cycle ($\mathrm{SNR}_1 = 200$) |
+| **G2-02** | $\operatorname{NOR}\leftrightarrow\operatorname{NAND}$ Kelvin bias | Peak margin $\delta_{\max} = 5.0\text{ Pa}$; $\Delta B^2 = 0.0917\text{ T}^2$ ($B = 0.303\text{ T}$ at $30\text{ Pa}$; $12.36\text{ mT}$ at $0.05\text{ Pa}$, 3D fine GPU max err $1.817\%\,\Delta P$) | MEMS diff. + DAC8562 coil | $1$ cycle ($100\sigma$ margin) |
+| **G2-03** | Mordell $\mathrm{Fin}\,3\times\mathrm{Fin}\,4$ phase margin | Uniform tolerance $|\delta| < 1/8$ turn ($3\times$ undivided $1/24$) | Optical encoders + hardware CRT LUT | $10^6$ ticks ($\mathrm{BER} < 10^{-6}$) |
+| **G3-01** | Thermomagnetic vorticity sign flip | $\Delta P_K = 2.20\text{ Pa}$, $|\nabla\times\mathbf{f}_K|(r_*) = 3{,}449\text{ N/m}^4$ at $\Delta T = 30\text{ K}$, $\Delta|\mathbf{B}|^2 = 0.20\text{ T}^2$ | Optical encoders + 4$\times$ PT1000 | $10$ turns per polarity |
+| **G3-02** | Carnot bound compliance | $\eta = \Delta_w/\Delta_h < 1 - T_C/T_H = 0.0943$ ($T_H = 318\text{ K}, T_C = 288\text{ K}$) | PT1000 + TEC power + ADS1256 | $100$ thermal frames |
+| **G4-01** | Triad coset Read ($\alpha = 0.10$) | $\langle\Delta\theta_{\mathrm{na}}\rangle_{\T^2} = -151.7\,\mu\mathrm{rad}\cos\psi$ ($-159\,\mu\mathrm{rad}$ real NS flow; $\alpha^6$, rem $O(\alpha^7)$) | Vernier ($2\,\mu\mathrm{rad}$) / Quad ($10\,\mu\mathrm{rad}$) | **$1$ cycle** (Vernier, $\mathrm{SNR}_1 = 75.9$) / **$1$ cycle** (Quad, $\mathrm{SNR}_1 = 15.2$) |
+| **G4-02** | $K = 0$ volume-matched null cylinder | $K = Q_g = D = 0$; noise-floor output ($\mathrm{SNR} < 2.0$) | Optical encoder + ADS1256 | $1$–$66$ cycles |
+| **G4-03** | Pairwise blindness ($\rho_m = 0$) | Zero $\psi$-modulation and zero leading read ($\mathrm{SNR} < 2.0$) | Optical encoder | $1$ cycle |
+| **G4-04** | Shifted connected Write ($\alpha = 0.10, \ell = 0.25$) | $\kappa_3^{\mathrm{sh}} = +6.174\times 10^{-5}$ ($\alpha^5$, opposite sign via $Q_g = -K/S$); unshifted cancels to $O(\ell\alpha^6)$ | ADS1256 (21-bit) + MEMS NB ($0.01\text{ Pa}$) | **$1$ cycle** (ADC, $\mathrm{SNR}_1 = 129.5$) / **$66$ cycles** (MEMS NB, $31\text{ s}$ $\mathrm{MnCl}_2$) / **$1{,}632$ cycles** (MEMS WB, $12.8\text{ min}$) |
+
+At half the coupling scale ($\alpha = 0.05$), G4-01 Read delivers $|\Delta\theta_{\mathrm{na}}| = 2.371\,\mu\mathrm{rad}$ ($N_{\mathrm{coh}} = 72$ cycles Vernier, $34\text{ s}$ in $\mathrm{MnCl}_2$) and G4-04 Write delivers $|\kappa_3| = 1.929 \times 10^{-6}$ ($N_{\mathrm{coh}} = 7$ cycles at the 24-bit ADC floor, $3.3\text{ s}$ in $\mathrm{MnCl}_2$).
+
+---
+
+## 5. Physical-Level Fluid Computation: Theorem A10 Junction, A6 Kelvin Bias, and Two-Junction Gate Chains (Local & Kaggle Dual-T4 GPU)
+
+The self-contained GPU/CPU Two-Relaxation-Time Lattice Boltzmann solver ([`sim/triodos_lbm.py`](sim/triodos_lbm.py) local; [`jobs/triodos_3d_fine/run.py`](jobs/triodos_3d_fine/run.py) on Kaggle dual Tesla T4 GPUs) simulates the exact prototype triodos geometry ($d = 2.0\text{ mm}$, $L = 11.0\text{ mm}$, central node $d_{\mathrm{node}} = 3.0\text{ mm}$, $120^\circ$ symmetric branches in $1.5\,\mathrm{M}$ aqueous $\mathrm{MnCl}_2$) using FP64 TRT collision ($\Lambda = 3/16$), second-order Bouzidi curved wall bounce-back, Guo--Zheng--Shi orientation-invariant pressure boundaries, and live Guo second-order body forcing for the static Theorem A6 Kelvin force $\mathbf{f}_K = \frac{\chi_m}{2\mu_0}\nabla|\mathbf{B}|^2$ ($\sigma_B = 2.0\text{ mm}$).
+
+At logic swing $\Delta P = 0.050\text{ Pa}$, both 2D and 3D flows remain deep inside the linear Stokes--Poiseuille regime ($\mathrm{Re}_d = 0.68$ in fine 3D, $1.35$ in fine 2D). Fixed threshold $P_c = \Delta P/2 = 0.025\text{ Pa}$ evaluates $\operatorname{NAND}$ at zero bias and switches to $\operatorname{NOR}$ under the live spatial Kelvin field $B_{\mathrm{jun}} = 12.36\text{ mT}$ ($\Delta P_B = +\Delta P/3$).
+
+### Table 5.1 — Single Junction Measured Node Pressures: Local Coarse vs. Kaggle Dual-T4 Fine Profile (`jobs/triodos_3d_fine/kaggle-output/triodos_3d_fine_results.json`, $654.2\text{ s}$ total on 2$\times$ Tesla T4)
+
+| Input $(a, b)$ | Paper Exact | Local 2D ($d=12$) | GPU Fine 2D ($d=24$, $\Delta x = 0.083\text{ mm}$) | Local 3D ($d=8$) | **GPU Fine 3D ($d=16$, $\Delta x = 0.125\text{ mm}$, $52{,}634$ nodes)** | Bit |
+|---|---:|---:|---:|---:|---:|---:|
+| **Unbiased $(0, 0)$** | 0.0000 | 0.000000 | 0.000000 | 0.000000 | **0.000000** ($0.000\%$) | **1** ($\operatorname{NAND}$) |
+| **Unbiased $(0, 1)$** | 0.3333 | 0.334301 | 0.328303 | 0.333136 | **0.330769** ($0.256\%$) | **1** ($\operatorname{NAND}$) |
+| **Unbiased $(1, 0)$** | 0.3333 | 0.338479 | 0.349762 | 0.335492 | **0.340141** ($0.681\%$) | **1** ($\operatorname{NAND}$) |
+| **Unbiased $(1, 1)$** | 0.6667 | 0.670463 | 0.675838 | 0.668140 | **0.670354** ($0.369\%$) | **0** ($\operatorname{NAND}$) |
+| **A6 Biased $(0, 0)$** | 0.3333 | 0.337247 | 0.334290 | 0.386859 | **0.344693** ($1.136\%$) | **1** ($\operatorname{NOR}$) |
+| **A6 Biased $(0, 1)$** | 0.6667 | 0.671572 | 0.662589 | 0.719998 | **0.675466** ($0.880\%$) | **0** ($\operatorname{NOR}$) |
+| **A6 Biased $(1, 0)$** | 0.6667 | 0.675764 | 0.684055 | 0.722386 | **0.684838** ($1.817\%$) | **0** ($\operatorname{NOR}$) |
+| **A6 Biased $(1, 1)$** | 1.0000 | 1.007740 | 1.010132 | 1.055022 | **1.015051** ($1.505\%$) | **0** ($\operatorname{NOR}$) |
+
+**Grid-refinement convergence on Kaggle dual T4:**
+- **3D Unbiased trit accuracy:** Maximum deviation across all four inputs is **$0.681\%$ of $\Delta P$** ($24.5\times$ tighter than the $16.67\%$ bilateral margin).
+- **3D Live Theorem A6 Kelvin switching:** Refining 3D from $\Delta x = 0.25\text{ mm}$ ($6$ cells per $\sigma_B$) to $\Delta x = 0.125\text{ mm}$ ($16$ cells across $d$, $16$ cells per $\sigma_B$) reduces the live A6 biased pressure error by **$3.07\times$** (from $5.572\%\,\Delta P$ down to **$1.817\%\,\Delta P$**) and tightens Theorem A6 bulk-velocity invariance by **$4.82\times$** (from $1.14 \times 10^{-1}$ down to **$2.366 \times 10^{-2}$**; fine 2D velocity invariance reaches **$2.520 \times 10^{-3}$**).
+
+### Table 5.2 — Two Junctions in Series with Restored Output ($P_{\mathrm{rest}} = P_0 + y_1\Delta P$) on Kaggle Dual-T4 Fine Profile
+
+All three cascaded fluid logic chains execute end-to-end across independent Navier--Stokes LBM domains with $100\%$ truth-table agreement:
+
+| Chain | Physical Configuration | Inputs Tested | GPU Fine 2D Stage-2 ($P_{j2}/\Delta P$) | GPU Fine 3D Stage-2 ($P_{j2}/\Delta P$) | Pass Rate |
+|---|---|---:|---|---|---:|
+| **Chain A: $\operatorname{AND}(a,b)$** | $\operatorname{NAND}(\operatorname{NAND}(a,b),\operatorname{NAND}(a,b))$ (coils off) | 4 / 4 | $\{0.6758, 0.6758, 0.6758, 0.0000\}$ | $\{0.6704, 0.6704, 0.6704, 0.0000\}$ | **4 / 4** |
+| **Chain B: $\operatorname{OR}(a,b)$** | $\operatorname{NOR}(\operatorname{NOR}(a,b),\operatorname{NOR}(a,b))$ (coils energized; identical plumbing) | 4 / 4 | $\{1.0101, 0.3343, 0.3343, 0.3343\}$ | $\{1.0151, 0.3447, 0.3447, 0.3447\}$ | **4 / 4** |
+| **Chain C: $\operatorname{NOR}(\operatorname{NAND}(a,b), c)$** | Mixed 2-stage cascade exercising all 3 trit levels in Stage 2 | 8 / 8 | $\{0.6841, 1.0101, \dots, 0.3343, 0.6626\}$ | $\{0.6848, 1.0151, \dots, 0.3447, 0.6755\}$ | **8 / 8** |
+
+---
+
+## 6. Iterative No-Slip Cavity Optimization and Kaggle Dual-T4 Full 3D $\mathrm{Re}_R = 3500$ Ring Verification
+
+To perfect the prototype geometry in simulation before machining, [`sim/cavity_ns.py`](sim/cavity_ns.py) first solves the exact boundary-fitted axisymmetric incompressible Navier--Stokes equations inside the prolate ellipsoid ($\gamma = 2.00$, $1.5\,\mathrm{M}$ $\mathrm{MnCl}_2$, $\mathrm{Re}_R = 3500$) using the singularity-free potential formulation $\psi = r^2\Phi$, $\omega_\phi = r\eta$, $\Delta_5\Phi = -\eta$ with radial $\tanh$ boundary-layer clustering ($64 \times 40$ nodes, $\ge 20$ cells inside the wall layer). The exact Theorem A4 slip benchmark matches analytically to **$1.545 \times 10^{-14}$**.
+
+### Table 6.1 — Axisymmetric CFD Design Iteration Log (`data/cavity_axisym_iterations.json`, `data/cavity_axisym_compensated.json`)
+
+| Iteration | Cavity Wall $R_{\mathrm{cut}}$ (mm) | Drive Curl Profile $(\nabla\times\mathbf{f})_\phi / r$ | $\mathrm{Re}_R$ | $r_*^{\mathrm{sim}}$ (mm) | Err vs. $10.607\text{ mm}$ | $\Delta p_{\mathrm{well}}^{\mathrm{sim}}$ (Pa) | Inner Area Ratio | $\delta_{99,\mathrm{sim}}$ (mm) | Shell $c=0.10$ $r_{\mathrm{out}}^{\mathrm{NS}}$ (mm) |
+|---|---:|---|---:|---:|---:|---:|---:|---:|---:|
+| **Iter 1** | 15.00 | Uniform A7 linear-$r$ ($1$) | 3392 | 10.375 | $-0.231$ | 1.75 | 0.4799 | 0.69 | 13.840 |
+| **Iter 2** | 15.00 | Coaxial N52 ring ($1 + 2u^2$) | 3390 | 10.379 | $-0.228$ | 1.75 | 0.4802 | 0.69 | 13.842 |
+| **Iter 3** | 15.00 | Outer-boosted N52 ($1 + 4u^2 + 4u^4$) | 3388 | 10.382 | $-0.224$ | 1.76 | 0.4805 | 0.69 | 13.844 |
+| **Iter 4** | 15.00 | Shell-compensated ($1 + 12\xi^6$) | 3379 | 10.379 | $-0.228$ | 1.74 | 0.4802 | 0.69 | 13.842 |
+| **Iter 5** | 15.00 | Combined ring + shell ($1 + 6u^2 + 18\xi^8$) | 3378 | 10.380 | $-0.227$ | 1.74 | 0.4803 | 0.69 | 13.842 |
+| **Iter 6** | 15.33 | Outer-boosted N52 + $+0.33\text{ mm}$ wall comp | 3509 | 10.617 | $+0.010$ | 1.89 | 0.5024 | 0.68 | 14.155 |
+| **Iter 7 (Final)** | **15.32** | **Outer-boosted N52 + $+0.32\text{ mm}$ wall comp** | **3501** | **10.614** | **$+0.008$** | **1.88** | **0.5020** | **0.68** | **14.195** |
+
+### Table 6.2 — Direct Streamline-Traced $K_{\mathrm{NS}}$ and Theorem A12 Read on the Real No-Slip Flow (`data/a12_read_from_ns.json`)
+
+Tracing the actual closed no-slip streamlines $\Psi_{\mathrm{NS}}(r, z) = c$ from Iteration 7 and evaluating Definition 7.1–7.2 paired integrals directly on the simulated fluid contours (`sim/a12_read_from_ns.py`; calibrated to $2\text{--}4\%$ on analytical $\Psi_{\mathrm{exact}}$):
+
+| Shell $c$ | $r_{\mathrm{in}}^{\mathrm{NS}}$ (mm) | $r_{\mathrm{out}}^{\mathrm{NS}}$ (mm) | Wall Gap $d_{\mathrm{wall}}$ (mm) | $d_{\mathrm{wall}}/\delta_{99,\mathrm{axisym}}$ | $K_{\mathrm{NS}}$ (Real Flow) | $K_{\mathrm{exact}}$ (Paper) | Ratio $K_{\mathrm{NS}}/K_{\mathrm{exact}}$ | $|\Delta\theta_{\mathrm{na}}|_{\mathrm{NS}}$ ($\alpha=0.10$) | $N_{\mathrm{coh}}$ ($2\,\mu\mathrm{rad}$ / $10\,\mu\mathrm{rad}$) |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 0.1875 | 7.54 | 13.053 | 2.27 | 3.34 | 9.44 | 8.31 | 1.136 | $1.53\,\mu\mathrm{rad}$ | 172 / 4,279 |
+| 0.1400 | 6.19 | 13.744 | 1.58 | 2.32 | 139.89 | 131.17 | 1.067 | $22.7\,\mu\mathrm{rad}$ | 1 / 20 |
+| 0.1200 | 5.63 | 13.980 | 1.34 | 1.97 | 380.38 | 353.15 | 1.077 | $61.6\,\mu\mathrm{rad}$ | 1 / 3 |
+| **0.1000** | **5.06** | **14.195** | **1.12** | **1.65** | **980.61** | **936.49** | **1.047** | **$159\,\mu\mathrm{rad}$** | **1 / 1** |
+
+### Table 6.3 — Kaggle Dual-T4 Full 3D Unclamped $\mathrm{Re}_R \approx 3500$ Single Cavity & Coupled Two-Cell $D_{12}$ Ring (`jobs/cavity_3d_re3500/kaggle-output/cavity_3d_re3500_results.json`, $1285.5\text{ s}$ total on 2$\times$ Tesla T4)
+
+Executing full 3D FP64 D3Q19 TRT-LBM directly at unclamped $\mathrm{Re}_R \approx 3300\text{--}3410$ ($\tau_+ = 0.50165\text{--}0.50230$, $1.372\times 10^6$ to $1.410\times 10^6$ fluid nodes) validates both the single compensated cavity and the coupled two-cell $D_{12}$ ring across $d_{\mathrm{chan}} \in \{2.5, 3.0, 4.0\}\text{ mm}$. Channel-induced velocity perturbation at the $+35^\circ$ sensor port is isolated cleanly from Cartesian staircasing via the mirror-symmetric differential metric $|v_z(r_{\mathrm{out}}, +35^\circ) - v_z(r_{\mathrm{out}}, -35^\circ)| / \bar{v}_z$:
+
+| 3D GPU Run | $\Delta x$ (mm) | Fluid Nodes | $\mathrm{Re}_R^{\mathrm{3D}}$ | $r_*^{\mathrm{3D}}$ (mm) | $\Delta p_{\mathrm{well}}^{\mathrm{3D}}$ (Pa) | Inner Area Split | $r_{\mathrm{peak}}^{\mathrm{3D}}$ (mm) | $\delta_{99,\mathrm{3D}}$ (mm) | Channel $G_{\mathrm{ch}}$ ($\mathrm{m}^3/(\mathrm{Pa}\cdot\mathrm{s})$) | Channel $u_{\mathrm{rms}}$ (mm/s) | Port $+35^\circ$ Pert. at $c = 0.10$ |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| **Single Cavity** | **0.28** | **1,372,082** | **3410.3** | **10.694** ($+0.088$) | **6.09** | **0.4924** | **14.201** | **1.096** | — | — | **0.295%** |
+| **Ring $d_{\mathrm{chan}} = 2.5\text{ mm}$** | 0.35 | 1,406,842 | 3293.7 | 11.020 | 6.68 | 0.4789 | 13.877 | 1.382 | $3.64 \times 10^{-8}$ | 1.83 | 0.128% |
+| **Ring $d_{\mathrm{chan}} = 3.0\text{ mm}$ (Selected)** | **0.35** | **1,407,670** | **3293.3** | **11.020** | **4.50** | **0.4790** | **13.877** | **1.383** | **$7.56 \times 10^{-8}$** | **1.56** | **0.142%** |
+| **Ring $d_{\mathrm{chan}} = 4.0\text{ mm}$** | 0.35 | 1,409,694 | 3248.3 | 11.020 | 4.21 | 0.4773 | 13.877 | 1.349 | $2.39 \times 10^{-7}$ | 2.92 | 0.526% |
+
+**Full 3D GPU verification takeaways:**
+1. **Single cavity at $\mathrm{Re}_R = 3410$ ($\Delta x = 0.28\text{ mm}$):** The compensated $R_{\mathrm{cut}} = 15.32\text{ mm}$ cavity places the 3D midplane pressure minimum at $r_*^{\mathrm{3D}} = 10.694\text{ mm}$ ($+0.088\text{ mm}$ vs. $10.607\text{ mm}$, well inside the $\pm 0.20\text{ mm}$ Gate G1-01 tolerance), delivers $\Delta p_{\mathrm{well}}^{\mathrm{3D}} = 6.09\text{ Pa}$ ($\mathrm{SNR}_1 = 122$ on $0.05\text{ Pa}$ MEMS), maintains equal-area split $0.4924$, and resolves the equatorial wall layer at $\delta_{99,\mathrm{3D}} = 1.096\text{ mm}$—matching analytical Mangler--Thwaites ($1.074\text{ mm}$) to $2.0\%$.
+2. **Coupled two-cell $D_{12}$ ring at $\mathrm{Re}_R \approx 3293$:** Selecting **$d_{\mathrm{chan}} = 3.00\text{ mm}$** delivers $2.07\times$ higher Poiseuille conductance than $2.5\text{ mm}$ while cutting channel port distortion at $c = 0.10$ by **$3.70\times$** relative to $4.0\text{ mm}$ ($0.142\%$ vs. $0.526\%$) and holding wall-opening area $44\%$ smaller than $4.0\text{ mm}$.
+
+---
+
+## 7. Outer-Shell Optimization ($c = 0.12 \to 0.10 \to 0.07$) and Final Choice
+
+To determine the exact outermost shell that stays clear of the physical no-slip wall layer while maximizing Theorem A12 Read/Write signals, we evaluated $c \in \{0.12, 0.11, 0.10, 0.09, 0.085, 0.08, 0.075, 0.07\}$ across all four independent physical criteria: (1) axisymmetric no-slip streamline fidelity & direct $K_{\mathrm{NS}}$ (`data/outer_shell_evaluation.json`), (2) full 3D GPU wall-layer thickness $\delta_{99,\mathrm{3D}} = 1.096\text{ mm}$, downward peak radius $r_{\mathrm{peak}}^{\mathrm{3D}} = 14.201\text{ mm}$, and velocity fidelity (`jobs/cavity_3d_re3500/`), (3) coupled two-cell 3D ring $+35^\circ$ port distortion at $d_{\mathrm{chan}} = 3.00\text{ mm}$, and (4) mechanical CNC clearances of the $\varnothing 1.0\text{ mm}$ active and null bores.
+
+### Table 7.1 — Outer-Shell Trade Study Across Axisymmetric NS, Full 3D GPU CFD ($\mathrm{Re}_R = 3410$), CAD Clearances, and Gate G4 Cycles
+
+| Shell $c$ | $r_{\mathrm{out}}$ (mm) | $d_{\mathrm{wall}}$ (mm) | $d_{\mathrm{wall}}/\delta_{99,\mathrm{3D}}$ | Gap Inside $r_{\mathrm{peak}}^{\mathrm{3D}}$ (mm) | 3D Vel. Fidelity | Ring $3.0\text{ mm}$ Port Pert. | $K_{\mathrm{exact}}$ / $K_{\mathrm{NS}}$ | Active / Null Bore Clear (mm) | G4-01 Read ($\alpha=0.10$) / $N_{\mathrm{coh}}$ (V/Q) | G4-01 $N_{\mathrm{coh}}$ ($\alpha=0.05$, V) | G4-04 $N_{\mathrm{coh}}$ (MEMS NB, $\alpha=0.10$) |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 0.12 | 13.915 | 1.405 | 1.282 | $+0.286$ | 1.019 | 2.702% | 353.1 / 380.4 | 0.905 / 0.647 | $57.2\,\mu\mathrm{rad}$ / (1 / 4) | 501 | 384 |
+| 0.11 | 14.025 | 1.295 | 1.182 | $+0.177$ | 0.985 | 0.877% | 574.4 / 609.3 | 0.795 / 0.558 | $93.1\,\mu\mathrm{rad}$ / (1 / 2) | 190 | 159 |
+| **0.10 (Optimum)** | **14.129** | **1.191** | **1.087** | **$+0.072$** | **0.953** | **0.142%** | **936.5 / 980.6** | **0.691 / 0.472** | **$151.7\,\mu\mathrm{rad}$ / (1 / 1)** | **72** | **66** |
+| 0.09 | 14.230 | 1.090 | **0.995** | **$-0.029$** | 0.913 | **1.596%** | 1,540 / 1,583 | 0.590 / 0.390 | $249.5\,\mu\mathrm{rad}$ / (1 / 1) | 27 | 27 |
+| 0.08 | 14.327 | 0.993 | **0.906** | **$-0.126$** | 0.848 | 1.320% | 2,573 / 2,626 | 0.493 / 0.311 | $416.9\,\mu\mathrm{rad}$ / (1 / 1) | 10 | 11 |
+| 0.07 | 14.421 | 0.899 | **0.820** | **$-0.220$** | — | — | 4,410 / 4,487 | 0.399 / 0.234 | $714.5\,\mu\mathrm{rad}$ / (1 / 1) | 4 | 4 |
+
+### Why **$c = 0.10$** Is the Exact Optimum
+
+1. **Strict 3D wall-layer clearance:** $c = 0.10$ ($r_{\mathrm{out}} = 14.129\text{ mm}$, $d_{\mathrm{wall}} = 1.191\text{ mm}$) is the outermost shell sitting strictly inside both the 3D GPU downward peak ($+0.072\text{ mm}$ inside $r_{\mathrm{peak}}^{\mathrm{3D}} = 14.201\text{ mm}$) and the 3D GPU $99\%$ boundary layer ($d_{\mathrm{wall}} = 1.087\,\delta_{99,\mathrm{3D}} = 1.653\,\delta_{99,\mathrm{axisym}}$), preserving $95.3\%$ 3D velocity fidelity and $98.5\%$ axisymmetric velocity fidelity. At $c = 0.09$, $r_{\mathrm{out}} = 14.230\text{ mm}$ crosses past $r_{\mathrm{peak}}^{\mathrm{3D}}$ into the decelerating viscous shear slope ($d_{\mathrm{wall}}/\delta_{99,\mathrm{3D}} = 0.995 < 1$).
+2. **Minimum coupled-ring channel disturbance:** In the full 3D two-cell ring at $\mathrm{Re}_R = 3293$ and $d_{\mathrm{chan}} = 3.00\text{ mm}$, port distortion reaches its sharp minimum of **$0.142\%$** at $c = 0.10$, rising $11.2\times$ to $1.596\%$ at $c = 0.09$.
+3. **Full mechanical margin in cast PMMA:** At $c = 0.10$, all 26 CAD clearances in [`cad/aquarius_benchtop.scad`](cad/aquarius_benchtop.scad) remain $\ge 0.472\text{ mm}$ (active $r_{\mathrm{out}}$ bore inside $R_{\mathrm{cut}}$: $0.691\text{ mm}$; active ferrule counterbore inside $\varnothing 32.5\text{ mm}$ magnet ID: $0.521\text{ mm}$; null $r_{\mathrm{out}}$ bore inside $R_{\mathrm{ref}}$: $0.472\text{ mm}$). Below $c = 0.085$, the null-cylinder bore wall thins below $0.35\text{ mm}$.
+4. **Decisive Gate G4 improvement over $c = 0.12$:** Moving from $c = 0.12$ to $c = 0.10$ raises $K$ by **$2.65\times$** ($353.15 \to 936.50$; real no-slip $380.38 \to 980.61$) and $|Q_g|$ by **$2.42\times$** ($52.43 \to 127.04$), giving **single-cycle Read ($N_{\mathrm{coh}} = 1$) on both the $2\,\mu\mathrm{rad}$ Vernier ($\mathrm{SNR}_1 = 75.9$) and $10\,\mu\mathrm{rad}$ quadrature ($\mathrm{SNR}_1 = 15.2$) encoders** at $\alpha = 0.10$, **$72$-cycle Read ($34\text{ s}$)** even at $\alpha = 0.05$, and **$66$-cycle narrowband MEMS Write ($31\text{ s}$ in $\mathrm{MnCl}_2$)** at $\alpha = 0.10$.
+
+---
+
+## 8. Drive Architecture Study: Paper Drive Only ($\mathrm{Re}_R \approx 650$) vs. Quadrupole AC Lorentz Drive ($\mathrm{Re}_R = 3500$)
+
+To close the actuation decision in simulation prior to machining, [`sim/drive_comparison_axisym.py`](sim/drive_comparison_axisym.py) (axisymmetric no-slip Navier--Stokes + 3D finite-electrode Laplace + streamline-traced $K_{\mathrm{NS}}$) and two Kaggle dual-T4 full 3D Navier--Stokes GPU runs ([`jobs/drive_3d_compare/run.py`](jobs/drive_3d_compare/run.py) and [`jobs/drive_3d_iter2/run.py`](jobs/drive_3d_iter2/run.py), $1.372\times 10^6$ fluid nodes per run) evaluate both drives head-to-head.
+
+### 8.1 Paper Drive Only: Theorem A7 Thermomagnetic Convection + Theorem A8 Torsion ($\mathrm{Re}_R \approx 650$)
+
+Driving the cell strictly with Theorem A7 thermomagnetic Kelvin convection ($\nabla\times\mathbf{f}_K = \frac{\hat\chi'(T)}{2\mu_0}\nabla T\times\nabla|\mathbf{B}|^2$ at $\Delta T = 30\text{ K}$) plus Theorem A8 mirror-odd Lorentz torsion ($\ell = 0.25$) operates near $\mathrm{Re}_R \approx 610\text{--}650$ ($U \approx 0.058\text{--}0.062\text{ m/s}$, meridional turn period $T \approx 2.53\text{ s}$). Both the $R_{\mathrm{cut}} = 15.32\text{ mm}$ stack and a dedicated $\mathrm{Re} = 650$-compensated cavity ($R_{\mathrm{cut}} = 15.78\text{ mm}, H_{\mathrm{cut}} = 31.56\text{ mm}$) were simulated in axisymmetric NS and full 3D GPU LBM:
+
+- **Boundary-layer thickening and core compression:** At $\mathrm{Re}_R = 609\text{--}650$, analytical Mangler--Thwaites $\delta_{99,\mathrm{eq}} = 2.49\text{ mm}$, axisymmetric $\delta_{99,\mathrm{axisym}} = 1.30\text{ mm}$, and full 3D GPU $\delta_{99,\mathrm{3D}} = 1.879\text{ mm}$ ($r_{\mathrm{peak}}^{\mathrm{3D}} = 13.367\text{ mm}$, inner area split $= 0.4198$). On $R_{\mathrm{cut}} = 15.32\text{ mm}$, $c = 0.10$ ($d_{\mathrm{wall}}/\delta_{99,\mathrm{3D}} = 0.634$) and $c = 0.12$ ($0.748$) sit deep inside the viscous wall layer.
+- **Outermost 3D-clear shell:** On $R_{\mathrm{cut}} = 15.32\text{ mm}$, the outermost shell clearing both $\delta_{99,\mathrm{3D}}$ and $r_{\mathrm{peak}}^{\mathrm{3D}}$ is **$c = 0.17$** ($d_{\mathrm{wall}}/\delta_{99,\mathrm{3D}} = 1.090$, $+0.095\text{ mm}$ inside $r_{\mathrm{peak}}^{\mathrm{3D}}$, $K = 25.66$, $K_{\mathrm{NS}} = 28.3$, $S = 5.085$, $Q_g = -5.045$). Expanding the cavity cut to $R_{\mathrm{cut}} = 15.78\text{ mm}$ moves the outermost 3D-clear shell by one step to **$c = 0.16$** ($d_{\mathrm{wall}}/\delta_{99,\mathrm{3D}} = 1.195$, $+0.050\text{ mm}$ inside $r_{\mathrm{peak}}^{\mathrm{3D}} = 13.466\text{ mm}$, $K = 45.57$, $K_{\mathrm{NS}} = 48.3$, $S = 5.431$, $Q_g = -8.390$).
+- **Gate impact:** Midplane pressure well depth drops as $\mathrm{Re}_R^2$ to $\Delta p_{\mathrm{well}}^{\mathrm{axisym}} = 0.059\text{ Pa}$ ($\mathrm{SNR}_1 = 1.19$ on $0.05\text{ Pa}$ MEMS, requiring **$72$ cycles** = $3.0\text{ min}$ for G1-01). On Gate G4 ($\alpha = 0.10$), $c = 0.17$ yields $|\Delta\theta_{\mathrm{na}}| = 4.16\,\mu\mathrm{rad}$ (**$24$ cycles** Vernier / **$579$ cycles** quadrature) and $|\kappa_3| = 2.45\times 10^{-6}$ (**$4$ cycles** ADC / **$41{,}385$ cycles = $29.7\text{ hours}$** narrowband MEMS); even on the expanded $R_{\mathrm{cut}} = 15.78\text{ mm}$ cavity ($c = 0.16$), narrowband MEMS Write requires **$14{,}965$ cycles ($10.8\text{ hours}$)**.
+
+### 8.2 Electromagnetic Quadrupole AC Lorentz Drive in $1.5\,\mathrm{M}$ $\mathrm{MnCl}_2$ ($\mathrm{Re}_R = 3500$)
+
+In conductive $1.5\,\mathrm{M}$ aqueous $\mathrm{MnCl}_2$ ($\sigma = 11.5\text{ S/m}$ at $25^\circ\mathrm{C}$), crossing a synchronous single-phase AC quadrupole electric field $\mathbf{J}(t) = -\sigma E_q (x\,\hat{\mathbf{e}}_x - y\,\hat{\mathbf{e}}_y)\cos(\omega t)$ (from four flush wall electrodes at $0^\circ, 90^\circ, 180^\circ, 270^\circ$) with an in-phase $45^\circ$-rotated external quadrupole AC magnetic field $\mathbf{B}(t) = +G_B(y\,\hat{\mathbf{e}}_x + x\,\hat{\mathbf{e}}_y)\cos(\omega t)$ (from four external laminated MnZn 3C90 ferrite poles at $45^\circ, 135^\circ, 225^\circ, 315^\circ$) yields an exact time-averaged axial Lorentz force and exact Theorem A4 vorticity curl:
+$$\bar{\mathbf{f}}_L = \langle \mathbf{J}(t) \times \mathbf{B}(t) \rangle = -\frac{1}{2}\sigma E_q G_B\, r^2\,\hat{\mathbf{e}}_z, \qquad \nabla \times \bar{\mathbf{f}}_L = +\sigma E_q G_B\,(-y, x, 0).$$
+
+This profile matches Theorem A4's exact eigenfunction vorticity everywhere inside the ellipsoid with zero net swirl ($\bar{f}_\phi = 0$), zero internal obstructions, and pure single-phase AC excitation (phase inversion reverses circulation direction cleanly).
+
+**Iterative 3D EM + CFD optimization:**
+1. **Multipole order comparison (`m = 2, 3, 4` at $\mathrm{Re}_R = 3500$):** Quadrupole ($m = 2$, 4 poles) achieves the lowest total power ($43\%$ lower than $m = 3$ hexapole and $51\%$ lower than $m = 4$ octupole) and lowest wall current density.
+2. **Electrode arc-width optimization (exact mixed Dirichlet/Neumann spectral Laplace):** Setting the four flush curved $\mathrm{RuO_2}$-Ti wall electrodes to exact arc width **$46.8^\circ$ ($\pm 23.4^\circ$, $\text{strip\_frac} = 0.52$)** nulls the $m = 6$ boundary harmonic ($c_6/c_2 = 0.0096$), suppressing the $m = 4$ Lorentz force ripple at $c = 0.10$ to **$0.21\%$**, cutting electrolyte Joule dissipation to **$1.088\times$ ideal**, and leaving **$2.60\text{ mm}$ arc clearance** to the $+35^\circ$ sensor port.
+3. **3D axial fringe discovery (`jobs/drive_3d_iter2`):** Short quadrupole poles ($L_p = 26\text{ mm}$) introduce an axial fringe component $B_z \propto r^2\sin(2\phi)f_B'(z)$ that crosses $E_{r,\phi}$ into an $m = 4$ secondary flow ($f_r/f_z = 7.1\%$). Extending the four external MnZn 3C90 ferrite pole shoes across the full $80.0\text{ mm}$ stack height (blind pockets stopping $2.0\text{ mm}$ short of $z = 0$ to preserve unbroken Viton O-ring sealing lands) suppresses axial fringe $B_z$ across the entire fluid volume.
+4. **AC frequency, electrochemistry, and power/thermal budget ($f_{\mathrm{AC}} = 2.0\text{ kHz}$):** Using high-capacitance platinized/$\mathrm{RuO_2}$-coated Ti foil electrodes ($C_{\mathrm{dl}} = 1{,}000\,\mu\mathrm{F/cm}^2$) resonated with a single $1.13\,\mu\mathrm{F}$ film capacitor across the $4\times 120$-turn ($5.62\text{ mH}$) quadrupole stator gives the operating table below:
+
+### Table 8.1 — Quadrupole AC Lorentz Drive Operating Points at $\mathrm{Re}_R = 3500$ ($1.5\,\mathrm{M}$ $\mathrm{MnCl}_2$, $f_{\mathrm{AC}} = 2.0\text{ kHz}$, $R_{\mathrm{cut}} = 15.32\text{ mm}$)
+
+| Operating Point | $B_{\mathrm{wall}}$ (mT) | $V_0$ Peak / Diff RMS (V) | $I_{\mathrm{elec,rms}}$ (A) | $J_{\mathrm{mean}}$ ($\mathrm{mA/cm}^2$) | $|\Delta\phi_{\mathrm{dl}}|$ @ $2\text{ kHz}$ (V) | $f_{\min}$ $\mathrm{RuO_2}$-Ti (Hz) | $P_{\mathrm{elec}}$ Fluid (W) | $P_{\mathrm{coil+core}}$ Ext. (W) | $P_{\mathrm{tot}}$ / Cell (W) | Adiab. $\Delta T$ (1-cyc / 66-cyc) | Steady $\Delta T_{\mathrm{ss}}$ (Sapphire Win.) |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Min. total power | 62.7 | 2.56 / 3.61 | 2.74 | 381 | 0.041 | 327 | 9.90 | 9.92 | 19.83 | $+0.038$ / $+2.49\text{ K}$ | $7.30\text{ K}$ |
+| **Selected ($75\text{ mT}$)** | **75.0** | **2.14 / 3.02** | **2.29** | **318** | **0.034** | **274** | **6.93** | **14.18** | **21.12** | **$+0.026$ / $+1.74\text{ K}$** | **$5.11\text{ K}$** |
+| Low fluid heat | 95.0 | 1.69 / 2.39 | 1.81 | 251 | 0.027 | 216 | 4.32 | 22.76 | 27.09 | $+0.017$ / $+1.09\text{ K}$ | $3.19\text{ K}$ |
+
+At $f_{\mathrm{AC}} = 2.0\text{ kHz}$ and $B_{\mathrm{wall}} = 75.0\text{ mT}$, the double-layer capacitive overpotential is **$0.034\text{ V}$**—**$36\times$ below the $1.23\text{ V}$ water-splitting threshold and $40\times$ below the $1.36\text{ V}$ $\mathrm{Cl}_2$ evolution threshold**, keeping electrolysis strictly in the non-Faradaic capacitive regime with zero gas evolution. Eddy-current heating is $0.004\text{ W}$ and MnZn 3C90 ferrite core loss is $0.04\text{ W}$.
+
+### Table 8.2 — Head-to-Head Drive Selection Matrix (Axisymmetric + Full 3D Dual-T4 GPU)
+
+| Metric | Paper Drive Only ($R_{\mathrm{cut}} = 15.32\text{ mm}$) | Paper Drive Only ($R_{\mathrm{cut}} = 15.78\text{ mm}$) | **Selected: $2.0\text{ kHz}$ Quadrupole AC Lorentz ($R_{\mathrm{cut}} = 15.32\text{ mm}$)** |
+|---|---:|---:|---:|
+| Operating $\mathrm{Re}_R$ (3D GPU) | 609 | 523 | **3,410** (target 3,500) |
+| 3D wall boundary layer $\delta_{99,\mathrm{3D}}$ | $1.879\text{ mm}$ | $1.979\text{ mm}$ | **$1.096\text{ mm}$** |
+| Outermost 3D-clear shell $c$ | $0.17$ | $0.16$ | **$0.10$** |
+| Shape constant $K_{\mathrm{exact}}$ / $K_{\mathrm{NS}}$ | $25.66$ / $28.3$ | $45.57$ / $48.3$ | **$936.50$ / $981.9$** |
+| G1-01 $\Delta p_{\mathrm{well}}$ (axisym / 3D GPU) | $0.059$ / $0.233\text{ Pa}$ ($N_{\mathrm{coh}} = 72$) | $0.059\text{ Pa}$ ($N_{\mathrm{coh}} = 72$) | **$1.73$ / $6.09\text{ Pa}$ ($N_{\mathrm{coh}} = 1$)** |
+| G4-01 Read ($\alpha = 0.10$, Vernier / Quad) | $24$ / $579$ cycles ($62\text{ s}$ / $25\text{ min}$) | $8$ / $184$ cycles ($21\text{ s}$ / $7.9\text{ min}$) | **$1$ / $1$ cycle ($0.47\text{ s}$)** |
+| G4-04 Write ($\alpha = 0.10$, ADC / MEMS NB) | $4$ / $41{,}385$ cycles ($29.7\text{ h}$) | $2$ / $14{,}965$ cycles ($10.8\text{ h}$) | **$1$ / $66$ cycles ($31\text{ s}$)** |
+| Power / cell (active G1/G4 test) | $\sim 18\text{ W}$ TEC | $\sim 18\text{ W}$ TEC | **$21.1\text{ W}$ ($6.93\text{ W}$ fluid + $14.18\text{ W}$ ext. coils)** |
+| Full 12-cell $D_{12}$ ring power | $\sim 120\text{ W}$ TECs | $\sim 120\text{ W}$ TECs | **$253\text{ W}$ ($300\text{ W}$ benchtop PSU + air/TEC cooling)** |
+
+**Build decision:** Adopt the **$2.0\text{ kHz}$ Quadrupole AC Lorentz Drive ($B_{\mathrm{wall}} = 75.0\text{ mT}$, $4\times 46.8^\circ$ flush $\mathrm{RuO_2}$-Ti wall electrodes, $4\times$ full-height MnZn 3C90 poles, upper $\varnothing 22\text{ mm}$ sapphire thermal-optical window)** on the $c = 0.10$, $R_{\mathrm{cut}} = 15.32\text{ mm}$ build while retaining the coaxial N52 ring-magnet counterbores for Gate G3 thermomagnetic sign-flip verification. [`cad/aquarius_benchtop.scad`](cad/aquarius_benchtop.scad) and [`DESIGN.md`](DESIGN.md) are updated with all 32 3D mechanical clearances verified $\ge 0.472\text{ mm}$.
+
+---
+
+## 9. Energy Budget and Live 3D Simulation of One Theorem A9 3:2 Resonant Swap Gate
+
+Two identical $c = 0.10$ cells ($R_{\mathrm{eff}} = 15.0\text{ mm}$, $R_{\mathrm{cut}} = 15.32\text{ mm}$, $\gamma = 2.00$) joined by the $d_{\mathrm{chan}} = 3.00\text{ mm}$, $L_{\mathrm{ch}} = 15.95\text{ mm}$ channel form the Theorem A9 pair. Coupling each cell's local hydraulic compliance $C_h$ and local restoring inertance $M_0$ across the channel of unsteady Bessel--Womersley impedance $Z_{\mathrm{ch}}(\omega) = R_{\mathrm{ch}}(\omega) + i\omega L_{\mathrm{ch}}(\omega)$ yields symmetric ($\Omega_+ = 1/\sqrt{M_0 C_h}$, zero channel flow) and antisymmetric ($\Omega_- = \Omega_+\sqrt{1 + 2 M_0 / L_{\mathrm{ch}}}$) modes. Tuning $M_0 = \frac{5}{8} L_{\mathrm{ch}}$ sets exact 3:2 resonance ($\Omega_- / \Omega_+ = 3/2$, $\kappa / k_0 = 5/8$): at $t = T_{\mathrm{swap}} = 2\pi / \Omega_+$, the open channel swaps Cell 1 into Cell 2 ($p_1 \to 0, p_2 \to A$), and closing the channel returns Cell 1 identically to itself ($p_1 \to A, p_2 \to 0$).
+
+### 9.1 Benchtop Damping, Quality Factor, and Energy per Swap (`data/gate_energy_budget.json`)
+
+The steady no-slip Navier--Stokes field at $\mathrm{Re}_R = 3393$ carries kinetic energy $E_{\mathrm{kin}} = 0.405\text{ mJ}$ and total viscous dissipation $\mathcal{P}_{\mathrm{visc}} = 0.973\text{ mW}$ ($7.03\times$ bulk Theorem A4 dissipation; decay time $\tau = 0.83\text{ s}$). For oscillatory swap modes, exact Bessel--Womersley channel dissipation ($\frac{5}{9}$ kinetic-energy weight in mode $-$) and bulk + Stokes-layer cavity dissipation combine via $Q_-^{-1} = \frac{4}{9} Q_{\mathrm{cav}}^{-1}(\Omega_-) + \frac{5}{9} Q_{\mathrm{ch}}^{-1}(\Omega_-)$ and $\Delta E_{\mathrm{swap}} / E_0 = 1 - \frac{1}{2} e^{-2\pi/Q_+} - \frac{1}{2} e^{-3\pi/Q_-}$:
+
+### Table 9.1 — Benchtop Two-Cell 3:2 Swap Pair Budget ($R = 15.0\text{ mm}$, $d_{\mathrm{chan}} = 3.00\text{ mm}$, $L_{\mathrm{ch}} = 15.95\text{ mm}$)
+
+| Fluid & Tuning | $T_{\mathrm{swap}}$ ($f_+$ / $f_-$) | $\alpha_W$ | $L_{\mathrm{ch}}$ ($\mathrm{kg/m}^4$) | $R_{\mathrm{ch}}$ ($\mathrm{Pa\cdot s/m}^3$) | $Q_+$ / $Q_{\mathrm{ch}}$ / $Q_-$ / $Q_{\mathrm{eff}}$ | $\Delta E / E_0$ (Chan / Cav) | $\Delta p = 0.50\text{ Pa}$ (MEMS $\mathrm{SNR} = 10$): $E_0$ / $E_{\mathrm{diss}}$ | Full G1 Well: $E_0$ / $E_{\mathrm{diss}}$ |
+|---|---:|---:|---:|---:|---|---:|---:|---:|
+| $\mathrm{MnCl}_2$, turn-matched | $0.470\text{ s}$ ($2.13 / 3.19\text{ Hz}$) | 5.61 | $3.62\times 10^6$ | $1.89\times 10^7$ | 8.0 / 3.85 / 5.31 / **5.40** | **68.8%** (46% / 54%) | $309\text{ pJ}$ / **$213\text{ pJ}$** | $20.0\text{ nJ}$ / **$13.7\text{ nJ}$** |
+| $\mathrm{MnCl}_2$, $20\text{ Hz}$ resonant | $50.0\text{ ms}$ ($20 / 30\text{ Hz}$) | 17.2 | $3.23\times 10^6$ | $4.55\times 10^7$ | 28.1 / 13.4 / 18.4 / **17.6** | **30.0%** (51% / 49%) | $3.93\text{ pJ}$ / **$1.18\text{ pJ}$** | $254\text{ pJ}$ / **$76.2\text{ pJ}$** |
+| DI Water, turn-matched | $0.754\text{ s}$ ($1.33 / 1.99\text{ Hz}$) | 5.61 | $3.13\times 10^6$ | $1.02\times 10^7$ | 8.0 / 3.85 / 5.31 / **5.40** | **68.8%** (46% / 54%) | $919\text{ pJ}$ / **$632\text{ pJ}$** | $6.70\text{ nJ}$ / **$4.61\text{ nJ}$** |
+| DI Water, $20\text{ Hz}$ resonant | $50.0\text{ ms}$ ($20 / 30\text{ Hz}$) | 21.8 | $2.75\times 10^6$ | $3.03\times 10^7$ | 36.2 / 17.1 / 23.6 / **22.4** | **24.4%** (52% / 48%) | $4.60\text{ pJ}$ / **$1.12\text{ pJ}$** | $33.5\text{ pJ}$ / **$8.19\text{ pJ}$** |
+
+### 9.2 Exact Scaling Laws with Cell Size $R$, Drive Amplitude, and Swap Time $T_{\mathrm{swap}}$
+
+Holding geometry geometrically similar ($d_{\mathrm{chan}} / R = 0.20$, $L_{\mathrm{ch}} / R = 1.063$, $\gamma = 2.00$) yields exact closed-form scaling laws in both DI water and $1.5\,\mathrm{M}$ $\mathrm{MnCl}_2$:
+
+- **Stored energy:** Since $M_0 = \frac{5}{8}L_{\mathrm{ch}} \propto \rho / R$ and $C_h = (M_0 \Omega_+^2)^{-1} \propto R\,T_{\mathrm{swap}}^2 / \rho$,
+  $$E_0 = \frac{1}{2} C_h (\Delta p)^2 \propto \frac{R\,T_{\mathrm{swap}}^2}{\rho}\,(\Delta p)^2 \;\sim\; \rho R^3 U^2.$$
+- **Poiseuille regime ($\alpha_W \ll 1$, low frequency):** $Q_{\mathrm{eff}} \propto \frac{\rho R^2}{\mu T_{\mathrm{swap}}}$, giving
+  $$E_{\mathrm{diss}}/\text{swap} \propto \frac{\mu\,T_{\mathrm{swap}}^3}{\rho^2 R}\,(\Delta p)^2 \;\sim\; \mu R U^2 T_{\mathrm{swap}}.$$
+- **Womersley Stokes-layer regime ($\alpha_W \gg 1$, resonant high-$Q$):** $Q_{\mathrm{eff}} \propto \frac{R}{\sqrt{\nu T_{\mathrm{swap}}}}$, giving
+  $$E_{\mathrm{diss}}/\text{swap} \propto \frac{\mu^{1/2}\,T_{\mathrm{swap}}^{5/2}}{\rho^{3/2}}\,(\Delta p)^2 \;\sim\; \sqrt{\rho\mu}\,R^2 U^2 T_{\mathrm{swap}}^{1/2}.$$
+- **Self-similar constant-$Q$ scaling (fixed Womersley $\alpha_W = 10 \implies Q_{\mathrm{eff}} = 10.0$, $T_{\mathrm{swap}} \propto R^2 / \nu$):**
+  $$E_{\mathrm{diss}}/\text{swap} \propto \frac{\rho}{\mu^2}\,R^5\,(\Delta p)^2 \qquad (\text{or } \frac{\mu^2}{\rho}\,R\,\mathrm{Re}^2 \text{ at fixed }\mathrm{Re}).$$
+
+### 9.3 Scale and Drive Reaching $1\text{ fJ}$ and $1\text{ aJ}$ vs. Landauer's Limit ($k_B T \ln 2$ at $300\text{ K}$)
+
+At $T = 300\text{ K}$, Landauer's bound is $k_B T \ln 2 = 2.871 \times 10^{-21}\text{ J} = 2.871\text{ zJ}$. Thus **$1\text{ fJ} = 3.483 \times 10^5\,k_B T \ln 2$** and **$1\text{ aJ} = 348.3\,k_B T \ln 2$**.
+
+### Table 9.2 — Cell Scale and Operating Amplitude Reaching $1\text{ fJ}$ and $1\text{ aJ}$ per Swap (Constant $Q_{\mathrm{eff}} = 10.0$, $\alpha_W = 10.0$)
+
+| Target $E_{\mathrm{diss}}/\text{swap}$ | Ratio to $k_B T \ln 2$ | Fluid | Drive Regime | Cell Radius $R$ | Channel $d_{\mathrm{chan}}$ | Swap Time $T_{\mathrm{swap}}$ | Pressure $\Delta p$ | Peak $\mathrm{Re}_{\mathrm{ch}}$ |
+|---|---:|---|---|---:|---:|---:|---:|---:|
+| **$1\text{ fJ}$** ($10^{-15}\text{ J}$) | $3.48 \times 10^5$ | DI Water | MEMS $\mathrm{SNR} = 10$ ($0.50\text{ Pa}$) | **$1.75\text{ mm}$** | $351\,\mu\mathrm{m}$ | $3.25\text{ ms}$ | $0.50\text{ Pa}$ | 0.028 |
+| **$1\text{ fJ}$** ($10^{-15}\text{ J}$) | $3.48 \times 10^5$ | $1.5\,\mathrm{M}$ $\mathrm{MnCl}_2$ | MEMS $\mathrm{SNR} = 10$ ($0.50\text{ Pa}$) | **$2.18\text{ mm}$** | $436\,\mu\mathrm{m}$ | $3.13\text{ ms}$ | $0.50\text{ Pa}$ | 0.015 |
+| **$1\text{ fJ}$** ($10^{-15}\text{ J}$) | $3.48 \times 10^5$ | DI Water | Benchtop $R = 15\text{ mm}$, $T = 50\text{ ms}$ | $15.0\text{ mm}$ | $3.00\text{ mm}$ | $50.0\text{ ms}$ | **$14.9\text{ mPa}$** | 0.015 |
+| **$1\text{ aJ}$** ($10^{-18}\text{ J}$) | $348.3$ | DI Water | MEMS $\mathrm{SNR} = 10$ ($0.50\text{ Pa}$) | **$441\,\mu\mathrm{m}$** | $88\,\mu\mathrm{m}$ | $0.205\text{ ms}$ | $0.50\text{ Pa}$ | 0.002 |
+| **$1\text{ aJ}$** ($10^{-18}\text{ J}$) | $348.3$ | $1.5\,\mathrm{M}$ $\mathrm{MnCl}_2$ | MEMS $\mathrm{SNR} = 10$ ($0.50\text{ Pa}$) | **$548\,\mu\mathrm{m}$** | $110\,\mu\mathrm{m}$ | $0.198\text{ ms}$ | $0.50\text{ Pa}$ | 0.001 |
+| **$1\text{ aJ}$** ($10^{-18}\text{ J}$) | $348.3$ | DI Water | Benchtop $R = 15\text{ mm}$, $T = 50\text{ ms}$ | $15.0\text{ mm}$ | $3.00\text{ mm}$ | $50.0\text{ ms}$ | **$0.472\text{ mPa}$** | $5\times 10^{-4}$ |
+
+Even at $1\text{ aJ}$ ($R = 441\,\mu\mathrm{m}$ in water at $\Delta p = 0.50\text{ Pa}$), the signal remains $45\times$ above the thermal equipartition pressure floor $\Delta p_{\mathrm{th}} = \sqrt{k_B T / C_h} = 0.011\text{ Pa}$; on the $R = 15\text{ mm}$ benchtop cell ($T_{\mathrm{swap}} = 50\text{ ms}$), $\Delta p_{\mathrm{th}} = 10.6\,\mu\mathrm{Pa}$ (water) / $11.5\,\mu\mathrm{Pa}$ ($\mathrm{MnCl}_2$), placing $1\text{ aJ}$ ($0.47\text{ mPa}$) $44\times$ above thermal noise.
+
+### 9.4 Live 3D Navier--Stokes Swap Verification on Kaggle Dual T4 (`jobs/swap_gate_3d/kaggle-output/swap_gate_3d_results.json`)
+
+Running full unsteady 3D FP64 D3Q19 TRT-LBM across both $c = 0.10$ ellipsoidal cavities and the $3.00\text{ mm}$ connecting channel ($\Delta x = 0.34\text{ mm}$, $1{,}535{,}654$ fluid nodes, $T_{\mathrm{swap}} = 50.0\text{ ms}$, initial condition $p_1(0) = 0.50\text{ Pa}, p_2(0) = 0$) directly validates both the open-channel swap and closed-channel self-return in $1.5\,\mathrm{M}$ $\mathrm{MnCl}_2$ and DI water:
+
+### Table 9.3 — Live 3D Navier--Stokes 3:2 Swap Gate Results vs. Analytical Theory ($\Delta p_0 = 0.50\text{ Pa}$, $T_{\mathrm{swap}} = 50.0\text{ ms}$)
+
+| Fluid & Valve State | Measured $T_{\mathrm{swap}}$ (ms) | Transfer $p_2(T_{\mathrm{sw}})/p_1(0)$ | Return $p_1(T_{\mathrm{sw}})/p_1(0)$ | Swap Contrast $|p_2/p_1|$ | Stored $E_0$ (pJ) | 3D $E_{\mathrm{diss}}/\text{swap}$ (pJ) | 3D $\Delta E / E_0$ (Theory) | 3D $Q_{\mathrm{eff}}$ (Theory) |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| **$\mathrm{MnCl}_2$ — OPEN** | **49.66** | **85.63%** | $+3.75\%$ | **22.8 : 1** | 3.924 | **1.025** | **26.1%** (30.0%) | **20.75** (17.60) |
+| **$\mathrm{MnCl}_2$ — CLOSED** | **49.66** | $-2.1\times 10^{-8}\%$ | **89.44%** | — | 3.924 | **0.778** | **19.8%** (20.1%) | **28.46** (28.10) |
+| **DI Water — OPEN** | **50.00** | **89.57%** | $+2.20\%$ | **40.7 : 1** | 4.598 | **0.901** | **19.6%** (24.4%) | **28.82** (22.44) |
+| **DI Water — CLOSED** | **50.00** | $-1.8\times 10^{-8}\%$ | **91.82%** | — | 4.598 | **0.721** | **15.7%** (15.9%) | **36.82** (36.20) |
+
+Every 3D simulation matches the analytical Bessel--Womersley model on stored energy ($< 0.03\%$), swap timing ($0.005\%$ in water, $0.69\%$ in $\mathrm{MnCl}_2$), closed-channel self-return ($91.82\%$ vs. $91.7\%$ water; $89.44\%$ vs. $89.4\%$ $\mathrm{MnCl}_2$), and open-channel transfer ($89.57\%$ water, $85.63\%$ $\mathrm{MnCl}_2$) with machine-zero closed-channel crosstalk ($< 3\times 10^{-10}$).
+
+---
+
+## 10. Reversible Control Valve and Full 3D Fredkin (CSWAP) Gate
+
+A controlled swap gate opens and closes the $3.00\text{ mm}$ coupling channel between targets $T_1$ and $T_2$ from a control vessel $C$ that carries a reversible data bit of the machine itself. We evaluate both candidate valve mechanisms analytically and in time-domain ODEs (`sim/fredkin_valve_design.py`, `data/fredkin_valve_design.json`), then simulate the complete three-vessel Fredkin cell ($C, T_1, T_2$, and midpoint elastic valve) in full 3D unsteady compressible viscous Navier--Stokes on Kaggle dual Tesla T4 GPUs (`jobs/fredkin_3d/run.py`, `jobs/fredkin_3d/kaggle-output/fredkin_3d_results.json`) at both the $R = 15.0\text{ mm}$ benchtop scale and the $R = 0.441\text{ mm}$ ($1\text{ aJ}$ bare-swap) microfluidic scale.
+
+### 10.1 Valve Selection: Elastic Slit Membrane vs. Kelvin-Force Magnetic Plug
+
+Theorem A6 proves that the Kelvin body force $\mathbf{f}_K = \frac{\chi_m}{2\mu_0}\nabla B^2$ in a homogeneous paramagnetic liquid is an exact gradient, so its line integral across any symmetric magnetic peak inside a single-phase $1.5\,\mathrm{M}$ $\mathrm{MnCl}_2$ channel is identically zero ($\int \mathbf{f}_K\cdot\mathrm{d}\mathbf{l} = 0$, $0\text{ Pa}$ flow blocking). Creating a magnetic pressure barrier requires a two-phase immiscible slug (paramagnetic plug in a non-magnetic carrier), which imposes a magnetic field energy penalty of $1/\chi_m = 3{,}650\times$ relative to hydraulic work, external coil switching power, and irreversible contact-angle hysteresis.
+
+The **pressure-actuated elastic knife-edge slit membrane** placed at the channel midpoint $y = 0$ is selected as the conservative reversible valve:
+
+- **Zero antisymmetric back-action by symmetry:** In the 3:2 Theorem A9 swap, the channel midpoint $y = 0$ is an exact pressure node ($p_- \equiv 0$) of the antisymmetric mode $\Omega_-$. Target flow through the valve modulates the membrane solely through the weaker symmetric mode $p_+(t)$, decoupling target momentum exchange from Control $C$.
+- **Conservative elastic energy storage and return:** Pressurizing the backside of the knife-edge PDMS slit ($w_v = 1.25\,d_{\mathrm{chan}}$, $L_v = 0.22\,d_{\mathrm{chan}}$, opening stroke $h_{\mathrm{closed}} = 0.030\,d_{\mathrm{chan}} \to h_{\mathrm{open}} = 0.360\,d_{\mathrm{chan}}$, giving a $12^3 = 1{,}728\times$ slit hydraulic resistance ratio) stores actuation work as reversible elastic strain energy $E_{\mathrm{mem}} = \frac{1}{2} C_m p_{\mathrm{eq}}^2$ and returns it to Control $C$ upon closing, minus only the small Reynolds squeeze-film viscous loss $E_{\mathrm{sq}} = \frac{8\mu w_v L_v^3}{t_{\mathrm{act}}}(h_{\mathrm{closed}}^{-1/2} - h_{\mathrm{open}}^{-1/2})^2$ and $< 10^{-3}$ elastomer hysteresis.
+
+### Table 10.1 — Control Valve Candidate Comparison (`data/fredkin_valve_design.json`)
+
+| Valve Mechanism | Scale & Pressure | Blocking / Ratio | Stored Actuation Energy | Irreversible Actuation Loss | Self-Driven by Identical Vessel $C$ |
+|---|---|---:|---:|---:|---|
+| Single-phase Kelvin plug ($\mathrm{MnCl}_2$) | $15\text{ mm}$, $4.02\text{ Pa}$ | $0\text{ Pa}$ (Theorem A6) | — | — | Zero blocking |
+| Two-phase Kelvin slug ($\chi_m = 2.74\times 10^{-4}$) | $15\text{ mm}$, $4.02\text{ Pa}$ | $B = 192.0\text{ mT}$ | $622\,\mu\mathrm{J}$ ($27{,}100\times E_0$) | Coil $I^2 R$ + pinning | External coil required |
+| Two-phase Kelvin slug ($\chi_m = 2.74\times 10^{-4}$) | $0.441\text{ mm}$, $0.50\text{ Pa}$ | $B = 67.7\text{ mT}$ | $1.97\text{ nJ}$ ($8.7\times 10^8 E_0$) | Coil $I^2 R$ + pinning | External coil required |
+| **Elastic slit membrane ($y = 0$ node)** | **$15\text{ mm}$, $4.02\text{ Pa}$** | **$1{,}728\times$ ($R_v$ ratio)** | **$3.21\text{ nJ}$ (returned)** | **$0.340\text{ nJ}$ ($1.9\%$ of op)** | **Yes ($\Delta V_m/\Delta V_C = 0.130$)** |
+| **Elastic slit membrane ($y = 0$ node)** | **$0.441\text{ mm}$, $13.0\text{ kPa}$** | **$1{,}728\times$ ($R_v$ ratio)** | **$0.252\text{ nJ}$ (returned)** | **$10.70\text{ pJ}$ ($1.2\%$ of op)** | **Yes ($\Delta V_m/\Delta V_C = 0.147$)** |
+
+### 10.2 Full 3D Navier--Stokes Fredkin Cell Verification at $15\text{ mm}$ and $0.441\text{ mm}$ (`jobs/fredkin_3d/kaggle-output/fredkin_3d_results.json`)
+
+We simulate the complete three-vessel 3D Fredkin geometry ($T_1$, $T_2$, $C$, connecting channel, sealed control sense duct, midpoint Darcy/Brinkman slit throat, and strictly passive bilateral elastic membrane volume coupling) using FP64 symplectic staggered-MAC 3D compressible viscous Navier--Stokes across **$1{,}221{,}132$ fluid voxels** ($\Delta x / R = 0.028$: $\Delta x = 0.420\text{ mm}$ at $R = 15.0\text{ mm}$; $\Delta x = 12.35\,\mu\mathrm{m}$ at $R = 0.441\text{ mm}$) across all eight operating cases on Kaggle dual T4 GPUs ($1{,}718\text{ s}$ total wall time):
+
+### Table 10.2 — Live 3D Navier--Stokes Full Fredkin Cell Results ($1{,}221{,}132$ Fluid Voxels, $C = 1$ SWAP and $C = 0$ IDENTITY)
+
+| Regime & Control State | $T_{\mathrm{swap,3D}}$ | Transfer $p_2/p_1(0)$ | Return $p_1/p_1(0)$ | Isolation $1-|p_2/p_1(0)|$ | Target 3D $E_{\mathrm{targ}}$ | Elastic $E_{\mathrm{mem}}$ (Returned) | Squeeze-Film $E_{\mathrm{sq}}$ | Total Op $E_{\mathrm{tot}}$ | Control $C$ Amp. (Energy) Retention |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| **15 mm $\mathrm{MnCl}_2$ self-driven ($4.02\text{ Pa}, 470\text{ ms}$) — $C=1$** | $481.4\text{ ms}$ | **45.70%** | $12.65\%$ | — | $17.27\text{ nJ}$ | $3.21\text{ nJ}$ | $0.340\text{ nJ}$ | **$17.69\text{ nJ}$** | **99.15% (98.31%)** |
+| **15 mm $\mathrm{MnCl}_2$ self-driven ($4.02\text{ Pa}, 470\text{ ms}$) — $C=0$** | $470.4\text{ ms}$ | $1.05\%$ | **66.48%** | **98.95%** | $12.62\text{ nJ}$ | $0$ | $0$ | **$12.62\text{ nJ}$** | **100.00% (100.00%)** |
+| **15 mm $\mathrm{MnCl}_2$ high-$Q$ ($0.50\text{ Pa}, 50\text{ ms}$) — $C=1$** | $49.66\text{ ms}$ | **84.93%** | $4.42\%$ | — | $1.084\text{ pJ}$ | $481\text{ pJ}$ | $3.200\text{ nJ}$ | **$3.202\text{ nJ}$** | Externally assisted |
+| **15 mm $\mathrm{MnCl}_2$ high-$Q$ ($0.50\text{ Pa}, 50\text{ ms}$) — $C=0$** | $49.66\text{ ms}$ | $12.07\%$ | **77.35%** | **87.93%** | $1.522\text{ pJ}$ | $0$ | $0$ | **$1.522\text{ pJ}$** | **100.00% (100.00%)** |
+| **$0.441\text{ mm}$ water $1\text{ aJ}$ bare ($0.50\text{ Pa}, 0.205\text{ ms}$) — $C=1$** | $0.2052\text{ ms}$ | **70.06%** | $10.82\%$ | — | **$1.116\text{ aJ}$** | $12.23\text{ fJ}$ | **$10.70\text{ pJ}$** | **$10.70\text{ pJ}$** | Externally assisted |
+| **$0.441\text{ mm}$ water $1\text{ aJ}$ bare ($0.50\text{ Pa}, 0.205\text{ ms}$) — $C=0$** | $0.2050\text{ ms}$ | $4.17\%$ | **76.78%** | **95.83%** | **$0.924\text{ aJ}$** | $0$ | $0$ | **$0.924\text{ aJ}$** | **100.00% (100.00%)** |
+| **$0.441\text{ mm}$ water self-driven ($13.0\text{ kPa}, 0.205\text{ ms}$) — $C=1$** | $0.2052\text{ ms}$ | **64.50%** | $5.29\%$ | — | $0.877\text{ nJ}$ | $0.252\text{ nJ}$ | $10.70\text{ pJ}$ | **$0.890\text{ nJ}$** | **99.62% (99.24%)** |
+| **$0.441\text{ mm}$ water self-driven ($13.0\text{ kPa}, 0.205\text{ ms}$) — $C=0$** | $0.2050\text{ ms}$ | $4.17\%$ | **76.78%** | **95.83%** | $0.624\text{ nJ}$ | $0$ | $0$ | **$0.624\text{ nJ}$** | **100.00% (100.00%)** |
+
+Three quantitative conclusions follow directly from Table 10.2:
+
+1. **Full self-driven Fredkin operation holds on the $15\text{ mm}$ benchtop cell at the G1 operating well ($4.02\text{ Pa}$):** Control $C$ autonomously opens and re-closes the slit membrane using $13.0\%$ of its own fluid volume, achieving $45.70\%$ swap transfer ($3.6:1$ contrast) at $C = 1$, $98.95\%$ isolation and $66.48\%$ return at $C = 0$, $1.9\%$ actuation overhead ($0.340\text{ nJ}$ squeeze-film + $0.068\text{ nJ}$ 3D membrane-duct back-action), and **$99.15\%$ Control $C$ amplitude retention ($98.31\%$ energy retention)** after a complete open--swap--close cycle.
+2. **Mechanical pinch actuation exposes a fundamental scaling bottleneck at the $0.441\text{ mm}$, $1\text{ aJ}$ point:** At $R = 0.441\text{ mm}$ and $\Delta p = 0.50\text{ Pa}$, the 3D target fluid swap itself dissipates **$1.116\text{ aJ}$** ($C = 1$, $70.06\%$ transfer) and **$0.924\text{ aJ}$** ($C = 0$, $95.83\%$ isolation), matching the $1\text{ aJ}$ target. However, the target fluid displacement is only $1.4\text{ nm}$ ($\Delta V_T = 8.1\text{ fL}$), while physically pinching the $88.2\,\mu\mathrm{m}$ channel across $h_{\mathrm{open}} = 31.8\,\mu\mathrm{m}$ sweeps $\Delta V_m = 31.1\text{ pL} = 3{,}833\,\Delta V_T$. That fixed geometric stroke incurs a pressure-independent Reynolds squeeze-film viscous loss $E_{\mathrm{sq}} \propto \mu R^3 / t_{\mathrm{act}} = \mathbf{10.70\text{ pJ}}$ at $t_{\mathrm{act}} = 0.103\text{ ms}$ (dropping to $5.35\text{ fJ}$ at adiabatic $t_{\mathrm{act}} = 205\text{ ms}$, `data/fredkin_valve_design.json`).
+3. **Self-driven microfluidic Fredkin operation at $0.441\text{ mm}$ locks in at $\Delta p = 13.0\text{ kPa}$:** Raising operating pressure so $\Delta V_C = C_h \Delta p$ exceeds $\Delta V_m$ ($14.7\%$ stroke ratio) restores autonomous self-driven control with **$64.50\%$ swap transfer ($12.2:1$ contrast)**, **$95.83\%$ isolation**, $1.2\%$ squeeze-film overhead ($10.70\text{ pJ}$ out of $0.890\text{ nJ}$), and **$99.62\%$ Control $C$ amplitude retention ($99.24\%$ energy retention)**.
+
+---
+
+## 11. Sub-Landauer ($< k_B T \ln 2$) $300\text{ K}$ Fluidic Swap Gate and 3D Verification
+
+To dissipate strictly less than Landauer's bound $k_B T \ln 2 = 2.8710\text{ zJ}$ per swap at $T = 300\text{ K}$ while holding signal amplitude at $\mathrm{SNR}_{\mathrm{th}} = 10$ above the thermal equipartition noise floor ($E_0 = 50\,k_B T = 207.10\text{ zJ}$), the fractional energy loss per swap must stay below $1.386\%$, requiring an effective swap quality factor $Q_{\mathrm{eff}} > 453$ (modal $Q > 567$). We search across seven fluids, scale $R \in [10, 75]\text{ mm}$, cavity aspect $\gamma \in \{1.0, 1.5, 2.0\}$, neck geometry $(d_{\mathrm{ch}}/R, L_{\mathrm{ch}}/R)$, and rigid acoustic vs. compliant-wall compliance (`sim/sub_landauer_search.py`, `data/sub_landauer_search.json`), and verify the design point in full 3D compressible Navier--Stokes on Kaggle dual T4 GPUs (`jobs/sub_landauer_3d/run.py`, `jobs/sub_landauer_3d/kaggle-output/sub_landauer_3d_results.json`).
+
+### 11.1 Physics Search and Architecture: Hermetically Sealed 4-Cavity Dual-Rail Acoustic Monolith
+
+Three physical mechanisms govern the sub-Landauer optimum at $300\text{ K}$:
+
+1. **Rigid-wall acoustic modes ($C_{\mathrm{wall}} = 1.0$) maximize $Q$ and eliminate diaphragm hysteresis:** Replacing low-frequency compliant membranes with the intrinsic bulk modulus $K = \rho c_0^2$ of a liquid inside rigid monolithic cavities (fused silica, sapphire, or 316SS, $Q_{\mathrm{wall}} \ge 5\times 10^4$) lifts the swap frequency into the $0.8\text{--}2.5\text{ kHz}$ sub-wavelength acoustic band ($k_- \cdot 2R \le 0.80$), raising the Womersley number to $\alpha_W \sim 1{,}000\text{--}4{,}800$ and shrinking the viscous Stokes boundary layer to $\delta_S = \sqrt{2\nu/\omega_-} \approx 15\,\mu\mathrm{m}$. Spherical cavities ($\gamma = 1.0$) minimize surface-to-volume thermal boundary-layer loss.
+2. **Hermetic 4-cavity dual-rail closure eliminates acoustic monopole radiation identically:** Any local restoring port $M_0$ vented to an external reservoir radiates acoustic monopole power with $Q_{\mathrm{rad}} = \frac{2\pi L_{\mathrm{eff,0}}}{k_+ A_0} \approx 87$, capping $Q_{\mathrm{eff}} < 90$ and blocking sub-Landauer operation. Encoding each logical bit as the differential pressure $p_A = \frac{1}{2}(p_1 - \bar{p}_1)$ across a sealed twin-sphere pair $(T_1, \bar{T}_1)$ joined by an internal local rail neck ($L_{\mathrm{rail}} = 2 M_0 = \frac{5}{4} L_{\mathrm{ch}}$, exact pressure node at its midpoint), coupled to an identical pair $(T_2, \bar{T}_2)$ by two symmetric necks $L_{\mathrm{ch}}$ inside a single hermetically sealed block, sets external monopole radiation identically to zero ($Q_{\mathrm{rad}} = \infty$). Equipartition on the single differential mode gives $\langle E_{\mathrm{pot}} \rangle = \frac{1}{2} k_B T \implies p_{\mathrm{th}} = \sqrt{k_B T / (2 C_h)}$ and $E_0 = 50\,k_B T = 207.10\text{ zJ}$ at $\mathrm{SNR}_{\mathrm{th}} = 10$.
+3. **Complete $300\text{ K}$ analytical loss accounting:** Every candidate in Table 11.1 includes exact Bessel--Womersley viscous pipe shear, Ingard/Rayleigh flanged-end wall shear ($\delta L_{\mathrm{visc}} = 2 a_{\mathrm{ch}}$), Kirchhoff thermal boundary-layer dissipation ($1 + (\gamma_{\mathrm{th}}-1)/\sqrt{\mathrm{Pr}}$) in both necks and spherical cavities, bulk acoustic attenuation $\alpha_{\mathrm{ac}}/f^2$, and monolithic wall structural damping.
+
+### Table 11.1 — Strict Sub-Wavelength ($k_-\cdot 2H \le 0.80$) Pure Rigid-Wall ($C_{\mathrm{wall}} = 1.0$) Dual-Rail Acoustic Optima at $300\text{ K}$ ($R = 75.0\text{ mm}, \gamma = 1.0, d_{\mathrm{ch}} = 37.5\text{ mm}, L_{\mathrm{ch}} = 52.5\text{ mm}$, $E_0 = 50\,k_B T = 207.10\text{ zJ}$)
+
+| Fluid ($300\text{ K}$) | $f_+$ / $f_-$ (Hz) | $T_{\mathrm{swap}}$ (ms) | $\alpha_W$ | $Q_{\mathrm{ch}}$ / $Q_+$ / $Q_-$ | Analytical $Q_{\mathrm{eff}}$ | Analytical Loss | Analytical $E_{\mathrm{diss}}$ (zJ) | $E_{\mathrm{diss}} / k_B T \ln 2$ | $\Delta p_{\mathrm{sig}}$ ($\mathrm{SNR}=10$) |
+|---|---:|---:|---:|---|---:|---:|---:|---:|---:|
+| **Liquid Mercury** | $794.6 / 1{,}191.9$ | $1.259$ | $4{,}841$ | $1{,}645 / 1{,}159 / 1{,}537$ | **1,087.9** | $0.576\%$ | **1.193** | **0.415** | $2.582\text{ mPa}$ |
+| **Galinstan** | $1{,}501.5 / 2{,}252.3$ | $0.666$ | $3{,}654$ | $1{,}532 / 1{,}121 / 1{,}457$ | **1,040.8** | $0.602\%$ | **1.246** | **0.434** | $3.366\text{ mPa}$ |
+| **Acetone** | $638.4 / 957.6$ | $1.566$ | $2{,}340$ | $1{,}301 / 1{,}018 / 1{,}277$ | **927.0** | $0.676\%$ | **1.399** | **0.487** | $0.500\text{ mPa}$ |
+| **n-Pentane** | $550.7 / 826.1$ | $1.816$ | $2{,}269$ | $1{,}282 / 1{,}007 / 1{,}260$ | **916.2** | $0.683\%$ | **1.415** | **0.493** | $0.383\text{ mPa}$ |
+| **DI Water (Selected)** | **$823.0 / 1{,}234.5$** | **$1.215$** | **$1{,}784$** | **$1{,}174 / 969 / 1{,}180$** | **868.4** | **$0.721\%$** | **1.493** | **0.520** | **$0.513\text{ mPa}$** |
+| **$1.5\,\mathrm{M}$ $\mathrm{MnCl}_2$** | $882.1 / 1{,}323.2$ | $1.134$ | $1{,}469$ | $967 / 798 / 972$ | **715.1** | $0.875\%$ | **1.812** | **0.631** | $0.837\text{ mPa}$ |
+| Pressurized He ($20\text{ bar}$) | $558.0 / 837.0$ | $1.792$ | $546$ | $198 / 141 / 186$ | 132.3 | $4.637\%$ | 9.603 | 3.345 | $0.028\text{ mPa}$ |
+
+In pure DI water at the same optimal aspect ($\gamma = 1.0, d_{\mathrm{ch}}/R = 0.50, L_{\mathrm{ch}}/R = 0.70, k_-\cdot 2R = 0.775$), sub-Landauer operation begins at **$R = 25.0\text{ mm}$** ($d_{\mathrm{ch}} = 12.5\text{ mm}, f_+ = 2{,}469\text{ Hz}, Q_{\mathrm{eff}} = 500.8, E_{\mathrm{diss}} = 2.582\text{ zJ} = 0.899\,k_B T \ln 2$) and improves monotonically as $Q_{\mathrm{eff}} \propto \sqrt{R}$ through $R = 50\text{ mm}$ ($0.637\,k_B T \ln 2$) to the **$R = 75.0\text{ mm}$** flagship point ($0.520\,k_B T \ln 2$ analytically; $0.432\,k_B T \ln 2$ in full 3D simulation). Pressurized helium gas remains above Landauer ($3.345\,k_B T \ln 2$) due to high kinematic viscosity and thermal boundary-layer dissipation ($\gamma_{\mathrm{th}} = 5/3$).
+
+### 11.2 Live 3D Compressible Navier--Stokes Verification on Kaggle Dual T4 (`jobs/sub_landauer_3d/kaggle-output/sub_landauer_3d_results.json`)
+
+We simulate the entire hermetically sealed 4-cavity dual-rail monolith ($T_1, \bar{T}_1, T_2, \bar{T}_2$, both rail necks, and both coupling necks, zero external ports) in FP64 symplectic staggered-MAC 3D compressible linearized Navier--Stokes at physical sound speeds ($c_0 = 1502\text{ m/s}$ water, $1610\text{ m/s}$ $\mathrm{MnCl}_2$, $1450\text{ m/s}$ mercury), resolving **$247 \times 237 \times 105 = 6{,}146{,}595$ grid voxels ($2{,}170{,}544$ fluid voxels, $\Delta x = 1.50\text{ mm}$, $25.0$ voxels across every $37.5\text{ mm}$ neck, cavity volume accuracy $0.015\%$, Cauchy smooth wall-area accuracy $0.95\%$)**. Every wall-adjacent velocity face carries exact sub-grid Kirchhoff--Stokes oscillatory shear ($\sqrt{\rho\mu\omega/2}\,[1 + (\gamma_{\mathrm{th}}-1)/\sqrt{\mathrm{Pr}}]$) projected onto the smooth Cauchy surface area, alongside physical interior viscosity, cavity thermal boundary-layer loss, bulk acoustic attenuation, and monolithic wall damping.
+
+Zero-drag symplectic tests over three full oscillation cycles verify a relative Hamiltonian energy drift of **$1.27\times 10^{-16}$** (DI water), **$1.69\times 10^{-16}$** ($\mathrm{MnCl}_2$), and **$2.01\times 10^{-16}$** (mercury), proving numerical dissipation is $Q_{\mathrm{num}} > 10^{12}$ ($10^9\times$ cleaner than physical damping). Secant calibration on the 3D fluid mesh locks the rail neck length to **$L_{\mathrm{rail,3D}} = 68.44\text{ mm}$**, setting the true 3D PDE eigenfrequency ratio to $f_{-,3\mathrm{D}} / f_{+,3\mathrm{D}} = \mathbf{1.5005}$ ($k_-\cdot 2R = 0.793 < 0.80$):
+
+### Table 11.2 — Live 3D Compressible Navier--Stokes Sub-Landauer Swap Gate Results ($300\text{ K}$, $2{,}170{,}544$ Fluid Voxels, $\mathrm{SNR}_{\mathrm{th}} = 10$, $E_0 = 50\,k_B T = 207.10\text{ zJ}$)
+
+| Fluid & Gate State | 3D $f_+$ / $f_-$ (Hz) | 3D $Q_+$ / $Q_-$ (Ringdown) | 3D $T_{\mathrm{swap}}$ (ms) | Core Probe Amp. ($0.85R$) | Core Probe Resid. / Iso. | 3D Loss $\Delta E / E_0$ | 3D $Q_{\mathrm{eff}}$ (Modal Check) | 3D $E_{\mathrm{diss}}$ (zJ) | 3D $E_{\mathrm{diss}} / k_B T \ln 2$ |
+|---|---:|---|---:|---:|---:|---:|---:|---:|---:|
+| **DI Water — OPEN SWAP** | $842.3 / 1{,}263.8$ | $1{,}145.2 / 1{,}423.8$ | $1.1845$ | **99.92%** | $0.12\%$ ($834:1$) | **0.599%** | **1,045.8** ($1{,}038.1$) | **1.241** | **0.432** |
+| **DI Water — CLOSED ID** | $842.3$ | $1{,}145.2$ | $1.1811$ | **100.12%** | **99.998%** | **0.540%** | — | **1.119** | **0.390** |
+| **$1.5\,\mathrm{M}$ $\mathrm{MnCl}_2$ — OPEN SWAP** | $902.8 / 1{,}354.7$ | $940.1 / 1{,}169.4$ | $1.1050$ | **99.86%** | $0.12\%$ ($822:1$) | **0.729%** | **859.2** ($852.4$) | **1.509** | **0.526** |
+| **$1.5\,\mathrm{M}$ $\mathrm{MnCl}_2$ — CLOSED ID** | $902.8$ | $940.1$ | $1.1019$ | **100.06%** | **99.998%** | **0.658%** | — | **1.363** | **0.475** |
+| **Liquid Mercury — OPEN SWAP** | $813.1 / 1{,}220.0$ | $1{,}325.3 / 1{,}672.9$ | $1.2270$ | **99.97%** | $0.12\%$ ($850:1$) | **0.513%** | **1,221.9** ($1{,}211.3$) | **1.062** | **0.370** |
+| **Liquid Mercury — CLOSED ID** | $813.1$ | $1{,}325.3$ | $1.2235$ | **100.15%** | **99.998%** | **0.468%** | — | **0.969** | **0.338** |
+
+Direct 3D time-domain OPEN swap dissipation agrees with the independent 3D multi-cycle modal ringdown cross-check to within **$0.7\text{--}0.8\%$** across all three liquids ($0.432$ vs. $0.435\,k_B T \ln 2$ in DI water; $0.526$ vs. $0.530$ in $\mathrm{MnCl}_2$; $0.370$ vs. $0.373$ in mercury). The 3D spherical-junction $Q_{\mathrm{eff}}$ exceeds the conservative 1D flat-flange Ingard bound by $12\text{--}20\%$ because smooth spherical cavity walls around the neck mouths carry gentler corner shear than a razor-sharp $90^\circ$ flat baffle. Both the conservative analytical bound ($0.415\text{--}0.631\,k_B T \ln 2$) and the full 2.17M-fluid-voxel 3D simulation ($0.370\text{--}0.526\,k_B T \ln 2$) establish that a room-temperature ($300\text{ K}$) hermetically sealed dual-rail liquid acoustic swap gate operates strictly below Landauer's bound at $\mathrm{SNR}_{\mathrm{th}} = 10$.
+
+### 11.3 Energy-Balance Reconciliation of Transfer, Return, and Probe Amplitudes (`jobs/sub_landauer_3d/kaggle-output/section11_3_energy_audit.json`)
+
+The core probe amplitude entries of Table 11.2 report local core-sphere ($r \le 0.85 R$) mean pressure amplitudes, where the closed-neck return probe reads $100.12\%$ in DI water beside a $0.541\%$ total energy loss and the open-swap probe reads $99.92\%$ beside a $0.599\%$ energy loss. Any mode-amplitude metric derived from the global energy balance is strictly bounded above by $\sqrt{1 - \eta_{E,\mathrm{diss}}}$ ($99.729\%$ closed and $99.700\%$ open in DI water). To place transfer, return, and dissipation on the identical energy ledger, we partition the exact $247 \times 237 \times 105$ ($2{,}170{,}544$ fluid-voxel, $\Delta x = 1.50\text{ mm}$) symplectic Hamiltonian across the midpoint symmetry plane $y = 0$ into Target 1 half-domain energy $E_{\mathcal{D}_1}$ ($y < 0$) and Target 2 half-domain energy $E_{\mathcal{D}_2}$ ($y > 0$), with the $y = 0$ slice split equally (`jobs/sub_landauer_3d/audit_energy_balance.py`):
+
+$$\eta_{E,\mathrm{xfer}} = \frac{E_{\mathcal{D}_2}(T)}{E_0}, \qquad \eta_{E,\mathrm{ret}} = \frac{E_{\mathcal{D}_1}(T)}{E_0}, \qquad \eta_{E,\mathrm{diss}} = \frac{E_0 - E_{\mathrm{tot}}(T)}{E_0}, \qquad \eta_{E,\mathrm{xfer}} + \eta_{E,\mathrm{ret}} + \eta_{E,\mathrm{diss}} = 1.$$
+
+Across all six runs in Table 11.3, the exact energy-balance identity closes to $\le 1.1 \times 10^{-16}$ (IEEE-754 machine precision):
+
+### Table 11.3 — Exact 3D Modal Energy Fractions vs. Probe Pressure Amplitudes at the Section 11.2 Operating Point ($300\text{ K}$, $\Delta x = 1.50\text{ mm}$, $2{,}170{,}544$ Fluid Voxels)
+
+| Fluid & Gate State | Modal Energy Transfer $\eta_{E,\mathrm{xfer}}$ | Modal Energy Return $\eta_{E,\mathrm{ret}}$ | Energy Loss $\eta_{E,\mathrm{diss}}$ ($E_{\mathrm{diss}} / k_B T \ln 2$) | Modal RMS Amp. $\sqrt{\eta_E}$ | Energy Ceiling $\sqrt{1-\eta_{E,\mathrm{diss}}}$ | Full-Sphere Mean Probe | Core ($0.85R$) Probe Amp. | Energy Closure Error |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| **DI Water — OPEN SWAP** | **98.753%** | $0.648\%$ | $0.599\%$ ($0.432$) | **99.375%** | $99.700\%$ | $99.526\%$ | $99.928\%$ | $0.0\times 10^{0}$ |
+| **DI Water — CLOSED ID** | $2.1\times 10^{-5}\%$ | **99.459%** | $0.541\%$ ($0.390$) | **99.729%** | $99.729\%$ | $99.811\%$ | $100.122\%$ | $0.0\times 10^{0}$ |
+| **$1.5\,\mathrm{M}$ $\mathrm{MnCl}_2$ — OPEN SWAP** | **98.624%** | $0.648\%$ | $0.729\%$ ($0.526$) | **99.309%** | $99.635\%$ | $99.461\%$ | $99.862\%$ | $0.0\times 10^{0}$ |
+| **$1.5\,\mathrm{M}$ $\mathrm{MnCl}_2$ — CLOSED ID** | $2.1\times 10^{-5}\%$ | **99.342%** | $0.658\%$ ($0.475$) | **99.670%** | $99.670\%$ | $99.752\%$ | $100.062\%$ | $0.0\times 10^{0}$ |
+| **Liquid Mercury — OPEN SWAP** | **98.839%** | $0.648\%$ | $0.513\%$ ($0.370$) | **99.418%** | $99.743\%$ | $99.570\%$ | $99.971\%$ | $1.1\times 10^{-16}$ |
+| **Liquid Mercury — CLOSED ID** | $2.1\times 10^{-5}\%$ | **99.532%** | $0.468\%$ ($0.337$) | **99.766%** | $99.766\%$ | $99.848\%$ | $100.158\%$ | $0.0\times 10^{0}$ |
+
+Two fluid-independent geometric effects account for the entire difference between the core-sphere probe amplitudes and the exact modal RMS amplitudes $\sqrt{\eta_E}$:
+
+1. **Finite-wavelength ($k_-\cdot 2R = 0.793$) spatial mode shape and initial-ramp cavity overtone ($+0.39\%$ closed, $+0.40\%$ open at the core probe):** The initial state fills each cavity sphere uniformly ($p_0 = 1.000$) with a piecewise-linear ramp across the neck bores. The true 3D Helmholtz eigenmode at $kR \approx 0.40$ depresses pressure near the open neck apertures and peaks gently toward the cavity core ($r \le 0.85 R$), raising the core-sphere probe $+0.311\%$ above the full-sphere volume mean on CLOSED return ($100.122\%$ vs. $99.811\%$ in water; identical $+0.310\%$ in $\mathrm{MnCl}_2$ and mercury). The remaining $+0.082\%$ gap between the full-sphere mean ($99.811\%$) and the exact modal RMS amplitude ($99.729\%$) arises from a low-amplitude standing spherical overtone ($f_{\mathrm{cav}} \sim c_0 / 2R$) excited by the slope discontinuity at the neck mouths, which interferes constructively at $t = T_{\mathrm{ret}}$.
+2. **Fluid-independent residual acoustic energy in $\mathcal{D}_1$ during OPEN swap ($\eta_{E,\mathrm{ret}} = 0.648\%$ in all three liquids):** Across DI water ($0.6480\%$), $\mathrm{MnCl}_2$ ($0.6476\%$), and liquid mercury ($0.6480\%$), the residual half-domain energy in Target 1 at $T_{\mathrm{swap}}$ is identical to three significant digits, confirming a purely geometric acoustic origin: $0.135\%$ from the $y > 0$ tail of the initial open-neck pressure ramp, $< 0.001\%$ from the $0.031\%$ mode-ratio detuning ($f_-/f_+ = 1.50047$), and $0.51\%$ in a zero-mean internal dipole overtone inside $\mathcal{D}_1$ (full-sphere RMS $5.97\%$, while its volume-averaged core probe cancels to $0.121\%$). Subtracting both $\eta_{E,\mathrm{ret}} = 0.648\%$ and $\eta_{E,\mathrm{diss}}$ places the true OPEN modal energy transfer strictly at **$98.753\%$** (DI water, $\sqrt{\eta_E} = 99.375\%$), **$98.624\%$** ($\mathrm{MnCl}_2$, $\sqrt{\eta_E} = 99.309\%$), and **$98.839\%$** (mercury, $\sqrt{\eta_E} = 99.418\%$), and CLOSED modal energy return at **$99.459\%$** (water, $\sqrt{\eta_E} = 99.729\%$), **$99.342\%$** ($\mathrm{MnCl}_2$, $\sqrt{\eta_E} = 99.670\%$), and **$99.532\%$** (mercury, $\sqrt{\eta_E} = 99.766\%$), with every CLOSED amplitude matching $\sqrt{1 - \eta_{E,\mathrm{diss}}}$ identically.
+
+---
+
+## 12. Remaining Open Engineering Questions
+
+1. **Equatorial static-pressure probe intrusion:** Measuring $p(r, 0)$ on the equatorial midplane $z = 0$ through the lower wall ($z_{\mathrm{wall}}(r_*) = -22.11\text{ mm}$, $z_{\mathrm{wall}}(r_{\mathrm{out}}) = -11.84\text{ mm}$) requires either flush wall taps corrected by the exact Theorem A4 axial pressure term $+\rho U^2(w^2 - w^4/2) - 2\mu U(4/R^2 + 1/H^2)z$ or retracted $\varnothing 0.8\text{ mm}$ static capillary sleeves. Which method yields lower systematic bias on G1-01 and G4-04?
+2. **MEMS narrowband lock-in bandwidth and thermal drift:** Reaching $0.01\text{ Pa}$ narrowband RMS on G4-04 ($N_{\mathrm{coh}} = 66$ cycles, $31\text{ s}$ in $\mathrm{MnCl}_2$) requires temperature-compensated differential pressure bridges. What calibration cadence between the active cells and the central $K = 0$ null cylinder maintains common-mode drift below $0.005\text{ Pa}$ over a 1-minute run?
+3. **Optical Vernier seam readout mechanics:** How are the $2\,\mu\mathrm{rad}$ Vernier and $10\,\mu\mathrm{rad}$ quadrature optical encoders coupled to the fluid return angle at $(r_{\mathrm{out}}, +35^\circ)$—via neutrally buoyant reflective micro-rotors/PIV cross-correlation or via an optically tracked phase-locked dye/tracer front—and what tracer density minimizes optical attenuation across the $80\text{ mm}$ PMMA stack?
+4. **Cast PMMA slab procurement, $\mathrm{RuO_2}$-Ti strip bonding, and BOM budget:** What is the vendor quote for two $240 \times 40\text{ mm}$ vapor-polished cast PMMA halves, $48\times$ laser-cut $\mathrm{RuO_2}$-Ti foil strips, MnZn 3C90 quadrupole pole bars, and $\varnothing 22\text{ mm}$ sapphire optical/thermal windows under the benchtop build budget?

@@ -1,0 +1,19 @@
+[{"stream_name":"stdout","time":9.491881503,"data":"Detected 2 CUDA GPUs: ['Tesla T4', 'Tesla T4']\n"}
+,{"stream_name":"stdout","time":10.73963979,"data":"[cuda:1] Solving 3D finite-electrode Laplace + finite-pole quadrupole Lorentz field...\n"}
+,{"stream_name":"stdout","time":10.789006342,"data":"[cuda:0] Paper Drive 3D (Re=650, R_cut=15.32mm): 1,372,082 nodes...\n"}
+,{"stream_name":"stdout","time":35.164922446,"data":"[cuda:1] 3D Lorentz field ready (24.4s), fx/fz=0.115\n"}
+,{"stream_name":"stdout","time":35.164966627,"data":"[cuda:1] EM 3D Finite-Electrode (Re=3500, R_cut=15.32mm): 1,372,082 nodes...\n"}
+,{"stream_name":"stdout","time":530.809296635,"data":"[cuda:0] Paper R15.32 DONE (519.9s): Re=527.8, r*=13.972mm, dp=0.0219Pa, d99=1.919mm, r_pk=13.068mm\n"}
+,{"stream_name":"stdout","time":532.037449917,"data":"[cuda:0] Paper Drive 3D (Re=650, R_cut=15.78mm): 1,349,577 nodes...\n"}
+,{"stream_name":"stdout","time":546.750098034,"data":"[cuda:1] EM Re=3500 DONE (511.5s): Re=2933.6, r*=13.068mm, dp=1.02Pa, d99=1.436mm, r_pk=13.669mm\n"}
+,{"stream_name":"stdout","time":546.750144953,"data":"[cuda:1] EM 3D Finite-Electrode (Re=2500, R_cut=15.32mm): 1,372,082 nodes...\n"}
+,{"stream_name":"stdout","time":1044.49626054,"data":"[cuda:0] Paper R15.78 DONE (512.4s): Re=523.4, r*=10.055mm, dp=0.6796Pa, d99=1.979mm, r_pk=13.466mm\n"}
+,{"stream_name":"stdout","time":1057.785669305,"data":"[cuda:1] EM Re=2500 DONE (511.0s): Re=2100.8, r*=13.367mm, dp=0.62Pa, d99=1.546mm, r_pk=13.669mm\n"}
+,{"stream_name":"stdout","time":1057.794138222,"data":"ALL DONE in 1048.6 s -\u003e drive_3d_compare_results.json\n"}
+,{"stream_name":"stderr","time":1063.287857014,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":1063.287894583,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":1063.592827678,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":1063.592856918,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":1064.538996112,"data":"[NbConvertApp] Converting notebook __script__.ipynb to html\n"}
+,{"stream_name":"stderr","time":1065.844094978,"data":"[NbConvertApp] Writing 462914 bytes to __results__.html\n"}
+]

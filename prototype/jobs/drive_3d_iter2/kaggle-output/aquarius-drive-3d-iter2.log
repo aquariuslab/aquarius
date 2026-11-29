@@ -1,0 +1,14 @@
+[{"stream_name":"stdout","time":8.859435577,"data":"Detected 2 CUDA GPUs: ['Tesla T4', 'Tesla T4']\n"}
+,{"stream_name":"stdout","time":10.027762078,"data":"Built 3D ellipsoid grid: 1,372,082 fluid nodes (dx = 0.28 mm)\n"}
+,{"stream_name":"stdout","time":10.132323191,"data":"[cuda:0] Running converged 3D Paper Drive (Re=650)...\n"}
+,{"stream_name":"stdout","time":11.401736583,"data":"[cuda:1] Running perfected c6-nulled 4-electrode 3D AC Lorentz Drive (Re=3500): {'strip_frac': 0.52, 'arc_deg': 46.8, 'c2': 1.0755878042921656, 'c6_over_c2': 0.009563925094636088, 'P_elec_over_P_ideal': 1.087993724112189, 'fr_rms_over_fz_rms': 0.0713016453892237}\n"}
+,{"stream_name":"stdout","time":579.508177836,"data":"[cuda:1] Perfected EM Re=3500 DONE (568.0s): Re=2791.4, r*=13.068mm, dp=9.86Pa, d99=1.547mm, r_pk=13.669mm\n"}
+,{"stream_name":"stdout","time":585.408325642,"data":"[cuda:0] Paper Re=650 DONE (575.2s): Re=609.1, r*=12.168mm, dp=0.2330Pa, d99=1.879mm, r_pk=13.367mm\n"}
+,{"stream_name":"stdout","time":585.415187894,"data":"ALL DONE in 576.8 s -\u003e drive_3d_iter2_results.json\n"}
+,{"stream_name":"stderr","time":590.763057545,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":590.763095833,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":591.11984039,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":591.119870703,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":592.080239769,"data":"[NbConvertApp] Converting notebook __script__.ipynb to html\n"}
+,{"stream_name":"stderr","time":593.40247535,"data":"[NbConvertApp] Writing 421036 bytes to __results__.html\n"}
+]

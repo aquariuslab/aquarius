@@ -1,0 +1,19 @@
+[{"stream_name":"stdout","time":10.561419695,"data":"Fredkin 3D Symplectic-MAC NS | Detected 2 CUDA GPUs\n"}
+,{"stream_name":"stdout","time":11.015925201,"data":"[cuda:0] Built 3D Benchtop Fredkin cell (R=15mm): 1,221,132 fluid voxels, shape=(131, 189, 151), dx=0.420mm[cuda:1] Built 3D Microfluidic Fredkin cell (R=0.441mm): 1,221,132 fluid voxels, shape=(131, 189, 151), dx=12.35um\n"}
+,{"stream_name":"stdout","time":11.015968881,"data":"\n"}
+,{"stream_name":"stdout","time":438.769793467,"data":"[cuda:1] micro_0.441mm_1aJ_0.205ms_0.50Pa_C1: T=0.2052ms, xfer=+70.06%, ret=+10.82%, iso=29.94%, E_targ=1.116e-18J (49.3%), E_tot=1.070e-11J, C_ret=0.00% (427.8s)\n"}
+,{"stream_name":"stdout","time":446.898417219,"data":"[cuda:0] benchtop_selfdriven_470ms_4.02Pa_C1: T=481.37ms, xfer=+45.70%, ret=+12.65%, iso=54.30%, E_targ=1.727e-08J (76.4%), E_tot=1.769e-08J, C_ret=99.15% (435.9s)\n"}
+,{"stream_name":"stdout","time":865.59179479,"data":"[cuda:1] micro_0.441mm_1aJ_0.205ms_0.50Pa_C0: T=0.2050ms, xfer=+4.17%, ret=+76.78%, iso=95.83%, E_targ=9.236e-19J (40.8%), E_tot=9.236e-19J, C_ret=100.00% (426.8s)\n"}
+,{"stream_name":"stdout","time":873.642247709,"data":"[cuda:0] benchtop_selfdriven_470ms_4.02Pa_C0: T=470.43ms, xfer=+1.05%, ret=+66.48%, iso=98.95%, E_targ=1.262e-08J (55.8%), E_tot=1.262e-08J, C_ret=100.00% (426.7s)\n"}
+,{"stream_name":"stdout","time":1300.284460114,"data":"[cuda:0] benchtop_highQ_50ms_0.50Pa_C1: T=49.66ms, xfer=+84.93%, ret=+4.42%, iso=15.07%, E_targ=1.084e-12J (27.4%), E_tot=3.202e-09J, C_ret=0.00% (426.6s)\n"}
+,{"stream_name":"stdout","time":1301.054188852,"data":"[cuda:1] micro_0.441mm_selfdriven_0.205ms_13kPa_C1: T=0.2052ms, xfer=+64.50%, ret=+5.29%, iso=35.50%, E_targ=8.769e-10J (57.4%), E_tot=8.899e-10J, C_ret=99.62% (435.5s)\n"}
+,{"stream_name":"stdout","time":1727.010889125,"data":"[cuda:0] benchtop_highQ_50ms_0.50Pa_C0: T=49.66ms, xfer=+12.07%, ret=+77.35%, iso=87.93%, E_targ=1.522e-12J (38.4%), E_tot=1.522e-12J, C_ret=100.00% (426.7s)\n"}
+,{"stream_name":"stdout","time":1727.978902743,"data":"[cuda:1] micro_0.441mm_selfdriven_0.205ms_13kPa_C0: T=0.2050ms, xfer=+4.17%, ret=+76.78%, iso=95.83%, E_targ=6.243e-10J (40.8%), E_tot=6.243e-10J, C_ret=100.00% (426.9s)\n"}
+,{"stream_name":"stdout","time":1727.983734232,"data":"ALL DONE in 1717.7 s -\u003e fredkin_3d_results.json\n"}
+,{"stream_name":"stderr","time":1733.875943712,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":1733.875976556,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":1734.201485645,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":1734.201518717,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":1735.130461909,"data":"[NbConvertApp] Converting notebook __script__.ipynb to html\n"}
+,{"stream_name":"stderr","time":1736.39981991,"data":"[NbConvertApp] Writing 454136 bytes to __results__.html\n"}
+]

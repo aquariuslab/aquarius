@@ -1,0 +1,103 @@
+# Aquarius Benchtop Prototype and Simulated Fluidic Gates (`prototype/`)
+
+**Author:** 🜘lmtlssss🜐  
+**Lab:** aquarius♒︎lab  
+**Paper:** *Aquarius: Exact Reading and Writing in a Closed Circulation* (`doi:10.5281/zenodo.24620018`, Theorems A0–A14)  
+**Documents:** [DESIGN.md](DESIGN.md) | [REPORT.md](REPORT.md)
+
+This directory holds the parametric CAD, analytical sweep code, axisymmetric and full 3D Navier-Stokes simulation scripts, and 3D GPU simulation result files for the Aquarius benchtop circulation prototype, its physical fluidic logic junctions, its 3D **simulated** reversible Fredkin (CSWAP) cell, and its 3D **simulated** hermetically sealed sub-Landauer dual-rail swap gate. Every physical fluidic gate result in this folder is **simulated** in 2D or 3D Navier-Stokes or Lattice Boltzmann solvers.
+
+## Summary of Simulated Results
+
+### 1. Benchtop Circulation Prototype (`DESIGN.md`, `REPORT.md` Sections 1–8)
+
+- **Geometry (`cad/aquarius_benchtop.scad`):** Monolithic CNC-machined cast PMMA split stack (`240.0 × 80.0 mm`) housing twelve prolate ellipsoidal circulation vessels on a `D_12` ring (`R_eff = 15.00 mm`, wall-compensated cut `R_cut = 15.32 mm`, `H_cut = 30.64 mm`, aspect `gamma = 2.00`), a `3.00 mm` toroidal coupling channel, a central volume-matched `K = 0` null control cylinder (`R_ref = 12.509 mm`), an integrated three-branch triodos carry-trit junction, and a `2.0 kHz` quadrupole AC Lorentz drive (`B_wall = 75.0 mT`, `21.12 W/cell` with `6.93 W` fluid heating and `0.034 V` double-layer overpotential).
+- **Theorem A12 sweep (`scripts/a12_sweep.py`, `data/a12_sweep_results.json`):** At the outermost 3D wall-clear shell `c = 0.10` (`r_out = 14.129 mm`, `d_wall = 1.191 mm = 1.087 delta_99,3D`), the paired-chart scalars are `K = 936.50` (streamline-traced no-slip `K_NS = 980.61`), `S = 7.3715`, `Q_g = -K/S = -127.04` (verified to relative residual `3.23 × 10⁻¹³`), and `D = 23.511`. At coupling scale `alpha = 0.10`, Gate G4 predicts leading Read `-151.7 µrad cos(psi)` (`-159 µrad` on no-slip flow, `N_coh = 1` cycle on both `2 µrad` Vernier and `10 µrad` quadrature encoders) and leading Write `+6.174 × 10⁻⁵` (`N_coh = 1` cycle at 21-bit ADC floor, `66` cycles on narrowband MEMS).
+- **3D simulated single cavity and coupled ring (`jobs/cavity_3d_re3500/kaggle-output/cavity_3d_re3500_results.json`):** Single cavity at `Re_R = 3410.3` (`1,372,082` fluid nodes) gives `r_* = 10.694 mm` (`+0.088 mm` vs `10.607 mm`), `Delta p_well = 6.09 Pa`, equal-area split `0.4924`, and `delta_99,3D = 1.096 mm`. Coupled two-cell ring at `d_chan = 3.00 mm` (`1,407,670` fluid nodes, `Re_R = 3293.3`) gives `0.142%` port distortion at `+35 deg`.
+- **3D simulated triodos logic (`jobs/triodos_3d_fine/kaggle-output/triodos_3d_fine_results.json`, `52,634` fluid nodes, `d = 16` cells):** Unbiased carry-trit levels `{0, Delta P/3, 2 Delta P/3}` settle within `0.681%` of `Delta P`. Live Theorem A6 Kelvin bias (`B_jun = 12.36 mT`) switches `NAND` to `NOR` within `1.817%` of `Delta P` with bulk-velocity invariance `2.366 × 10⁻²`. All three cascaded two-junction chains (`AND` 4/4, `OR` 4/4, `NOR(NAND(a,b), c)` 8/8) pass 100%.
+
+### 2. Benchtop 3:2 Resonant Swap Gate (3D Simulated, `REPORT.md` Section 9.4)
+
+Simulated in unsteady 3D D3Q19 TRT-LBM (`jobs/swap_gate_3d/kaggle-output/swap_gate_3d_results.json`, `1,535,654` fluid nodes, `R = 15.0 mm`, `Delta p_0 = 0.50 Pa`, `T_swap = 50.0 ms`). Each open row counts **one swap of two target vessels with the channel held open**, alongside separate closed-channel identity runs.
+
+| Fluid and State (3D Simulated) | Simulated `T_swap` (ms) | Transfer / Return | Swap Contrast | Stored `E_0` (pJ) | 3D `E_diss` per Swap (pJ) | 3D `Q_eff` |
+|---|---:|---:|---:|---:|---:|---:|
+| **`1.5 M MnCl2`, open swap** | 49.66 | 85.63% transfer | 22.8 : 1 | 3.924 | **1.025** | 20.75 |
+| **`1.5 M MnCl2`, closed identity** | 49.66 | 89.44% return | n/a | 3.924 | **0.778** | 28.46 |
+| **DI water, open swap** | 50.00 | 89.57% transfer | 40.7 : 1 | 4.598 | **0.901** | 28.82 |
+| **DI water, closed identity** | 50.00 | 91.82% return | n/a | 4.598 | **0.721** | 36.82 |
+
+### 3. Reversible Fredkin (CSWAP) Cell (3D Simulated, `REPORT.md` Section 10.2)
+
+Simulated in 3D unsteady compressible viscous Navier-Stokes (`jobs/fredkin_3d/kaggle-output/fredkin_3d_results.json`, `1,221,132` fluid voxels) across three vessels (`T_1`, `T_2`, `C`) and a midpoint elastic slit membrane. On the bare `0.441 mm` water row, the target energy counts **one swap of two target vessels with the channel held open** (`1.116 aJ = 389 kT ln 2` at `300 K`), while elastic slit pinch squeeze-film dissipation (`E_sq`) and total operation energy (`E_tot`) appear beside it.
+
+| Regime and Control State (3D Simulated) | Operation Counted | Transfer / Isolation | Target 3D `E_targ` | Squeeze-Film `E_sq` | Total Op `E_tot` | Control `C` Amp. (Energy) Retention |
+|---|---|---:|---:|---:|---:|---:|
+| **`15.0 mm MnCl2` self-driven (`4.02 Pa`, `481.4 ms`), `C = 1` open** | Self-driven controlled swap | 45.70% transfer | **17.27 nJ** | 0.340 nJ | **17.69 nJ** | 99.15% (98.31%) |
+| **`15.0 mm MnCl2` self-driven (`4.02 Pa`, `470.4 ms`), `C = 0` closed** | Closed-channel identity | 98.95% isolation | **12.62 nJ** | 0 | **12.62 nJ** | 100.00% (100.00%) |
+| **`15.0 mm MnCl2` high-Q (`0.50 Pa`, `49.66 ms`), `C = 1` open** | One swap of two target vessels, channel open | 84.93% transfer | **1.084 pJ** | 3.200 nJ | **3.202 nJ** | Externally assisted |
+| **`15.0 mm MnCl2` high-Q (`0.50 Pa`, `49.66 ms`), `C = 0` closed** | Closed-channel identity | 87.93% isolation | **1.522 pJ** | 0 | **1.522 pJ** | 100.00% (100.00%) |
+| **`0.441 mm` water bare (`0.50 Pa`, `0.2052 ms`), `C = 1` open** | One swap of two target vessels, channel open | 70.06% transfer | **1.116 aJ** (`389 kT ln 2` at 300 K) | 10.70 pJ | **10.70 pJ** | Externally assisted |
+| **`0.441 mm` water bare (`0.50 Pa`, `0.2050 ms`), `C = 0` closed** | Closed-channel identity | 95.83% isolation | **0.924 aJ** | 0 | **0.924 aJ** | 100.00% (100.00%) |
+| **`0.441 mm` water self-driven (`13.0 kPa`, `0.2052 ms`), `C = 1` open** | Self-driven controlled swap | 64.50% transfer | **0.877 nJ** | 10.70 pJ | **0.890 nJ** | 99.62% (99.24%) |
+| **`0.441 mm` water self-driven (`13.0 kPa`, `0.2050 ms`), `C = 0` closed** | Closed-channel identity | 95.83% isolation | **0.624 nJ** | 0 | **0.624 nJ** | 100.00% (100.00%) |
+
+### 4. Sealed Sub-Landauer Dual-Rail Swap Gate (3D Simulated, `REPORT.md` Sections 11.2–11.3)
+
+Simulated in 3D compressible linearized Navier-Stokes (`jobs/sub_landauer_3d/kaggle-output/sub_landauer_3d_results.json`, `jobs/sub_landauer_3d/kaggle-output/section11_3_energy_audit.json`, `2,170,544` fluid voxels) for four rigid `R = 75.0 mm` spheres (`d_ch = 37.5 mm`, `L_ch = 52.5 mm`, `L_rail,3D = 68.44 mm`) at `300 K` with signal energy `E_0 = 50 k_B T = 207.10 zJ` (`SNR_th = 10`, Landauer bound `k_B T ln 2 = 2.8710 zJ`). Zero-drag symplectic drift is `1.27 × 10⁻¹⁶` (water), `1.69 × 10⁻¹⁶` (`MnCl2`), and `2.01 × 10⁻¹⁶` (mercury), confirming numerical `Q_num > 10¹²`.
+
+Each open row counts **one swap of two dual-rail bits with the coupling necks held open**, alongside separate closed-neck identity runs. Control switching of the necks is a separate mechanism outside this count. Modal energy transfer and return come from the same symplectic Hamiltonian energy balance as the dissipation (`REPORT.md` Table 11.3), closing to `<= 1.1 × 10⁻¹⁶`.
+
+| Fluid and State (3D Simulated, `300 K`) | 3D `f_+` / `f_-` (Hz) | 3D `T_swap` (ms) | Modal Energy Transfer / Return | 3D Loss `Delta E / E_0` | 3D `Q_eff` | 3D `E_diss` (zJ) | 3D `E_diss / (k_B T ln 2)` |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| **DI water, open swap** | 842.3 / 1,263.8 | 1.1845 | 98.753% transfer | 0.599% | 1,045.8 | **1.241** | **0.432** |
+| **DI water, closed identity** | 842.3 | 1.1811 | 99.459% return | 0.540% | n/a | **1.119** | **0.390** |
+| **`1.5 M MnCl2`, open swap** | 902.8 / 1,354.7 | 1.1050 | 98.624% transfer | 0.729% | 859.2 | **1.509** | **0.526** |
+| **`1.5 M MnCl2`, closed identity** | 902.8 | 1.1019 | 99.342% return | 0.658% | n/a | **1.363** | **0.475** |
+| **Liquid mercury, open swap** | 813.1 / 1,220.0 | 1.2270 | 98.839% transfer | 0.513% | 1,221.9 | **1.062** | **0.370** |
+| **Liquid mercury, closed identity** | 813.1 | 1.2235 | 99.532% return | 0.468% | n/a | **0.969** | **0.338** |
+
+## Directory Layout
+
+- `DESIGN.md`: Mechanical architecture, chosen operating point, and Gates G1–G4 specification.
+- `REPORT.md`: Complete sweep tables, axisymmetric and 3D GPU CFD verification, Fredkin cell (Section 10.2), and sub-Landauer dual-rail gate (Sections 11.2–11.3).
+- `cad/aquarius_benchtop.scad`: Parametric OpenSCAD model of the split PMMA stack, cells, ring, null cylinder, triodos junction, ports, and seals.
+- `scripts/a12_sweep.py`: Paper-exact Theorem A12 paired-chart sweep, Arc-ODE verification, and sensor SNR calculation.
+- `sim/`: Local CPU and GPU solvers (`triodos_lbm.py`, `cavity_ns.py`, `a12_read_from_ns.py`, `cavity_3d_ring_lbm.py`, `drive_comparison_axisym.py`, `gate_energy_budget.py`, `fredkin_valve_design.py`, `sub_landauer_search.py`, and `COLAB_RUNBOOK.md`).
+- `data/`: Local sweep and analytical JSON/CSV outputs referenced by `DESIGN.md` and `REPORT.md`.
+- `jobs/`: Self-contained 3D GPU simulation scripts and `kaggle-output/` result JSONs and logs for `triodos_3d_fine`, `cavity_3d_re3500`, `drive_3d_compare`, `drive_3d_iter2`, `swap_gate_3d`, `fredkin_3d`, and `sub_landauer_3d`.
+
+## How to Rerun
+
+Rerunning requires Python 3.10+, NumPy, SciPy, PyTorch with CUDA for the 3D GPU jobs, and OpenSCAD for `cad/aquarius_benchtop.scad`.
+
+1. Run the Theorem A12 sweep and local analytical/axisymmetric studies on CPU:
+   ```bash
+   python3 scripts/a12_sweep.py
+   python3 sim/cavity_ns.py
+   python3 sim/a12_read_from_ns.py
+   python3 sim/drive_comparison_axisym.py
+   python3 sim/gate_energy_budget.py
+   python3 sim/fredkin_valve_design.py
+   python3 sim/sub_landauer_search.py
+   ```
+2. Run fast local CPU self-tests of the 3D Fredkin and sub-Landauer solvers:
+   ```bash
+   python3 jobs/fredkin_3d/run.py --local-test
+   python3 jobs/sub_landauer_3d/run.py --selftest
+   ```
+3. Run any full 3D GPU simulation job on a CUDA GPU host (dual Tesla T4 or equivalent):
+   ```bash
+   cd jobs/triodos_3d_fine && python3 run.py
+   cd jobs/cavity_3d_re3500 && python3 run.py
+   cd jobs/drive_3d_compare && python3 run.py
+   cd jobs/drive_3d_iter2 && python3 run.py
+   cd jobs/swap_gate_3d && python3 run.py
+   cd jobs/fredkin_3d && python3 run.py
+   cd jobs/sub_landauer_3d && python3 run.py
+   cd jobs/sub_landauer_3d && python3 audit_energy_balance.py
+   ```
+4. Render the CAD geometry in OpenSCAD:
+   ```bash
+   openscad cad/aquarius_benchtop.scad
+   ```

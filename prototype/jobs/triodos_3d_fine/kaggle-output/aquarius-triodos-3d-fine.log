@@ -1,0 +1,13 @@
+[{"stream_name":"stdout","time":16.77244664,"data":"Kaggle GPU Job 1: triodos_3d_fine | CUDA GPUs available: 2\n"}
+,{"stream_name":"stdout","time":17.400223225,"data":"[2D on cuda:0 (Tesla T4)] d=24 cells, dx=0.0833 mm, N_fluid=9200\n"}
+,{"stream_name":"stdout","time":17.547546801,"data":"[3D on cuda:1 (Tesla T4)] d=16 cells, dx=0.1250 mm, N_fluid=52634\n"}
+,{"stream_name":"stdout","time":353.868541087,"data":"[3D DONE] max_trit_err=0.681% | max_biased_err=1.817% | A6_vel_diff=2.37e-02\n"}
+,{"stream_name":"stdout","time":670.938851957,"data":"[2D DONE] max_trit_err=1.643% | max_biased_err=1.739% | A6_vel_diff=2.52e-03\n"}
+,{"stream_name":"stdout","time":670.946630497,"data":"PASS: Wrote triodos_3d_fine_results.json in 654.2s\n"}
+,{"stream_name":"stderr","time":680.05563458,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":680.05569408,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":680.567325868,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":680.567368601,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":681.817948791,"data":"[NbConvertApp] Converting notebook __script__.ipynb to html\n"}
+,{"stream_name":"stderr","time":683.514883381,"data":"[NbConvertApp] Writing 422961 bytes to __results__.html\n"}
+]

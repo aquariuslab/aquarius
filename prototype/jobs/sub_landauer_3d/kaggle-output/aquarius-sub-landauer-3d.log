@@ -1,0 +1,43 @@
+[{"stream_name":"stdout","time":7.679670192,"data":"Sub-Landauer 3D Symplectic-MAC Acoustic Swap Verification | selftest=False | GPUs=2\n"}
+,{"stream_name":"stdout","time":7.68027042,"data":"[cuda:0] === DI Water (300 K) (R=75.0mm, d=37.5mm, L_ch=52.5mm, dx=1.50mm, dt=0.479us) ===\n"}
+,{"stream_name":"stdout","time":7.681867231,"data":"[cuda:1] === 1.5 M Aqueous MnCl2 (300 K) (R=75.0mm, d=37.5mm, L_ch=52.5mm, dx=1.50mm, dt=0.447us) ===\n"}
+,{"stream_name":"stdout","time":194.655834869,"data":"  [cal 0] L_rail=73.58mm -\u003e f+=821.59Hz, f-=1248.16Hz, ratio=1.5192\n"}
+,{"stream_name":"stdout","time":195.544437288,"data":"  [cal 0] L_rail=73.58mm -\u003e f+=880.66Hz, f-=1337.90Hz, ratio=1.5192\n"}
+,{"stream_name":"stdout","time":378.017731683,"data":"  [cal 1] L_rail=68.91mm -\u003e f+=837.87Hz, f-=1259.97Hz, ratio=1.5038\n"}
+,{"stream_name":"stdout","time":379.515141641,"data":"  [cal 1] L_rail=68.91mm -\u003e f+=898.11Hz, f-=1350.56Hz, ratio=1.5038\n"}
+,{"stream_name":"stdout","time":561.495041602,"data":"  [cal 2] L_rail=67.76mm -\u003e f+=845.58Hz, f-=1263.75Hz, ratio=1.4945\n"}
+,{"stream_name":"stdout","time":563.296215845,"data":"  [cal 2] L_rail=67.76mm -\u003e f+=906.38Hz, f-=1354.62Hz, ratio=1.4945\n"}
+,{"stream_name":"stdout","time":744.962105293,"data":"  [cal 3] L_rail=68.44mm -\u003e f+=842.11Hz, f-=1263.70Hz, ratio=1.5006\n"}
+,{"stream_name":"stdout","time":747.130191614,"data":"  [cal 3] L_rail=68.44mm -\u003e f+=902.66Hz, f-=1354.57Hz, ratio=1.5006\n"}
+,{"stream_name":"stdout","time":760.645220478,"data":"  [geom] shape=(247, 237, 105), n_fluid=2,170,544, V_cav=1766.9mL (exact 1767.1mL), A_ch=122.5cm^2 (exact 123.7cm^2), A_rail=158.6cm^2 (exact 161.3cm^2)\n"}
+,{"stream_name":"stdout","time":762.592605211,"data":"  [geom] shape=(247, 237, 105), n_fluid=2,170,544, V_cav=1766.9mL (exact 1767.1mL), A_ch=122.5cm^2 (exact 123.7cm^2), A_rail=158.6cm^2 (exact 161.3cm^2)\n"}
+,{"stream_name":"stdout","time":856.720262015,"data":"  [zero-drag symplectic] f-=1263.37Hz, rel_E_drift=1.27e-16, Q_num=1.00e+12\n"}
+,{"stream_name":"stdout","time":858.816010278,"data":"  [zero-drag symplectic] f-=1354.21Hz, rel_E_drift=1.69e-16, Q_num=1.00e+12\n"}
+,{"stream_name":"stdout","time":1476.024677606,"data":"  [modes 3D] f+=842.26Hz (Q+=1145.2), f-=1263.79Hz (Q-=1423.8), ratio=1.5005\n"}
+,{"stream_name":"stdout","time":1479.429273793,"data":"  [modes 3D] f+=902.82Hz (Q+=940.1), f-=1354.66Hz (Q-=1169.4), ratio=1.5005\n"}
+,{"stream_name":"stdout","time":1657.573812929,"data":"  [OPEN 3D SWAP]   t=1.185ms, xfer=99.92%, resid=0.12%, loss=0.599%, Q_eff=1045.8, E_diss=1.241zJ (0.432 kT ln2)\n"}
+,{"stream_name":"stdout","time":1657.573863414,"data":"  [MODAL 3D CHECK] Q+=1145.2, Q-=1423.8, Q_eff=1038.1, loss=0.603%, E_diss=1.250zJ (0.435 kT ln2)\n"}
+,{"stream_name":"stdout","time":1657.573868818,"data":"  [CLOSED 3D ID]   t=1.181ms, ret=100.12%, iso=100.00%, loss=0.540%, E_diss=1.119zJ (0.390 kT ln2)\n"}
+,{"stream_name":"stdout","time":1661.336087811,"data":"  [OPEN 3D SWAP]   t=1.105ms, xfer=99.86%, resid=0.12%, loss=0.729%, Q_eff=859.2, E_diss=1.509zJ (0.526 kT ln2)\n"}
+,{"stream_name":"stdout","time":1661.336113568,"data":"  [MODAL 3D CHECK] Q+=940.1, Q-=1169.4, Q_eff=852.4, loss=0.734%, E_diss=1.521zJ (0.530 kT ln2)\n"}
+,{"stream_name":"stdout","time":1661.336119816,"data":"  [CLOSED 3D ID]   t=1.102ms, ret=100.06%, iso=100.00%, loss=0.658%, E_diss=1.363zJ (0.475 kT ln2)\n"}
+,{"stream_name":"stdout","time":1661.343832686,"data":"[cuda:1] === Liquid Mercury (300 K) (R=75.0mm, d=37.5mm, L_ch=52.5mm, dx=1.50mm, dt=0.497us) ===\n"}
+,{"stream_name":"stdout","time":1847.435498175,"data":"  [cal 0] L_rail=73.58mm -\u003e f+=793.14Hz, f-=1204.95Hz, ratio=1.5192\n"}
+,{"stream_name":"stdout","time":2030.622469001,"data":"  [cal 1] L_rail=68.91mm -\u003e f+=808.86Hz, f-=1216.34Hz, ratio=1.5038\n"}
+,{"stream_name":"stdout","time":2213.752075788,"data":"  [cal 2] L_rail=67.76mm -\u003e f+=816.30Hz, f-=1220.00Hz, ratio=1.4945\n"}
+,{"stream_name":"stdout","time":2396.967243095,"data":"  [cal 3] L_rail=68.44mm -\u003e f+=812.95Hz, f-=1219.95Hz, ratio=1.5006\n"}
+,{"stream_name":"stdout","time":2411.308906258,"data":"  [geom] shape=(247, 237, 105), n_fluid=2,170,544, V_cav=1766.9mL (exact 1767.1mL), A_ch=122.5cm^2 (exact 123.7cm^2), A_rail=158.6cm^2 (exact 161.3cm^2)\n"}
+,{"stream_name":"stdout","time":2507.528538118,"data":"  [zero-drag symplectic] f-=1219.63Hz, rel_E_drift=2.01e-16, Q_num=1.00e+12\n"}
+,{"stream_name":"stdout","time":3128.290113303,"data":"  [modes 3D] f+=813.10Hz (Q+=1325.3), f-=1220.04Hz (Q-=1672.9), ratio=1.5005\n"}
+,{"stream_name":"stdout","time":3310.213796363,"data":"  [OPEN 3D SWAP]   t=1.227ms, xfer=99.97%, resid=0.12%, loss=0.513%, Q_eff=1221.9, E_diss=1.062zJ (0.370 kT ln2)\n"}
+,{"stream_name":"stdout","time":3310.213842491,"data":"  [MODAL 3D CHECK] Q+=1325.3, Q-=1672.9, Q_eff=1211.3, loss=0.517%, E_diss=1.071zJ (0.373 kT ln2)\n"}
+,{"stream_name":"stdout","time":3310.213849127,"data":"  [CLOSED 3D ID]   t=1.224ms, ret=100.15%, iso=100.00%, loss=0.468%, E_diss=0.969zJ (0.338 kT ln2)\n"}
+,{"stream_name":"stdout","time":3310.224867059,"data":"\n"}
+,{"stream_name":"stdout","time":3310.224890404,"data":"Saved sub_landauer_3d_results.json (total wall time: 3302.8s)\n"}
+,{"stream_name":"stderr","time":3314.668590866,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":3314.668622814,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":3314.907388212,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":3314.907414815,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":3315.677890942,"data":"[NbConvertApp] Converting notebook __script__.ipynb to html\n"}
+,{"stream_name":"stderr","time":3316.832379412,"data":"[NbConvertApp] Writing 508391 bytes to __results__.html\n"}
+]
