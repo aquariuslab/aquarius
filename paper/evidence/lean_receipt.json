@@ -7,7 +7,7 @@
   "sorry_count": 0,
   "native_decide_count": 0,
   "custom_axiom_count": 0,
-  "axiom_checked_declarations": 103,
+  "axiom_checked_declarations": 108,
   "allowed_axioms": [
     "propext",
     "Classical.choice",
@@ -16,7 +16,7 @@
   "modules": [
     {
       "path": "lean/Aquarius.lean",
-      "sha256": "273d281f3202302299ae04edebbd28c9b2097ef5c53aa10e812bf55f34d9207b"
+      "sha256": "a63fc0967c8fa0b12e9fd155398ab7086cbfd0e10e36b564b12094bf97d97f8d"
     },
     {
       "path": "lean/Aquarius/Basic.lean",
@@ -53,6 +53,10 @@
     {
       "path": "lean/Aquarius/Reversible.lean",
       "sha256": "3e0e0117d90611b2e6dfae69f0af92a9f645ed0c65b15a3e2f7c7912ccafb5d1"
+    },
+    {
+      "path": "lean/Aquarius/ReversibleWater.lean",
+      "sha256": "4209cd90ca1b0ba40ad82a22a0ffd0f867a737416ad76df349fc27f176b9c226"
     },
     {
       "path": "lean/Aquarius/StateContraction.lean",

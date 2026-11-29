@@ -10,6 +10,7 @@ import Aquarius.Synthesis
 import Aquarius.ReciprocalResponse
 import Aquarius.Program
 import Aquarius.Reversible
+import Aquarius.ReversibleWater
 
 /-!
 # Aquarius Master Formal Ledger & Axiom Audit (Paper #17)
@@ -144,3 +145,10 @@ Imports all ten submodules and verifies the foundational axiom footprint of ever
 #print axioms Aquarius.A14_pair_return
 #print axioms Aquarius.A14_pair_flow_ode
 #print axioms Aquarius.A14_coupled_pair_swaps
+
+-- A15: The Water Runs the Network
+#print axioms Aquarius.A15_rail_cswap
+#print axioms Aquarius.A15_net_runs
+#print axioms Aquarius.A15_energy
+#print axioms Aquarius.A15_uncompute
+#print axioms Aquarius.A15_tuned

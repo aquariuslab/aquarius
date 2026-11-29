@@ -101,3 +101,8 @@
 'Aquarius.A14_pair_return' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Aquarius.A14_pair_flow_ode' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Aquarius.A14_coupled_pair_swaps' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Aquarius.A15_rail_cswap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Aquarius.A15_net_runs' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Aquarius.A15_energy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Aquarius.A15_uncompute' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Aquarius.A15_tuned' depends on axioms: [propext, Classical.choice, Quot.sound]

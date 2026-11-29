@@ -30,6 +30,10 @@ Independently verifies:
            count of ones, compute-copy-uncompute), and RK4 integration of the coupled pair at
            M = 1, kappa = 1/2, k = 4/5 over T = 2 pi / sqrt(0.8): exact exchange and closed-channel
            return (< 1e-12).
+     - A15: Dual-rail water network W_n on every program and input for n <= 3, evolving each
+           joined pair of rails by the closed-form A9 modal flow at M = 1, kappa = 1/2, k = 4/5,
+           T = 2 pi / sqrt(0.8): encoded outputs, root pair, total energy, and return of the
+           reversed stages (< 1e-12).
   2. High-Precision Numerical Elliptic, 3D Torus ODE, 24D Ring Modal, and A12 Turn Checks:
      - Arithmetic-Geometric Mean (AGM) complete elliptic integral K(m) + quadrature
        cross-checked against 4th-order Runge-Kutta (and SciPy solve_ivp/quad when installed)
@@ -43,7 +47,7 @@ Independently verifies:
        3D phase-torus quadrature of shifted-amplitude connected write vs. unshifted
        cancellation (< 1e-12), and constant-inertia silence K = Q_g = D = 0 (< 1e-14).
   3. Formal, Visual, Video, PDF, and Zero-Leakage Hygiene Audits:
-     - Verifies `evidence/lean_receipt.json` and `evidence/lean_axioms.txt` (103 declarations).
+     - Verifies `evidence/lean_receipt.json` and `evidence/lean_axioms.txt` (108 declarations).
      - Verifies the four 4K plates (the cover `05-aquarius-pole`, the main plate
        `04-aquarius-equator`, `06-aquarius-oblique` and the ring `03-aquarius-plate`): each
        receipt's float64 residuals (< 1e-12), Blender float32 readbacks (< 5e-6), PNG size
@@ -547,6 +551,95 @@ a14_return_err = max(abs(x - y) for x, y in zip(a14_closed, a14_y0))
 assert a14_swap_err < 1e-12, f"A14 pair exchange error {a14_swap_err}"
 assert a14_return_err < 1e-12, f"A14 closed-channel return error {a14_return_err}"
 
+# A15: the water runs the network. Each wire is two vessels (rails 0 and 1), bit 0 placing
+# x = (0.7, -0.3) on rail 0 and (0, 0) on rail 1, bit 1 the reverse. Each water swap evolves
+# the matching rail pairs by the closed-form A9 modal flow at M = 1, kappa = 1/2, k = 4/5,
+# T = 2 pi / sqrt(0.8), using (Omega_s, Omega_d) when c = 1 and (Omega_s, Omega_s) when c = 0.
+A15_X = (0.7, -0.3)
+A15_ZERO = (0.0, 0.0)
+
+def a15_encode_bit(bit: int) -> tuple[tuple[float, float], tuple[float, float]]:
+    return (A15_ZERO, A15_X) if bit else (A15_X, A15_ZERO)
+
+def a15_modal_flow(om: float, t: float, qp: tuple[float, float]) -> tuple[float, float]:
+    q, p = qp
+    cs, sn = math.cos(om * t), math.sin(om * t)
+    return (q * cs + (p / om) * sn, -om * q * sn + p * cs)
+
+def a15_pair_flow(om_s: float, om_d: float, t: float,
+                  x1: tuple[float, float], x2: tuple[float, float]) -> tuple[tuple[float, float], tuple[float, float]]:
+    s_out = a15_modal_flow(om_s, t, (0.5 * (x1[0] + x2[0]), 0.5 * (x1[1] + x2[1])))
+    d_out = a15_modal_flow(om_d, t, (0.5 * (x1[0] - x2[0]), 0.5 * (x1[1] - x2[1])))
+    return (
+        (s_out[0] + d_out[0], s_out[1] + d_out[1]),
+        (s_out[0] - d_out[0], s_out[1] - d_out[1]),
+    )
+
+def a15_water_cswap(c: int, u: tuple[tuple[float, float], tuple[float, float]],
+                    v: tuple[tuple[float, float], tuple[float, float]]):
+    om_d = a14_om_d if c else a14_om_s
+    r0 = a15_pair_flow(a14_om_s, om_d, a14_T, u[0], v[0])
+    r1 = a15_pair_flow(a14_om_s, om_d, a14_T, u[1], v[1])
+    return ((r0[0], r1[0]), (r0[1], r1[1]))
+
+def water_net(n: int, a: tuple, state: list) -> list:
+    if n == 0:
+        return list(state)
+    h = 2 ** (n - 1)
+    lo = water_net(n - 1, a[:-1], state[:h])
+    hi = water_net(n - 1, a[:-1], state[h:])
+    lo[0], hi[0] = a15_water_cswap(a[-1], lo[0], hi[0])
+    return lo + hi
+
+def water_net_back(n: int, a: tuple, state: list) -> list:
+    if n == 0:
+        return list(state)
+    h = 2 ** (n - 1)
+    state = list(state)
+    state[0], state[h] = a15_water_cswap(a[-1], state[0], state[h])
+    return water_net_back(n - 1, a[:-1], state[:h]) + water_net_back(n - 1, a[:-1], state[h:])
+
+def a15_rail_diff(r1, r2) -> float:
+    return max(
+        abs(r1[0][0] - r2[0][0]), abs(r1[0][1] - r2[0][1]),
+        abs(r1[1][0] - r2[1][0]), abs(r1[1][1] - r2[1][1]),
+    )
+
+def a15_state_diff(s1: list, s2: list) -> float:
+    return max(a15_rail_diff(u, v) for u, v in zip(s1, s2))
+
+def a15_total_energy(state: list) -> float:
+    return sum(
+        0.5 * A14_M * v * v + 0.5 * A14_K * q * q
+        for rail in state
+        for q, v in rail
+    )
+
+a15_networks = 0
+a15_max_err = 0.0
+a15_energy_err = 0.0
+for n in range(1, 4):
+    for a in itertools.product((0, 1), repeat=n):
+        a_idx = sum(bit << k for k, bit in enumerate(a))
+        for tt in range(2 ** (2 ** n)):
+            prog = [(tt >> i) & 1 for i in range(2 ** n)]
+            start = [a15_encode_bit(b) for b in prog]
+            out = water_net(n, a, start)
+            expected = [a15_encode_bit(b) for b in swap_net(n, a, prog)]
+            out_err = a15_state_diff(out, expected)
+            root_err = a15_rail_diff(out[0], a15_encode_bit(prog[a_idx]))
+            e_err = abs(a15_total_energy(out) - a15_total_energy(start))
+            back = water_net_back(n, a, out)
+            back_err = a15_state_diff(back, start)
+            assert out_err < 1e-12, f"A15 output error {out_err}: n={n}, table={tt}, input={a}"
+            assert root_err < 1e-12, f"A15 root error {root_err}: n={n}, table={tt}, input={a}"
+            assert e_err < 1e-12, f"A15 energy error {e_err}: n={n}, table={tt}, input={a}"
+            assert back_err < 1e-12, f"A15 reverse error {back_err}: n={n}, table={tt}, input={a}"
+            a15_max_err = max(a15_max_err, out_err, root_err, back_err)
+            a15_energy_err = max(a15_energy_err, e_err)
+            a15_networks += 1
+assert a15_networks == 2 * 4 + 4 * 16 + 8 * 256
+
 # ---------------------------------------------------------------------------
 # 2. High-Precision Elliptic Integral, ODE, & Theorem A12 Cross-Checks
 # ---------------------------------------------------------------------------
@@ -868,7 +961,7 @@ def read_png_header(path: Path) -> tuple[int, int, int, int]:
     w, h, bit_depth, color_type = struct.unpack(">IIBB", raw[16:26])
     return w, h, bit_depth, color_type
 
-# 3a. Lean receipt & axiom audit (103 declarations across 12 submodules)
+# 3a. Lean receipt & axiom audit (108 declarations across 13 submodules)
 lean_receipt_path = EVID_DIR / "lean_receipt.json"
 lean_axioms_path = EVID_DIR / "lean_axioms.txt"
 assert lean_receipt_path.exists(), "Missing evidence/lean_receipt.json"
@@ -878,7 +971,7 @@ assert lean_receipt["exit_code"] == 0
 assert lean_receipt["sorry_count"] == 0
 assert lean_receipt["native_decide_count"] == 0
 assert lean_receipt["custom_axiom_count"] == 0
-assert lean_receipt["axiom_checked_declarations"] == 103
+assert lean_receipt["axiom_checked_declarations"] == 108
 expected_lean_paths = sorted(
     str(p.relative_to(ROOT))
     for p in (ROOT / "lean").rglob("*.lean")
@@ -892,7 +985,7 @@ for rel_p, rec_sha in receipt_mod_map.items():
 
 allowed_axioms = {"propext", "Classical.choice", "Quot.sound"}
 axiom_lines = [ln.strip() for ln in lean_axioms_path.read_text(encoding="utf-8").splitlines() if ln.strip()]
-assert len(axiom_lines) == 103, f"Expected 103 axiom checks, got {len(axiom_lines)}"
+assert len(axiom_lines) == 108, f"Expected 108 axiom checks, got {len(axiom_lines)}"
 for ln in axiom_lines:
     if "does not depend on any axioms" in ln:
         continue
@@ -1123,6 +1216,9 @@ print("PASS", json.dumps({
     "a14_networks": a14_networks,
     "a14_pair_swap_err": a14_swap_err,
     "a14_pair_return_err": a14_return_err,
+    "a15_networks": a15_networks,
+    "a15_max_err": a15_max_err,
+    "a15_energy_err": a15_energy_err,
     "max_ode_err": max_ode_return_err,
     "max_modal_err": max_modal_ode_err,
     "a12_rec_err": a12_max_rec_err,
