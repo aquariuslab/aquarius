@@ -1,0 +1,25 @@
+Co-Opt Controlled Swap 3D FSI | GPUs=1 | dx=6.0mm
+
+[cuda:0] === CO-OPT 3D: Pentane_R200_Cw2_3to2 (R=200mm, d_ch=64mm, d_rl=100mm, Cw=2, dx=6.0mm) ===
+  [cal 0] L_rl=300.0mm -> f+=124.02Hz, f-=181.35Hz, ratio=1.4623, drift=0.00e+00
+  [cal 1] L_rl=329.4mm -> f+=119.92Hz, f-=178.21Hz, ratio=1.4861, drift=3.58e-16
+  [cal 2] L_rl=346.6mm -> f+=117.30Hz, f-=177.33Hz, ratio=1.5118, drift=3.58e-16
+  [geom] shape=(193, 151, 71), n_fluid=647,734, G=689, m_add=7.6% M_T, E_sw(50nm)=23747.3aJ, E_sw(20nm)=3799.6aJ
+  [C=1 t_sw=  100us] E_xfer=98.68% (amp 99.34%, probe 99.81%) E_fl3D=1.106zJ W_par=-0.964zJ ctrl=9.017zJ | Q1e6=159.34zJ (55.50kTln2) | Q1e8(20nm)=10.366zJ (3.611kTln2) (18.4s)
+  [C=1 t_sw=  300us] E_xfer=98.21% (amp 99.10%, probe 98.51%) E_fl3D=1.110zJ W_par=-0.885zJ ctrl=1.735zJ | Q1e6=152.05zJ (52.96kTln2) | Q1e8(20nm)=3.084zJ (1.074kTln2) (18.5s)
+  [C=1 t_sw=  750us] E_xfer=92.41% (amp 96.13%, probe 97.93%) E_fl3D=1.192zJ W_par=+4.080zJ ctrl=0.439zJ | Q1e6=150.84zJ (52.54kTln2) | Q1e8(20nm)=1.870zJ (0.651kTln2) (18.9s)
+  [C=1 t_sw= 1500us] E_xfer=84.77% (amp 92.07%, probe 94.67%) E_fl3D=1.288zJ W_par=+54.507zJ ctrl=0.155zJ | Q1e6=150.65zJ (52.47kTln2) | Q1e8(20nm)=1.682zJ (0.586kTln2) (19.7s)
+  [C=1 t_sw= 3000us] E_xfer=86.36% (amp 92.93%, probe 87.00%) E_fl3D=0.840zJ W_par=+133.339zJ ctrl=0.055zJ | Q1e6=150.10zJ (52.28kTln2) | Q1e8(20nm)=1.134zJ (0.395kTln2) (21.1s)
+  [C=0 LOCKED]   E_ret=97.76% (amp 98.87%, probe 98.88%) E_iso=98.814% (probe_iso 91.13%) | E_fl3D=1.277zJ (21.2s)
+
+[cuda:0] === CO-OPT 3D: Pentane_R200_Cw25_3to2 (R=200mm, d_ch=44mm, d_rl=80mm, Cw=25, dx=6.0mm) ===
+  [cal 0] L_rl=310.0mm -> f+=28.54Hz, f-=41.10Hz, ratio=1.4400, drift=3.07e-16
+  [cal 1] L_rl=360.9mm -> f+=26.71Hz, f-=39.03Hz, ratio=1.4615, drift=1.53e-16
+  [cal 2] L_rl=440.9mm -> f+=24.56Hz, f-=37.85Hz, ratio=1.5412, drift=3.06e-16
+  [geom] shape=(211, 147, 71), n_fluid=641,982, G=909, m_add=7.7% M_T, E_sw(50nm)=212.8aJ, E_sw(20nm)=34.0aJ
+  [C=1 t_sw=  500us] E_xfer=95.60% (amp 97.78%, probe 97.84%) E_fl3D=3.181zJ W_par=-0.962zJ ctrl=19.691zJ | Q1e6= 24.21zJ ( 8.43kTln2) | Q1e8(20nm)=22.874zJ (7.967kTln2) (27.5s)
+  [C=1 t_sw= 1500us] E_xfer=96.61% (amp 98.29%, probe 98.28%) E_fl3D=3.192zJ W_par=-0.722zJ ctrl=3.790zJ | Q1e6=  8.32zJ ( 2.90kTln2) | Q1e8(20nm)=6.984zJ (2.433kTln2) (27.7s)
+  [C=1 t_sw= 3000us] E_xfer=96.37% (amp 98.17%, probe 98.17%) E_fl3D=3.171zJ W_par=-1.767zJ ctrl=1.340zJ | Q1e6=  5.85zJ ( 2.04kTln2) | Q1e8(20nm)=4.513zJ (1.572kTln2) (28.3s)
+  [C=0 LOCKED]   E_ret=93.55% (amp 96.72%, probe 97.48%) E_iso=99.225% (probe_iso 92.13%) | E_fl3D=2.840zJ (28.1s)
+
+ALL CO-OPT 3D DONE in 396.0s -> coopt_controlled_swap_3d_results.json
