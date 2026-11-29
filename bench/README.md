@@ -4,7 +4,7 @@
 **Lab:** aquarius♒︎lab  
 **Full Report:** [REPORT.md](REPORT.md)
 
-This directory holds the measured NVIDIA Tesla T4 GPU energy benchmark for advancing independent 8-bit Fibonacci machines (`A, B <- B, (A + B) mod 256`) across three computational tiers, together with capacity scaling, dual-GPU upper-ceiling runs, a fixed-domain crossover study, virtual-particles-only binary and multi-radix state benchmarks, and particle-engine Fibonacci computing. Every energy number in this folder is **measured** on Tesla T4 hardware through the NVML board energy counter (`nvmlDeviceGetTotalEnergyConsumption`), idle-subtracted against a P0 CUDA-context idle baseline measured under the same protocol, and repeated three times.
+This directory holds the measured NVIDIA Tesla T4 GPU energy benchmark for advancing independent 8-bit Fibonacci machines (`A, B <- B, (A + B) mod 256`) across three computational tiers, together with capacity scaling, dual-GPU upper-ceiling runs, a fixed-domain crossover study, virtual-particles-only binary, multi-radix, and frequency-channel state benchmarks, and particle-engine Fibonacci computing. Every energy number in this folder is **measured** on Tesla T4 hardware through the NVML board energy counter (`nvmlDeviceGetTotalEnergyConsumption`), idle-subtracted against a P0 CUDA-context idle baseline measured under the same protocol, and repeated three times.
 
 ## Measured Results
 
@@ -94,6 +94,23 @@ Measured on one Tesla T4 GPU (GPU 0, idle baseline `29.68 ± 1.02 W`) across **5
 | **Same-card GPU memory (1 bit / byte)** | Direct GPU memory write and read-back baseline | **8.27 × 10⁸** | n/a | n/a |
 | **Same-card GPU memory (32 bits / word)** | Direct GPU memory write and read-back baseline, packed 32 to a word | **1.40 × 10¹⁰** | n/a | n/a |
 
+### 8. Frequency Channels in the Particle State on One Tesla T4 (`job_particle_channels/results/channels_results.json`)
+
+Measured on one Tesla T4 GPU (GPU 0, idle baseline `32.04 ± 0.83 W`) across **536,870,912** particles (`2²⁹`, **12,800.2 MB** VRAM, OOM at `1,073,741,824`), encoding up to three independent channels simultaneously in each particle's 3D world position: the meridional clock `ψ` (symbol `k ∈ Z/B` with `B = 2`, `3`, or `12`), the swirl clock `λ` (Theorem A5, `ω_λ = π/6`, symbol `k ∈ Z/B` with `B = 2`, `3`, or `12`), and five rational shells with periods `T_ψ = 72/n` for `n ∈ {16, 15, 14, 13, 12}` (`720` states, **9.49** bits per particle, exact `9.49185`). Across all 16 configurations and 3 repeats, the **measured** run records **0** errors across every channel over **2,184,568,635,392** (`2.2 × 10¹²`) verified checks, with exhaustive worst-case readout margins of **61,004×** (`ψ`), **168,933×** (`λ`), and **22,422×** (shell radius `a`) at `T = 1` for `12 × 12 × 5`.
+
+| Tier (Measured, `N = 536,870,912`, `T = 1`) | Configuration | Bits / Particle | Net Bits / J Total | Net Bits / Marginal J |
+|---|---|---:|---:|---:|
+| **8. 2-ch `2 × 2`** | Meridional `Z/2` × swirl `Z/2` (`4` states) | `2.00000` | **1.292 × 10⁸** | **2.144 × 10⁸** |
+| **8. 2-ch `3 × 3`** | Meridional `Z/3` × swirl `Z/3` (`9` states) | `3.16993` | **2.012 × 10⁸** | **3.303 × 10⁸** |
+| **8. 2-ch `12 × 12`** | Meridional `Z/12` × swirl `Z/12` (`144` states) | `7.16993` | **4.561 × 10⁸** | **7.500 × 10⁸** |
+| **8. 3-ch `2 × 2 × 5`** | Meridional `Z/2` × swirl `Z/2` × 5 shells (`20` states) | `4.32193` | **2.711 × 10⁸** | **4.419 × 10⁸** |
+| **8. 3-ch `3 × 3 × 5`** | Meridional `Z/3` × swirl `Z/3` × 5 shells (`45` states) | `5.49185` | **3.436 × 10⁸** | **5.589 × 10⁸** |
+| **8. 3-ch `12 × 12 × 5`** | Meridional `Z/12` × swirl `Z/12` × 5 shells (`720` states) | **9.49** (`9.49185`) | **5.94 × 10⁸** (`5.940 × 10⁸`) | **9.66 × 10⁸** (`9.664 × 10⁸`) |
+| **Same-card GPU memory (1 bit / byte)** | Direct GPU memory write and read-back baseline (`uint8`) | `1` / byte | **8.27 × 10⁸** | n/a |
+| **Same-card GPU memory (32 bits / word)** | Direct GPU memory write and read-back baseline, packed 32 to a word (`uint32`) | `32` / word | **1.40 × 10¹⁰** | n/a |
+
+At `T = 30` flow steps between write and read, `3-ch 12 × 12 × 5` delivers **4.895 × 10⁷** bits per joule total and **1.907 × 10⁹** bits per marginal joule above the static particle load (`3.299 ± 0.073 J` per `536.9M` particle-step update), with **0** errors.
+
 ## Directory Layout
 
 - `REPORT.md`: Full measured tables, per-repeat logs, correctness checks, and commands.
@@ -107,6 +124,7 @@ Measured on one Tesla T4 GPU (GPU 0, idle baseline `29.68 ± 1.02 W`) across **5
 - `job_fixed_domain/`: Fixed-domain packed-junction benchmark scripts, CUDA gate baselines, PTX, and measured results.
 - `job_particles/`: Single-T4 virtual-particles-only binary (`run_binary.py`, `particles_kernels.cu`) and multi-radix (`run.py`, `particles_radix_kernels.cu`, `results/`) benchmark scripts, CUDA kernels, PTX, and measured results.
 - `job_particle_compute/`: Single-T4 particle-engine 200-junction Fibonacci computing benchmark scripts, CUDA kernels, PTX, and measured results (`results/`).
+- `job_particle_channels/`: Single-T4 multi-channel particle state benchmark (meridional clock `ψ`, swirl clock `λ`, and 5 rational shells `T_ψ = 72/n`) scripts, CUDA kernels, PTX, and measured results (`results/`).
 - `engine-opt/`: Matched-width bit-sliced GPU benchmark ([engine-opt/REPORT.md](engine-opt/REPORT.md)): 1.1× the speed and energy efficiency of matched-width native code, Tesla T4, measured (`1.11×` to `1.14×` ticks/s and `1.09×` to `1.13×` ticks/J at widths 32, 64, and 128; `4.031 × 10¹³` junction evals/s at `1.028 × 10¹²` per joule on full AQ-8R on one T4).
 
 ## How to Rerun
@@ -141,4 +159,8 @@ Rerunning requires Python 3.10+, NumPy, PyTorch with CUDA, `nvcc` (`sm_75` for T
 7. Run the single-GPU particle-engine Fibonacci computing benchmark (`~16 min` on one Tesla T4):
    ```bash
    cd job_particle_compute && python3 run.py
+   ```
+8. Run the single-GPU multi-channel particle state benchmark (`~31 min` on one Tesla T4):
+   ```bash
+   cd job_particle_channels && python3 run.py
    ```

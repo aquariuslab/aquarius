@@ -423,3 +423,79 @@ Command run for the particle-engine computing benchmark:
 ```bash
 cd job_particle_compute && python3 run.py
 ```
+
+---
+
+## Frequency Channels in the Particle State: Two Torus Clocks + Five Rational Shells (Tesla T4, GPU 0)
+
+Each particle of the exact closed-form Aquarius circulation carries up to **three independent channels** encoded simultaneously into a single 3D world position `(x_w, y_w, z_l)` (`job_particle_channels/run.py`, `channels_kernels.cu`, `job_particle_channels/results/channels_results.json`, `channels_kernels.ptx`):
+
+1. **Channel 1 — Meridional clock (`ψ`):** independent symbol in `Z/2`, `Z/3`, or `Z/12` (`2πk / B_ψ` phase offset).
+2. **Channel 2 — Swirl clock (`λ`, Theorem A5):** independent symbol in `Z/2`, `Z/3`, or `Z/12` (`2πk / B_λ` phase offset, evolving at `ω_λ = π/6`).
+3. **Channel 3 — Rational shell frequency (`s ∈ {0, 1, 2, 3, 4}`):** one of five nested invariant tori with periods `T_ψ = 72 / n` (`n ∈ {16, 15, 14, 13, 12}`) and distinct invariant radii `a_s ∈ {0.128514, 0.293012, 0.372796, 0.422385, 0.454459}` (`min Δa = a₄ - a₃ = 0.032074`).
+
+**Readout strictly from 3D world position `(x_w, y_w, z_l)` alone:** after inverting the vessel ring transform to local `(x_l, y_l, z_l)` and computing `u = (x_l² + y_l²) / R_v²`, `w = z_l / H_v`, all three channels separate algebraically with zero crosstalk:
+- **Shell `s`:** invariant torus radius `a_meas = √((0.5 - u)² + u · w²)` decoded against the four exact midpoints `{0.210763, 0.332904, 0.397590, 0.438422}`.
+- **Swirl `λ`:** `λ_meas = atan2(x_l, y_l) mod 2π`, independent of shell and meridional angle (strictly nonsingular since `√u ≥ 0.2134` on all 5 shells).
+- **Meridional `ψ`:** `θ_meas = atan2(w√u, 0.5 - u) mod 2π`, mapped through the **decoded** shell's forward table `ψ_s(θ_meas)` and shifted by `ω_ψ(s) · τ`.
+
+Measured on one NVIDIA Tesla T4 (GPU 0, Driver `580.178.04`, CUDA `13.0`, PyTorch `2.11.0+cu130`) using NVML `nvmlDeviceGetTotalEnergyConsumption`, ≥ 32 s per configuration, idle-subtracted, repeated three times up to the VRAM ceiling.
+
+- **Idle baseline (3 repeats × 32.0 s, P0 CUDA-context idle on GPU 0):** **`32.04 ± 0.83 W`**.
+- **Maximum particle capacity reached on one Tesla T4:** **`N_max = 536,870,912` (`2²⁹` particles, `12,800.2 MB` VRAM, `25 B/particle`)**; stopped by VRAM OOM at `N = 1,073,741,824` (`25.00 GiB`).
+- **Static particle load alone (`N_max = 536,870,912`, reading live shell array):** `66.21 W` gross, `5.566 × 10⁹` updates/s, `1.628 × 10⁸` updates/J (net), **`3.299 ± 0.073 J`** per `536.9M` particle-step update.
+- **Exactness:** **`0` errors across every single channel (`0` total, `0` `ψ`, `0` `λ`, `0` shell)** over **`2,184,568,635,392` (`2.185 × 10¹²`) verified multi-channel particles** across all 16 configurations and 3 repeats.
+
+### Multi-Channel Capacity & Energy Beside Single-Channel Radices and Direct GPU Memory (`N_max = 536,870,912`, Idle-Subtracted)
+
+| Configuration (Tesla T4 GPU 0, `N = 536,870,912`) | Channels / Particle | States / Particle | Bits / Particle | Horizon `T` | Bits / s | Bits / J Total (Net ± Stdev) | Bits / Marginal J (Above Static Load) | Ratio vs. `uint8` Mem (`8.27×10⁸`) | Ratio vs. `uint32` Mem (`1.40×10¹⁰`) | Errors (`ψ, λ, sh`) |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| **1-ch Binary `B = 2`** *(prior radix run)* | 1 | 2 | 1.00000 | 1 | 2.936 × 10⁹ | **7.818 × 10⁷ ± 2.17 × 10⁶** | 1.373 × 10⁸ | 0.095× | 179.0× below | 0 |
+| **1-ch Ternary `B = 3`** *(prior radix run)* | 1 | 3 | 1.58496 | 1 | 4.652 × 10⁹ | **1.239 × 10⁸ ± 3.35 × 10⁶** | 2.176 × 10⁸ | 0.150× | 112.9× below | 0 |
+| **1-ch `Z/12` `B = 12`** *(prior radix run)* | 1 | 12 | 3.58496 | 1 | 1.051 × 10¹⁰ | **2.790 × 10⁸ ± 7.72 × 10⁶** | 4.883 × 10⁸ | 0.337× | 50.2× below | 0 |
+| **1-ch `Z/12` (`12 × 1`)** *(in-run check)* | 1 | 12 | 3.58496 | 1 | 8.345 × 10⁹ | **2.470 × 10⁸ ± 8.28 × 10⁶** | 4.292 × 10⁸ | 0.299× | 56.7× below | **0** (`0, —, —`) |
+| **2-ch Binary × Binary (`2 × 2`)** | 2 | 4 | 2.00000 | 1 | 4.346 × 10⁹ | **1.292 × 10⁸ ± 3.08 × 10⁶** | 2.144 × 10⁸ | 0.156× | 108.3× below | **0** (`0, 0, —`) |
+| **2-ch Ternary × Ternary (`3 × 3`)** | 2 | 9 | 3.16993 | 1 | 6.768 × 10⁹ | **2.012 × 10⁸ ± 4.67 × 10⁶** | 3.303 × 10⁸ | 0.243× | 69.5× below | **0** (`0, 0, —`) |
+| **2-ch `Z/12 × Z/12` (`12 × 12`)** | 2 | 144 | 7.16993 | 1 | 1.530 × 10¹⁰ | **4.561 × 10⁸ ± 1.30 × 10⁷** | 7.500 × 10⁸ | 0.552× | 30.7× below | **0** (`0, 0, —`) |
+| **3-ch `2 × 2 × 5`** | 3 | 20 | 4.32193 | 1 | 9.124 × 10⁹ | **2.711 × 10⁸ ± 7.46 × 10⁶** | 4.419 × 10⁸ | 0.328× | 51.6× below | **0** (`0, 0, 0`) |
+| **3-ch `3 × 3 × 5`** | 3 | 45 | 5.49185 | 1 | 1.155 × 10¹⁰ | **3.436 × 10⁸ ± 8.94 × 10⁶** | 5.589 × 10⁸ | 0.416× | 40.7× below | **0** (`0, 0, 0`) |
+| **3-ch `12 × 12 × 5`** | **3** | **720** | **9.49185** | **1** | **1.993 × 10¹⁰** | **5.940 × 10⁸ ± 1.48 × 10⁷** | **9.664 × 10⁸ ± 5.14 × 10⁷** | **0.719×** *(marg 1.17×)* | **23.6× below** *(marg 14.5×)* | **0** (`0, 0, 0`) |
+| **2-ch `2 × 2`** | 2 | 4 | 2.00000 | 30 | 3.475 × 10⁸ | **1.026 × 10⁷ ± 2.68 × 10⁵** | 2.823 × 10⁸ | 0.012× | 1,363× below | **0** (`0, 0, —`) |
+| **2-ch `3 × 3`** | 2 | 9 | 3.16993 | 30 | 5.507 × 10⁸ | **1.624 × 10⁷ ± 3.94 × 10⁵** | 4.200 × 10⁸ | 0.020× | 861× below | **0** (`0, 0, —`) |
+| **2-ch `12 × 12`** | 2 | 144 | 7.16993 | 30 | 1.245 × 10⁹ | **3.679 × 10⁷ ± 9.45 × 10⁵** | 1.030 × 10⁹ | 0.044× | 380× below | **0** (`0, 0, —`) |
+| **3-ch `2 × 2 × 5`** | 3 | 20 | 4.32193 | 30 | 7.561 × 10⁸ | **2.221 × 10⁷ ± 5.88 × 10⁵** | 6.830 × 10⁸ | 0.027× | 630× below | **0** (`0, 0, 0`) |
+| **3-ch `3 × 3 × 5`** | 3 | 45 | 5.49185 | 30 | 9.622 × 10⁸ | **2.832 × 10⁷ ± 7.34 × 10⁵** | 1.049 × 10⁹ | 0.034× | 494× below | **0** (`0, 0, 0`) |
+| **3-ch `12 × 12 × 5`** | **3** | **720** | **9.49185** | **30** | **1.666 × 10⁹** | **4.895 × 10⁷ ± 1.45 × 10⁶** | **1.907 × 10⁹** | **0.059×** *(marg 2.31×)* | **286× below** *(marg 7.34×)* | **0** (`0, 0, 0`) |
+| **Direct GPU memory (`uint8`)** *(same T4)* | — | 2 | 1 / byte | — | 3.189 × 10¹⁰ | **8.267 × 10⁸ ± 1.69 × 10⁷** | — | **1.0×** | 16.9× below | **0** |
+| **Direct GPU memory (`uint32`)** *(same T4)* | — | 2³² | 32 / word | — | 5.398 × 10¹¹ | **1.399 × 10¹⁰ ± 3.00 × 10⁸** | — | **16.9×** | **1.0×** | **0** |
+
+- **`N` scaling for 3-channel `12 × 12 × 5` (`9.492` bits/particle, `T = 1`, net bits/J):**
+  - `N = 1,048,576`: `6.180 × 10⁸ ± 3.23 × 10⁷` bits/J (`2.087 × 10¹⁰` bits/s, `0` errors across `2.111 × 10¹¹` particles)
+  - `N = 16,777,216`: `6.212 × 10⁸ ± 1.25 × 10⁷` bits/J (`2.120 × 10¹⁰` bits/s, `0` errors across `2.144 × 10¹¹` particles)
+  - `N = 134,217,728`: `5.881 × 10⁸ ± 3.02 × 10⁶` bits/J (`1.959 × 10¹⁰` bits/s, `0` errors across `1.984 × 10¹¹` particles)
+  - `N = 536,870,912`: `5.940 × 10⁸ ± 1.48 × 10⁷` bits/J (`1.993 × 10¹⁰` bits/s, `0` errors across `2.029 × 10¹¹` particles)
+- **Channel scaling:** Particle throughput is essentially invariant to the number of channels (`6.26 × 10⁷ – 6.46 × 10⁷` particles/J at `T = 1`; `5.12 × 10⁶ – 5.16 × 10⁶` particles/J at `T = 30`), so total bits/J scales linearly with `bits/particle`. At 3 channels (`12 × 12 × 5`, `9.492` bits/particle, `T = 1`), total throughput reaches **`5.940 × 10⁸` bits/J** (`7.60×` single-channel Binary, `2.13×` single-channel `Z/12`, `71.9%` of direct `uint8` GPU memory, and `23.6×` below packed `uint32` GPU memory). On marginal state energy above the static particle load alone, `3-ch 12 × 12 × 5` delivers **`9.664 × 10⁸` bits/marginal-J** (`T = 1`, `1.17×` `uint8` memory, `14.5×` below `uint32`) and **`1.907 × 10⁹` bits/marginal-J** (`T = 30`, `2.31×` `uint8` memory, `7.34×` below `uint32`).
+
+### Exhaustive Per-Channel Worst-Case Readout Margins Over All `536,870,912` Particles
+
+Every particle at `N_max = 536,870,912` was audited on GPU across all three repeats for the smallest adjacent-branch separation against the largest single-particle readout error on every active channel:
+
+| Configuration (`N = 536,870,912`) | Channel 1: Meridional `ψ` Min Sep / Max Err (Ratio) | Channel 2: Swirl `λ` Min Sep / Max Err (Ratio) | Channel 3: Shell Radius `a` Min Sep / Max Err (Ratio) | Combined 3D Nearest-Neighbor Min Sep / Max Err (Ratio) |
+|---|---:|---:|---:|---:|
+| **2-ch `2 × 2` (`T = 1`)** | `3.1416` / `8.11 × 10⁻⁶` rad (**387,553×**) | `3.1416` / `2.38 × 10⁻⁶` rad (**1,317,680×**) | — | `0.2933` / `2.22 × 10⁻⁶` m (**132,149×**) |
+| **2-ch `3 × 3` (`T = 1`)** | `2.0944` / `8.34 × 10⁻⁶` rad (**250,987×**) | `2.0944` / `3.10 × 10⁻⁶` rad (**675,733×**) | — | `0.2525` / `3.15 × 10⁻⁶` m (**80,224×**) |
+| **2-ch `12 × 12` (`T = 1`)** | `0.5236` / `8.46 × 10⁻⁶` rad (**61,863×**) | `0.5236` / `3.34 × 10⁻⁶` rad (**156,867×**) | — | `0.0744` / `3.23 × 10⁻⁶` m (**23,012×**) |
+| **3-ch `2 × 2 × 5` (`T = 1`)** | `3.1416` / `9.06 × 10⁻⁶` rad (**346,758×**) | `3.1416` / `2.50 × 10⁻⁶` rad (**1,254,933×**) | `0.032074` / `1.43 × 10⁻⁶` (**22,422×**) | `0.0265` / `2.24 × 10⁻⁶` m (**11,820×**) |
+| **3-ch `3 × 3 × 5` (`T = 1`)** | `2.0944` / `8.94 × 10⁻⁶` rad (**234,254×**) | `2.0944` / `2.98 × 10⁻⁶` rad (**702,762×**) | `0.032074` / `1.43 × 10⁻⁶` (**22,422×**) | `0.0265` / `3.17 × 10⁻⁶` m (**8,360×**) |
+| **3-ch `12 × 12 × 5` (`T = 1`)** | `0.5236` / `8.58 × 10⁻⁶` rad (**61,004×**) | `0.5236` / `3.10 × 10⁻⁶` rad (**168,933×**) | `0.032074` / `1.43 × 10⁻⁶` (**22,422×**) | `0.0265` / `3.16 × 10⁻⁶` m (**8,383×**) |
+| **2-ch `2 × 2` (`T = 30`)** | `3.1416` / `9.06 × 10⁻⁶` rad (**346,758×**) | `3.1416` / `2.74 × 10⁻⁶` rad (**1,145,808×**) | — | `0.2933` / `2.67 × 10⁻⁶` m (**109,772×**) |
+| **2-ch `3 × 3` (`T = 30`)** | `2.0944` / `8.58 × 10⁻⁶` rad (**244,015×**) | `2.0944` / `3.10 × 10⁻⁶` rad (**675,733×**) | — | `0.2525` / `3.01 × 10⁻⁶` m (**83,991×**) |
+| **2-ch `12 × 12` (`T = 30`)** | `0.5236` / `8.82 × 10⁻⁶` rad (**59,355×**) | `0.5236` / `3.34 × 10⁻⁶` rad (**156,867×**) | — | `0.0744` / `2.99 × 10⁻⁶` m (**24,884×**) |
+| **3-ch `2 × 2 × 5` (`T = 30`)** | `3.1416` / `9.54 × 10⁻⁶` rad (**329,420×**) | `3.1416` / `2.62 × 10⁻⁶` rad (**1,197,890×**) | `0.032074` / `1.46 × 10⁻⁶` (**21,964×**) | `0.0620` / `2.60 × 10⁻⁶` m (**23,872×**) |
+| **3-ch `3 × 3 × 5` (`T = 30`)** | `2.0944` / `9.18 × 10⁻⁶` rad (**228,170×**) | `2.0944` / `3.10 × 10⁻⁶` rad (**675,733×**) | `0.032074` / `1.46 × 10⁻⁶` (**21,964×**) | `0.0620` / `2.95 × 10⁻⁶` m (**20,982×**) |
+| **3-ch `12 × 12 × 5` (`T = 30`)** | `0.5236` / `8.82 × 10⁻⁶` rad (**59,355×**) | `0.5236` / `3.10 × 10⁻⁶` rad (**168,933×**) | `0.032074` / `1.52 × 10⁻⁶` (**21,103×**) | `0.0620` / `3.08 × 10⁻⁶` m (**20,145×**) |
+
+Command run for the multi-channel particle state benchmark:
+```bash
+cd job_particle_channels && python3 run.py
+```

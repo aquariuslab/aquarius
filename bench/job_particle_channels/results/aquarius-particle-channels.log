@@ -1,0 +1,77 @@
+[{"stream_name":"stdout","time":7.315472257,"data":"=== Aquarius Multi-Channel Frequency-Division Particle State on Tesla T4 (14.56 GiB) ===\n"}
+,{"stream_name":"stdout","time":7.315514077,"data":"NVIDIA-SMI version  : 580.178.04\n"}
+,{"stream_name":"stdout","time":7.315517868,"data":"NVML version        : 580.178\n"}
+,{"stream_name":"stdout","time":7.315520269,"data":"DRIVER version      : 580.178.04\n"}
+,{"stream_name":"stdout","time":7.315522633,"data":"CUDA Version        : 13.0\n"}
+,{"stream_name":"stdout","time":13.476489114,"data":"VRAM ceiling: N_max=536,870,912 (OOM at N=1,073,741,824 (needs 25.00 GiB): OutOfMemoryError)\n"}
+,{"stream_name":"stdout","time":13.55064176,"data":"Allocated N_max=536,870,912 multi-channel particle arrays (12800.2 MB VRAM)\n"}
+,{"stream_name":"stdout","time":13.550675481,"data":"Thermal stabilization warmup (15s)...\n"}
+,{"stream_name":"stdout","time":29.490161797,"data":"\n"}
+,{"stream_name":"stdout","time":29.490204564,"data":"================ CHANNELS REPEAT 1/3 ================\n"}
+,{"stream_name":"stdout","time":66.497462018,"data":"[Rep 1] Idle: P=31.090 W (T=65-\u003e65 C)\n"}
+,{"stream_name":"stdout","time":99.143768194,"data":"  Static load (N=536,870,912): P=66.76W, upd/s=5.956e+09, upd/J=1.670e+08, J/step=3.2153 J\n"}
+,{"stream_name":"stdout","time":131.187247863,"data":"  N1M_12x12x5_T1     (3ch, 9.492b) | P=65.68W | bits/J=5.807e+08 | errs=0(0,0,0) | psi 73204x, lam 183011x, sh 25625x, 3D 9604x\n"}
+,{"stream_name":"stdout","time":163.227727623,"data":"  N16M_12x12x5_T1    (3ch, 9.492b) | P=66.10W | bits/J=6.069e+08 | errs=0(0,0,0) | psi 68629x, lam 183011x, sh 24460x, 3D 8871x\n"}
+,{"stream_name":"stdout","time":195.457503515,"data":"  N128M_12x12x5_T1   (3ch, 9.492b) | P=65.35W | bits/J=5.848e+08 | errs=0(0,0,0) | psi 61004x, lam 168933x, sh 22899x, 3D 8383x\n"}
+,{"stream_name":"stdout","time":228.072344337,"data":"  N512M_12x1_T1      (1ch, 3.585b) | P=65.71W | bits/J=2.374e+08 (marg 3.935e+08) | errs=0(0,0,0) | psi 62747x, lam —, sh —, 3D 32149x\n"}
+,{"stream_name":"stdout","time":260.852133059,"data":"  N512M_2x2_T1       (2ch, 2.000b) | P=65.87W | bits/J=1.256e+08 (marg 2.014e+08) | errs=0(0,0,0) | psi 387553x, lam 1317680x, sh —, 3D 132149x\n"}
+,{"stream_name":"stdout","time":293.704113619,"data":"  N512M_3x3_T1       (2ch, 3.170b) | P=65.85W | bits/J=1.958e+08 (marg 3.108e+08) | errs=0(0,0,0) | psi 250987x, lam 675733x, sh —, 3D 80224x\n"}
+,{"stream_name":"stdout","time":326.491630128,"data":"  N512M_12x12_T1     (2ch, 7.170b) | P=65.49W | bits/J=4.416e+08 (marg 6.998e+08) | errs=0(0,0,0) | psi 61863x, lam 156867x, sh —, 3D 23012x\n"}
+,{"stream_name":"stdout","time":359.366915091,"data":"  N512M_2x2x5_T1     (3ch, 4.322b) | P=65.67W | bits/J=2.626e+08 (marg 4.128e+08) | errs=0(0,0,0) | psi 346758x, lam 1254933x, sh 22422x, 3D 11820x\n"}
+,{"stream_name":"stdout","time":392.201234831,"data":"  N512M_3x3x5_T1     (3ch, 5.492b) | P=65.75W | bits/J=3.333e+08 (marg 5.236e+08) | errs=0(0,0,0) | psi 234254x, lam 702762x, sh 22422x, 3D 8360x\n"}
+,{"stream_name":"stdout","time":425.117829805,"data":"  N512M_12x12x5_T1   (3ch, 9.492b) | P=65.62W | bits/J=5.769e+08 (marg 9.071e+08) | errs=0(0,0,0) | psi 61004x, lam 168933x, sh 22422x, 3D 8383x\n"}
+,{"stream_name":"stdout","time":459.686337302,"data":"  N512M_2x2_T30      (2ch, 2.000b) | P=66.00W | bits/J=9.956e+06 (marg 9.427e+07) | errs=0(0,0,0) | psi 346758x, lam 1145808x, sh —, 3D 109772x\n"}
+,{"stream_name":"stdout","time":494.279010307,"data":"  N512M_3x3_T30      (2ch, 3.170b) | P=65.97W | bits/J=1.579e+07 (marg 1.502e+08) | errs=0(0,0,0) | psi 244015x, lam 675733x, sh —, 3D 83991x\n"}
+,{"stream_name":"stdout","time":528.896888931,"data":"  N512M_12x12_T30    (2ch, 7.170b) | P=65.96W | bits/J=3.570e+07 (marg 3.387e+08) | errs=0(0,0,0) | psi 59355x, lam 156867x, sh —, 3D 24884x\n"}
+,{"stream_name":"stdout","time":563.45255253,"data":"  N512M_2x2x5_T30    (3ch, 4.322b) | P=66.06W | bits/J=2.154e+07 (marg 2.058e+08) | errs=0(0,0,0) | psi 329420x, lam 1197890x, sh 21964x, 3D 23872x\n"}
+,{"stream_name":"stdout","time":598.013132488,"data":"  N512M_3x3x5_T30    (3ch, 5.492b) | P=65.90W | bits/J=2.750e+07 (marg 2.739e+08) | errs=0(0,0,0) | psi 228170x, lam 675733x, sh 21964x, 3D 20982x\n"}
+,{"stream_name":"stdout","time":632.581965683,"data":"  N512M_12x12x5_T30  (3ch, 9.492b) | P=66.06W | bits/J=4.730e+07 (marg 4.517e+08) | errs=0(0,0,0) | psi 59355x, lam 168933x, sh 21103x, 3D 20145x\n"}
+,{"stream_name":"stdout","time":632.58199387,"data":"\n"}
+,{"stream_name":"stdout","time":632.582000386,"data":"================ CHANNELS REPEAT 2/3 ================\n"}
+,{"stream_name":"stdout","time":669.589781273,"data":"[Rep 2] Idle: P=32.525 W (T=73-\u003e70 C)\n"}
+,{"stream_name":"stdout","time":702.867406923,"data":"  Static load (N=536,870,912): P=65.95W, upd/s=5.356e+09, upd/J=1.603e+08, J/step=3.3501 J\n"}
+,{"stream_name":"stdout","time":734.876719523,"data":"  N1M_12x12x5_T1     (3ch, 9.492b) | P=65.93W | bits/J=6.375e+08 | errs=0(0,0,0) | psi 73204x, lam 183011x, sh 25625x, 3D 9604x\n"}
+,{"stream_name":"stdout","time":766.909822597,"data":"  N16M_12x12x5_T1    (3ch, 9.492b) | P=66.10W | bits/J=6.299e+08 | errs=0(0,0,0) | psi 68629x, lam 183011x, sh 24460x, 3D 8871x\n"}
+,{"stream_name":"stdout","time":799.118319119,"data":"  N128M_12x12x5_T1   (3ch, 9.492b) | P=65.35W | bits/J=5.889e+08 | errs=0(0,0,0) | psi 61004x, lam 168933x, sh 22899x, 3D 8383x\n"}
+,{"stream_name":"stdout","time":831.782893053,"data":"  N512M_12x1_T1      (1ch, 3.585b) | P=66.00W | bits/J=2.523e+08 (marg 4.497e+08) | errs=0(0,0,0) | psi 62747x, lam —, sh —, 3D 32149x\n"}
+,{"stream_name":"stdout","time":864.43584126,"data":"  N512M_2x2_T1       (2ch, 2.000b) | P=65.66W | bits/J=1.304e+08 (marg 2.198e+08) | errs=0(0,0,0) | psi 387553x, lam 1317680x, sh —, 3D 132149x\n"}
+,{"stream_name":"stdout","time":897.064056573,"data":"  N512M_3x3_T1       (2ch, 3.170b) | P=65.60W | bits/J=2.040e+08 (marg 3.409e+08) | errs=0(0,0,0) | psi 250987x, lam 675733x, sh —, 3D 80224x\n"}
+,{"stream_name":"stdout","time":929.707431701,"data":"  N512M_12x12_T1     (2ch, 7.170b) | P=65.73W | bits/J=4.667e+08 (marg 7.859e+08) | errs=0(0,0,0) | psi 61863x, lam 156867x, sh —, 3D 23012x\n"}
+,{"stream_name":"stdout","time":962.467251824,"data":"  N512M_2x2x5_T1     (3ch, 4.322b) | P=65.76W | bits/J=2.763e+08 (marg 4.597e+08) | errs=0(0,0,0) | psi 346758x, lam 1254933x, sh 22422x, 3D 11820x\n"}
+,{"stream_name":"stdout","time":995.33605555,"data":"  N512M_3x3x5_T1     (3ch, 5.492b) | P=65.67W | bits/J=3.481e+08 (marg 5.760e+08) | errs=0(0,0,0) | psi 234254x, lam 702762x, sh 22422x, 3D 8360x\n"}
+,{"stream_name":"stdout","time":1028.241293351,"data":"  N512M_12x12x5_T1   (3ch, 9.492b) | P=65.65W | bits/J=6.014e+08 (marg 9.948e+08) | errs=0(0,0,0) | psi 61004x, lam 168933x, sh 22422x, 3D 8383x\n"}
+,{"stream_name":"stdout","time":1062.835071694,"data":"  N512M_2x2_T30      (2ch, 2.000b) | P=65.97W | bits/J=1.039e+07 (marg 3.740e+08) | errs=0(0,0,0) | psi 346758x, lam 1145808x, sh —, 3D 109772x\n"}
+,{"stream_name":"stdout","time":1097.43753249,"data":"  N512M_3x3_T30      (2ch, 3.170b) | P=65.95W | bits/J=1.647e+07 (marg 6.073e+08) | errs=0(0,0,0) | psi 244015x, lam 675733x, sh —, 3D 83991x\n"}
+,{"stream_name":"stdout","time":1132.025348137,"data":"  N512M_12x12_T30    (2ch, 7.170b) | P=65.82W | bits/J=3.742e+07 (marg 1.626e+09) | errs=0(0,0,0) | psi 59355x, lam 156867x, sh —, 3D 24884x\n"}
+,{"stream_name":"stdout","time":1166.197198755,"data":"  N512M_2x2x5_T30    (3ch, 4.322b) | P=66.18W | bits/J=2.264e+07 (marg 1.162e+09) | errs=0(0,0,0) | psi 329420x, lam 1197890x, sh 21964x, 3D 23872x\n"}
+,{"stream_name":"stdout","time":1200.250642825,"data":"  N512M_3x3x5_T30    (3ch, 5.492b) | P=66.14W | bits/J=2.891e+07 (marg 1.985e+09) | errs=0(0,0,0) | psi 228170x, lam 675733x, sh 21964x, 3D 20982x\n"}
+,{"stream_name":"stdout","time":1234.290308825,"data":"  N512M_12x12x5_T30  (3ch, 9.492b) | P=66.15W | bits/J=4.997e+07 (marg 3.451e+09) | errs=0(0,0,0) | psi 59355x, lam 168933x, sh 21103x, 3D 20145x\n"}
+,{"stream_name":"stdout","time":1234.290341319,"data":"\n"}
+,{"stream_name":"stdout","time":1234.290346758,"data":"================ CHANNELS REPEAT 3/3 ================\n"}
+,{"stream_name":"stdout","time":1271.297291735,"data":"[Rep 3] Idle: P=32.514 W (T=72-\u003e70 C)\n"}
+,{"stream_name":"stdout","time":1304.416662959,"data":"  Static load (N=536,870,912): P=65.93W, upd/s=5.385e+09, upd/J=1.611e+08, J/step=3.3315 J\n"}
+,{"stream_name":"stdout","time":1336.434553134,"data":"  N1M_12x12x5_T1     (3ch, 9.492b) | P=65.91W | bits/J=6.358e+08 | errs=0(0,0,0) | psi 73204x, lam 183011x, sh 25625x, 3D 9604x\n"}
+,{"stream_name":"stdout","time":1368.470322041,"data":"  N16M_12x12x5_T1    (3ch, 9.492b) | P=66.32W | bits/J=6.269e+08 | errs=0(0,0,0) | psi 68629x, lam 183011x, sh 24460x, 3D 8871x\n"}
+,{"stream_name":"stdout","time":1400.682954188,"data":"  N128M_12x12x5_T1   (3ch, 9.492b) | P=65.37W | bits/J=5.907e+08 | errs=0(0,0,0) | psi 61004x, lam 168933x, sh 22899x, 3D 8383x\n"}
+,{"stream_name":"stdout","time":1433.391293944,"data":"  N512M_12x1_T1      (1ch, 3.585b) | P=65.85W | bits/J=2.512e+08 (marg 4.444e+08) | errs=0(0,0,0) | psi 62747x, lam —, sh —, 3D 32149x\n"}
+,{"stream_name":"stdout","time":1466.082833212,"data":"  N512M_2x2_T1       (2ch, 2.000b) | P=65.61W | bits/J=1.314e+08 (marg 2.219e+08) | errs=0(0,0,0) | psi 387553x, lam 1317680x, sh —, 3D 132149x\n"}
+,{"stream_name":"stdout","time":1498.714457677,"data":"  N512M_3x3_T1       (2ch, 3.170b) | P=65.62W | bits/J=2.038e+08 (marg 3.392e+08) | errs=0(0,0,0) | psi 250987x, lam 675733x, sh —, 3D 80224x\n"}
+,{"stream_name":"stdout","time":1531.452354052,"data":"  N512M_12x12_T1     (2ch, 7.170b) | P=65.59W | bits/J=4.600e+08 (marg 7.643e+08) | errs=0(0,0,0) | psi 61863x, lam 156867x, sh —, 3D 23012x\n"}
+,{"stream_name":"stdout","time":1564.218702805,"data":"  N512M_2x2x5_T1     (3ch, 4.322b) | P=65.70W | bits/J=2.745e+08 (marg 4.530e+08) | errs=0(0,0,0) | psi 346758x, lam 1254933x, sh 22422x, 3D 11820x\n"}
+,{"stream_name":"stdout","time":1597.011248631,"data":"  N512M_3x3x5_T1     (3ch, 5.492b) | P=65.63W | bits/J=3.493e+08 (marg 5.772e+08) | errs=0(0,0,0) | psi 234254x, lam 702762x, sh 22422x, 3D 8360x\n"}
+,{"stream_name":"stdout","time":1629.875788842,"data":"  N512M_12x12x5_T1   (3ch, 9.492b) | P=65.56W | bits/J=6.037e+08 (marg 9.972e+08) | errs=0(0,0,0) | psi 61004x, lam 168933x, sh 22422x, 3D 8383x\n"}
+,{"stream_name":"stdout","time":1664.464509633,"data":"  N512M_2x2_T30      (2ch, 2.000b) | P=65.78W | bits/J=1.045e+07 (marg 3.786e+08) | errs=0(0,0,0) | psi 346758x, lam 1145808x, sh —, 3D 109772x\n"}
+,{"stream_name":"stdout","time":1699.064208529,"data":"  N512M_3x3_T30      (2ch, 3.170b) | P=65.95W | bits/J=1.647e+07 (marg 5.026e+08) | errs=0(0,0,0) | psi 244015x, lam 675733x, sh —, 3D 83991x\n"}
+,{"stream_name":"stdout","time":1733.677376257,"data":"  N512M_12x12_T30    (2ch, 7.170b) | P=65.95W | bits/J=3.724e+07 (marg 1.125e+09) | errs=0(0,0,0) | psi 59355x, lam 156867x, sh —, 3D 24884x\n"}
+,{"stream_name":"stdout","time":1768.234762739,"data":"  N512M_2x2x5_T30    (3ch, 4.322b) | P=66.07W | bits/J=2.245e+07 (marg 6.809e+08) | errs=0(0,0,0) | psi 329420x, lam 1197890x, sh 21964x, 3D 23872x\n"}
+,{"stream_name":"stdout","time":1802.785427908,"data":"  N512M_3x3x5_T30    (3ch, 5.492b) | P=66.05W | bits/J=2.855e+07 (marg 8.899e+08) | errs=0(0,0,0) | psi 228170x, lam 675733x, sh 21964x, 3D 20982x\n"}
+,{"stream_name":"stdout","time":1837.178778206,"data":"  N512M_12x12x5_T30  (3ch, 9.492b) | P=66.03W | bits/J=4.960e+07 (marg 1.817e+09) | errs=0(0,0,0) | psi 59355x, lam 168933x, sh 21103x, 3D 20145x\n"}
+,{"stream_name":"stdout","time":1837.189188415,"data":"\n"}
+,{"stream_name":"stdout","time":1837.189207734,"data":"DONE: wrote results/channels_results.json\n"}
+,{"stream_name":"stderr","time":1841.41824263,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":1841.418280158,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":1841.638667444,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":1841.638708508,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":1842.440941682,"data":"[NbConvertApp] Converting notebook __script__.ipynb to html\n"}
+,{"stream_name":"stderr","time":1843.462609612,"data":"[NbConvertApp] Writing 435975 bytes to __results__.html\n"}
+]
