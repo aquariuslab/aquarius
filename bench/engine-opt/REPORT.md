@@ -10,9 +10,11 @@ On Tesla T4 silicon, Aquarius combines **Theorem A0 structural contraction** (`3
   - Logic and AQ-8R session: GPU 0 = **`29.27 ± 1.38 W`**, GPU 1 = **`28.60 ± 1.23 W`**, Combined `2 × T4` = **`57.87 ± 2.60 W`**.
   - Fused particle 1-channel session: GPU 0 = **`28.16 ± 1.03 W`**, GPU 1 = **`29.59 ± 1.21 W`**, Combined `2 × T4` = **`57.76 ± 2.24 W`**.
   - Large-`N` DRAM 537M session: GPU 0 = **`29.24 ± 1.52 W`**, GPU 1 = **`31.04 ± 2.32 W`**, Combined `2 × T4` = **`60.28 ± 3.84 W`**.
+  - On-chip native store session: GPU 0 = **`31.21 ± 2.28 W`**, GPU 1 = **`29.62 ± 2.01 W`**, Combined `2 × T4` = **`60.83 ± 4.30 W`**.
   - Pass C 3-channel session: GPU 0 = **`30.63 ± 0.30 W`**, GPU 1 = **`30.23 ± 1.39 W`**, Combined `2 × T4` = **`60.86 ± 1.11 W`**.
   - Pass D fused computing session: GPU 0 = **`32.07 ± 0.98 W`**, GPU 1 = **`29.74 ± 1.00 W`**, Combined `2 × T4` = **`61.80 ± 1.98 W`**.
   - Pass E closed-form 3-channel session: GPU 0 = **`31.07 ± 0.54 W`**, GPU 1 = **`31.27 ± 1.35 W`**, Combined `2 × T4` = **`62.34 ± 1.89 W`**.
+  - Pass F shared-RSQRT 3/4-channel session: GPU 0 = **`32.94 ± 0.19 W`**, GPU 1 = **`29.51 ± 1.54 W`**, Combined `2 × T4` = **`62.44 ± 1.72 W`**.
 
 ## Summary vs. Baseline
 
@@ -32,6 +34,7 @@ On Tesla T4 silicon, Aquarius combines **Theorem A0 structural contraction** (`3
 | **Pass C 3-Channel (`30.00 b/p`, `(4096,4096,64)`)** | 1× / 2× T4 | **`7.497 × 10⁹`** / **`1.444 × 10¹⁰` upd/s** | **`6.128 × 10⁹`** / **`6.022 × 10⁹` net bits/J** | **`89.6×`** / **`88.0×`** bits/J |
 | **Pass D Fused Particle Computing (`fib200`)** | 1× T4 | **`4.304 × 10¹¹` je/s** (`9.275 × 10⁸` steps/s, `13p`) | **`0.268 μJ/step`** (`200p`) / **`0.0360 μJ/step`** (`13p`) | **`29.5×`** / **`219.0×`** vs `7.89 μJ` |
 | **Pass E Shared-Mem 3-Ch (`36.00 b/p`, `(16384,16384,256)`)** | 1× / 2× T4 | **`8.914 × 10⁹`** / **`1.758 × 10¹⁰` upd/s** | **`8.901 × 10⁹`** / **`8.956 × 10⁹` net bits/J** | **`130.1×`** / **`130.9×`** bits/J |
+| **Pass F Shared-RSQRT 4-Ch (`49.58 b/p`, `(32768,262144,8192,12)`)** | 1× / 2× T4 | **`1.129 × 10¹⁰`** / **`2.248 × 10¹⁰` upd/s** | **`1.703 × 10¹⁰`** / **`1.640 × 10¹⁰` net bits/J** | **`248.9×`** / **`239.8×`** bits/J (`1.94×` / `2.04×` `u8` DRAM) |
 
 ## 1. 200-Junction Fibonacci Machine: Bit-Sliced Aquarius vs. Matched-Width Bit-Sliced Native
 
@@ -154,6 +157,31 @@ Directly matched DRAM-streaming comparison at the exact VRAM ceiling `N = 536,87
 
 **DRAM-matched summary:** At the same DRAM residence and same `N = 536,870,912`/GPU, fusing write, 3D advance, and 3D read into one pass cuts DRAM traffic from `47 B/particle` (`job_particles`) to `10 B/particle` (`fused_dram_state`) or `22 B/particle` (`fused_dram_pos`), raising `K = 12` from `2.79 × 10⁸` to **`1.235 × 10⁹` net bits/J** (`4.43×` above unfused `Z/12`, `18.1×` above `6.84 × 10⁷`). Beside matched-residence, matched-`N`, matched-`K` native GPU memory on the same card, 1-pass `uint8` DRAM native (`2 B/particle`) runs at **`8.789 × 10⁹` net bits/J** (`K = 12`, `~7.1×` above fused DRAM state) and 1-pass packed `uint32` DRAM native runs at **`2.37 × 10¹⁰` net bits/J** (`2.368 × 10¹⁰`, `~19.2×` above fused DRAM state).
 
+### 3.3 Matched On-Chip Native Bit Store (`N = 983,040` particles/GPU, `1,966,080` on `2× T4`)
+
+Matched on-chip residence comparison at the exact same `N = 983,040` particles/GPU and same `K ∈ {2, 3, 12}` ([`particles_matched_baselines.cu`](particles_matched_baselines.cu), [`results/bench_onchip_native_results.json`](results/bench_onchip_native_results.json), `0` spills, SASS-verified `STS=12, LDS=12` on shared-memory kernels and runtime-opaque `reg_one = 1u` preventing `ptxas` folding on register kernels with `ISETP.NE=13` on `K=2/3/12` and `POPC=12` on packed `u32`).
+
+| Kernel & On-Chip Residence | Hardware | Particle Updates / s (Mean ± Stdev) | Batch Steps / s | Net Bits / J (Mean ± Stdev) | Gross Bits / J | Gross / Net Power (W) | Fused On-Chip / Native (`b/J`) | Errors |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| Native Shared-Memory (`1` state/lane, `K=2`, `1.000` b/p) | 1× T4 | **4.162 × 10¹¹** ± 1.84 × 10¹⁰ | 4.234 × 10⁵ | **1.169 × 10¹⁰** ± 5.31 × 10⁸ | 6.218 × 10⁹ | 66.91 / 35.70 | 0.0811× | **0** |
+| Native Register (`1` state/lane, `K=2`, `1.000` b/p) | 1× T4 | **6.135 × 10¹¹** ± 6.83 × 10⁷ | 6.241 × 10⁵ | **1.718 × 10¹⁰** ± 9.75 × 10⁸ | 9.156 × 10⁹ | 67.01 / 35.80 | 0.0552× | **0** |
+| Native Shared-Memory (`1` state/lane, `K=3`, `1.585` b/p) | 1× T4 | **4.106 × 10¹¹** ± 3.73 × 10⁹ | 4.177 × 10⁵ | **1.834 × 10¹⁰** ± 1.16 × 10⁹ | 9.746 × 10⁹ | 66.78 / 35.57 | 0.0817× | **0** |
+| Native Register (`1` state/lane, `K=3`, `1.585` b/p) | 1× T4 | **6.132 × 10¹¹** ± 5.90 × 10⁸ | 6.238 × 10⁵ | **2.716 × 10¹⁰** ± 1.77 × 10⁹ | 1.448 × 10¹⁰ | 67.10 / 35.89 | 0.0552× | **0** |
+| Native Shared-Memory (`1` state/lane, `K=12`, `3.585` b/p) | 1× T4 | **4.058 × 10¹¹** ± 7.18 × 10⁸ | 4.128 × 10⁵ | **4.101 × 10¹⁰** ± 2.49 × 10⁹ | 2.178 × 10¹⁰ | 66.78 / 35.57 | 0.0822× | **0** |
+| Native Register (`1` state/lane, `K=12`, `3.585` b/p) | 1× T4 | **6.080 × 10¹¹** ± 1.57 × 10⁹ | 6.184 × 10⁵ | **6.149 × 10¹⁰** ± 3.89 × 10⁹ | 3.265 × 10¹⁰ | 66.76 / 35.54 | 0.0548× | **0** |
+| Native Shared-Memory Packed (`32` b/lane, `K=2`, `983k` p) | 1× T4 | **1.113 × 10¹³** ± 3.68 × 10¹⁰ | 1.132 × 10⁷ | **3.175 × 10¹¹** ± 2.07 × 10¹⁰ | 1.676 × 10¹¹ | 66.37 / 35.15 | 0.0030× | **0** |
+| Native Register Packed (`32` b/lane, `K=2`, `983k` p) | 1× T4 | **2.274 × 10¹³** ± 7.06 × 10⁹ | 2.314 × 10⁷ | **6.560 × 10¹¹** ± 4.21 × 10¹⁰ | 3.447 × 10¹¹ | 65.99 / 34.77 | 0.0014× | **0** |
+| Native Shared-Memory (`1` state/lane, `K=2`, `1.000` b/p) | 2× T4 | **8.200 × 10¹¹** ± 6.60 × 10⁸ | 4.171 × 10⁵ | **1.146 × 10¹⁰** ± 6.65 × 10⁸ | 6.186 × 10⁹ | 132.56 / 71.73 | 0.0849× | **0** |
+| Native Register (`1` state/lane, `K=2`, `1.000` b/p) | 2× T4 | **1.227 × 10¹²** ± 3.59 × 10⁸ | 6.240 × 10⁵ | **1.665 × 10¹⁰** ± 9.63 × 10⁸ | 9.109 × 10⁹ | 134.69 / 73.86 | 0.0584× | **0** |
+| Native Shared-Memory (`1` state/lane, `K=3`, `1.585` b/p) | 2× T4 | **8.151 × 10¹¹** ± 4.35 × 10⁸ | 4.146 × 10⁵ | **1.794 × 10¹⁰** ± 1.04 × 10⁹ | 9.713 × 10⁹ | 133.00 / 72.17 | 0.0852× | **0** |
+| Native Register (`1` state/lane, `K=3`, `1.585` b/p) | 2× T4 | **1.227 × 10¹²** ± 4.32 × 10⁷ | 6.243 × 10⁵ | **2.645 × 10¹⁰** ± 1.50 × 10⁹ | 1.446 × 10¹⁰ | 134.54 / 73.71 | 0.0578× | **0** |
+| Native Shared-Memory (`1` state/lane, `K=12`, `3.585` b/p) | 2× T4 | **8.087 × 10¹¹** ± 4.12 × 10⁸ | 4.113 × 10⁵ | **3.993 × 10¹⁰** ± 2.29 × 10⁹ | 2.170 × 10¹⁰ | 133.61 / 72.78 | 0.0859× | **0** |
+| Native Register (`1` state/lane, `K=12`, `3.585` b/p) | 2× T4 | **1.223 × 10¹²** ± 3.99 × 10⁹ | 6.219 × 10⁵ | **5.921 × 10¹⁰** ± 3.34 × 10⁹ | 3.246 × 10¹⁰ | 135.03 / 74.20 | 0.0579× | **0** |
+| Native Shared-Memory Packed (`32` b/lane, `K=2`, `983k` p) | 2× T4 | **2.249 × 10¹³** ± 3.97 × 10¹⁰ | 1.144 × 10⁷ | **3.086 × 10¹¹** ± 1.69 × 10¹⁰ | 1.680 × 10¹¹ | 133.87 / 73.04 | 0.0032× | **0** |
+| Native Register Packed (`32` b/lane, `K=2`, `983k` p) | 2× T4 | **4.562 × 10¹³** ± 9.90 × 10¹⁰ | 2.320 × 10⁷ | **6.448 × 10¹¹** ± 3.82 × 10¹⁰ | 3.463 × 10¹¹ | 131.75 / 70.92 | 0.0015× | **0** |
+
+**On-chip matched summary:** At the exact same on-chip residence and same `N = 983,040`/GPU, the 1-channel fused particle engine (`3.37 × 10⁹` net b/J at `K=12` on `1× T4`) runs at **`0.082×`** (`12.2×` below) matched-`K` 1-state/lane shared memory (`4.10 × 10¹⁰` net b/J), **`0.055×`** (`18.2×` below) matched-`K` 1-state/lane registers (`6.15 × 10¹⁰` net b/J), and **`0.0030×` / `0.0014×`** below 32-bit packed on-chip shared memory (`3.18 × 10¹¹`) and registers (`6.56 × 10¹¹` net b/J), measuring the exact 3D toroidal circulation and inverse-phase decode cost beside raw on-chip SRAM and register storage.
+
 ## 4. Pass C: Three-Channel Fused Particle Engine (`9.49` to `30.00` Bits / Particle)
 
 Each circulating particle encodes **three independent channels simultaneously** in its 3D world position `(x_w, y_w, z_l)` ([`particles_3ch.cu`](particles_3ch.cu), [`results/bench_pass_c_results.json`](results/bench_pass_c_results.json), `N = 983,040`/GPU, `1,966,080` on `2× T4`, `0` spills, `0` math `CALL`s, `43` registers): **(1) meridional phase `ψ`** (`K_ψ` levels), **(2) swirl phase `λ`** (`K_λ` levels, decoded via `atan2(x_l, y_l)`), and **(3) torus shell `s`** (`K_s` levels, decoded in closed form via the exact torus invariant `a = √((0.5 − u)² + u w²)`). Wrapped-turn `[0, 1)` arithmetic prevents multi-thousand-radian FP32 range-reduction cancellation, keeping **every channel's measured decode margin strictly above `26×` even at `30.00 b/p` `(4096, 4096, 64)` with `atan2_fast_pos`** (no row fell below the `8×` margin threshold; `need_exact_lids = []`).
@@ -217,6 +245,10 @@ Eliminates all swirl and shell lookup tables and collapses the multi-shell merid
 | *Native DRAM `u8` 1-pass (Sec 3.2, `K=12`, `536.9M`)* | 3.58 | 1× T4 | 9.353 × 10¹⁰ ± 1.63 × 10⁸ | 174.2 | 8.789 × 10⁹ ± 3.26 × 10⁸ | 4.973 × 10⁹ | — *(exact digital)* | `2.02 × 10¹³` | 1.000× / `0.371×` | **0** |
 | *Native DRAM `u8` 1-pass (Sec 3.2, `K=2`, `536.9M`)* | 1.00 | 1× T4 | 9.595 × 10¹⁰ ± 4.71 × 10⁷ | 178.7 | 2.504 × 10⁹ ± 9.93 × 10⁷ | 1.419 × 10⁹ | — *(exact digital)* | `2.06 × 10¹³` | 0.285× / `0.106×` | **0** |
 | *Native DRAM `u32` 1-pass (Sec 3.2, 32 b/word, `536.9M`)* | 32.00 | 1× T4 | 9.181 × 10¹¹ ± 9.64 × 10⁶ | 1,710.2 | 2.368 × 10¹⁰ ± 9.23 × 10⁸ | 1.349 × 10¹⁰ | — *(exact digital)* | `1.73 × 10¹⁴` | 2.694× / `1.000×` | **0** |
+| *Native On-Chip Smem `K=12` (Sec 3.3, `983k`)* | 3.58 | 1× T4 | 4.058 × 10¹¹ ± 7.18 × 10⁸ | 4.128 × 10⁵ | 4.101 × 10¹⁰ ± 2.49 × 10⁹ | 2.178 × 10¹⁰ | — *(exact digital)* | `8.32 × 10¹³` | 4.666× / `1.732×` | **0** |
+| *Native On-Chip Reg `K=12` (Sec 3.3, `983k`)* | 3.58 | 1× T4 | 6.080 × 10¹¹ ± 1.57 × 10⁹ | 6.184 × 10⁵ | 6.149 × 10¹⁰ ± 3.89 × 10⁹ | 3.265 × 10¹⁰ | — *(exact digital)* | `1.15 × 10¹⁴` | 6.996× / `2.597×` | **0** |
+| *Native On-Chip Smem `u32` Packed (Sec 3.3, `983k`)* | 32.00 | 1× T4 | 1.113 × 10¹³ ± 3.68 × 10¹⁰ | 1.132 × 10⁷ | 3.175 × 10¹¹ ± 2.07 × 10¹⁰ | 1.676 × 10¹¹ | — *(exact digital)* | `2.38 × 10¹⁵` | 36.123× / `13.409×` | **0** |
+| *Native On-Chip Reg `u32` Packed (Sec 3.3, `983k`)* | 32.00 | 1× T4 | 2.274 × 10¹³ ± 7.06 × 10⁹ | 2.314 × 10⁷ | 6.560 × 10¹¹ ± 4.21 × 10¹⁰ | 3.447 × 10¹¹ | — *(exact digital)* | `4.72 × 10¹⁵` | 74.635× / `27.704×` | **0** |
 | **Pass E `(4096, 4096, 64)`** (`atan2_fast_pos`, 32 KB smem) | 30.00 | 2× T4 | **1.802 × 10¹⁰** ± 3.72 × 10⁶ | 9.167 × 10³ | **7.730 × 10⁹** ± 2.10 × 10⁸ | 4.086 × 10⁹ | `30.1×` / `53.9×` / `1,310.7×` | `1.03 × 10¹³` | **0.962×** / `0.313×` | **0** |
 | **Pass E `(8192, 8192, 128)`** (`atan2_fast_pos`, 32 KB smem) | 33.00 | 2× T4 | **1.781 × 10¹⁰** ± 2.22 × 10⁷ | 9.060 × 10³ | **8.334 × 10⁹** ± 2.30 × 10⁸ | 4.423 × 10⁹ | `15.1×` / `26.9×` / `671.7×` | `1.07 × 10¹³` | **1.037×** / `0.337×` | **0** |
 | **Pass E `(16384, 16384, 256)`** (`atan2_deg13_exact`, 32 KB smem) | 36.00 | 2× T4 | **1.758 × 10¹⁰** ± 2.98 × 10⁷ | 8.939 × 10³ | **8.956 × 10⁹** ± 2.28 × 10⁸ | 4.756 × 10⁹ | `18.3×` / `51.2×` / `324.4×` | `1.05 × 10¹³` | **1.114×** / `0.362×` | **0** |
@@ -224,23 +256,65 @@ Eliminates all swirl and shell lookup tables and collapses the multi-shell merid
 | *Native DRAM `u8` 1-pass (Sec 3.2, `K=12`, `536.9M`)* | 3.58 | 2× T4 | 1.513 × 10¹¹ ± 8.37 × 10⁸ | 140.9 | 8.036 × 10⁹ ± 4.07 × 10⁸ | 4.241 × 10⁹ | — *(exact digital)* | `2.90 × 10¹³` | 1.000× / `0.325×` | **0** |
 | *Native DRAM `u8` 1-pass (Sec 3.2, `K=2`, `536.9M`)* | 1.00 | 2× T4 | 1.842 × 10¹¹ ± 8.68 × 10⁸ | 171.6 | 2.539 × 10⁹ ± 1.34 × 10⁸ | 1.385 × 10⁹ | — *(exact digital)* | `3.76 × 10¹³` | 0.316× / `0.103×` | **0** |
 | *Native DRAM `u32` 1-pass (Sec 3.2, 32 b/word, `536.9M`)* | 32.00 | 2× T4 | 1.823 × 10¹² ± 5.29 × 10⁸ | 1,697.7 | 2.471 × 10¹⁰ ± 1.18 × 10⁹ | 1.359 × 10¹⁰ | — *(exact digital)* | `3.45 × 10¹⁴` | 3.075× / `1.000×` | **0** |
+| *Native On-Chip Smem `K=12` (Sec 3.3, `983k`)* | 3.58 | 2× T4 | 8.087 × 10¹¹ ± 4.12 × 10⁸ | 4.113 × 10⁵ | 3.993 × 10¹⁰ ± 2.29 × 10⁹ | 2.170 × 10¹⁰ | — *(exact digital)* | `1.67 × 10¹⁴` | 4.968× / `1.616×` | **0** |
+| *Native On-Chip Reg `K=12` (Sec 3.3, `983k`)* | 3.58 | 2× T4 | 1.223 × 10¹² ± 3.99 × 10⁹ | 6.219 × 10⁵ | 5.921 × 10¹⁰ ± 3.34 × 10⁹ | 3.246 × 10¹⁰ | — *(exact digital)* | `2.29 × 10¹⁴` | 7.368× / `2.396×` | **0** |
+| *Native On-Chip Smem `u32` Packed (Sec 3.3, `983k`)* | 32.00 | 2× T4 | 2.249 × 10¹³ ± 3.97 × 10¹⁰ | 1.144 × 10⁷ | 3.086 × 10¹¹ ± 1.69 × 10¹⁰ | 1.680 × 10¹¹ | — *(exact digital)* | `4.80 × 10¹⁵` | 38.405× / `12.490×` | **0** |
+| *Native On-Chip Reg `u32` Packed (Sec 3.3, `983k`)* | 32.00 | 2× T4 | 4.562 × 10¹³ ± 9.90 × 10¹⁰ | 2.320 × 10⁷ | 6.448 × 10¹¹ ± 3.82 × 10¹⁰ | 3.463 × 10¹¹ | — *(exact digital)* | `9.44 × 10¹⁵` | 80.231× / `26.093×` | **0** |
 
 **Pass E summary:** Moving the multi-shell meridional phase map from `2.0 MB` L2 into `32 KB` shared memory via odd-symmetry SVD boosts `(4096, 4096, 64)` (`30 b/p`) from `7.497 × 10⁹` to **`9.155 × 10⁹` updates/s** (`+22.1%`) and from `6.128 × 10⁹` to **`7.683 × 10⁹` net bits/J** (`+25.4%`) on `1× T4`. Three channels per particle at 36 bits: `8.90×10^9` bits per joule on one T4 (`8.901 × 10⁹`) and `8.96×10^9` on two (`8.956 × 10⁹`), measured on Tesla T4 with `0` errors across `6.26×10^13` checks (`6.257 × 10¹³`, all per-channel margins `≥ 18.3×`). Beside it on the same card: the native one-pass byte-per-symbol store at the same twelve-level encoding runs at `8.79×10^9` on one T4 (`8.789 × 10⁹`) and `8.04×10^9` on two (`8.036 × 10⁹`), so the particle state is `1.01×` (`1.013×`) and `1.11×` (`1.114×`) of it; the native one-pass packed 32-bit store runs at `2.37×10^10` (`2.368 × 10¹⁰` on one T4, `2.471 × 10¹⁰` on two), so the particle state reaches `38%` (`37.6%` on one T4, `36.2%` on two) of it.
 
-## 7. Exactness Gates and Reproducibility
+## 7. Pass F: Shared-RSQRT Zero-MUFU Sincos/Asin 4-LDS Chebyshev 3/4-Channel Engine (`42.0` to `49.58` Bits / Particle)
+
+Eliminates both independent `atan2` divisions (`0` `MUFU.RCP`) and all hardware trig calls (`0` `MUFU.SIN`/`COS`) in [`particles_pass_f.cu`](particles_pass_f.cu) ([`results/bench_pass_f_results.json`](results/bench_pass_f_results.json)): exact 0.5-ULP octant minimax `sincos_u32_exact` runs on the FP32 FMA pipe in `uint32_t` fixed-point turns (`0` `FRND`), while two shared 0.5-ULP `rsqrtf` paths (`inv_r = rsqrtf(dx² + dy²)` feeding both swirl `λ` degree-13 odd minimax `arcsin` and `√u`; `inv_a = rsqrtf(du² + u w²)` feeding both closed-form shell `a` and meridional `θ` `arcsin`) replace two independent `atan2` calls. The multi-shell meridional maps `dθ/(a/r)` and `dψ/(a/r)` are expanded in a degree-5 Chebyshev basis of `r = √(0.5 − a)` (zero shell-indexed tables → arbitrary `K_s ∈ {512, 1024, 8192, 16384}` in zero extra shared memory) and stored as native `{float b0, float b1, half2 b23, half2 b45}` (`16 B × 1,024 = 16 KB` each → **exact `32,768 B` shared memory**, **`2` blocks/SM = `100.0%` occupancy** on Tesla T4), interpolated via `FFMA` + native Turing `__hfma2`. Rotation-free world-frame swirl removes 8 rotation FMAs, and the optional 4th channel (`Z/12` vessel index, `+3.585 b/p`) decodes vessel sector in 3 tangent comparisons (`0` `MUFU`) and fetches `(x_ring, y_ring)` via `__shfl_sync` across warp lanes `0..11`.
+
+- **SASS `MUFU` & `LDS` Counts per Particle (vs. Pass E):**
+  - *Pass E `(16384, 16384, 256)`*: **`MUFU = 9`** (`4 SIN/COS, 3 RSQ, 2 RCP`), **`LDS = 10`**, `FRND = 9`, `59–61` regs, `STL = 0, LDL = 0, CALL = 0`.
+  - **Pass F `3-ch` (`42–43 b/p`)**: **`MUFU = 5`** (`5 RSQ, 0 RCP, 0 SIN/COS`), **`LDS = 4`** (`LDS.U.128`), `I2F = 6`, `HFMA2/HADD2 = 12`, `FRND = 0`, `FP32 = 136`, `54` regs, `STL = 0, LDL = 0, CALL = 0`, `2` blocks/SM (`100%` occupancy).
+  - **Pass F `4-ch` (`46.58–49.58 b/p`, `+ Z/12` vessel)**: **`MUFU = 5`** (`5 RSQ, 0 RCP, 0 SIN/COS`), **`LDS = 4`** (`LDS.U.128`), `I2F = 7`, `HFMA2/HADD2 = 12`, `SHFL = 24` (`4` loop + `20` epilog), `FRND = 0`, `FP32 = 139`, `56` regs, `STL = 0, LDL = 0, CALL = 0`, `2` blocks/SM (`100%` occupancy).
+- **IEEE-FP32 World-Coordinate Precision Ceiling (Tesla T4 Hardware Probes, `R_RING = 8.40`, `a ∈ [0.12, 0.40]`):** Because `ulp(9.92) = 9.54 × 10⁻⁷` quantizes FP32 world coordinates `(x_w, y_w)` and `1/a_min = 8.33×` amplifies `δu` into meridional angle `θ`, T4 hardware probes measured `K_ψ = 2¹⁶ (65,536)` at **`7.04× < 8×`** and `2¹⁷ (131,072)` at **`3.30× < 8×`**, while `K_λ = 2¹⁸ (262,144)` cleared **`11.5–11.9×`** and `2¹⁹ (524,288)` fell to **`5.95× < 8×`**. Shell `K_s` cleared `512` (`263–267×`), `1,024` (`128–132×`), `8,192` (`16.4×`), and `16,384` (`8.3×` probe; `8,192` selected for `≥ 10¹³` headroom). The `≥ 8×` auto-selector therefore benchmarked `(K_ψ = 2¹⁵, K_λ = 2¹⁸)` across `K_s ∈ (512, 1024, 8192)` with and without `Z/12` vessel encoding.
+- **Exactness & Margin Gate:** **`0` errors** across **`8.352 × 10¹³` total checks** (**`≥ 1.03 × 10¹³` checks per row**, every channel margin **`≥ 11.51×`**; vessel geometric clearance **`0.656 m`** to nearest `15°` sector boundary).
+
+| Configuration | Bits / p | HW | Updates / s (Mean ± Stdev) | Batch Steps / s | Net Bits / J (Mean ± Stdev) | Gross Bits / J | Decode Margin `(ψ, λ, shell)` | Verified Checks | vs. DRAM `u8` (`K=12`) / `u32` (`b/J`) | Err |
+|---|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| **Pass F 3-ch `(32768, 262144, 512)`** | 42.00 | 1× T4 | **1.281 × 10¹⁰** ± 2.28 × 10⁷ | 1.303 × 10⁴ | **1.641 × 10¹⁰** ± 7.83 × 10⁷ | 8.186 × 10⁹ | `14.2×` / `11.9×` / `266.6×` | `1.03 × 10¹³` | **1.867×** / **`0.693×`** | **0** |
+| **Pass F 3-ch `(32768, 262144, 1024)`** | 43.00 | 1× T4 | **1.294 × 10¹⁰** ± 3.41 × 10⁷ | 1.316 × 10⁴ | **1.689 × 10¹⁰** ± 8.09 × 10⁷ | 8.444 × 10⁹ | `13.2×` / `11.9×` / `127.9×` | `1.05 × 10¹³` | **1.921×** / **`0.713×`** | **0** |
+| **Pass F 4-ch `(32768, 262144, 1024, Z/12)`** | 46.58 | 1× T4 | **1.131 × 10¹⁰** ± 4.63 × 10⁷ | 1.151 × 10⁴ | **1.601 × 10¹⁰** ± 7.52 × 10⁷ | 8.001 × 10⁹ | `13.3×` / `11.9×` / `131.9×` *(+0.656m)* | `1.05 × 10¹³` | **1.821×** / **`0.676×`** | **0** |
+| **Pass F 4-ch `(32768, 262144, 8192, Z/12)`** | 49.58 | 1× T4 | **1.129 × 10¹⁰** ± 5.66 × 10⁶ | 1.148 × 10⁴ | **1.703 × 10¹⁰** ± 9.41 × 10⁷ | 8.504 × 10⁹ | `13.4×` / `11.7×` / `16.4×` *(+0.656m)* | `1.04 × 10¹³` | **1.937×** / **`0.719×`** | **0** |
+| *Pass E `(16384, 16384, 256)` (9 MUFU, 10 LDS)* | 36.00 | 1× T4 | 8.914 × 10⁹ ± 8.65 × 10⁶ | 9.068 × 10³ | 8.901 × 10⁹ ± 1.33 × 10⁸ | 4.780 × 10⁹ | `19.7×` / `64.0×` / `336.6×` | `1.03 × 10¹³` | 1.013× / `0.376×` | **0** |
+| *Native DRAM `u8` 1-pass (Sec 3.2, `K=12`, `536.9M`)* | 3.58 | 1× T4 | 9.353 × 10¹⁰ ± 1.63 × 10⁸ | 174.2 | 8.789 × 10⁹ ± 3.26 × 10⁸ | 4.973 × 10⁹ | — *(exact digital)* | `2.02 × 10¹³` | 1.000× / `0.371×` | **0** |
+| *Native DRAM `u8` 1-pass (Sec 3.2, `K=2`, `536.9M`)* | 1.00 | 1× T4 | 9.595 × 10¹⁰ ± 4.71 × 10⁷ | 178.7 | 2.504 × 10⁹ ± 9.93 × 10⁷ | 1.419 × 10⁹ | — *(exact digital)* | `2.06 × 10¹³` | 0.285× / `0.106×` | **0** |
+| *Native DRAM `u32` 1-pass (Sec 3.2, 32 b/word, `536.9M`)* | 32.00 | 1× T4 | 9.181 × 10¹¹ ± 9.64 × 10⁶ | 1,710.2 | 2.368 × 10¹⁰ ± 9.23 × 10⁸ | 1.349 × 10¹⁰ | — *(exact digital)* | `1.73 × 10¹⁴` | 2.694× / `1.000×` | **0** |
+| *Native On-Chip Smem `K=12` (Sec 3.3, `983k`)* | 3.58 | 1× T4 | 4.058 × 10¹¹ ± 7.18 × 10⁸ | 4.128 × 10⁵ | 4.101 × 10¹⁰ ± 2.49 × 10⁹ | 2.178 × 10¹⁰ | — *(exact digital)* | `8.32 × 10¹³` | 4.666× / `1.732×` | **0** |
+| *Native On-Chip Reg `u32` Packed (Sec 3.3, `983k`)* | 32.00 | 1× T4 | 2.274 × 10¹³ ± 7.06 × 10⁹ | 2.314 × 10⁷ | 6.560 × 10¹¹ ± 4.21 × 10¹⁰ | 3.447 × 10¹¹ | — *(exact digital)* | `4.72 × 10¹⁵` | 74.635× / `27.704×` | **0** |
+| **Pass F 3-ch `(32768, 262144, 512)`** | 42.00 | 2× T4 | **2.577 × 10¹⁰** ± 1.43 × 10⁸ | 1.311 × 10⁴ | **1.641 × 10¹⁰** ± 4.09 × 10⁸ | 8.427 × 10⁹ | `14.1×` / `11.5×` / `263.2×` | `1.06 × 10¹³` | **2.042×** / **`0.664×`** | **0** |
+| **Pass F 3-ch `(32768, 262144, 1024)`** | 43.00 | 2× T4 | **2.565 × 10¹⁰** ± 4.59 × 10⁷ | 1.304 × 10⁴ | **1.644 × 10¹⁰** ± 4.00 × 10⁸ | 8.512 × 10⁹ | `13.2×` / `11.6×` / `127.9×` | `1.03 × 10¹³` | **2.046×** / **`0.665×`** | **0** |
+| **Pass F 4-ch `(32768, 262144, 1024, Z/12)`** | 46.58 | 2× T4 | **2.245 × 10¹⁰** ± 7.88 × 10⁷ | 1.142 × 10⁴ | **1.540 × 10¹⁰** ± 3.98 × 10⁸ | 8.023 × 10⁹ | `13.3×` / `11.9×` / `131.9×` *(+0.656m)* | `1.04 × 10¹³` | **1.917×** / **`0.623×`** | **0** |
+| **Pass F 4-ch `(32768, 262144, 8192, Z/12)`** | 49.58 | 2× T4 | **2.248 × 10¹⁰** ± 6.27 × 10⁷ | 1.143 × 10⁴ | **1.640 × 10¹⁰** ± 4.26 × 10⁸ | 8.546 × 10⁹ | `13.2×` / `11.7×` / `16.4×` *(+0.656m)* | `1.05 × 10¹³` | **2.041×** / **`0.664×`** | **0** |
+| *Pass E `(16384, 16384, 256)` (9 MUFU, 10 LDS)* | 36.00 | 2× T4 | 1.758 × 10¹⁰ ± 2.98 × 10⁷ | 8.939 × 10³ | 8.956 × 10⁹ ± 2.28 × 10⁸ | 4.756 × 10⁹ | `18.3×` / `51.2×` / `324.4×` | `1.05 × 10¹³` | 1.114× / `0.362×` | **0** |
+| *Native DRAM `u8` 1-pass (Sec 3.2, `K=12`, `536.9M`)* | 3.58 | 2× T4 | 1.513 × 10¹¹ ± 8.37 × 10⁸ | 140.9 | 8.036 × 10⁹ ± 4.07 × 10⁸ | 4.241 × 10⁹ | — *(exact digital)* | `2.90 × 10¹³` | 1.000× / `0.325×` | **0** |
+| *Native DRAM `u8` 1-pass (Sec 3.2, `K=2`, `536.9M`)* | 1.00 | 2× T4 | 1.842 × 10¹¹ ± 8.68 × 10⁸ | 171.6 | 2.539 × 10⁹ ± 1.34 × 10⁸ | 1.385 × 10⁹ | — *(exact digital)* | `3.76 × 10¹³` | 0.316× / `0.103×` | **0** |
+| *Native DRAM `u32` 1-pass (Sec 3.2, 32 b/word, `536.9M`)* | 32.00 | 2× T4 | 1.823 × 10¹² ± 5.29 × 10⁸ | 1,697.7 | 2.471 × 10¹⁰ ± 1.18 × 10⁹ | 1.359 × 10¹⁰ | — *(exact digital)* | `3.45 × 10¹⁴` | 3.075× / `1.000×` | **0** |
+| *Native On-Chip Smem `K=12` (Sec 3.3, `983k`)* | 3.58 | 2× T4 | 8.087 × 10¹¹ ± 4.12 × 10⁸ | 4.113 × 10⁵ | 3.993 × 10¹⁰ ± 2.29 × 10⁹ | 2.170 × 10¹⁰ | — *(exact digital)* | `1.67 × 10¹⁴` | 4.968× / `1.616×` | **0** |
+| *Native On-Chip Reg `u32` Packed (Sec 3.3, `983k`)* | 32.00 | 2× T4 | 4.562 × 10¹³ ± 9.90 × 10¹⁰ | 2.320 × 10⁷ | 6.448 × 10¹¹ ± 3.82 × 10¹⁰ | 3.463 × 10¹¹ | — *(exact digital)* | `9.44 × 10¹⁵` | 80.231× / `26.093×` | **0** |
+
+**Pass F summary:** Replacing Pass E's `9 MUFU / 10 LDS` with `5 MUFU.RSQ / 4 LDS.128` and native FP32/FP16 Chebyshev evaluation lifts sustained throughput by **`+45.2%`** (`8.914 × 10⁹` to **`1.294 × 10¹⁰` upd/s** at `43 b/p` on `1× T4`, saturating T4's 70 W TDP at `~930 MHz` sustained SM clock) and nearly doubles energy efficiency from `8.901 × 10⁹` to **`1.689 × 10¹⁰` net bits/J** (`3-ch`, `43 b/p`) and **`1.703 × 10¹⁰` net bits/J** (`4-ch`, `49.58 b/p`) on `1× T4` (**`1.937×`** native `u8` 1-pass `K=12` DRAM, **`71.9%`** of native packed `u32` 1-pass DRAM `2.368 × 10¹⁰`, and **`249×`** above the `job_particles` `6.84 × 10⁷` baseline; on `2× T4`, **`1.640 × 10¹⁰` net bits/J** = **`2.041×`** `u8` DRAM and **`66.4%`** of `u32` DRAM). At matched `K_s = 1,024`, adding the `Z/12` vessel channel (`+3.585 b/p`) cuts throughput by **`12.6%`** (`+72` insns: sector decode, `4` loop `__shfl_sync`, and `max_vr`) while adding `+8.3%` bits/particle, shifting net bits/J by **`5.2%`** (`1.689 × 10¹⁰` to `1.601 × 10¹⁰` on `1× T4`; `-6.3%` on `2× T4`). Pushing closed-form `K_s` to `8,192` (`+3.0 b/p` at zero speed cost) lifts `4-ch` `49.58 b/p` to **`1.703 × 10¹⁰` net bits/J** (`1× T4`) and **`1.640 × 10¹⁰` net bits/J** (`2× T4`), with `0` errors across `8.352 × 10¹³` checks and every decode margin `≥ 11.51×`.
+
+## 8. Exactness Gates and Reproducibility
 
 - **Fibonacci (`M = 1,048,576` per GPU, `2,097,152` on `2× T4`):** All `32` lanes per word initialized to distinct offsets `(F(l), F(l+1)) mod 256`; every machine checked against exact `F(l + k) mod 256` at every ~10.5 s checkpoint during all 3 repeats, plus post-run FP32 Theorem A10 audit `((a + b)/3 < 0.5)` across all `200 × M` junctions (`0` mismatches).
 - **AQ-8R (`180,737` junctions):** `1,000` randomized programs × `24` cycles compared bit-for-bit every cycle across `R0..R3`, `PC`, `Stack[0..3]`, `Z`, `C`, `HALT`, and all `240` RAM bytes (`0` mismatches on CPU and GPU), plus 1,000-cycle shared-ROM checkpoint audit against `Aq8rRefMachine`.
-- **Particles (1-ch, 537M DRAM, Pass C 3-ch, Pass D Computing, Pass E Shared-Mem 3-ch):** `0` state or register errors across every particle, every cycle, and every machine on `1× T4` and `2× T4`; automated SASS spill/call/loop-stride audits (`STL=0, LDL=0, CALL=0`); CPU trajectory integral and CPU Fibonacci reference cross-checks.
+- **Particles (1-ch, 537M DRAM, On-Chip Native, Pass C 3-ch, Pass D Computing, Pass E Shared-Mem 3-ch, Pass F Shared-RSQRT 3/4-ch):** `0` state or register errors across every particle, every cycle, and every machine on `1× T4` and `2× T4`; automated SASS spill/call/loop-stride audits (`STL=0, LDL=0, CALL=0`); CPU trajectory integral and CPU Fibonacci reference cross-checks.
 - **Rerun (one-line commands, requiring CUDA `nvcc` for `sm_75`, Python 3.10+, NumPy, PyTorch with CUDA, and NVML):**
 
 ```bash
 python3 run.py
 python3 run_particles.py
 python3 run_dram_537m.py
+python3 run_onchip_native.py
 python3 run_pass_c.py
 python3 run_pass_d.py
 python3 run_pass_e.py
+python3 run_pass_f.py
 ```
 
-The CUDA kernels (`fib_bitsliced.cu`, `aq8r_bitsliced.cu`, `particles_compute_fused.cu`) are generated from `fib_netlist.json` and `aq8r_netlist.json` by `compile_fib.py`, `compile_aq8r.py`, and `compile_pass_d.py`; `particles_fused.cu`, `particles_matched_baselines.cu`, `particles_3ch.cu`, and `particles_pass_e.cu` compile directly in their respective run scripts.
+The CUDA kernels (`fib_bitsliced.cu`, `aq8r_bitsliced.cu`, `particles_compute_fused.cu`) are generated from `fib_netlist.json` and `aq8r_netlist.json` by `compile_fib.py`, `compile_aq8r.py`, and `compile_pass_d.py`; `particles_fused.cu`, `particles_matched_baselines.cu`, `particles_3ch.cu`, `particles_pass_e.cu`, and `particles_pass_f.cu` compile directly in their respective run scripts.

@@ -119,13 +119,14 @@ __global__ void __launch_bounds__(512, 2) native_smem_rw1_kernel(
 }
 
 // A2. On-chip Register Native Store (1 state/lane, K in {2, 3, 12}, 512 threads/block, 100% occ)
-// asm volatile("+r") forces genuine per-step register write/read & exact verification (zero folding).
+// Uses runtime kernel parameter reg_one (= 1u) so ptxas cannot prove slot == s or fold verify checks.
 template<int K>
 __global__ void __launch_bounds__(512, 2) native_reg_rw1_kernel(
     const uint8_t* __restrict__ state_in,
     uint8_t* __restrict__ state_out,
     int64_t N,
     int n_cycles,
+    uint32_t reg_one,
     unsigned long long* __restrict__ error_count
 ) {
     int64_t idx = (int64_t)blockIdx.x * (int64_t)blockDim.x + (int64_t)threadIdx.x;
@@ -140,8 +141,7 @@ __global__ void __launch_bounds__(512, 2) native_reg_rw1_kernel(
     for (int g = 0; g < groups; ++g) {
         #pragma unroll
         for (int u = 0; u < 4; ++u) {
-            uint32_t slot;
-            asm volatile("mov.b32 %0, %1;" : "=r"(slot) : "r"((uint32_t)s));
+            uint32_t slot = (uint32_t)s * reg_one;
             int s_rec = (int)slot;
             if (s_rec != s) local_err++;
             s = s_rec + 1;
@@ -150,8 +150,7 @@ __global__ void __launch_bounds__(512, 2) native_reg_rw1_kernel(
     }
     int rem = n_cycles & 3;
     for (int u = 0; u < rem; ++u) {
-        uint32_t slot;
-        asm volatile("mov.b32 %0, %1;" : "=r"(slot) : "r"((uint32_t)s));
+        uint32_t slot = (uint32_t)s * reg_one;
         int s_rec = (int)slot;
         if (s_rec != s) local_err++;
         s = s_rec + 1;
@@ -210,6 +209,7 @@ __global__ void __launch_bounds__(128, 6) native_reg_u32_packed_kernel(
     uint32_t* __restrict__ words_out,
     int64_t n_words,
     int n_cycles,
+    uint32_t reg_one,
     unsigned long long* __restrict__ error_count
 ) {
     int64_t idx = (int64_t)blockIdx.x * (int64_t)blockDim.x + (int64_t)threadIdx.x;
@@ -223,8 +223,7 @@ __global__ void __launch_bounds__(128, 6) native_reg_u32_packed_kernel(
     for (int g = 0; g < groups; ++g) {
         #pragma unroll
         for (int u = 0; u < 4; ++u) {
-            uint32_t slot;
-            asm volatile("mov.b32 %0, %1;" : "=r"(slot) : "r"(w));
+            uint32_t slot = w * reg_one;
             uint32_t diff = slot ^ w;
             if (diff != 0u) local_err += (unsigned int)__popc(diff);
             w = ~slot;
@@ -232,8 +231,7 @@ __global__ void __launch_bounds__(128, 6) native_reg_u32_packed_kernel(
     }
     int rem = n_cycles & 3;
     for (int u = 0; u < rem; ++u) {
-        uint32_t slot;
-        asm volatile("mov.b32 %0, %1;" : "=r"(slot) : "r"(w));
+        uint32_t slot = w * reg_one;
         uint32_t diff = slot ^ w;
         if (diff != 0u) local_err += (unsigned int)__popc(diff);
         w = ~slot;
@@ -544,9 +542,9 @@ int launch_native_smem_rw1(int K, const uint8_t* st_in, uint8_t* st_out, int64_t
 int launch_native_reg_rw1(int K, const uint8_t* st_in, uint8_t* st_out, int64_t N, int n_cycles, unsigned long long* err, cudaStream_t stream) {
     int block = 512;
     int grid = (int)((N + block - 1) / block);
-    if (K == 2) native_reg_rw1_kernel<2><<<grid, block, 0, stream>>>(st_in, st_out, N, n_cycles, err);
-    else if (K == 3) native_reg_rw1_kernel<3><<<grid, block, 0, stream>>>(st_in, st_out, N, n_cycles, err);
-    else if (K == 12) native_reg_rw1_kernel<12><<<grid, block, 0, stream>>>(st_in, st_out, N, n_cycles, err);
+    if (K == 2) native_reg_rw1_kernel<2><<<grid, block, 0, stream>>>(st_in, st_out, N, n_cycles, 1u, err);
+    else if (K == 3) native_reg_rw1_kernel<3><<<grid, block, 0, stream>>>(st_in, st_out, N, n_cycles, 1u, err);
+    else if (K == 12) native_reg_rw1_kernel<12><<<grid, block, 0, stream>>>(st_in, st_out, N, n_cycles, 1u, err);
     else return -1;
     return (int)cudaGetLastError();
 }
@@ -561,7 +559,7 @@ int launch_native_smem_u32_packed(const uint32_t* w_in, uint32_t* w_out, int64_t
 int launch_native_reg_u32_packed(const uint32_t* w_in, uint32_t* w_out, int64_t n_words, int n_cycles, unsigned long long* err, cudaStream_t stream) {
     int block = 128;
     int grid = (int)((n_words + block - 1) / block);
-    native_reg_u32_packed_kernel<<<grid, block, 0, stream>>>(w_in, w_out, n_words, n_cycles, err);
+    native_reg_u32_packed_kernel<<<grid, block, 0, stream>>>(w_in, w_out, n_words, n_cycles, 1u, err);
     return (int)cudaGetLastError();
 }
 
