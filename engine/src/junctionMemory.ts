@@ -3,8 +3,8 @@ import {
   THETA_NAND_OPTIMAL,
   THETA_NOR_OPTIMAL,
   type Bit,
-} from './junction.js';
-import { RAM_BYTES, ROM_WORDS } from './isa.js';
+} from './junction.ts';
+import { RAM_BYTES, ROM_WORDS } from './isa.ts';
 
 /**
  * Exact Theorem A10 & A13 Junction-Level Memory Subsystems for AQ-8R:

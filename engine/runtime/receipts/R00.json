@@ -1,0 +1,41 @@
+{
+  "schema": "aquarius.node-receipt.v1",
+  "node": "R00",
+  "title": "PIN & RUNTIME CONTRACT",
+  "status": "PASS",
+  "timestamp": "2026-11-30T11:26:00-08:00",
+  "input_revisions": {
+    "aquarius-engine": "3577a4823a1a94c9b86ae144f36f95ceec744b8c",
+    "aquarius-rv32": "099241cab7df8f81ffde6e5d79f82d5e87375404",
+    "aquarius-engine-opt": "a34fe3784204ccb7d56effb6dcbed43f9d4dddec",
+    "aquarius-viewer": "77e80ab20717bb63a3a94497bfc734fff868a62f",
+    "aquarius-viewer:feat/photoreal-cad-visuals": "9dfa3c4",
+    "aquarius-computer": "2594c59370c4e93b008f3d1dbf63118cd0d87bbf",
+    "aquarius-mcp": "c56adaa6deb9c3b4fe9149d148859eebe7a90fac",
+    "aquarius-unified-form-factors": "08191c6fc9c027440a35d4962289affe52a7ea67",
+    "Image_sha256": "fde1da0e0853490161a01b1cda0aa15901d36678ec4779f5295b4d617562ec56",
+    "aquarius_16mb_dtb_sha256": "281f31c17a144cc5968b4e5f4ce3348fafb8a6c0586d3b6c5d261a545e2dc1d6"
+  },
+  "backend": "unified-contract",
+  "actual_mode": "coordinate",
+  "buffer_ownership": "host-typed-array",
+  "test_command": "node --test runtime/tests/contract.test.ts",
+  "artifacts": [
+    "runtime/manifest.json",
+    "runtime/README.md",
+    "runtime/src/contract.ts",
+    "runtime/src/receipts.ts",
+    "runtime/fixtures/boot/Image",
+    "runtime/fixtures/boot/aquarius_16mb.dtb"
+  ],
+  "observed_outputs": {
+    "contract_version": "aquarius.runtime.v1",
+    "image_bytes": 2492128,
+    "dtb_bytes": 2048,
+    "active_repo_git_metadata_writes": 0,
+    "contract_test_pass": 1,
+    "outbound": "HOLD_FOR_OWNER_RELEASE"
+  },
+  "failures": [],
+  "next_node": "R01"
+}

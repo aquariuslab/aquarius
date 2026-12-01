@@ -1,4 +1,4 @@
-import type { Bit } from './junction.js';
+import type { Bit } from './junction.ts';
 
 /**
  * Reversible Program Network (Controlled-Swap / Fredkin form of Theorem A13).

@@ -1,0 +1,152 @@
+{
+  "schema": "aquarius.runtime-manifest.v1",
+  "contract_version": "aquarius.runtime.v1",
+  "status": "pinned_and_integrated",
+  "outbound": "HOLD_FOR_OWNER_RELEASE",
+  "updated": "2026-11-30T11:25:00-08:00",
+  "boot_assets": {
+    "image": {
+      "path": "runtime/fixtures/boot/Image",
+      "bytes": 2492128,
+      "sha256": "fde1da0e0853490161a01b1cda0aa15901d36678ec4779f5295b4d617562ec56",
+      "upstream_archive": "linux-6.5.12-rv32nommu-cnl-1.zip"
+    },
+    "dtb": {
+      "path": "runtime/fixtures/boot/aquarius_16mb.dtb",
+      "bytes": 2048,
+      "sha256": "281f31c17a144cc5968b4e5f4ce3348fafb8a6c0586d3b6c5d261a545e2dc1d6"
+    },
+    "cold_boot_default": true,
+    "checkpoint_hashes": {
+      "insn_0": "af8982f5042a851c4cb35eba281ce82e3efaad6c6819e4555926c058d05f5ad4",
+      "insn_200": "03bdf588f8e810b4ce4208f12dff71be49756e196ba12189b75bbe93c3324602",
+      "insn_10000000": "988ee507975a9e5b0a9cc37a8e567ad7beef80a3c2490e26aae09e570fe42190",
+      "insn_20000000": "9b1bf5e3f4a67fd142e357e86a9f21118af0289f2b0d311497d35a05731394d9"
+    }
+  },
+  "machine_ir": {
+    "schema": "aquarius.rv32ima-ir.v1",
+    "dir": "runtime/fixtures/rv32-ir",
+    "source_commit": "099241cab7df8f81ffde6e5d79f82d5e87375404",
+    "manifest_sha256": "1c986f136be3f056816a8e45b3a479be62e8de4a5c1abd138c792fa1d359dd49",
+    "levels_sha256": "a61dd39eac5b3fc1101e8d5f4dae850d5192240d2cdafbd00339ee6c85b73653",
+    "core_junctions": 41667,
+    "ram_logical_junctions_16mb": 671088512,
+    "evals_per_word_read": 2880,
+    "comb_levels": {
+      "fetch": 148,
+      "pre": 271,
+      "post": 84
+    }
+  },
+  "geometry_kernels": {
+    "schema": "aquarius.r02.tables.v1",
+    "fixtures_dir": "runtime/fixtures/geometry",
+    "kernels_dir": "runtime/kernels",
+    "source_commit": "a34fe3784204ccb7d56effb6dcbed43f9d4dddec",
+    "selected_high_density_profile": {
+      "name": "pass_h_57.6bp_4ch_v12",
+      "bp": 18,
+      "bl": 20,
+      "ks": 65536,
+      "kv": 12,
+      "logical_bits_per_particle": 57.585,
+      "usable_integer_bits_per_particle": 54,
+      "particles_per_word32": 1,
+      "metal_min_safety_margin": 11.84,
+      "metal_checks_executed": 4194304,
+      "metal_errors": 0
+    },
+    "pass_d_profile": {
+      "logical_bits_per_particle": 16,
+      "usable_integer_bits_per_particle": 16,
+      "particles_per_word32": 2,
+      "metal_machines": 1920,
+      "metal_errors": 0
+    },
+    "m1_composable_gray_stride": {
+      "n_bits": 20,
+      "inputs_verified": 1048576,
+      "strides_verified": [1, 1001, 1000001],
+      "errors": 0
+    }
+  },
+  "roots": {
+    "aquarius-engine": {
+      "head": "3577a4823a1a94c9b86ae144f36f95ceec744b8c",
+      "dirty": [
+        " M aquarius/.gitignore",
+        " M aquarius/Makefile",
+        " M aquarius/README.md",
+        " M aquarius/engine/package.json",
+        " M aquarius/engine/src/cli.ts",
+        " M aquarius/engine/src/index.ts",
+        " M aquarius/paper/CHANGELOG.md",
+        " M aquarius/paper/CITATION.bib",
+        " M aquarius/paper/CITATION.cff",
+        " M aquarius/paper/Makefile",
+        " M aquarius/paper/VERIFICATION.md",
+        " M aquarius/paper/evidence/lean_axioms.txt",
+        " M aquarius/paper/evidence/lean_receipt.json",
+        " M aquarius/paper/evidence/verification.json",
+        " M aquarius/paper/lean/Aquarius.lean",
+        " M aquarius/paper/paper.pdf",
+        " M aquarius/paper/paper.tex",
+        " M aquarius/paper/verify.py",
+        "?? aquarius/bench/",
+        "?? aquarius/engine/src/elasticArray.ts",
+        "?? aquarius/engine/tests/elastic-array.test.ts",
+        "?? aquarius/paper/lean/Aquarius/Channels.lean",
+        "?? aquarius/paper/lean/Aquarius/OddRing.lean",
+        "?? aquarius/paper/lean/Aquarius/Reversible.lean",
+        "?? aquarius/paper/lean/Aquarius/ReversibleWater.lean",
+        "?? aquarius/paper/lean/Aquarius/SapphireFormFactors.lean",
+        "?? aquarius/paper/lean/Aquarius/SwitchAtRest.lean"
+      ]
+    },
+    "aquarius-rv32": {
+      "head": "099241cab7df8f81ffde6e5d79f82d5e87375404",
+      "dirty": [
+        " M worker/src/shared/aquariusCss.ts",
+        " M worker/src/shared/researchAssets.ts"
+      ]
+    },
+    "aquarius-engine-opt": {
+      "head": "a34fe3784204ccb7d56effb6dcbed43f9d4dddec",
+      "dirty": [
+        " M REPORT.md",
+        " M scripts/generate_report.py",
+        "?? jobs/bench_pass_h/",
+        "?? repro/",
+        "?? src/particles_pass_h.cu"
+      ]
+    },
+    "aquarius-viewer": {
+      "head": "77e80ab20717bb63a3a94497bfc734fff868a62f",
+      "cad_branch_commit": "9dfa3c4"
+    },
+    "aquarius-computer": {
+      "head": "2594c59370c4e93b008f3d1dbf63118cd0d87bbf"
+    },
+    "aquarius-mcp": {
+      "head": "c56adaa6deb9c3b4fe9149d148859eebe7a90fac"
+    },
+    "aquarius-unified-form-factors": {
+      "head": "08191c6fc9c027440a35d4962289affe52a7ea67"
+    },
+    "aquarius-prototype-design": {
+      "head": "03c3e1cdc3225e6e3e6d653e946fda193de322e3"
+    }
+  },
+  "evidence": {
+    "aquarius-rv32/boot/receipt.json": "4a32d55a740f5a8ced3c20cc02aed7b0e2f0f45f8fd7c54b945379f6e1bb370d",
+    "aquarius-rv32/boot/aquarius_16mb.dtb": "281f31c17a144cc5968b4e5f4ce3348fafb8a6c0586d3b6c5d261a545e2dc1d6",
+    "aquarius-engine-opt/src/particles_compute_fused.cu": "cf3f8173af41b7cd6b03c8a4470f27a0f549a61efe049f81ad3f16b851c2828f",
+    "aquarius-engine-opt/src/particles_pass_g.cu": "980fe753d8bacc3dcaf0e802610f9b951a99fe6a8b938c347900b92df816f70f",
+    "aquarius-engine-opt/src/particles_pass_h.cu": "87e9b7054f8cff17907c74b77e95d880c53306d48cd9155c6ec013b3cda146eb",
+    "aquarius-engine-opt/repro/reversible-depth-m1/swirl_capacity.mm": "abb3c360f0bdc7ceebd0cd1bb8af8f8758495b83f8033a2604917cc96a3bfb42",
+    "aquarius-engine-opt/repro/reversible-depth-m1/swirl-result.json": "6fecf7ea48d36624440d22810ecd952b233d53d495e7e0bbd7ed5f05c7600833",
+    "aquarius-engine/aquarius/paper/paper.tex": "d0487d039bdc33d0b88307e04aaf70d24b5f7beb481928fa8d7473404b7226e0",
+    "aquarius-engine/aquarius/paper/evidence/lean_receipt.json": "324921026f8323f60b4896f12bc238362c2045aee490b3f4460a472270ada310"
+  }
+}

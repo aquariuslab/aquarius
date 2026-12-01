@@ -1,0 +1,28 @@
+{
+  "schema": "aquarius.sim-position-loop.reference.v1",
+  "status": "PASS_CPU_REFERENCE",
+  "config": "equatorial_3_prime_crt_105",
+  "moduli": [
+    3,
+    5,
+    7
+  ],
+  "alphabet": 105,
+  "independentBits": 6.714245517666122,
+  "cases": 210,
+  "errors": 0,
+  "minOpticalMarginRatio": 0.8169591873884201,
+  "maxOpticalPhaseErrorRad": 0.08214852460109219,
+  "maxPositionRoundtripDelta": 0,
+  "positionResidentBytes": 12,
+  "physicalSources": [
+    "lanes/physical/disc-layer-015/observed_bpm_analysis.json",
+    "lanes/physical/disc-layer-015/discLayerOptics.ts"
+  ],
+  "positionSource": "lanes/geometry/disc-layer-015/src/disc_layer_codec.mjs",
+  "opticalModel": "calibrated reduced-order linear surrogate, not full nonlinear BPM",
+  "lensModel": "position-codec candidate lens parameters, not physically calibrated",
+  "actualGpuExecution": false,
+  "geometryBasis": "separate mathematical layer/ring/phase coordinates and physical bubble centers connected via CRT quotient",
+  "noiseSigma": 0.025
+}

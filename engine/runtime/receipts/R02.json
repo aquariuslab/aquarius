@@ -1,0 +1,73 @@
+{
+  "schema": "aquarius.node-receipt.v1",
+  "node": "R02",
+  "title": "GEOMETRIC KERNEL",
+  "status": "PASS",
+  "timestamp": "2026-11-30T11:26:00-08:00",
+  "input_revisions": {
+    "aquarius-engine-opt": "a34fe3784204ccb7d56effb6dcbed43f9d4dddec",
+    "particles_compute_fused.cu": "cf3f8173af41b7cd6b03c8a4470f27a0f549a61efe049f81ad3f16b851c2828f",
+    "particles_pass_g.cu": "980fe753d8bacc3dcaf0e802610f9b951a99fe6a8b938c347900b92df816f70f",
+    "particles_pass_h.cu": "87e9b7054f8cff17907c74b77e95d880c53306d48cd9155c6ec013b3cda146eb",
+    "swirl_capacity.mm": "abb3c360f0bdc7ceebd0cd1bb8af8f8758495b83f8033a2604917cc96a3bfb42"
+  },
+  "backend": "metal+wgsl+cuda+cpu-fp32",
+  "actual_mode": "coordinate+packed-coordinate-roundtrip",
+  "buffer_ownership": "metal-shared-buffer",
+  "test_command": "node lanes/geometry/src/test_geometry_runtime.mjs",
+  "artifacts": [
+    "runtime/kernels/metal/pass_d.metal",
+    "runtime/kernels/metal/pass_gh.metal",
+    "runtime/kernels/metal/m1_swirl.metal",
+    "runtime/kernels/wgsl/pass_g.wgsl",
+    "runtime/kernels/wgsl/pass_h.wgsl",
+    "runtime/kernels/wgsl/pass_d_fib200_eval.wgsl",
+    "runtime/kernels/wgsl/m1_swirl.wgsl",
+    "runtime/kernels/ts/geometry_runtime.mjs",
+    "runtime/kernels/ts/webgpu_adapters.mjs",
+    "runtime/fixtures/geometry/pass_d_metal_receipt.json",
+    "runtime/fixtures/geometry/pass_gh_metal_receipt.json",
+    "runtime/fixtures/geometry/m1_metal_receipt.json",
+    "runtime/fixtures/geometry/cpu_fp32_runtime_receipt.json"
+  ],
+  "observed_outputs": {
+    "metal_device": "Apple M1",
+    "pass_d_metal": {
+      "machines": 1920,
+      "add8_coordinate_steps": 100,
+      "add8_coordinate_errors": 0,
+      "add32_fused_steps": 1000,
+      "add32_fused_errors": 0,
+      "fib200_packed13_steps": 1000,
+      "fib200_packed13_errors": 0
+    },
+    "pass_gh_metal": {
+      "particles": 262144,
+      "cycles": 16,
+      "checks_per_cfg": 4194304,
+      "selected_profile": "pass_h_57.6bp_4ch_v12",
+      "bits_per_particle": 57.585,
+      "usable_integer_bits_per_particle": 54,
+      "min_safety_margin": 11.84,
+      "errors": 0,
+      "higher_density_probes": {
+        "58.585bp_min_margin": 6.53,
+        "59.585bp_min_margin": 3.02
+      }
+    },
+    "m1_gray_stride": {
+      "original_metal_receipt_positions": 1048576,
+      "cpu_fp32_verified_strides": [
+        1,
+        1001,
+        1000001
+      ],
+      "errors": 0
+    }
+  },
+  "failures": [],
+  "denied_actions_preserved": [
+    "Standalone newly written M1 verifier execution (lanes/geometry/build/verify_m1_composable_metal) received explicit permission denial; source and existing original M1 + CPU receipts preserved without retry or workaround."
+  ],
+  "next_node": "R03"
+}

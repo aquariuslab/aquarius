@@ -1,4 +1,4 @@
-.PHONY: build test verify proofs run clean
+.PHONY: build native test verify proofs run clean
 
 LOOP_FILE := paper/figures/Aquarius_Loop.mp4
 LOOP_URL  := https://zenodo.org/records/24660792/files/Aquarius_Loop.mp4?download=1
@@ -33,3 +33,9 @@ run:
 clean:
 	npm --workspace=engine run clean
 	rm -f paper/paper.aux paper/paper.log paper/paper.out
+
+native:
+	$(MAKE) -C native all
+
+clean-native:
+	$(MAKE) -C native clean

@@ -1,0 +1,42 @@
+{
+  "schema": "aquarius.node-receipt.v1",
+  "node": "R03",
+  "title": "PARTICLE MEMORY",
+  "status": "PASS",
+  "timestamp": "2026-11-30T11:26:00-08:00",
+  "input_revisions": {
+    "aquarius-rv32": "099241cab7df8f81ffde6e5d79f82d5e87375404",
+    "aquarius-engine-opt": "a34fe3784204ccb7d56effb6dcbed43f9d4dddec"
+  },
+  "backend": "cpu-fp32-particle+metal-ready",
+  "actual_mode": "coordinate",
+  "buffer_ownership": "host-typed-array",
+  "test_command": "node --test runtime/tests/particle_rv32.test.ts runtime/tests/contract.test.ts",
+  "artifacts": [
+    "runtime/src/memory.ts"
+  ],
+  "observed_outputs": {
+    "initial_guest_ram_bytes": 16777216,
+    "grown_guest_ram_bytes": 33554432,
+    "logical_ram_junctions_16mb": "671088512",
+    "evals_per_word_read_16mb": 2880,
+    "pass_d_payload": {
+      "alphabet_log2_bits_per_particle": 16,
+      "particles_per_word32": 2,
+      "resident_coord_bytes_per_word32": 24,
+      "shared_table_bytes": 32768
+    },
+    "pass_h_payload": {
+      "alphabet_log2_bits_per_particle": 57.585,
+      "usable_integer_bits_per_particle": 54,
+      "particles_per_word32": 1,
+      "resident_coord_bytes_per_word32": 20,
+      "shared_table_bytes": 32768
+    },
+    "aligned_misaligned_byte_masks_verified": true,
+    "page_grow_16mb_to_32mb_no_alias_verified": true,
+    "reversible_log_uncompute_verified": true
+  },
+  "failures": [],
+  "next_node": "R04"
+}

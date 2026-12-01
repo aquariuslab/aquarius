@@ -1,0 +1,168 @@
+{
+  "schema": "aquarius.metal-a0-hardware-receipt.v1",
+  "node": "A0-METAL-HARDWARE-008",
+  "wave": "WAVE-008",
+  "lane": "lanes/gpu-optimization",
+  "title": "Apple M1 Native Metal A0 Contracted GPU Command-Buffer Dispatch, Parity, Timing, and Multi-Machine Population Verification",
+  "status": "PASS_LIGHTWEIGHT_METAL_A0_HARDWARE_DISPATCH_VERIFIED",
+  "release_posture": "MILESTONE_NOT_RELEASE_PREFIX_ONLY",
+  "outbound_posture": "HOLD_FOR_OWNER_RELEASE",
+  "timestamp": "2026-11-30T15:20:00-08:00",
+  "performance_policy": "PERFORMANCE-POLICY-007",
+  "storage_posture": {
+    "workspace_scope": "constructive-003",
+    "shared_runtime_modified": false,
+    "app_surface_modified": false,
+    "writes_restricted_to": [
+      "lanes/gpu-optimization/",
+      "receipts/A0-METAL-HARDWARE-008.json"
+    ]
+  },
+  "explicit_denials_preserved": [
+    "Remote GPU rack probes not invoked during local Apple M1 Metal verification.",
+    "lanes/geometry/build/verify_m1_composable_metal untouched and NOT retried.",
+    "Zero permission/sandbox bypasses attempted; lightweight Apple M1 Metal verification executed via normal approved native Mac route.",
+    "Heavy compute (47.8M/51.3M full R05 Linux boot) kept off Mac."
+  ],
+  "verification_command": "lanes/gpu-optimization/build/rv32_metal_host_a0 --verify-a0 --runtime-dir worktrees/aquarius-engine/aquarius/engine/runtime --lane-dir lanes/gpu-optimization --tg-size 256 --insns 2000 --max-pop 32 --out lanes/gpu-optimization/build/a0_metal_hardware_verify.json",
+  "compile_command": "clang++ -O3 -std=c++17 -fobjc-arc -Wall -Wextra -Werror -Wno-deprecated-declarations -framework Metal -framework Foundation lanes/gpu-optimization/src/rv32_metal_host_a0.mm -o lanes/gpu-optimization/build/rv32_metal_host_a0",
+  "hardware_device": {
+    "gpuDevice": "Apple M1",
+    "metalAvailable": true,
+    "bufferOwnership": "metal-gpu-private",
+    "maxThreadsPerThreadgroup": 1024,
+    "maxThreadgroupMemoryLength": 32768,
+    "recommendedMaxWorkingSetSize": 5726633984,
+    "psoMaxThreads": {
+      "baselinePassH": 896,
+      "a0Lut5PassH": 832,
+      "a0Lut5PassD": 512,
+      "a0Lut5PopulationPassH": 704
+    }
+  },
+  "setup_timing_ms": {
+    "loadIrAndGeometryMs": 2502.224,
+    "loadA0ScheduleMs": 231.516,
+    "metalCompileMs": 2304.505,
+    "uploadTablesMs": 6.792,
+    "populationPoolAllocMs": 0.092
+  },
+  "a0_schedule_summary": {
+    "a0CompactWires": 8931,
+    "a0Lut5Ops": 7243,
+    "a0TgBarriers": 35,
+    "baselineTgBarriers": 503,
+    "barrierReductionFactor": 14.371,
+    "a0ScheduleTableBytes": 120490,
+    "baselineIrTableBytes": 272520
+  },
+  "observed_hardware_results": {
+    "allPassed": true,
+    "failures": 0,
+    "directed_rv32ima_m_uart_syscon_misaligned": {
+      "instructions": 16,
+      "cycles": 49,
+      "canonicalSha256": "3f4446444348c1df5e3e2f517106b14ad46139a95f24176d0143de500663ef72",
+      "passH_baseline_gpuMs": 14.030,
+      "passH_a0Lut5_gpuMs": 4.596,
+      "passD_a0Lut5_gpuMs": 3.055,
+      "bitExactAcrossBaselineA0PassHAndPassD": true
+    },
+    "linux_6_5_12_cold_boot_pass_h_tg256": {
+      "sha0": "af8982f5042a851c4cb35eba281ce82e3efaad6c6819e4555926c058d05f5ad4",
+      "sha200": "03bdf588f8e810b4ce4208f12dff71be49756e196ba12189b75bbe93c3324602",
+      "sha2000": "71c4324b8abc426beacb302c4ef419f3aa4a17241b7d5af83c93779f9b55047e",
+      "sha0Match": true,
+      "sha200Match": true,
+      "sha2000Match": true,
+      "baseline503_200_gpuMs": 43.785,
+      "baseline503_200_gpuInsnsPerSec": 4567.7,
+      "a0Lut5_35_200_gpuMs": 12.445,
+      "a0Lut5_35_200_gpuInsnsPerSec": 16070.2,
+      "gpuSpeedup200": 3.518,
+      "baseline503_2000_gpuMs": 385.207,
+      "baseline503_2000_gpuInsnsPerSec": 5192.0,
+      "a0Lut5_35_2000_gpuMs": 124.821,
+      "a0Lut5_35_2000_hostOrchMs": 1.542,
+      "a0Lut5_35_2000_gpuInsnsPerSec": 16022.9,
+      "gpuSpeedup2000": 3.086,
+      "a0Lut5_2000_totalParticleOps": 208754,
+      "a0Lut5_2000_ramJunctionEvals": 5780800,
+      "baseline_tgSramBytes": 32010,
+      "a0Lut5_tgSramBytes": 8931,
+      "baseline_residentGpuBytes": 14072574,
+      "a0Lut5_residentGpuBytes": 13888534
+    },
+    "linux_6_5_12_cold_boot_pass_d_a0_tg256": {
+      "sha0Match": true,
+      "sha200Match": true,
+      "gpuMs": 12.812,
+      "hostOrchMs": 0.719,
+      "gpuInsnsPerSec": 15610.1,
+      "measuredResidentGpuBytes": 16306970
+    },
+    "guest_ram_dynamic_growth_16_to_32_mib": {
+      "pass": true,
+      "oldGuestBytes": 16777216,
+      "newGuestBytes": 33554432,
+      "newAddrBits": 23,
+      "lowerSentinelPreserved": true,
+      "upperSentinelNoWrap": true
+    },
+    "population_a0_pass_h_single_dispatch": {
+      "preallocatedReusablePool": true,
+      "poolPagesPerMachine": 16,
+      "insnsPerMachine": 130,
+      "cyclesPerMachine": 163,
+      "countsIdleOrSeedWork": false,
+      "cappedByHostCpuCores": false,
+      "rows": [
+        { "machines": 1,  "gpuMs": 10.001, "aggregateGpuInsnsPerSec": 12998.5,  "scalingVs1Gpu": 1.000,  "efficiency": 1.000, "verified": "1/1" },
+        { "machines": 2,  "gpuMs": 9.965,  "aggregateGpuInsnsPerSec": 26091.4,  "scalingVs1Gpu": 2.007,  "efficiency": 1.004, "verified": "2/2" },
+        { "machines": 4,  "gpuMs": 9.966,  "aggregateGpuInsnsPerSec": 52179.6,  "scalingVs1Gpu": 4.014,  "efficiency": 1.004, "verified": "4/4" },
+        { "machines": 8,  "gpuMs": 10.121, "aggregateGpuInsnsPerSec": 102757.9, "scalingVs1Gpu": 7.905,  "efficiency": 0.988, "verified": "8/8" },
+        { "machines": 16, "gpuMs": 10.283, "aggregateGpuInsnsPerSec": 202280.5, "scalingVs1Gpu": 15.562, "efficiency": 0.973, "verified": "16/16" },
+        { "machines": 32, "gpuMs": 20.575, "aggregateGpuInsnsPerSec": 202189.6, "scalingVs1Gpu": 15.555, "efficiency": 0.486, "verified": "32/32" }
+      ],
+      "economicKneeMachines": 16,
+      "throughputOptimumMachines": 16,
+      "throughputOptimumAggregateGpuInsnsPerSec": 202280.5
+    },
+    "density_accounting": {
+      "pass_h": {
+        "researchAlphabetBitsPerParticle": 57.584962500721154,
+        "activeProfileBitsPerParticle": 56.584962500721154,
+        "usableGuestPayloadBitsPerWord": 32,
+        "residentBytesPerWord32": 24,
+        "advertisesUnusedStateBitsAsGuestRam": false
+      },
+      "pass_d": {
+        "researchAlphabetBitsPerParticle": 16.0,
+        "activeProfileBitsPerParticle": 16.0,
+        "usableGuestPayloadBitsPerWord": 32,
+        "residentBytesPerWord32": 28,
+        "advertisesUnusedStateBitsAsGuestRam": false
+      }
+    }
+  },
+  "lane_tests": {
+    "command": "node --test lanes/gpu-optimization/tests/a0_overlay.test.ts",
+    "passed": 6,
+    "failed": 0
+  },
+  "artifacts_and_sha256": {
+    "lanes/gpu-optimization/src/rv32_metal_host_a0.mm": "11e2feeaee647a882701cdc6044134335a661db0c991cec7253ed478feea49d4",
+    "lanes/gpu-optimization/build/rv32_metal_host_a0": "d092408c5a3937a918b579a6c520336c9b44b4752bb499e074cd62918e9eaaca",
+    "lanes/gpu-optimization/build/a0_metal_hardware_verify.json": "c8f8b9d5d40a522b732ba6ce161c9c986adff3464a4ab70e1716e1a2883c77ba",
+    "lanes/gpu-optimization/tests/a0_overlay.test.ts": "ffb98f819588669de6d692722818f4980bf2787092d2a827d5f26a771a16057f",
+    "lanes/gpu-optimization/kernels/metal/rv32_particle_metal_a0.metal": "8e510d1553f955a83700181eda749ffb9cff12dfa27437007989f4a5073cf228"
+  },
+  "supersedes_pso_only_probe": {
+    "priorCompileAndLoadMs": 33588.793,
+    "priorLimitation": "Previous rv32_metal_host_a0.mm only compiled PSOs and printed counts without dispatching command buffers; replaced with full R04-templated GPU dispatch, parity, timing, and population host."
+  },
+  "honest_limitations": [
+    "Full 47,804,055-instruction R05 Linux cold boot to live BusyBox shell prompt remains off Mac and pending an operator-approved NVIDIA CUDA GPU route.",
+    "Shared staged runtime binary worktrees/aquarius-engine/aquarius/engine/runtime/build/rv32_metal_host_a0 was NOT modified by this lane per strict disjoint-write scope; Carbon High promotion can copy the verified lane host when integrating Wave 008."
+  ]
+}

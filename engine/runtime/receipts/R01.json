@@ -1,0 +1,45 @@
+{
+  "schema": "aquarius.node-receipt.v1",
+  "node": "R01",
+  "title": "CANONICAL MACHINE IR",
+  "status": "PASS",
+  "timestamp": "2026-11-30T11:26:00-08:00",
+  "input_revisions": {
+    "aquarius-rv32": "099241cab7df8f81ffde6e5d79f82d5e87375404",
+    "ir_manifest_sha256": "1c986f136be3f056816a8e45b3a479be62e8de4a5c1abd138c792fa1d359dd49",
+    "ir_levels_sha256": "a61dd39eac5b3fc1101e8d5f4dae850d5192240d2cdafbd0039ee6c85b73653"
+  },
+  "backend": "cpu-ir-reference",
+  "actual_mode": "bit-sliced-reference+exact-float-reference",
+  "buffer_ownership": "host-typed-array",
+  "test_command": "node --test runtime/tests/reference.test.ts",
+  "artifacts": [
+    "runtime/fixtures/rv32-ir/manifest.json",
+    "runtime/fixtures/rv32-ir/levels.json",
+    "runtime/fixtures/rv32-ir/gates_fetch.bin",
+    "runtime/fixtures/rv32-ir/gates_pre.bin",
+    "runtime/fixtures/rv32-ir/gates_post.bin",
+    "runtime/fixtures/rv32-ir/latches.bin",
+    "runtime/src/reference.ts"
+  ],
+  "observed_outputs": {
+    "core_junctions": 41667,
+    "latches": 1621,
+    "comb_gates": 28699,
+    "comb_levels": {
+      "fetch": 148,
+      "pre": 271,
+      "post": 84
+    },
+    "ram_logical_junctions_16mb": 671088512,
+    "riscv_tests_passed": "76/76",
+    "lockstep_10m_insns": 10500103,
+    "lockstep_mismatches": 0,
+    "exact_float_a10_audit": "41667/41667",
+    "max_pressure_err": 0,
+    "checkpoint_10m_sha256": "988ee507975a9e5b0a9cc37a8e567ad7beef80a3c2490e26aae09e570fe42190",
+    "insn_200_sha256": "03bdf588f8e810b4ce4208f12dff71be49756e196ba12189b75bbe93c3324602"
+  },
+  "failures": [],
+  "next_node": "R03"
+}

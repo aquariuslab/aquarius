@@ -1,7 +1,7 @@
 {
   "name": "aquarius",
-  "version": "1.2.0",
-  "description": "Aquarius junction-level computer engine: Theorem A10 three-water junctions, Theorem A13 universal and reversible program networks, and the 180,737-junction AQ-8R virtual computer.",
+  "version": "1.3.0",
+  "description": "Aquarius computational expansion & junction-level engine: Stacked-Capacity ABI v2 (Apple Metal, NVIDIA CUDA, WebGPU), Theorem A0/A10/A13/A17/A18(c) lowering compiler, RV32IMA particle runtime, and 180,737-junction AQ-8R virtual computer.",
   "type": "module",
   "engines": {
     "node": ">=20"
@@ -12,6 +12,39 @@
     ".": {
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
+    },
+    "./src": {
+      "import": "./src/index.ts"
+    },
+    "./local-server": {
+      "import": "./dist/localServer.js"
+    },
+    "./cli": {
+      "import": "./dist/cli.js"
+    },
+    "./bench": {
+      "import": "./bench/aquariusMark.ts"
+    },
+    "./runtime": {
+      "import": "./runtime/src/contract.ts"
+    },
+    "./capacity": {
+      "import": "./runtime/src/capacityEvidence.ts"
+    },
+    "./composed": {
+      "import": "./runtime/src/composedWorkloads.ts"
+    },
+    "./native-registry": {
+      "import": "./runtime/src/nativeComparativeRegistry.ts"
+    },
+    "./disc-layer": {
+      "import": "./runtime/src/discLayerOptics.ts"
+    },
+    "./stacked": {
+      "import": "./runtime/src/stackedNativeService.ts"
+    },
+    "./compiler": {
+      "import": "./runtime/src/aquariusCompiler.ts"
     }
   },
   "bin": {
@@ -20,7 +53,11 @@
   },
   "files": [
     "bin",
-    "dist"
+    "dist",
+    "src",
+    "runtime",
+    "bench",
+    "installer"
   ],
   "scripts": {
     "build": "tsc -p tsconfig.json && chmod +x bin/aquarius.js dist/cli.js",

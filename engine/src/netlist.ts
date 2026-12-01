@@ -8,7 +8,7 @@ import {
   createIoBus,
   readDataByte,
   writeDataByte,
-} from './isa.js';
+} from './isa.ts';
 import {
   AquariusRamJunctions,
   AquariusRomU11,
@@ -19,7 +19,7 @@ import {
   ROM_TOTAL_JUNCTIONS,
   ROM_TOTAL_MUX_JUNCTIONS,
   ROM_TOTAL_PROG_JUNCTIONS,
-} from './junctionMemory.js';
+} from './junctionMemory.ts';
 
 /**
  * 100% Pure Aquarius Theorem A10 NAND Junction-Level Netlist Compiler & Simulator for AQ-8R.

@@ -1,0 +1,60 @@
+{
+  "schema": "aquarius.node-receipt.v1",
+  "node": "R04",
+  "title": "PARTICLE RV32",
+  "status": "PASS",
+  "timestamp": "2026-11-30T11:41:30-08:00",
+  "input_revisions": {
+    "aquarius-rv32": "099241cab7df8f81ffde6e5d79f82d5e87375404",
+    "aquarius-engine-opt": "a34fe3784204ccb7d56effb6dcbed43f9d4dddec",
+    "rv32_particle_metal.metal_sha256": "664535b02188e96eb488851e1114c12d46c80056272b54ce8d8e3a22dbc36e0f",
+    "rv32_metal_host.mm_sha256": "cd56d46220968bb9b3f3bd100f2ba2a22bb108b7d56668a508627e081e6c2331"
+  },
+  "backend": "metal-apple-m1+cpu-fp32-particle",
+  "actual_mode": "coordinate",
+  "buffer_ownership": "metal-gpu-private",
+  "test_command": "node --test runtime/tests/particle_rv32.test.ts runtime/tests/metal_rv32.test.ts",
+  "artifacts": [
+    "runtime/src/rv32.ts",
+    "runtime/src/metalRv32Adapter.ts",
+    "runtime/src/rv32_metal_host.mm",
+    "runtime/kernels/metal/rv32_particle_metal.metal",
+    "runtime/build/rv32_metal_host",
+    "runtime/tests/metal_rv32.test.ts",
+    "runtime/receipts/metal_rv32_verify_report.json"
+  ],
+  "observed_outputs": {
+    "gpu_device": "Apple M1",
+    "all_passed": true,
+    "failures": 0,
+    "pass_h_linux200": {
+      "sha0": "af8982f5042a851c4cb35eba281ce82e3efaad6c6819e4555926c058d05f5ad4",
+      "sha200": "03bdf588f8e810b4ce4208f12dff71be49756e196ba12189b75bbe93c3324602",
+      "tg512_gpu_ms": 38.222,
+      "tg512_host_orch_ms": 0.213,
+      "gpu_insns_per_sec": 5232.6,
+      "speedup_vs_cpu_ts_particle": 16.6
+    },
+    "pass_h_linux2000_fused_1cb": {
+      "instructions": 2000,
+      "cycles": 2000,
+      "sha2000": "71c4324b8abc426beacb302c4ef419f3aa4a17241b7d5af83c93779f9b55047e",
+      "gpu_ms": 367.043,
+      "host_orch_ms": 1.393,
+      "gpu_insns_per_sec": 5448.9,
+      "total_particle_ops": 208754,
+      "measured_resident_gpu_bytes": 14072574
+    },
+    "pass_d_linux200": {
+      "sha0_match": true,
+      "sha200_match": true,
+      "tg512_gpu_ms": 37.207,
+      "measured_resident_gpu_bytes": 16491010
+    }
+  },
+  "failures": [],
+  "denied_actions_preserved": [
+    "Standalone newly written M1 verifier execution (lanes/geometry/build/verify_m1_composable_metal) preserved untouched without retry."
+  ],
+  "next_node": "R05"
+}

@@ -1,0 +1,189 @@
+{
+  "schema": "aquarius.a0-overlay-executable-report.v1",
+  "hostCpuThreads": 8,
+  "setupTimingsMs": {
+    "loadR01IrAndGeometryMs": 1.316,
+    "loadA0BinarySchedulesMs": 265.933,
+    "loadLinuxBootFixturesMs": 0.843
+  },
+  "directedRv32imaParity": {
+    "allSchedulesBitExact": true,
+    "cycles": 49,
+    "sha256": "3f4446444348c1df5e3e2f517106b14ad46139a95f24176d0143de500663ef72",
+    "x7_mul": 42, "x10_misaligned_lw": 14593470, "x11_after_sh": 3724552943
+  },
+  "linuxColdBootComparison": {
+    "baseline_nand_503_pass_h": {
+      "codec": "pass_h",
+      "loadAndParticleEncodeMs": 37.340,
+      "exec200Ms": 6.546,
+      "insnsPerSec200": 30550.9,
+      "execExtendedMs": 96.312,
+      "extendedInsns": 2000,
+      "insnsPerSecExtended": 20765.8,
+      "sha0": "af8982f5042a851c4cb35eba281ce82e3efaad6c6819e4555926c058d05f5ad4",
+      "sha200": "03bdf588f8e810b4ce4208f12dff71be49756e196ba12189b75bbe93c3324602",
+      "shaExtended": "71c4324b8abc426beacb302c4ef419f3aa4a17241b7d5af83c93779f9b55047e",
+      "passSha0": true,
+      "passSha200": true,
+      "passSha2000": true,
+      "allocatedPages": 611,
+      "coreParticleOps200": 20502,
+      "ramParticleOps200": 623994,
+      "ramJunctionEvals200": 20531008,
+      "phaseProfile200Ms": {
+        "coreParticleDecodeEncodeMs": 0.891,
+        "combinationalLogicMs": 5.437,
+        "combFetchMs": 0.710,
+        "combPreMs": 4.022,
+        "combPostMs": 0.705,
+        "a13ParticleRamMs": 0.048,
+        "latchSettle4PhaseMs": 0.006
+      }
+    },
+    "a0_lut3_50bar_pass_h": {
+      "codec": "pass_h",
+      "loadAndParticleEncodeMs": 44.305,
+      "exec200Ms": 6.554,
+      "insnsPerSec200": 30515.5,
+      "execExtendedMs": 53.425,
+      "extendedInsns": 2000,
+      "insnsPerSecExtended": 37436.0,
+      "sha0": "af8982f5042a851c4cb35eba281ce82e3efaad6c6819e4555926c058d05f5ad4",
+      "sha200": "03bdf588f8e810b4ce4208f12dff71be49756e196ba12189b75bbe93c3324602",
+      "shaExtended": "71c4324b8abc426beacb302c4ef419f3aa4a17241b7d5af83c93779f9b55047e",
+      "passSha0": true,
+      "passSha200": true,
+      "passSha2000": true,
+      "allocatedPages": 611,
+      "coreParticleOps200": 20502,
+      "ramParticleOps200": 623994,
+      "ramJunctionEvals200": 20531008,
+      "phaseProfile200Ms": {
+        "coreParticleDecodeEncodeMs": 1.393,
+        "combinationalLogicMs": 4.836,
+        "combFetchMs": 0.467,
+        "combPreMs": 3.503,
+        "combPostMs": 0.865,
+        "a13ParticleRamMs": 0.056,
+        "latchSettle4PhaseMs": 0.008
+      }
+    },
+    "a0_lut5_35bar_pass_h": {
+      "codec": "pass_h",
+      "loadAndParticleEncodeMs": 37.523,
+      "exec200Ms": 6.674,
+      "insnsPerSec200": 29969.3,
+      "execExtendedMs": 73.973,
+      "extendedInsns": 2000,
+      "insnsPerSecExtended": 27037.0,
+      "sha0": "af8982f5042a851c4cb35eba281ce82e3efaad6c6819e4555926c058d05f5ad4",
+      "sha200": "03bdf588f8e810b4ce4208f12dff71be49756e196ba12189b75bbe93c3324602",
+      "shaExtended": "71c4324b8abc426beacb302c4ef419f3aa4a17241b7d5af83c93779f9b55047e",
+      "passSha0": true,
+      "passSha200": true,
+      "passSha2000": true,
+      "allocatedPages": 611,
+      "coreParticleOps200": 20502,
+      "ramParticleOps200": 623994,
+      "ramJunctionEvals200": 20531008,
+      "phaseProfile200Ms": {
+        "coreParticleDecodeEncodeMs": 1.871,
+        "combinationalLogicMs": 4.379,
+        "combFetchMs": 0.503,
+        "combPreMs": 3.019,
+        "combPostMs": 0.858,
+        "a13ParticleRamMs": 0.080,
+        "latchSettle4PhaseMs": 0.011
+      }
+    },
+    "a0_vec_lop3_0bar_pass_h": {
+      "codec": "pass_h",
+      "loadAndParticleEncodeMs": 40.548,
+      "exec200Ms": 1.596,
+      "insnsPerSec200": 125297.0,
+      "execExtendedMs": 22.039,
+      "extendedInsns": 2000,
+      "insnsPerSecExtended": 90747.2,
+      "sha0": "af8982f5042a851c4cb35eba281ce82e3efaad6c6819e4555926c058d05f5ad4",
+      "sha200": "03bdf588f8e810b4ce4208f12dff71be49756e196ba12189b75bbe93c3324602",
+      "shaExtended": "71c4324b8abc426beacb302c4ef419f3aa4a17241b7d5af83c93779f9b55047e",
+      "passSha0": true,
+      "passSha200": true,
+      "passSha2000": true,
+      "allocatedPages": 611,
+      "coreParticleOps200": 20502,
+      "ramParticleOps200": 623994,
+      "ramJunctionEvals200": 20531008,
+      "phaseProfile200Ms": {
+        "coreParticleDecodeEncodeMs": 0.879,
+        "combinationalLogicMs": 0.662,
+        "combFetchMs": 0.070,
+        "combPreMs": 0.359,
+        "combPostMs": 0.233,
+        "a13ParticleRamMs": 0.039,
+        "latchSettle4PhaseMs": 0.006
+      }
+    },
+    "a0_vec_lop3_0bar_pass_d": {
+      "codec": "pass_d",
+      "loadAndParticleEncodeMs": 64.749,
+      "exec200Ms": 3.015,
+      "insnsPerSec200": 66340.5,
+      "execExtendedMs": 0.000,
+      "extendedInsns": 0,
+      "insnsPerSecExtended": 0.0,
+      "sha0": "af8982f5042a851c4cb35eba281ce82e3efaad6c6819e4555926c058d05f5ad4",
+      "sha200": "03bdf588f8e810b4ce4208f12dff71be49756e196ba12189b75bbe93c3324602",
+      "shaExtended": "",
+      "passSha0": true,
+      "passSha200": true,
+      "passSha2000": true,
+      "allocatedPages": 611,
+      "coreParticleOps200": 20502,
+      "ramParticleOps200": 623994,
+      "ramJunctionEvals200": 20531008,
+      "phaseProfile200Ms": {
+        "coreParticleDecodeEncodeMs": 1.557,
+        "combinationalLogicMs": 1.379,
+        "combFetchMs": 0.139,
+        "combPreMs": 0.748,
+        "combPostMs": 0.491,
+        "a13ParticleRamMs": 0.054,
+        "latchSettle4PhaseMs": 0.010
+      }
+    }
+  },
+  "speedupsVsBaselineNand": {
+    "a0Lut3_200insns": 0.999,
+    "a0Lut5_200insns": 0.981,
+    "a0VecLop3_200insns": 4.101,
+    "a0Lut5_extended": 1.302,
+    "a0VecLop3_extended": 4.370,
+    "combinationalOnlySpeedup_VecLop3": 8.218
+  },
+  "independentPopulationScaling": [
+    {"machines": 1, "setupMs": 0.023, "execMs": 1.271, "totalInsns": 130, "totalCycles": 163, "aggregateInsnsPerSec": 102271.6, "scalingVs1": 1.00, "verifiedOk": 1},
+    {"machines": 2, "setupMs": 0.043, "execMs": 1.309, "totalInsns": 260, "totalCycles": 326, "aggregateInsnsPerSec": 198675.6, "scalingVs1": 1.94, "verifiedOk": 2},
+    {"machines": 4, "setupMs": 0.172, "execMs": 4.190, "totalInsns": 520, "totalCycles": 652, "aggregateInsnsPerSec": 124101.3, "scalingVs1": 1.21, "verifiedOk": 4},
+    {"machines": 8, "setupMs": 0.246, "execMs": 3.393, "totalInsns": 1040, "totalCycles": 1304, "aggregateInsnsPerSec": 306539.8, "scalingVs1": 3.00, "verifiedOk": 8},
+    {"machines": 16, "setupMs": 0.501, "execMs": 7.517, "totalInsns": 2080, "totalCycles": 2608, "aggregateInsnsPerSec": 276696.9, "scalingVs1": 2.71, "verifiedOk": 16},
+    {"machines": 32, "setupMs": 1.001, "execMs": 14.846, "totalInsns": 4160, "totalCycles": 5216, "aggregateInsnsPerSec": 280206.2, "scalingVs1": 2.74, "verifiedOk": 32}
+  ],
+  "m1GrayStrideComposition": {
+    "nInputs": 1048576,
+    "physicalSwirlSweepMs": 3.467,
+    "cases": [
+      {"logicalStride": 1, "physicalSweeps": 1, "conjugateMs": 2.037, "totalWithSweepMs": 5.504, "errors": 0, "eligible": true},
+      {"logicalStride": 1001, "physicalSweeps": 1, "conjugateMs": 1.540, "totalWithSweepMs": 5.007, "errors": 0, "eligible": true},
+      {"logicalStride": 1000001, "physicalSweeps": 1, "conjugateMs": 2.821, "totalWithSweepMs": 6.288, "errors": 0, "eligible": true}
+    ],
+    "eligibilityGate": {
+      "rv32LinuxBootRejected": true,
+      "rv32RejectionReason": "ineligible_non_bijective_sequential: arbitrary RV32/sequential workloads cannot use encoded endpoint jumps",
+      "evenStrideRejected": true,
+      "evenRejectionReason": "ineligible_even_stride: stride must be odd (gcd(stride, 2^20) == 1) for conjugacy bijection"
+    }
+  },
+  "allPassed": true
+}

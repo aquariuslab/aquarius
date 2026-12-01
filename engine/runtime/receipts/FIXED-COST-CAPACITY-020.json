@@ -1,0 +1,106 @@
+{
+  "schema": "aquarius.fixed-cost-capacity-analysis.v1",
+  "basis": "measured receipts plus explicitly modeled arithmetic ceilings; GPU-hour cost normalized to 1 monetary unit; excludes host and electricity unless included in hourly price",
+  "M1": {
+    "rows": [
+      {
+        "engines": 1,
+        "gpuIPS": 12998.537603448114,
+        "wallIPS": 12711.45008548403,
+        "poolBytes": 393216,
+        "gpuScale": 1,
+        "gpuHoursPerBillionWallInstructions": 21.85256409848857
+      },
+      {
+        "engines": 2,
+        "gpuIPS": 26091.428804810934,
+        "wallIPS": 25522.514689349144,
+        "poolBytes": 786432,
+        "gpuScale": 2.0072587856259827,
+        "gpuHoursPerBillionWallInstructions": 10.883636708952423
+      },
+      {
+        "engines": 4,
+        "gpuIPS": 52179.58474018924,
+        "wallIPS": 50990.594947804,
+        "poolBytes": 1572864,
+        "gpuScale": 4.014265783740749,
+        "gpuHoursPerBillionWallInstructions": 5.447627705896003
+      },
+      {
+        "engines": 8,
+        "gpuIPS": 102757.9128477758,
+        "wallIPS": 100146.04974180298,
+        "poolBytes": 3145728,
+        "gpuScale": 7.905344122750953,
+        "gpuHoursPerBillionWallInstructions": 2.7737267570108433
+      },
+      {
+        "engines": 16,
+        "gpuIPS": 202280.5181741042,
+        "wallIPS": 197798.53933407742,
+        "poolBytes": 6291456,
+        "gpuScale": 15.561790437136972,
+        "gpuHoursPerBillionWallInstructions": 1.4043469618783038
+      },
+      {
+        "engines": 32,
+        "gpuIPS": 202189.5767403763,
+        "wallIPS": 199167.34640792158,
+        "poolBytes": 12582912,
+        "gpuScale": 15.554794155208782,
+        "gpuHoursPerBillionWallInstructions": 1.3946953794767714
+      }
+    ],
+    "midline": 8,
+    "measuredPeakGpuEngines": 16,
+    "peakTested": 32,
+    "scope": "130 instructions per independent RV32 program, 16-page pool each; not full Linux instances or native comparison"
+  },
+  "T4": {
+    "availableMiB": 15360,
+    "fullLinuxPoolMiB": 96,
+    "logicalGuestMiB": 16,
+    "peakReferenceResidentBytes": 40060614,
+    "onePoolFraction": 0.00625,
+    "absolutePoolOnlyCount": 160,
+    "illustrative75PercentPoolOnlyCount": 120,
+    "illustrativeMidpointPoolOnlyCount": 60,
+    "fullBootRecoveredCumulativeHours": 0.775322719066111,
+    "scope": "memory-only ceilings, not observed concurrency; exclude other GPU buffers, driver, overhead and reserve"
+  },
+  "matchedT4": {
+    "workload": "A10 LUT3 200-junction 8-bit Fibonacci vs matched-width native bitwise CUDA bs64; 1,048,576 machines",
+    "aquariusTicksPerSecond": 5428000000000,
+    "nativeTicksPerSecond": 4749000000000,
+    "ratio": 1.1429774689408296,
+    "orders": 0.0580376694056811,
+    "relativeFixedWorkCost": 0.8749078850405306,
+    "savings": 0.12509211495946937,
+    "aqTrillionTicksPerGpuHour": 19540.8,
+    "nativeTrillionTicksPerGpuHour": 17096.4,
+    "aqGpuHoursPerTrillionTicks": 0.00005117497748300991,
+    "nativeGpuHoursPerTrillionTicks": 0.00005849184623663461,
+    "netEnergyEfficiencyRatio": 1.128
+  },
+  "phase": {
+    "priorAlphabetBits": 57.584962500721154,
+    "discAlphabetBits": 61.58492397632263,
+    "stateAlphabetRatio": 15.999572756452844,
+    "bitCapacityRatio": 1.06946190987884,
+    "nativeGpuBytesPerParticle": 28,
+    "discBitsPerPhysicalByte": 2.199461570582951,
+    "ratioToRawPackedBits": 0.2749326963228689,
+    "simulated100DomainAlphabetBits": 277.4823,
+    "simulatedDomainAlphabetBitRatio": 4.505685516583292,
+    "minimumBinaryBytesFor100DomainAlphabet": 35,
+    "scope": "sampled GPU correctness, not full alphabet enumeration or independent physical optical payload; 100 domain full-rank model requires actual joint decoding and new storage layout"
+  },
+  "sources": [
+    "runtime/receipts/A0-METAL-DISPATCH-008.json",
+    "runtime/receipts/R05.json",
+    "runtime/fixtures/native-evidence/native_reference_registry.json",
+    "runtime/receipts/DISC-LAYER-NATIVE-017.json"
+  ],
+  "conclusion": "For current matched T4 computational work the measured advantage is order 10^0, not 10^1+. M1 internal population gain is order 10^1; T4 pool-only count is order 10^2 relative to one, not matched native capacity. Actual full-Linux concurrent throughput and fixed-cost native denominator remain unmeasured."
+}

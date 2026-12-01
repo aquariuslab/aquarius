@@ -11,7 +11,7 @@ export {
   nandGate,
   norGate,
   fourNandXorAndCarryA10,
-} from './junction.js';
+} from './junction.ts';
 
 export {
   type MuxTrace,
@@ -23,7 +23,7 @@ export {
   evalUniversalNetworkA13,
   traceU2A13,
   U2_CANONICAL_PROGRAMS,
-} from './program.js';
+} from './program.ts';
 
 export {
   type ComputeCopyUncomputeResult,
@@ -35,7 +35,7 @@ export {
   reversibleNetInverse,
   reversibleNetPermutation,
   computeCopyUncompute,
-} from './reversible.js';
+} from './reversible.ts';
 
 export {
   type JunctionKind,
@@ -53,7 +53,7 @@ export {
   verifyAllJunctionsA10,
   U3_CANONICAL_PROGRAMS,
   evaluateU3JunctionLevel,
-} from './fibonacci.js';
+} from './fibonacci.ts';
 
 export {
   OP,
@@ -75,13 +75,13 @@ export {
   readDataByte,
   writeDataByte,
   Aq8rRefMachine,
-} from './isa.js';
+} from './isa.ts';
 
 export {
   type AssembleResult,
   assembleAq8r,
   disassembleAq8r,
-} from './assembler.js';
+} from './assembler.ts';
 
 export {
   ROM_ADDR_BITS,
@@ -101,7 +101,7 @@ export {
   RAM_TOTAL_JUNCTIONS,
   AquariusRomU11,
   AquariusRamJunctions,
-} from './junctionMemory.js';
+} from './junctionMemory.ts';
 
 export {
   EXT,
@@ -112,13 +112,13 @@ export {
   AQ8R_NETLIST,
   getAq8rJunctionBreakdown,
   Aq8rJunctionMachine,
-} from './netlist.js';
+} from './netlist.ts';
 
 export {
   MONITOR_ROM_SOURCE,
   MONITOR_ROM_ASSEMBLED,
   MONITOR_ROM_WORDS,
-} from './monitorRom.js';
+} from './monitorRom.ts';
 
 export {
   LANES_PER_GROUP,
@@ -131,4 +131,103 @@ export {
   measureDeviceOperatingPoints,
   runElasticMonitorWorkload,
   formatJunctionRateAscii,
-} from './elasticArray.js';
+} from './elasticArray.ts';
+
+import { pathToFileURL } from 'node:url';
+import {
+  resolveAquariusMarkModulePath,
+  resolveRuntimeDir,
+} from './localServer.ts';
+
+export {
+  ENGINE_VERSION,
+  EXPECTED_INSN0_SHA256,
+  EXPECTED_INSN200_SHA256,
+  R05_REQUIRED_BOOT_INSTRUCTIONS,
+  SUPPORTED_MCP_PROTOCOL_VERSIONS,
+  CAPACITY_WORKLOADS,
+  SUBMIT_WORKLOAD_KINDS,
+  LOCAL_MCP_TOOLS,
+  LocalApiInputError,
+  jsonSafeReplacer,
+  toJsonSafe,
+  parseCapacityWorkload,
+  resolveRuntimeDir,
+  resolveEngineRoot,
+  resolveAquariusMarkModulePath,
+  importEngineSubmodule,
+  createLocalEngineSession,
+  startLocalApiServer,
+  dispatchLocalApiRequest,
+  dispatchLocalMcpMessage,
+  startStdioMcpServer,
+  type CapacityWorkload,
+  type SubmitWorkloadKind,
+  type LocalCapacityOptions,
+  type LocalEngineSessionOptions,
+  type LocalBootRequest,
+  type LocalEngineSession,
+  type LocalApiServerOptions,
+  type LocalApiDispatchResponse,
+} from './localServer.ts';
+
+export { runCli } from './cli.ts';
+
+export {
+  compileApplicationPipeline,
+  executeCompiledPipeline,
+  loadAquariusCompiler,
+  type ApplicationOpSpec,
+  type CompilerInputBatch,
+  type LoweredStagePlan,
+  type AquariusCompilationPlan,
+  type CompiledApplicationResult,
+} from './compiler.ts';
+
+export async function loadUnifiedRuntimeContract(runtimeDirOverride?: string) {
+  const runtimeDir = resolveRuntimeDir(runtimeDirOverride);
+  const contractUrl = pathToFileURL(`${runtimeDir}/src/contract.ts`).href;
+  return await import(contractUrl);
+}
+
+export async function loadAquariusMark(runtimeDirOverride?: string) {
+  const runtimeDir = resolveRuntimeDir(runtimeDirOverride);
+  const markPath = resolveAquariusMarkModulePath(runtimeDir);
+  return await import(pathToFileURL(markPath).href);
+}
+
+export async function loadCapacityEvidence(runtimeDirOverride?: string) {
+  const runtimeDir = resolveRuntimeDir(runtimeDirOverride);
+  const capUrl = pathToFileURL(`${runtimeDir}/src/capacityEvidence.ts`).href;
+  return await import(capUrl);
+}
+
+export async function loadComposedWorkloads(runtimeDirOverride?: string) {
+  const runtimeDir = resolveRuntimeDir(runtimeDirOverride);
+  const compUrl = pathToFileURL(`${runtimeDir}/src/composedWorkloads.ts`).href;
+  return await import(compUrl);
+}
+
+export async function loadNativeComparativeRegistry(runtimeDirOverride?: string) {
+  const runtimeDir = resolveRuntimeDir(runtimeDirOverride);
+  const regUrl = pathToFileURL(`${runtimeDir}/src/nativeComparativeRegistry.ts`).href;
+  return await import(regUrl);
+}
+
+export async function loadMidpointCapacityController(runtimeDirOverride?: string) {
+  const runtimeDir = resolveRuntimeDir(runtimeDirOverride);
+  const ctrlUrl = pathToFileURL(`${runtimeDir}/src/browser/midpointCapacityController.ts`).href;
+  return await import(ctrlUrl);
+}
+
+export async function loadDiscLayerOptics(runtimeDirOverride?: string) {
+  const runtimeDir = resolveRuntimeDir(runtimeDirOverride);
+  const discUrl = pathToFileURL(`${runtimeDir}/src/discLayerOptics.ts`).href;
+  return await import(discUrl);
+}
+
+export async function loadStackedNativeService(runtimeDirOverride?: string) {
+  const runtimeDir = resolveRuntimeDir(runtimeDirOverride);
+  const stUrl = pathToFileURL(`${runtimeDir}/src/stackedNativeService.ts`).href;
+  return await import(stUrl);
+}

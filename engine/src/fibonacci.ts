@@ -1,11 +1,11 @@
-import type { Bit } from './junction.js';
+import type { Bit } from './junction.ts';
 import {
   DELTA_P,
   THETA_NAND_OPTIMAL,
   THETA_NOR_OPTIMAL,
   junctionPressureA10,
   junctionReadoutA10,
-} from './junction.js';
+} from './junction.ts';
 
 /**
  * Exact Junction-Level Aquarius Computational Engine (Theorems A10 & A13):

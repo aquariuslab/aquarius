@@ -1,0 +1,166 @@
+{
+  "schema": "aquarius.mirrored-tesla-exchange.reference.v1",
+  "scope": "dimensionless passive branch model and damped A14 exact modal map; physical geometry not validated",
+  "references": [
+    "Aquarius A14(d), A16, A17",
+    "Nguyen et al. 2021 doi:10.1038/s41467-021-23009-y",
+    "PMC9448783"
+  ],
+  "branch_results": [
+    {
+      "diodicity_assumed": 1.0,
+      "inertia_normalized": 0.1,
+      "branch_net_volumes": [
+        1.0023412817032224e-12,
+        1.0023412817032224e-12
+      ],
+      "net_volume": 1.9992462230585476e-12,
+      "mirror_halfcycle_residual": 5.101249717781586e-12,
+      "dissipation_normalized": 6.220975550516926,
+      "net_exchange_symmetry_residual": 1.0202499435563173e-11
+    },
+    {
+      "diodicity_assumed": 1.0,
+      "inertia_normalized": 1.0,
+      "branch_net_volumes": [
+        5.115285799389189e-12,
+        5.115285799389189e-12
+      ],
+      "net_volume": 1.0224686501912305e-11,
+      "mirror_halfcycle_residual": 3.6222249158446296e-12,
+      "dissipation_normalized": 3.1415926535916423,
+      "net_exchange_symmetry_residual": 7.244449831689259e-12
+    },
+    {
+      "diodicity_assumed": 2.0,
+      "inertia_normalized": 0.1,
+      "branch_net_volumes": [
+        0.996894622896432,
+        -0.9968946228951882
+      ],
+      "net_volume": 1.2458666274886832e-12,
+      "mirror_halfcycle_residual": 5.1012358399937785e-12,
+      "dissipation_normalized": 4.678198486239415,
+      "net_exchange_symmetry_residual": 8.643072368919036e-12
+    },
+    {
+      "diodicity_assumed": 2.0,
+      "inertia_normalized": 1.0,
+      "branch_net_volumes": [
+        0.7975379869209304,
+        -0.7975379869136271
+      ],
+      "net_volume": 7.30534056907908e-12,
+      "mirror_halfcycle_residual": 3.66095348480755e-12,
+      "dissipation_normalized": 2.9438815800797595,
+      "net_exchange_symmetry_residual": 6.459416335147239e-12
+    },
+    {
+      "diodicity_assumed": 5.0,
+      "inertia_normalized": 0.1,
+      "branch_net_volumes": [
+        1.5958692539300534,
+        -1.5958692539290245
+      ],
+      "net_volume": 1.029967567461949e-12,
+      "mirror_halfcycle_residual": 5.101259258760704e-12,
+      "dissipation_normalized": 3.739974116933989,
+      "net_exchange_symmetry_residual": 8.326492273447172e-12
+    },
+    {
+      "diodicity_assumed": 5.0,
+      "inertia_normalized": 1.0,
+      "branch_net_volumes": [
+        1.3426680833285847,
+        -1.3426680833228635
+      ],
+      "net_volume": 5.722545844682762e-12,
+      "mirror_halfcycle_residual": 3.67393615530176e-12,
+      "dissipation_normalized": 2.484376842032225,
+      "net_exchange_symmetry_residual": 6.195433055466992e-12
+    }
+  ],
+  "modal_results": [
+    {
+      "Q": null,
+      "swap_operator_error_2norm": 5.983690917913991e-16,
+      "twice_swap_error_2norm": 1.1967381835827983e-15,
+      "maximum_state_norm": 0.9999999999999999,
+      "common_amplitude": 1.0,
+      "differential_amplitude": 1.0
+    },
+    {
+      "Q": 78.3,
+      "swap_operator_error_2norm": 0.05840967147399514,
+      "twice_swap_error_2norm": 0.1134076532262902,
+      "maximum_state_norm": 0.9606709526766781,
+      "common_amplitude": 0.9606709526766783,
+      "differential_amplitude": 0.9415903285260059
+    },
+    {
+      "Q": 115.5,
+      "swap_operator_error_2norm": 0.03997916045667442,
+      "twice_swap_error_2norm": 0.07835998764252831,
+      "maximum_state_norm": 0.973166402608792,
+      "common_amplitude": 0.973166402608792,
+      "differential_amplitude": 0.9600208395433263
+    },
+    {
+      "Q": 121.1,
+      "swap_operator_error_2norm": 0.03816612995031219,
+      "twice_swap_error_2norm": 0.07487560642524026,
+      "maximum_state_norm": 0.9743912548344915,
+      "common_amplitude": 0.9743912548344915,
+      "differential_amplitude": 0.9618338700496886
+    },
+    {
+      "Q": 1000.0,
+      "swap_operator_error_2norm": 0.004701303682215994,
+      "twice_swap_error_2norm": 0.009380505108119549,
+      "maximum_state_norm": 0.9968633365934865,
+      "common_amplitude": 0.9968633365934867,
+      "differential_amplitude": 0.9952986963177843
+    },
+    {
+      "Q": 100000000.0,
+      "swap_operator_error_2norm": 4.712388897625707e-08,
+      "twice_swap_error_2norm": 9.424777572584053e-08,
+      "maximum_state_norm": 0.9999999685840736,
+      "common_amplitude": 0.9999999685840739,
+      "differential_amplitude": 0.9999999528761113
+    }
+  ],
+  "scale_estimates": [
+    {
+      "hydraulic_diameter_um": 1,
+      "plane_wave_u_m_s": 0.0003110966904607398,
+      "Re": 0.000864157473502055,
+      "Womersley": 3.4901417137390602
+    },
+    {
+      "hydraulic_diameter_um": 3,
+      "plane_wave_u_m_s": 0.0003110966904607398,
+      "Re": 0.002592472420506165,
+      "Womersley": 10.47042514121718
+    },
+    {
+      "hydraulic_diameter_um": 10,
+      "plane_wave_u_m_s": 0.0003110966904607398,
+      "Re": 0.00864157473502055,
+      "Womersley": 34.9014171373906
+    },
+    {
+      "hydraulic_diameter_um": 20,
+      "plane_wave_u_m_s": 0.0003110966904607398,
+      "Re": 0.0172831494700411,
+      "Womersley": 69.8028342747812
+    },
+    {
+      "hydraulic_diameter_um": 60,
+      "plane_wave_u_m_s": 0.0003110966904607398,
+      "Re": 0.051849448410123296,
+      "Womersley": 209.4085028243436
+    }
+  ],
+  "interpretation": "Mirror symmetry balances directional branch circulation and zero net transfer over a complete anti-periodic drive. It does not establish exact state permutation or losslessness. A14 commensurate modal phase provides the exact swap in the conservative limit; finite Q attenuates it. Calibrate valve impedance and actual channel velocity with full 3D FSI before combining with optical phase readout."
+}

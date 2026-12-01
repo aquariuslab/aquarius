@@ -1,5 +1,17 @@
 # Quick start
 
+Install Aquarius 1.3.0 user-locally into `~/.local` on macOS (`arm64` Apple Metal) or Linux (`NVIDIA CUDA` + CPU v2 reference) without `sudo`:
+
+```sh
+curl -fsSL https://aquariuslab.org/install.sh | sh
+aq --version
+aq info
+```
+
+`install.sh` verifies SHA-256 checksums before unpacking, compiles the native GPU service (`stacked_capacity_metal_host` on macOS or `stacked_capacity_cuda_host` on Linux when `nvcc` is present) and shared library (`~/.local/lib/libaquarius.{dylib,so}`, `~/.local/include/aquarius.h`), links `~/.local/bin/aq`, and supports `--preview`, `--upgrade`, `--rollback`, and `--uninstall` without editing shell profiles.
+
+---
+
 Run the virtual Aquarius computer in a terminal. Node 20 or later is required.
 
 ## 1. Open the AQ-8R monitor
@@ -111,4 +123,43 @@ Run the script with:
 
 ```sh
 node examples/library-demo.mjs
+```
+
+
+## 4. Native computational expansion (C, Python, JS/TS, CLI, REST, MCP)
+
+### `aq` CLI, compiler lowering, localhost REST, and stdio MCP
+
+```sh
+# Execute Stacked-Capacity ABI v2 (32 B/element in -> 20 B/element out, 10^15 CRT depth, 12 phase channels)
+aq run --stacked-v2 --n 65536 --json
+
+# Lower & fuse a mathematical/application pipeline via Theorem A0 observation-cut contraction
+aq compile --count 1000 --execute --json
+
+# Start localhost REST API (127.0.0.1:8787, CORS enabled for the 3D prototype visualizer at /v1/stacked/execute)
+aq serve --port 8787
+
+# Start stdio JSON-RPC 2.0 MCP server
+aq mcp
+```
+
+### C/C++ shared library (`include/aquarius.h`)
+
+```sh
+make -C engine/runtime/kernels/metal stacked   # or make -C engine/runtime/kernels/cuda stacked on Linux
+make -C native all
+./bin/native_c_app 65536
+```
+
+### Python `ctypes` SDK (`bindings/python/aquarius`)
+
+```sh
+python3 examples/native_python_app.py 65536
+```
+
+### JavaScript / TypeScript SDK (`examples/native_js_app.mjs`)
+
+```sh
+node --experimental-strip-types examples/native_js_app.mjs 65536
 ```

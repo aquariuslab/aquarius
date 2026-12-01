@@ -6,7 +6,7 @@ import {
   encodeJ,
   encodeMisc,
   encodeR,
-} from './isa.js';
+} from './isa.ts';
 
 export interface AssembleResult {
   words: Uint16Array;

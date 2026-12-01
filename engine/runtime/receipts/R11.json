@@ -1,0 +1,100 @@
+{
+  "schema": "aquarius.node-receipt.v1",
+  "node": "R11",
+  "title": "PHYSICAL PROJECTION",
+  "status": "PASS",
+  "timestamp": "2026-11-30T11:33:00-08:00",
+  "input_revisions": {
+    "aquarius-unified-form-factors": "08191c6fc9c027440a35d4962289affe52a7ea67",
+    "aquarius-prototype-design": "03c3e1cdc3225e6e3e6d653e946fda193de322e3",
+    "aquarius-engine-opt": "a34fe3784204ccb7d56effb6dcbed43f9d4dddec",
+    "aquarius-rv32": "099241cab7df8f81ffde6e5d79f82d5e87375404"
+  },
+  "backend": "cpu-fp32-particle+a18c-quotient-projection",
+  "actual_mode": "coordinate",
+  "buffer_ownership": "host-typed-array",
+  "test_command": "node --test lanes/physical/physicalProjection.test.ts",
+  "artifacts": [
+    "lanes/physical/physicalProjection.ts",
+    "lanes/physical/physicalProjection.test.ts",
+    "lanes/physical/R11.json",
+    "lanes/physical/RECEIPT.md"
+  ],
+  "staging_target": "worktrees/aquarius-engine/aquarius/engine/runtime/src/physicalProjection.ts",
+  "observed_outputs": {
+    "tests_total": 5,
+    "tests_passed": 5,
+    "tests_failed": 0,
+    "duration_ms": 1539.33,
+    "geometry_sources": [
+      "aquarius-unified-form-factors/cad/sapphire_shadow_core.scad",
+      "aquarius-unified-form-factors/cad/aquarius_benchtop.scad",
+      "aquarius-unified-form-factors/data/sapphire_shadow_unifier.json"
+    ],
+    "quotient_parity": {
+      "pass_d_3d_world": {
+        "shell_vessel_combinations": 60,
+        "identity_words_checked": 246,
+        "a10_add32_checks": 64,
+        "fib200_packed13_steps": 16,
+        "rv32_boot_insn0_sha256": "af8982f5042a851c4cb35eba281ce82e3efaad6c6819e4555926c058d05f5ad4",
+        "rv32_boot_insn200_sha256": "03bdf588f8e810b4ce4208f12dff71be49756e196ba12189b75bbe93c3324602",
+        "stage2_sle_bit_mismatches": 0,
+        "stage1_prism_bit_mismatches": 0
+      },
+      "pass_h_5d_local_ring_57_585bp": {
+        "bits_per_particle": 57.584962500721154,
+        "identity_words_checked": 1024,
+        "m1_gray_strides_verified": [
+          1,
+          1001,
+          1000001
+        ],
+        "a14_cswap_checks": 64,
+        "rv32_boot_insn0_sha256": "af8982f5042a851c4cb35eba281ce82e3efaad6c6819e4555926c058d05f5ad4",
+        "rv32_boot_insn200_sha256": "03bdf588f8e810b4ce4208f12dff71be49756e196ba12189b75bbe93c3324602",
+        "stage2_sle_bit_mismatches": 0,
+        "stage1_prism_bit_mismatches": 0,
+        "aux_tag_mismatches": 0,
+        "sector_mismatches": 0,
+        "max_stage2_local_coord_delta": 0
+      }
+    },
+    "three_regime_energy_separation": {
+      "measuredHostSilicon": {
+        "hostDevice": "Apple M1",
+        "hostArch": "arm64",
+        "wattsMeasuredOnCurrentHost": false,
+        "boardWatts": null,
+        "referenceTeslaT4NvmlGrossWattsRange": [
+          65.92,
+          68.64
+        ]
+      },
+      "simulatedPhysicalFluid": {
+        "status": "simulated_300K_in_silico",
+        "landauerBoundZJ": 2.870978885078724,
+        "cooptControlledSwap3d_tSw375us_zJ": 2.5750698892860426,
+        "cooptControlledSwap3d_over_kTln2": 0.8969309745430024,
+        "a14NetworkS1_meanActivePerCswap_kTln2": 0.7408169320992333,
+        "freqChannels5BitWater_meanPerBit_kTln2": 0.5267105579413837,
+        "sapphire3umPentane_grossCswapPerJ_2WStatic": 11700000000000000000,
+        "opticalDualRailPi2Readout_photons": 399
+      },
+      "physicalFabricationCursor": {
+        "cadComplete": true,
+        "cfdVerifiedInSilico": true,
+        "waveOpticsVerifiedInSilico": true,
+        "leanProofsVerifiedZeroSorry": true,
+        "wetBenchFabricated": false,
+        "nextMilestone": "CNC cast-PMMA 240x80 mm D12 benchtop stack + Stage 1 30x15 mm fs-written c-plane sapphire prism (Gates G1-G4)",
+        "blockingLocalSoftwareProduct": false
+      }
+    }
+  },
+  "failures": [],
+  "denied_actions_preserved": [
+    "lanes/geometry/build/verify_m1_composable_metal was not executed or touched (prior explicit permission denial preserved)."
+  ],
+  "next_node": "R12"
+}

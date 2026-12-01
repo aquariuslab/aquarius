@@ -18,7 +18,7 @@ import {
   THETA_NOR_OPTIMAL,
   junctionReadoutA10,
   nandGate,
-} from './junction.js';
+} from './junction.ts';
 
 /** Theorem A13(a): program junction with fixed inputs (0, 1) reading its field bias theta. */
 export function evalProgramJunctionA13(theta: number, deltaP = DELTA_P): Bit {

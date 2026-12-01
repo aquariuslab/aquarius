@@ -1,0 +1,43 @@
+{
+  "schema": "aquarius.highline-native-gpu-comparator.v1",
+  "backend": "metal",
+  "mode": "measured-gpu",
+  "gpuExecuted": true,
+  "deviceName": "Apple M1",
+  "ringSize": 1048576,
+  "strides": [1000001],
+  "saturatedJobs": 4,
+  "sequentialContractSteps": 256,
+  "contracts": {
+    "endpointMap": {
+      "description": "Same-GPU M1 swirl float2 vs strong native GPU integer endpoint",
+      "aquariusParticleSwirl": {"compileMs":162.8308,"allocMs":0.0742,"h2dTransferMs":6.7657,"gpuKernelMs":2.7965,"d2hTransferMs":2.5355,"verifyMs":5.4177,"totalChargedMs":180.4204,"residentGpuBytes":46137344,"nonresidentStagingBytes":33554432,"logicalPayloadBytes":16777216,"elementsProcessed":4194304,"mismatches":0},
+      "nativeIntegerEndpoint": {"compileMs":54.2769,"allocMs":0.0587,"h2dTransferMs":1.6484,"gpuKernelMs":0.6941,"d2hTransferMs":2.5428,"verifyMs":6.2147,"totalChargedMs":65.4356,"residentGpuBytes":33554432,"nonresidentStagingBytes":33554432,"logicalPayloadBytes":16777216,"elementsProcessed":4194304,"mismatches":0},
+      "aquariusVsNativeTotalTimeRatio": 0.362684,
+      "aquariusVsNativeKernelOnlyRatio": 0.248212,
+      "exactParityMismatches": 0
+    },
+    "sequentialTransition": {
+      "description": "Explicit separate bounded sequential Gray-step GPU transition contract",
+      "separateFromEndpointContract": true,
+      "stepsExecutedPerElement": 256,
+      "nativeSequentialKernel": {"compileMs":54.2769,"allocMs":0.0754,"h2dTransferMs":0.0000,"gpuKernelMs":23.4330,"d2hTransferMs":2.6176,"verifyMs":5.8487,"totalChargedMs":86.2516,"residentGpuBytes":33554432,"nonresidentStagingBytes":33554432,"logicalPayloadBytes":16777216,"elementsProcessed":4194304,"mismatches":0},
+      "exactParityMismatches": 0
+    },
+    "passHMemoryFootprint": {
+      "description": "Same-GPU Pass H ParticleWordH (24 B/word) vs packed native uint32 (4 B/word)",
+      "aquariusParticleBytesPerWord": 24,
+      "nativePackedU32BytesPerWord": 4,
+      "physicalByteExpansionRatio": 6.0,
+      "aquariusPassHSweep": {"compileMs":108.5538,"allocMs":0.0747,"h2dTransferMs":0.4483,"gpuKernelMs":1.1835,"d2hTransferMs":0.4909,"verifyMs":0.7136,"totalChargedMs":111.4648,"residentGpuBytes":33554432,"nonresidentStagingBytes":8388608,"logicalPayloadBytes":4194304,"elementsProcessed":1048576,"mismatches":0},
+      "nativePackedU32Sweep": {"compileMs":54.2769,"allocMs":0.0393,"h2dTransferMs":0.0000,"gpuKernelMs":0.1483,"d2hTransferMs":0.5585,"verifyMs":0.7818,"totalChargedMs":55.8048,"residentGpuBytes":8388608,"nonresidentStagingBytes":8388608,"logicalPayloadBytes":4194304,"elementsProcessed":1048576,"mismatches":0},
+      "exactParityMismatches": 0
+    }
+  },
+  "policyChecks": {
+    "cpuSampleProjectionUsed": false,
+    "setupAndTransferCharged": true,
+    "fullRingVerified": true,
+    "concurrentWithColdBoot": false
+  }
+}

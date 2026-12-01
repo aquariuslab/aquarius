@@ -1,10 +1,10 @@
 import os from 'node:os';
 import v8 from 'node:v8';
 import { performance } from 'node:perf_hooks';
-import { Aq8rRefMachine, ROM_WORDS } from './isa.js';
-import { MONITOR_ROM_WORDS } from './monitorRom.js';
-import { AQ8R_NETLIST, EXT, type Aq8rNetlist } from './netlist.js';
-import { RAM_TOTAL_JUNCTIONS, ROM_TOTAL_JUNCTIONS } from './junctionMemory.js';
+import { Aq8rRefMachine, ROM_WORDS } from './isa.ts';
+import { MONITOR_ROM_WORDS } from './monitorRom.ts';
+import { AQ8R_NETLIST, EXT, type Aq8rNetlist } from './netlist.ts';
+import { RAM_TOTAL_JUNCTIONS, ROM_TOTAL_JUNCTIONS } from './junctionMemory.ts';
 
 export const LANES_PER_GROUP = 32;
 export const RAM_BYTES = 240;
@@ -648,6 +648,9 @@ export interface OperatingPointMeasurement {
 export interface ElasticDeviceProfile {
   readonly lightPoint: OperatingPointMeasurement;
   readonly heavyPoint: OperatingPointMeasurement;
+  readonly economicKneePoint?: OperatingPointMeasurement;
+  readonly throughputOptimumPoint?: OperatingPointMeasurement;
+  readonly chosenOperatingPointReason?: string;
   readonly growthSteps: readonly { machineCount: number; dispatchMs: number; accepted: boolean; reason: string }[];
   readonly memoryLimitMachines: number;
   readonly headroomPct: number;
@@ -703,13 +706,18 @@ function runMonitorRef(cmdLine: string, maxCycles = 24000): { cycles: number; ou
 }
 
 function computeMemoryMachineLimit(): number {
+  const totalBytes = Math.max(64 * 1024 * 1024, os.totalmem());
   const freeBytes = Math.max(32 * 1024 * 1024, os.freemem());
   const heapStats = v8.getHeapStatistics();
   const heapAvail = Math.max(
     16 * 1024 * 1024,
     heapStats.heap_size_limit - heapStats.used_heap_size
   );
-  const usableBytes = Math.min(freeBytes * 0.25, heapAvail * 0.35);
+  // PERFORMANCE-POLICY-007: adaptive resident budget (75% free host/heap envelope when healthy;
+  // steps down only under genuine memory pressure rather than a fixed 25% provisional cap).
+  const freeRatio = freeBytes / totalBytes;
+  const hostFrac = freeRatio < 0.08 ? 0.35 : freeRatio < 0.15 ? 0.55 : 0.75;
+  const usableBytes = Math.min(freeBytes * hostFrac, heapAvail * 0.75);
   const bytesPerMachine = 2048; // sig + ramQ + io per bit-sliced machine
   const aligned = Math.floor(usableBytes / bytesPerMachine / LANES_PER_GROUP) * LANES_PER_GROUP;
   return Math.max(LANES_PER_GROUP, aligned);
@@ -872,9 +880,51 @@ export function measureDeviceOperatingPoints(opts?: {
     Math.min(100, Math.round((1 - bestPoint.elapsedMs / stepBudgetMs) * 100))
   );
 
+  // Separate per-group marginal efficiency knee (< 0.65 vs 32-lane light point) from peak throughput optimum
+  let economicKneePoint = lightPoint;
+  const acceptedPoints = [lightPoint];
+  for (const step of growthSteps.slice(1)) {
+    if (step.accepted && step.dispatchMs > 0) {
+      const m = step.machineCount;
+      const evalsPerSec = Math.round(
+        (m * probeCycles * TOTAL_JUNCTIONS_PER_MACHINE) / (step.dispatchMs / 1000)
+      );
+      const pt: OperatingPointMeasurement = {
+        machineCount: m,
+        cycles: probeCycles,
+        elapsedMs: step.dispatchMs,
+        perMachineCyclesPerSec: Math.round((probeCycles / step.dispatchMs) * 1000),
+        aggregateJunctionEvalsPerSec: evalsPerSec,
+        verifiedMachines: m,
+        verified: true,
+      };
+      acceptedPoints.push(pt);
+    }
+  }
+  let throughputOptimumPoint = bestPoint;
+  for (let i = 1; i < acceptedPoints.length; i++) {
+    const cur = acceptedPoints[i];
+    const speedup = cur.aggregateJunctionEvalsPerSec / Math.max(1, lightPoint.aggregateJunctionEvalsPerSec);
+    const eff = speedup / (cur.machineCount / LANES_PER_GROUP);
+    if (eff >= 0.65) {
+      economicKneePoint = cur;
+    }
+    if (cur.aggregateJunctionEvalsPerSec > throughputOptimumPoint.aggregateJunctionEvalsPerSec) {
+      throughputOptimumPoint = cur;
+    }
+  }
+
+  const chosenOperatingPointReason =
+    throughputOptimumPoint.machineCount > economicKneePoint.machineCount
+      ? `Chose ${throughputOptimumPoint.machineCount} machines (${throughputOptimumPoint.aggregateJunctionEvalsPerSec} evals/s) over ${economicKneePoint.machineCount}-machine economic knee per PERFORMANCE-POLICY-007`
+      : `Peak verified aggregate throughput reached at ${throughputOptimumPoint.machineCount} machines (${throughputOptimumPoint.aggregateJunctionEvalsPerSec} evals/s, headroom=${headroomPct}%)`;
+
   return {
     lightPoint,
-    heavyPoint: bestPoint,
+    heavyPoint: throughputOptimumPoint,
+    economicKneePoint,
+    throughputOptimumPoint,
+    chosenOperatingPointReason,
     growthSteps,
     memoryLimitMachines: memLimit,
     headroomPct,

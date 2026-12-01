@@ -1,0 +1,34 @@
+{
+  "wave": "019",
+  "policy": "OWNER-MIDPOINT-PERFORMANCE-019.md",
+  "status": "MEASURED_INCREASED_USEFUL_LOAD_COMMON_RUNTIME_INTEGRATED",
+  "device": "Apple M1",
+  "workload": "full 2^20 Gray ring endpoints; same optimized integer native comparator",
+  "samples": [
+    {
+      "jobs": 4,
+      "outputs": 4194304,
+      "aqKernelMs": 2.7965,
+      "nativeKernelMs": 0.6941,
+      "aqRate": 1499840514.9293761,
+      "nativeRate": 6042794986.3132105,
+      "ratio": 0.248212,
+      "aqAllocatedBytes": 46137344,
+      "errors": 0,
+      "source": "runtime/receipts/M1-NATIVE-HIGHLINE-018.json"
+    },
+    {
+      "jobs": 8,
+      "outputs": 8388608,
+      "aqKernelMs": 5.0223,
+      "nativeKernelMs": 1.3413,
+      "aqRate": 1670272186.050216,
+      "nativeRate": 6254087825.244166,
+      "ratio": 0.267068,
+      "aqAllocatedBytes": 79691776,
+      "errors": 0,
+      "source": "runtime/receipts/M1-NATIVE-HIGHLINE-019-J8.json"
+    }
+  ],
+  "scope": "Independent endpoint batch jobs, not RV32 engine occupancy. Higher tested workload improved Aquarius aggregate throughput about 11.36%; no proof of optimum, measured energy advantage, or superiority to optimized native endpoint."
+}

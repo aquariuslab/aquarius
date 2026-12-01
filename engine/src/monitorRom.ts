@@ -1,4 +1,4 @@
-import { assembleAq8r } from './assembler.js';
+import { assembleAq8r } from './assembler.ts';
 
 /**
  * Compact AQ-8R Monitor Shell ROM (100% native AQ-8R assembly running on the

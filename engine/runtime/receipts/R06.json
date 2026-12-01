@@ -1,0 +1,272 @@
+{
+  "schema": "aquarius.node-receipt.v1",
+  "node": "R06",
+  "title": "ELASTIC SINGLE MACHINE",
+  "status": "PASS",
+  "timestamp": "2026-11-30T11:37:00-08:00",
+  "input_revisions": {
+    "aquarius-engine": "3577a4823a1a94c9b86ae144f36f95ceec744b8c",
+    "aquarius-rv32": "099241cab7df8f81ffde6e5d79f82d5e87375404",
+    "aquarius-computer": "2594c59370c4e93b008f3d1dbf63118cd0d87bbf"
+  },
+  "backend": "cpu-fp32-particle+worker-threads+metal-ready",
+  "actual_mode": "coordinate",
+  "buffer_ownership": "host-typed-array",
+  "test_command": "node --test runtime/tests/scheduler.test.ts",
+  "artifacts": [
+    "runtime/src/scheduler.ts",
+    "runtime/tests/scheduler.test.ts",
+    "runtime/receipts/scaling_receipt.json"
+  ],
+  "observed_outputs": {
+    "schema": "aquarius.elastic-scaling-receipt.v1",
+    "timestamp": "2026-11-30T19:34:13.830Z",
+    "host": {
+      "platform": "darwin",
+      "arch": "arm64",
+      "cpus": 8,
+      "totalHostMemBytes": 8589934592,
+      "freeHostMemBytes": 161136640
+    },
+    "dagAnalysis": {
+      "schema": "aquarius.rv32-dag-schedule.v1",
+      "workgroupWidth": 256,
+      "fusionWindow": 2,
+      "phases": {
+        "comb_fetch": {
+          "phase": "comb_fetch",
+          "numGates": 2394,
+          "numLevels": 148,
+          "maxLevelWidth": 462,
+          "avgLevelWidth": 16.18,
+          "localCriticalPathDepth": 148,
+          "cumulativeCriticalPathDepth": 148,
+          "workgroupDispatches": 149,
+          "inverterGates": 179,
+          "doubleInverterPairs": 12,
+          "singleFanoutDoubleInverters": 6,
+          "a0EliminableGates": 12,
+          "sharedFanoutWires": 707,
+          "maxWireFanout": 219,
+          "twoLevelFusedLutPairs": 1932,
+          "a0ContractedCriticalPathDepth": 144,
+          "fusedDispatchGroups": 72,
+          "barrierReductionRatio": 2.056
+        },
+        "comb_pre": {
+          "phase": "comb_pre",
+          "numGates": 21796,
+          "numLevels": 271,
+          "maxLevelWidth": 1445,
+          "avgLevelWidth": 80.43,
+          "localCriticalPathDepth": 271,
+          "cumulativeCriticalPathDepth": 295,
+          "workgroupDispatches": 315,
+          "inverterGates": 3385,
+          "doubleInverterPairs": 709,
+          "singleFanoutDoubleInverters": 589,
+          "a0EliminableGates": 1178,
+          "sharedFanoutWires": 3910,
+          "maxWireFanout": 535,
+          "twoLevelFusedLutPairs": 20518,
+          "a0ContractedCriticalPathDepth": 266,
+          "fusedDispatchGroups": 133,
+          "barrierReductionRatio": 2.038
+        },
+        "comb_post": {
+          "phase": "comb_post",
+          "numGates": 4509,
+          "numLevels": 84,
+          "maxLevelWidth": 506,
+          "avgLevelWidth": 53.68,
+          "localCriticalPathDepth": 84,
+          "cumulativeCriticalPathDepth": 162,
+          "workgroupDispatches": 91,
+          "inverterGates": 72,
+          "doubleInverterPairs": 3,
+          "singleFanoutDoubleInverters": 0,
+          "a0EliminableGates": 0,
+          "sharedFanoutWires": 416,
+          "maxWireFanout": 65,
+          "twoLevelFusedLutPairs": 4254,
+          "a0ContractedCriticalPathDepth": 84,
+          "fusedDispatchGroups": 42,
+          "barrierReductionRatio": 2
+        }
+      },
+      "totals": {
+        "combinationalGates": 28699,
+        "coreLatches": 1621,
+        "coreTotalJunctions": 41667,
+        "levelBarriersPerCycle": 503,
+        "overallMaxLevelWidth": 1445,
+        "manifestDagDepth": 295,
+        "endToEndCriticalPathDepth": 162,
+        "workgroupDispatchesPerCycle": 555,
+        "inverterGates": 3636,
+        "doubleInverterPairs": 724,
+        "singleFanoutDoubleInverters": 595,
+        "a0EliminableGates": 1190,
+        "sharedFanoutWires": 5033,
+        "twoLevelFusedLutPairs": 26704,
+        "a0ContractedLevelBarriers": 494,
+        "fusedDispatchGroupsPerCycle": 247,
+        "barrierReductionFactor": 2.036,
+        "a0GateReductionPct": 4.15
+      },
+      "m1Contraction": {
+        "cases": [
+          {
+            "logicalStride": 1,
+            "physicalStride": 7,
+            "nBits": 20,
+            "logicalStepsCollapsed": 1,
+            "physicalSweeps": 1,
+            "barrierSpeedup": 1,
+            "verifiedSamples": 9,
+            "errors": 0
+          },
+          {
+            "logicalStride": 1001,
+            "physicalStride": 7,
+            "nBits": 20,
+            "logicalStepsCollapsed": 1001,
+            "physicalSweeps": 1,
+            "barrierSpeedup": 1001,
+            "verifiedSamples": 9,
+            "errors": 0
+          },
+          {
+            "logicalStride": 1000001,
+            "physicalStride": 7,
+            "nBits": 20,
+            "logicalStepsCollapsed": 1000001,
+            "physicalSweeps": 1,
+            "barrierSpeedup": 1000001,
+            "verifiedSamples": 9,
+            "errors": 0
+          }
+        ],
+        "maxBarrierSpeedup": 1000001,
+        "allVerifiedZeroErrors": true
+      },
+      "singleBootLaw": {
+        "independentEngineSpeedupOnSingleBoot": 1,
+        "bottleneck": "Single-boot T_reset_to_prompt is bounded below by the sequential RV32 instruction stream and combinational DAG critical path + barrier synchronization",
+        "intraMachineParallelismCeiling": 1445
+      }
+    },
+    "singleMachine": {
+      "codecFamily": "pass_h",
+      "mode": "coordinate",
+      "instructionsExecuted": 200,
+      "cyclesExecuted": 200,
+      "bootTimings": {
+        "fetchMs": 2.378,
+        "compileMs": 4.209,
+        "allocateMs": 1.146,
+        "loadMs": 0.216,
+        "resetMs": 252.865,
+        "exec200InsnsMs": 73.231,
+        "tBootSampleMs": 334.044
+      },
+      "msPerInstruction": 0.3662,
+      "msPerCycle": 0.3662,
+      "insnsPerSec": 2731,
+      "usPerCombinationalBarrier": 0.728,
+      "stateSha256AtInsn200": "03bdf588f8e810b4ce4208f12dff71be49756e196ba12189b75bbe93c3324602",
+      "residentHostBytes": 13746340,
+      "allocatedPages": 558,
+      "allocatedParticles": 571443
+    },
+    "multiEngineScaling": {
+      "engineCountsTested": [
+        1,
+        2,
+        4,
+        8
+      ],
+      "points": [
+        {
+          "engineCount": 1,
+          "executionModel": "worker-threads",
+          "jobsCompleted": 1,
+          "totalInstructions": 155,
+          "totalCycles": 155,
+          "elapsedMs": 126.31,
+          "aggregateInsnsPerSec": 1227,
+          "perEngineInsnsPerSec": 1227,
+          "aggregateCyclesPerSec": 1227,
+          "aggregateJunctionEvalsPerSec": 54663854,
+          "speedupVs1Engine": 1,
+          "scalingEfficiency": 1,
+          "headroomPct": 96,
+          "totalResidentHostBytes": 57508,
+          "processRssBytes": 118527520,
+          "allVerified": true
+        },
+        {
+          "engineCount": 2,
+          "executionModel": "worker-threads",
+          "jobsCompleted": 2,
+          "totalInstructions": 310,
+          "totalCycles": 310,
+          "elapsedMs": 145.17,
+          "aggregateInsnsPerSec": 2135,
+          "perEngineInsnsPerSec": 1068,
+          "aggregateCyclesPerSec": 2135,
+          "aggregateJunctionEvalsPerSec": 95128606,
+          "speedupVs1Engine": 1.74,
+          "scalingEfficiency": 0.87,
+          "headroomPct": 95,
+          "totalResidentHostBytes": 115016,
+          "processRssBytes": 148823624,
+          "allVerified": true
+        },
+        {
+          "engineCount": 4,
+          "executionModel": "worker-threads",
+          "jobsCompleted": 4,
+          "totalInstructions": 620,
+          "totalCycles": 620,
+          "elapsedMs": 218.63,
+          "aggregateInsnsPerSec": 2836,
+          "perEngineInsnsPerSec": 709,
+          "aggregateCyclesPerSec": 2836,
+          "aggregateJunctionEvalsPerSec": 126328997,
+          "speedupVs1Engine": 2.311,
+          "scalingEfficiency": 0.578,
+          "headroomPct": 94,
+          "totalResidentHostBytes": 230032,
+          "processRssBytes": 201142584,
+          "allVerified": true
+        },
+        {
+          "engineCount": 8,
+          "executionModel": "worker-threads",
+          "jobsCompleted": 8,
+          "totalInstructions": 1240,
+          "totalCycles": 1240,
+          "elapsedMs": 363.12,
+          "aggregateInsnsPerSec": 3415,
+          "perEngineInsnsPerSec": 427,
+          "aggregateCyclesPerSec": 3415,
+          "aggregateJunctionEvalsPerSec": 152123360,
+          "speedupVs1Engine": 2.783,
+          "scalingEfficiency": 0.348,
+          "headroomPct": 89,
+          "totalResidentHostBytes": 460064,
+          "processRssBytes": 326503600,
+          "allVerified": true
+        }
+      ],
+      "peakAggregateInsnsPerSec": 3415,
+      "peakEngineCount": 8,
+      "saturationPointEngines": 2,
+      "saturationReason": "Marginal scaling efficiency dropped to 0.578 at 4 engines (host 8 logical CPUs; marginal gain <= 5% or efficiency < 0.65)",
+      "bottleneckClassification": "cpu-core-saturation"
+    }
+  },
+  "failures": [],
+  "next_node": "R07"
+}
