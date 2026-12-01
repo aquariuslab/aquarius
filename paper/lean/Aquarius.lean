@@ -19,8 +19,9 @@ import Aquarius.SwitchAtRest
 /-!
 # Aquarius Master Formal Ledger & Axiom Audit (Paper #17)
 
-Imports all ten submodules and verifies the foundational axiom footprint of every theorem
-`A0` through `A12` plus the integrated ternary algebraic synthesis.
+Imports all seventeen submodules (eighteen Lean 4 files) and verifies the foundational axiom
+footprint of all 147 declarations across Theorems `A0` through `A19` plus the mirror-parity,
+bridge-law, and integrated ternary algebraic synthesis lemmas.
 -/
 
 -- A0: Equivariant State Contraction, Universal Factorization, and Mordell 12-Sector Split
