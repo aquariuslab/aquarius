@@ -15,7 +15,7 @@
 #   - Never modifies ~/.zshrc, ~/.bashrc, ~/.profile, or any shell configuration file.
 set -eu
 
-VERSION="1.3.0"
+VERSION="1.4.0"
 BASE_URL="https://aquariuslab.org/releases"
 GITHUB_RELEASE_BASE="https://github.com/aquariuslab/aquarius/releases/download"
 PREFIX="${HOME}/.local"
@@ -129,7 +129,7 @@ if [ "$ACTION" = "uninstall" ]; then
   fi
   rm -f "${BIN_DIR}/aq" "${BIN_DIR}/aquarius" \
         "${LIB_DIR}/libaquarius.dylib" "${LIB_DIR}/libaquarius.so" \
-        "${INC_DIR}/aquarius.h"
+        "${INC_DIR}/aquarius.h" "${INC_DIR}/aquarius_guest_bridge.h"
   rm -rf "${SHARE_DIR}"
   echo "  removed:    ${BIN_DIR}/aq, ${BIN_DIR}/aquarius, ${LIB_DIR}/${SHARED_LIB_NAME}, ${INC_DIR}/aquarius.h, ${SHARE_DIR}"
   echo "  preserved:  existing shell profiles and non-Aquarius files under ${PREFIX}"
@@ -153,6 +153,10 @@ activate_links() {
       ln -s "${SHARE_DIR}/current/include/aquarius.h" "${INC_DIR}/.aquarius.h.tmp-$$" 2>/dev/null && \
         mv -f "${INC_DIR}/.aquarius.h.tmp-$$" "${INC_DIR}/aquarius.h"
     fi
+    if [ -f "${_target}/include/aquarius_guest_bridge.h" ]; then
+      ln -s "${SHARE_DIR}/current/include/aquarius_guest_bridge.h" "${INC_DIR}/.aquarius_guest_bridge.h.tmp-$$" 2>/dev/null && \
+        mv -f "${INC_DIR}/.aquarius_guest_bridge.h.tmp-$$" "${INC_DIR}/aquarius_guest_bridge.h"
+    fi
     if [ -f "${_target}/lib/${SHARED_LIB_NAME}" ]; then
       ln -s "${SHARE_DIR}/current/lib/${SHARED_LIB_NAME}" "${LIB_DIR}/.${SHARED_LIB_NAME}.tmp-$$" 2>/dev/null && \
         mv -f "${LIB_DIR}/.${SHARED_LIB_NAME}.tmp-$$" "${LIB_DIR}/${SHARED_LIB_NAME}"
@@ -172,6 +176,9 @@ WRAPPER_EOF
     done
     if [ -f "${_target}/include/aquarius.h" ]; then
       cp -f "${_target}/include/aquarius.h" "${INC_DIR}/aquarius.h"
+    fi
+    if [ -f "${_target}/include/aquarius_guest_bridge.h" ]; then
+      cp -f "${_target}/include/aquarius_guest_bridge.h" "${INC_DIR}/aquarius_guest_bridge.h"
     fi
     if [ -f "${_target}/lib/${SHARED_LIB_NAME}" ]; then
       cp -f "${_target}/lib/${SHARED_LIB_NAME}" "${LIB_DIR}/${SHARED_LIB_NAME}"
@@ -512,27 +519,38 @@ if [ -n "${PRIOR_CURRENT}" ] && [ -d "${PRIOR_CURRENT}" ] && [ "${PRIOR_CURRENT}
   fi
 fi
 
-# Compile native GPU host service & C shared library when host toolchain is available
+# Compile native GPU host service, RV32 guest host, & C shared library when host toolchain is available
 NATIVE_STATUS="skipped"
 if [ "$NATIVE_BUILD" -eq 1 ]; then
   if [ "$HOST_OS" = "Darwin" ] && [ -n "$CXX_BIN" ] && command -v make >/dev/null 2>&1; then
-    if make -C "${ACTIVE_TARGET}/runtime/kernels/metal" stacked >/dev/null 2>&1 && \
-       make -C "${ACTIVE_TARGET}/native" lib >/dev/null 2>&1; then
-      NATIVE_STATUS="compiled (Apple Metal stacked_capacity_metal_host + libaquarius.dylib)"
+    _mac_stacked=0
+    _mac_rv32=0
+    _mac_lib=0
+    if make -C "${ACTIVE_TARGET}/runtime/kernels/metal" stacked >/dev/null 2>&1; then _mac_stacked=1; fi
+    if make -C "${ACTIVE_TARGET}/runtime/kernels/metal" rv32 >/dev/null 2>&1; then _mac_rv32=1; fi
+    if make -C "${ACTIVE_TARGET}/native" lib >/dev/null 2>&1; then _mac_lib=1; fi
+    if [ "$_mac_stacked" -eq 1 ] && [ "$_mac_rv32" -eq 1 ] && [ "$_mac_lib" -eq 1 ]; then
+      NATIVE_STATUS="compiled (Apple Metal stacked_capacity_metal_host + rv32_metal_host_a0 + libaquarius.dylib)"
     else
-      NATIVE_STATUS="partial (Metal or C SDK build warning)"
+      NATIVE_STATUS="partial (stacked=${_mac_stacked} rv32=${_mac_rv32} lib=${_mac_lib})"
     fi
   elif [ "$HOST_OS" = "Linux" ] && command -v make >/dev/null 2>&1; then
-    _cuda_built=0
-    if [ -n "$NVCC_BIN" ] && make -C "${ACTIVE_TARGET}/runtime/kernels/cuda" stacked >/dev/null 2>&1; then
-      _cuda_built=1
+    _cuda_stacked=0
+    _cuda_rv32=0
+    _linux_lib=0
+    if [ -n "$NVCC_BIN" ]; then
+      if make -C "${ACTIVE_TARGET}/runtime/kernels/cuda" stacked >/dev/null 2>&1; then _cuda_stacked=1; fi
+      if make -C "${ACTIVE_TARGET}/runtime/kernels/cuda" rv32 >/dev/null 2>&1; then _cuda_rv32=1; fi
     fi
     if [ -n "$CXX_BIN" ] && make -C "${ACTIVE_TARGET}/native" lib >/dev/null 2>&1; then
-      if [ "$_cuda_built" -eq 1 ]; then
-        NATIVE_STATUS="compiled (NVIDIA CUDA stacked_capacity_cuda_host + libaquarius.so)"
-      else
-        NATIVE_STATUS="compiled (libaquarius.so CPU v2 reference; nvcc not detected)"
-      fi
+      _linux_lib=1
+    fi
+    if [ "$_cuda_stacked" -eq 1 ] && [ "$_cuda_rv32" -eq 1 ] && [ "$_linux_lib" -eq 1 ]; then
+      NATIVE_STATUS="compiled (NVIDIA CUDA stacked_capacity_cuda_host + rv32_cuda_host + libaquarius.so)"
+    elif [ "$_linux_lib" -eq 1 ]; then
+      NATIVE_STATUS="compiled (libaquarius.so; cuda_stacked=${_cuda_stacked} cuda_rv32=${_cuda_rv32})"
+    else
+      NATIVE_STATUS="partial (cuda_stacked=${_cuda_stacked} cuda_rv32=${_cuda_rv32} lib=${_linux_lib})"
     fi
   fi
 fi
@@ -545,6 +563,7 @@ echo "  link-mode:    ${LINK_MODE}"
 echo "  installed:    aq ${INSTALLED_VER} at ${BIN_DIR}/aq"
 [ -f "${LIB_DIR}/${SHARED_LIB_NAME}" ] && echo "  shared-lib:   ${LIB_DIR}/${SHARED_LIB_NAME}"
 [ -f "${INC_DIR}/aquarius.h" ] && echo "  c-header:     ${INC_DIR}/aquarius.h"
+[ -f "${INC_DIR}/aquarius_guest_bridge.h" ] && echo "  guest-header: ${INC_DIR}/aquarius_guest_bridge.h"
 
 if [ "$SMOKE_CHECK" -eq 1 ]; then
   if "${BIN_DIR}/aq" capacity --json >/dev/null 2>&1; then
