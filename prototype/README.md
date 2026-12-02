@@ -1,12 +1,32 @@
-# aquarius benchtop prototype and simulated fluidic gates (`prototype/`)
+# aquarius physical prototypes (`prototype/`)
 
-**Author:** 🜘lmtlssss🜐  
-**Lab:** aquarius♒︎lab  
-**Version:** 1.5.0 (Concept DOI: `10.5281/zenodo.24644515`, Version 1.5.0 DOI: `10.5281/zenodo.24665054`)  
-**Paper:** *Aquarius: Exact Reading and Writing in a Closed Circulation* (`doi:10.5281/zenodo.24620018`, Theorems A0–A19)  
-**Documents:** [DESIGN.md](DESIGN.md) | [REPORT.md](REPORT.md) | [UNIFIED-FORM-FACTORS.md](UNIFIED-FORM-FACTORS.md) | [CITATION.cff](CITATION.cff) | [CITATION.bib](CITATION.bib)
+**author:** 🜘lmtlssss🜐 · **lab:** aquarius♒︎lab · **version:** 1.5.0 (`doi:10.5281/zenodo.24665054` · concept `10.5281/zenodo.24644515`)
+**paper:** *Aquarius: Exact Reading and Writing in a Closed Circulation* (`doi:10.5281/zenodo.24756098`, Theorems A0 to A19)
+**documents:** [DESIGN.md](DESIGN.md) · [REPORT.md](REPORT.md) · [UNIFIED-FORM-FACTORS.md](UNIFIED-FORM-FACTORS.md) · [CITATION.cff](CITATION.cff) · [CITATION.bib](CITATION.bib)
 
-This directory holds the parametric CAD, analytical Theorem A12 sweeps, and 300 K 3D Navier-Stokes, Lattice Boltzmann, and wave-optics simulations for the Aquarius benchtop circulation ring and monocrystalline sapphire clock body. By nesting erasure-free controlled-swap networks inside one high-Q sapphire boundary clock, interior swaps add zero Landauer erasure, and full 300 K 3D simulations counting static power, fluid dissipation, and clock bus deliver 1.16 × 10¹⁹ to 1.17 × 10¹⁹ exact controlled swaps per joule in one litre of 3 µm cells (6.7 million× measured Tesla T4 32-bit packed NAND at 1.731 × 10¹² ops/J). Every physical fluidic gate and sapphire figure in this directory is simulated in 2D/3D solvers and benchmarked directly against measured Tesla T4 silicon.
+this directory carries the complete CAD, analytical Theorem A12 sweeps, and `300 K` 3D Navier-Stokes, Lattice Boltzmann, and wave-optics simulations for both physical hardware stages sharing the exact Theorem A18(c) quotient spine:
+
+```text
+  stage 3 · benchtop validation prototype (CNC cast-PMMA, ready for lab fab)
+  ├─ geometry         ──► 240.0 x 80.0 mm monolithic split stack (D12 ring)
+  ├─ vessels          ──► 12 ellipsoids (R_eff 15.00 mm, R_cut 15.32 mm, c=0.10)
+  ├─ shape constant   ──► K = 936.50 (no-slip 980.61) + central K=0 null control
+  └─ wet-bench targets ─► A12 single-cycle read (-151.7 urad, N_coh=1)
+                          A10 carry-trit (0.681% settle) · A6 NAND->NOR (12.36 mT)
+
+  stage 4 · monocrystalline sapphire resonator (300 K 3D sim, Table 19.2a, 1 L)
+  ├─ mechanism        ──► N odd-harmonic CSWAP channels on one high-Q sapphire clock
+  │                       walls switch at q = 0 (Theorem A19: switch work = 0)
+  │                       interior erasure = 0 · total counted loss ~30 kT ln 2/swap
+  ├─ 3 um n-pentane   ──► 11.7M TOPS/W gate · 23,400 TOPS/W INT8 (2 W static)
+  │                       1.91M TOPS/W gate ·  3,820 TOPS/W INT8 (20 W static)
+  ├─ 3 um water       ──► 11.6M TOPS/W gate · 23,200 TOPS/W INT8 (2 W static)
+  │                       2.63M TOPS/W gate ·  5,260 TOPS/W INT8 (20 W static)
+  └─ 10 um water      ──► 246,000 TOPS/W gate · 492 TOPS/W INT8 (2 W static)
+                          (Q_eff 3.72e6, P_bus 4.17 mW/L, dT_core 1.34 mK)
+```
+
+every sapphire `TOPS/W` row counts full gross wall power (`fluid drag + resonant clock bus + static perimeter power`, `1 TOPS/W = 10^12 ops/J`), compares gate-level directly against measured Tesla T4 32-bit packed NAND (`1.731 TOPS/W`, `6.7 million x` crossover at `3 um`), and prices INT8 MACs conservatively at `1,000` reversible CSWAPs per MAC including full Bennett uncompute (`500` CSWAPs per INT8 op). all physical fluidic gate and sapphire figures in this folder are simulated in 2D/3D solvers and benchmarked directly against measured Tesla T4 silicon.
 
 ## summary of simulated results
 

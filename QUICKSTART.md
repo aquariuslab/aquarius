@@ -1,11 +1,12 @@
 # quick start
 
-Install Aquarius 1.4.0 user-locally into `~/.local` on macOS (`arm64` Apple Metal) or Linux (`NVIDIA CUDA` + CPU v2 reference) without `sudo`:
+Install Aquarius Engine 1.4.0 user-locally into `~/.local` on macOS (`arm64` Apple Metal) or Linux (`NVIDIA CUDA` + C++17 reference) with zero `sudo` requirement. One resident GPU pass holds a fixed boundary energy (`22.04 mJ` on `1x` Tesla T4 for `1,048,576` particles) while scaling reversible depth across `10^15` exact 64-bit CRT steps and `12` Theorem A17 phase channels (`4.76e10 TOPS/W`), packing `57.585` bits/particle, and booting unmodified RV32IMA Linux `6.5.12` on GPU particles:
 
 ```sh
 curl -fsSL https://aquariuslab.org/install.sh | sh
 aq --version
-aq info
+aq doctor
+aq run --a17-anchor
 ```
 
 `install.sh` verifies SHA-256 checksums before unpacking, compiles the native GPU service (`stacked_capacity_metal_host` on macOS or `stacked_capacity_cuda_host` on Linux when `nvcc` is present) and shared library (`~/.local/lib/libaquarius.{dylib,so}`, `~/.local/include/aquarius.h`), links `~/.local/bin/aq`, and supports `--preview`, `--upgrade`, `--rollback`, and `--uninstall` without editing shell profiles.

@@ -1,31 +1,48 @@
 # aquarius
 
-**🜘lmtlssss🜐 · 2 December 2026 · paper 1.8.0 · engine 1.4.0**
+**🜘lmtlssss🜐 · 2 December 2026 · paper 1.8.0 · engine 1.4.0 · prototype 1.5.0**
 
-[paper (`paper.pdf`)](paper/paper.pdf) · [concept doi](https://doi.org/10.5281/zenodo.24620018) · [v1.8.0 doi](https://doi.org/10.5281/zenodo.24756098) · [aquarius♒︎lab](https://aquariuslab.org) · [live computer](https://computer.aquariuslab.org/) · [live prototype](https://visualizer.aquariuslab.org/)
+[paper 1.8.0 (`paper.pdf`)](paper/paper.pdf) · [doi `10.5281/zenodo.24756098`](https://doi.org/10.5281/zenodo.24756098) · [concept doi](https://doi.org/10.5281/zenodo.24620018) · [aquarius♒︎lab](https://aquariuslab.org) · [live computer](https://computer.aquariuslab.org) · [live prototype](https://visualizer.aquariuslab.org)
 
-aquarius governs two operating regimes through one exact-contraction law (Theorems A0 and A18(c)). on today's irreversible CMOS silicon (NVIDIA Tesla T4, Apple M1, browser WebGPU), exact state contraction removes redundant intermediate switching before work reaches transistors, delivering `405x` structural circuit contraction (`1.135e16` equivalence-checked original-circuit Theorem A10 junctions/J on EPFL `twenty`), `1.11x` to `1.14x` compiled `LOP3` speed, `57.585` bits/particle lossless state density (`2.29x` DRAM energy), and `10^15` exact CRT logical depth across 12 channels in one resident GPU pass (`2.50x` M1 / `4.17x` T4 wall time vs. bit-sliced native).
+aquarius separates computational depth from physical execution depth by nesting erasure-free reversible computers inside one fixed erasure boundary. a composition of reversible maps is reversible, so interior steps add zero erasure and lock mandatory Landauer cost ($k_B T \ln 2$ per erased bit) strictly to the boundary cut.
 
-on physical reversible media (monocrystalline sapphire and coupled fluidic waveguides, Theorems A14 to A19), the same quotient spine lifts off irreversible silicon into nested erasure-free computers inside one boundary clock. a composition of reversible maps is reversible, so nesting adds zero interior erasure and zero switching work at rest (`A19_nested_boundary_erasure`), locking the mandatory Landauer floor ($k_B T \ln 2$ per erased bit) strictly to the boundary cut and reaching `1.16` to `1.17e19` controlled swaps/J (`6.7 million x` Tesla T4 packed NAND) in 300 K 3D simulation.
+every form factor shares one exact Theorem A18(c) quotient spine, proved across `148` machine-checked Lean 4.35.0 declarations (`18` modules, zero `sorry`, standard axioms alone):
 
-all `148` theorems are machine-checked in Lean 4.35.0 across `18` modules with zero `sorry` on the standard axioms alone.
+- **measured on stock GPUs today (any processor capable of tracking particle positions):** the particle volume stays fixed as particle positions evolve, so the GPU pays one flat boundary cost per pass (`22.04 mJ` on `1x` Tesla T4) while reversible computation encoded inside those positions scales across **15 orders of magnitude** (`4.76e10 TOPS/W` / `4.76e22` CRT-steps/J across `12` channels, `57.585` bits/particle at flat board watts, `5,784` gross / `11,355` net gate-equivalent TOPS/W on `405x` contracted EPFL `twenty`, and unmodified RV32IMA Linux `6.5.12` booting live in WebGPU).
+- **monocrystalline sapphire high-Q resonator (`300 K` 3D simulation, `1 L` core):** $N$ odd-harmonic controlled-swap channels share one sapphire boundary clock ($Q_{\mathrm{eff}} = 1.48 \times 10^6$ to $3.72 \times 10^6$), switching walls strictly at zero displacement (Theorem A19: switching work $\frac{1}{2}(K'-K)q^2 = 0$, interior erasure = `0`). counting fluid drag, clock bus, and static perimeter power gives **`11.7M TOPS/W`** gate-level (`6.7M x` measured Tesla T4 packed NAND) and **`23,400 TOPS/W` gross INT8** at `2 W` static (`492 TOPS/W` gross INT8 already at relaxed `10 um` water tolerances).
 
 ```text
-  one quotient spine (Theorems A0 & A18(c)) across two physical regimes
-  ──────────────────────────────────────────────────────────────────────
+  one Theorem A18(c) quotient spine across four build stages
+  gross wall power · 1 TOPS/W = 10^12 ops/J
+  ────────────────────────────────────────────────────────────────────────────
 
-  regime 1 · irreversible CMOS silicon today (measured hardware)
-  ├─ Theorem A0 contraction       ──► 405x EPFL twenty (1.135e16 eq. A10 junc/J)
-  ├─ compiled LUT-3 lowering      ──► 1.11x-1.14x speed, 1.09x-1.13x eff vs T4
-  ├─ Pass G/H state density       ──► 52.00-57.585 bits/particle (2.29x u8 DRAM)
-  ├─ resident GPU (M1 / T4)       ──► 10^15 CRT depth x 12 ch (2.50x / 4.17x)
-  └─ browser WebGPU               ──► 57.7 s cold RV32IMA Linux + open BIOS
+  stage 1 · headless particle engine (measured stock GPUs today)
+  ├─ 1x T4 flat boundary pass ──► 1,048,576 particles · 0.4902 ms · 22.04 mJ
+  │                               4.17x vs bit-sliced CUDA · 2.50x M1 Metal
+  ├─ M1 reversible Gray steps ──► 1,000,001 steps/p  ──► 47.6 TOPS/W
+  ├─ 64-bit CRT x 12 A17 ch   ──► 10^15 steps/p      ──► 4.76e10 TOPS/W
+  ├─ Pass G/H state density   ──► 52.00-57.585 b/p   ──► 2.29x u8 DRAM (flat W)
+  ├─ EPFL twenty A0 (405x)    ──► 1.135e16 net j/J   ──► 5,784 / 11,355 TOPS/W
+  └─ compiled LUT-3 lowering  ──► 1.11x-1.14x speed  ──► 1.09x-1.13x eff vs T4
 
-  regime 2 · physical reversible sapphire & fluidics (300 K 3D simulation)
-  ├─ nested erasure-free channels ──► zero interior erasure, zero switch work
-  ├─ boundary-locked Landauer cut ──► mandatory kT ln 2 confined to I/O boundary
-  └─ 1 L sapphire 3 um core       ──► 1.16-1.17e19 swaps/J (6.7M x T4 NAND)
+  stage 2 · live 3D visual physical simulator (WebGPU today)
+  └─ visualizer.aquariuslab.org ─► Prototype 1.5.0 geometry on the same fixed
+                                   particle primitive · 57.7 s Linux 6.5.12
+                                   cold boot · open BIOS OS sideloading
+
+  stage 3 · benchtop validation prototype (CNC cast-PMMA, ready for lab fab)
+  └─ 240 x 80 mm D12 ring     ──► 12 ellipsoidal vessels (c=0.10, K=936.50)
+                                   K=0 null cylinder · triodos carry-trit
+                                   A12 single-cycle read (-151.7 urad, N_coh=1)
+
+  stage 4 · monocrystalline sapphire resonator (300 K 3D sim, Table 19.2a)
+  ├─ 3 um n-pentane (2 W / 20 W) ► 11.7M / 1.91M TOPS/W gate · 23,400 / 3,820 INT8
+  ├─ 3 um water     (2 W / 20 W) ► 11.6M / 2.63M TOPS/W gate · 23,200 / 5,260 INT8
+  └─ 10 um water    (2 W static) ► 246,000 TOPS/W gate       · 492 TOPS/W INT8
+                                   (P_bus 4.17 mW/L, dT_core 1.34 mK)
 ```
+
+INT8 sapphire rows apply a conservative `1,000` reversible CSWAPs per INT8 MAC including full Bennett uncompute (`500` CSWAPs per INT8 op); gate-level rows compare directly against measured Tesla T4 32-bit packed NAND (`1.731 TOPS/W`).
 
 ## install
 
@@ -60,21 +77,21 @@ npx aquarius
 
 ## quick start
 
-run the 180,737-junction AQ-8R monitor or execute an assembly program directly:
-
-```bash
-npx aquarius
-npx aquarius run examples/fibonacci.asm
-npx aquarius reversible
-```
-
-run native Metal (macOS arm64) or CUDA (Linux) curved-target kernels via the `aq` CLI and Kernel Library v1 (`@aquarius.kernel`):
+run native Metal (macOS arm64) or CUDA (Linux) curved-target kernels, `10^15` CRT composition, and Kernel Library v1 (`@aquarius.kernel`):
 
 ```bash
 aq doctor
 aq run --a17-anchor
 aq compile --execute --count 64 --geometry-profile disc-layer-abi-v1-57b
 aq boot --instructions 200 --ram-mb 64
+```
+
+run the `180,737`-junction AQ-8R monitor, an assembly program, or a reversible compute-copy-uncompute cycle:
+
+```bash
+npx aquarius
+npx aquarius run examples/fibonacci.asm
+npx aquarius reversible
 ```
 
 import the zero-dependency ESM junction library in JavaScript or TypeScript (see [`QUICKSTART.md`](QUICKSTART.md)):
@@ -119,26 +136,20 @@ lean 4.35.0 + mathlib      optional, for rebuilding paper/lean/ proofs
 python >= 3.10             optional, for verify.py and @aquarius.kernel
 ```
 
-## benchmarks
+## receipts and benchmarks
 
-every GPU row is measured via hardware NVML board energy counters (idle-subtracted, three repeats >= 62 s, 0 errors) or bare-metal Apple M1 Metal; physical sapphire and fluidic rows are 300 K 3D simulations against the measured Tesla T4 packed NAND baseline (`1.731 × 10¹²` ops/J).
+every GPU row is measured via hardware NVML board energy counters (idle-subtracted, `3 x >= 62 s`, `0` errors) or bare-metal Apple M1 Metal (`6/6` acceptance, cross-platform digest `cc7d806687d95b82`); physical sapphire rows are `300 K` 3D fluid-structure and wave-optics simulations counting fluid drag, resonant clock bus, and static perimeter power.
 
 ```text
-tier (status)                       verified receipt
+surface                             primary receipt
 ──────────────────────────────────────────────────────────────
-EPFL twenty A0 synthesis (measured) 1.135e16 net A10 junc/J (1x T4, 405x)
-                                    1.119e16 net A10 junc/J (2x T4, 0 err)
-compiled LUT-3 netlist (measured)   1.11x-1.14x speed, 1.09x-1.13x eff vs T4
-AQ-8R 180,737-junc CPU (measured)   9.620e13 je/s, 1.246e12 je/J (2x T4)
-Pass G 3-ch particles (measured)    52.00 bits/p, 1.843e10 net b/J (2.29x u8)
-Pass H EFT 4-ch (measured)          57.585 bits/p (216.2e15 states/p, 0 err)
-Pass D particle compute (measured)  200-junc Fib in 13p at 36.0 nJ/step (219x)
-Engine 1.4.0 ABI v2 (measured)      10^15 CRT x 12 ch; 2.50x M1 / 4.17x T4
-RV32IMA Linux 6.5.12 (measured)     41,667 core junc, 57.7 s live WebGPU boot
-1 L sapphire 3 um core (simulated)  1.16-1.17e19 swaps/J (6.7 million x T4)
+stock GPU fixed boundary (T4 / M1)  engine/runtime/receipts/STACKED-CUDA-V2-023.json
+                                    engine/runtime/receipts/STACKED-METAL-A0-CONTRACTED-023.json
+EPFL twenty 405x & Pass G/H NVML    bench/engine-opt/REPORT.md
+GPU benchmark ladder                bench/README.md · bench/REPORT.md
+PMMA benchtop & sapphire Tables     prototype/REPORT.md (Tables 19.2a & 19.4c)
+formal proofs (148 Lean 4 decls)    paper/VERIFICATION.md · paper/evidence/lean_axioms.txt
 ```
-
-full tables, raw JSON receipts, and rerun commands live in [`bench/README.md`](bench/README.md), [`bench/engine-opt/REPORT.md`](bench/engine-opt/REPORT.md), and [`prototype/README.md`](prototype/README.md).
 
 ## proofs
 
@@ -155,7 +166,7 @@ all `148` Lean 4.35.0 declarations across `18` modules (`Aquarius.lean` + `17` s
 ```text
 aquarius/
 ├─ paper/        monograph v1.8.0 (paper.tex, paper.pdf, 18 Lean 4 modules, verify.py)
-├─ prototype/    Prototype 1.5.0 CAD, 3D fluid/sapphire simulations (doi:10.5281/zenodo.24665054)
+├─ prototype/    Prototype 1.5.0 CAD, PMMA benchtop & 300 K sapphire simulations
 ├─ bench/        NVML dual-T4 & Apple M1 Metal benchmarks, Pass C-H & 10^16 EPFL receipts
 ├─ engine/       Engine 1.4.0 runtime, Kernel Library v1, AQ-8R, installer, tests
 ├─ include/      C/C++ ABI v2 headers (aquarius.h, aquarius_guest_bridge.h)
