@@ -84,14 +84,14 @@ The parametric OpenSCAD model [`cad/aquarius_benchtop.scad`](cad/aquarius_bencht
 
 Every gate directly tests an exact theorem of `paper.tex` using the benchtop instrumentation suite (13$\times$ MEMS differential pressure sensors at $0.05\text{ Pa}$ RMS wideband / $0.01\text{ Pa}$ narrowband on $125\text{ Pa}$ full scale, 4$\times$ optical quadrature/Vernier encoders at $10\,\mu\mathrm{rad}$ / $2\,\mu\mathrm{rad}$, dual TEC1-12706 Peltiers with 4$\times$ PT1000 RTDs, and a 24-bit acquisition interface with ADS1256 ADC at 21-bit ENOB and DAC8562 16-bit bias driver). Coherent cycle counts $N_{\mathrm{coh}}$ are computed for $\mathrm{SNR} \ge 10$ across every channel.
 
-### Gate G1 — Hydrodynamic Circulation Geometry (Theorems A1, A2, A4)
+### Gate G1: Hydrodynamic Circulation Geometry (Theorems A1, A2, A4)
 
 | Sub-Gate | Physical Observable | Paper Prediction at Design Point ($c = 0.10$) | Primary Sensor | Cycles ($N_{\mathrm{coh}}$ for $\mathrm{SNR} \ge 10$) |
 |---|---|---|---|---:|
 | **G1-01** | Midplane pressure minimum radius $r_*$ and well depth $\Delta p_{\mathrm{well}}$ | $r_* = R_{\mathrm{eff}}/\sqrt{2} = 10.607\text{ mm}$ (3D GPU $10.694\text{ mm}$); $\Delta p_{\mathrm{well}} = \rho U^2/(8\gamma^2) = 1.35\text{ Pa}$ (water) / $4.02\text{ Pa}$ ($\mathrm{MnCl}_2$, 3D GPU $6.09\text{ Pa}$); $p(r_{\mathrm{out}}) - p(r_*) = 0.81\text{ Pa}$ (water) / $2.41\text{ Pa}$ ($\mathrm{MnCl}_2$) | MEMS differential pressure sensors ($0.05\text{ Pa}$ RMS) via ADS1256 | $1$ cycle ($\mathrm{SNR}_1 = 27.1$ water, $80.4$ $\mathrm{MnCl}_2$); $100$ cycles resolves $r_*$ to $\pm 0.08\text{ mm}$ |
 | **G1-02** | Equatorial equal-area upward/downward transfer split | Inner disc $r < r_*$ and outer annulus $r_* < r \le R_{\mathrm{eff}}$ each occupy area $\pi R_{\mathrm{eff}}^2/2 = 353.43\text{ mm}^2$ with balanced flux $Q_+ = -Q_- = \pi R_{\mathrm{eff}}^2 J_0 / 4$ (3D GPU split $0.4924$) | Optical PIV ($10\,\mu\mathrm{m}$ tracers through $\varnothing 32.5\text{ mm}$ upper optical window) | $10$ meridional turns ($7.5\text{ s}$ water / $4.7\text{ s}$ $\mathrm{MnCl}_2$) |
 
-### Gate G2 — Triodos Carry Trit, Field-Biased Logic, and Mordell Phase Margin (Theorems A0(d), A6, A10, A11, A13)
+### Gate G2: Triodos Carry Trit, Field-Biased Logic, and Mordell Phase Margin (Theorems A0(d), A6, A10, A11, A13)
 
 | Sub-Gate | Physical Observable | Paper Prediction at Design Point | Primary Sensor | Cycles ($N_{\mathrm{coh}}$ for $\mathrm{SNR} \ge 10$) |
 |---|---|---|---|---:|
@@ -99,14 +99,14 @@ Every gate directly tests an exact theorem of `paper.tex` using the benchtop ins
 | **G2-02** | Single-junction $\operatorname{NOR} \leftrightarrow \operatorname{NAND}$ switching via scalar Kelvin bias $\Delta P_B = -\frac{\chi_m}{2\mu_0}\Delta B^2$ | $\operatorname{NOR}$ window $(0, 10.0]\text{ Pa}$ centered at $5.0\text{ Pa}$; $\operatorname{NAND}$ window $(10.0, 20.0]\text{ Pa}$ centered at $15.0\text{ Pa}$; peak bilateral margin $\delta_{\max} = \Delta P/6 = 5.0\text{ Pa}$; switching field $\Delta B^2 = 0.0917\text{ T}^2$ ($B = 0.303\text{ T}$) at $\Delta P = 30.0\text{ Pa}$ ($12.36\text{ mT}$ at $\Delta P = 0.050\text{ Pa}$, 3D fine GPU max err $1.817\%\,\Delta P$) | MEMS differential pressure sensor + DAC8562 Kelvin bias coil | $1$ cycle ($100\sigma$ bilateral margin-to-noise ratio) |
 | **G2-03** | Mordell CRT readout $\mathrm{Fin}\,3 \times \mathrm{Fin}\,4 \xrightarrow{\sim} \Z/12\Z$ under injected angular jitter | Uniform per-channel phase tolerance $|\delta| < 1/8$ turn ($3\times$ the $1/24$ tolerance of an undivided 12-state dial); zero decoding error at $\pm 0.10$ turn jitter | Optical quadrature encoders + hardware CRT LUT | $10^6$ decoded ticks ($< 10^{-6}$ BER verification) |
 
-### Gate G3 — Thermomagnetic Vorticity Drive and Carnot Bound (Theorems A7, A8)
+### Gate G3: Thermomagnetic Vorticity Drive and Carnot Bound (Theorems A7, A8)
 
 | Sub-Gate | Physical Observable | Paper Prediction at Design Point | Primary Sensor | Cycles ($N_{\mathrm{coh}}$ for $\mathrm{SNR} \ge 10$) |
 |---|---|---|---|---:|
 | **G3-01** | Azimuthal Kelvin vorticity curl $\nabla\times\mathbf{f}_K$ and spin sign reversal under $\Delta T \mapsto -\Delta T$ | In $1.5\,\mathrm{M}$ $\mathrm{MnCl}_2$ ($\chi_m = +2.74\times 10^{-4}$, $\mathrm{d}\chi_m/\mathrm{d}T = -9.2\times 10^{-7}\text{ K}^{-1}$) with $\Delta T = 30.0\text{ K}$ ($T_H = 318\text{ K}, T_C = 288\text{ K}$) and radial $\Delta|\mathbf{B}|^2 = 0.20\text{ T}^2$: Kelvin buoyancy head $\Delta P_K = 2.20\text{ Pa}$, azimuthal curl $|\nabla\times\mathbf{f}_K|(r_*) = 3{,}449\text{ N/m}^4$, exact $\omega \mapsto -\omega$ sign flip on inverting $\Delta T$ | Optical quadrature encoders + 4$\times$ PT1000 RTDs | $10$ turns per thermal polarity ($\mathrm{SNR} > 100$) |
 | **G3-02** | Two-bath thermodynamic efficiency $\eta = \Delta_w / \Delta_h$ | Strict Carnot inequality $\eta < 1 - T_C/T_H = 0.0943$ at $T_H = 318\text{ K}, T_C = 288\text{ K}$ | 4$\times$ PT1000 RTDs + TEC power monitor + ADS1256 | $100$ steady-state thermal frames |
 
-### Gate G4 — Theorem A12 Triad Read, Connected Write, Pairwise Blindness, and $K = 0$ Null Isolation
+### Gate G4: Theorem A12 Triad Read, Connected Write, Pairwise Blindness, and $K = 0$ Null Isolation
 
 Predicted signals are evaluated directly from Theorem A12(d) eqs. (546) and (550) at the finalized optimum ($\gamma = 2.00$, $c = 0.10$, $K = 936.50$, $K_{\mathrm{NS}} = 980.61$, $S = 7.3715$, $Q_g = -127.04$) for the standardized triad $b = (1, 1, 1)$, $\rho = (0.60, 0.60, 0.60)$, torsion $\ell = 0.25$, at operating coupling scale $\alpha = 0.10$ (with full $\alpha \in [0.03, 0.114]$ scaling and exact Arc-ODE verification documented in `REPORT.md`):
 

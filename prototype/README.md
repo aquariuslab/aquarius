@@ -1,4 +1,4 @@
-# Aquarius Benchtop Prototype and Simulated Fluidic Gates (`prototype/`)
+# aquarius benchtop prototype and simulated fluidic gates (`prototype/`)
 
 **Author:** 🜘lmtlssss🜐  
 **Lab:** aquarius♒︎lab  
@@ -6,18 +6,18 @@
 **Paper:** *Aquarius: Exact Reading and Writing in a Closed Circulation* (`doi:10.5281/zenodo.24620018`, Theorems A0–A19)  
 **Documents:** [DESIGN.md](DESIGN.md) | [REPORT.md](REPORT.md) | [UNIFIED-FORM-FACTORS.md](UNIFIED-FORM-FACTORS.md) | [CITATION.cff](CITATION.cff) | [CITATION.bib](CITATION.bib)
 
-This directory holds the parametric CAD, analytical sweep code, axisymmetric and full 3D Navier-Stokes simulation scripts, and 3D GPU simulation result files for the Aquarius benchtop circulation prototype, its physical fluidic logic junctions, its 3D **simulated** reversible Fredkin (CSWAP) cell, its 3D **simulated** hermetically sealed sub-Landauer dual-rail swap gate, its 3D **simulated** controlled swap with switching counted, its **simulated** Theorem A14 reversible networks (`S_1`, `S_2`, `S_3`) with buckled-flexure regeneration, its **simulated** exact-answer size scaling, and its **simulated** multi-channel acoustic exchange and optical photoelastic readout. Every physical fluidic gate and network result in this folder is **simulated** in 2D or 3D Navier-Stokes, Lattice Boltzmann, or 3D-validated reduced-order solvers.
+This directory holds the parametric CAD, analytical Theorem A12 sweeps, and 300 K 3D Navier-Stokes, Lattice Boltzmann, and wave-optics simulations for the Aquarius benchtop circulation ring and monocrystalline sapphire clock body. By nesting erasure-free controlled-swap networks inside one high-Q sapphire boundary clock, interior swaps add zero Landauer erasure, and full 300 K 3D simulations counting static power, fluid dissipation, and clock bus deliver 1.16 × 10¹⁹ to 1.17 × 10¹⁹ exact controlled swaps per joule in one litre of 3 µm cells (6.7 million× measured Tesla T4 32-bit packed NAND at 1.731 × 10¹² ops/J). Every physical fluidic gate and sapphire figure in this directory is simulated in 2D/3D solvers and benchmarked directly against measured Tesla T4 silicon.
 
-## Summary of Simulated Results
+## summary of simulated results
 
-### 1. Benchtop Circulation Prototype (`DESIGN.md`, `REPORT.md` Sections 1–8)
+### 1. benchtop circulation prototype (`design.md`, `report.md` sections 1–8)
 
 - **Geometry (`cad/aquarius_benchtop.scad`):** Monolithic CNC-machined cast PMMA split stack (`240.0 × 80.0 mm`) housing twelve prolate ellipsoidal circulation vessels on a `D_12` ring (`R_eff = 15.00 mm`, wall-compensated cut `R_cut = 15.32 mm`, `H_cut = 30.64 mm`, aspect `gamma = 2.00`), a `3.00 mm` toroidal coupling channel, a central volume-matched `K = 0` null control cylinder (`R_ref = 12.509 mm`), an integrated three-branch triodos carry-trit junction, and a `2.0 kHz` quadrupole AC Lorentz drive (`B_wall = 75.0 mT`, `21.12 W/cell` with `6.93 W` fluid heating and `0.034 V` double-layer overpotential).
 - **Theorem A12 sweep (`scripts/a12_sweep.py`, `data/a12_sweep_results.json`):** At the outermost 3D wall-clear shell `c = 0.10` (`r_out = 14.129 mm`, `d_wall = 1.191 mm = 1.087 delta_99,3D`), the paired-chart scalars are `K = 936.50` (streamline-traced no-slip `K_NS = 980.61`), `S = 7.3715`, `Q_g = -K/S = -127.04` (verified to relative residual `3.23 × 10⁻¹³`), and `D = 23.511`. At coupling scale `alpha = 0.10`, Gate G4 predicts leading Read `-151.7 µrad cos(psi)` (`-159 µrad` on no-slip flow, `N_coh = 1` cycle on both `2 µrad` Vernier and `10 µrad` quadrature encoders) and leading Write `+6.174 × 10⁻⁵` (`N_coh = 1` cycle at 21-bit ADC floor, `66` cycles on narrowband MEMS).
-- **3D simulated single cavity and coupled ring (`jobs/cavity_3d_re3500/kaggle-output/cavity_3d_re3500_results.json`):** Single cavity at `Re_R = 3410.3` (`1,372,082` fluid nodes) gives `r_* = 10.694 mm` (`+0.088 mm` vs `10.607 mm`), `Delta p_well = 6.09 Pa`, equal-area split `0.4924`, and `delta_99,3D = 1.096 mm`. Coupled two-cell ring at `d_chan = 3.00 mm` (`1,407,670` fluid nodes, `Re_R = 3293.3`) gives `0.142%` port distortion at `+35 deg`.
+- **3D simulated single cavity and coupled ring (`jobs/cavity_3d_re3500/kaggle-output/cavity_3d_re3500_results.json`):** Single cavity at `Re_R = 3410.3` (`1,372,082` fluid nodes) gives `r_* = 10.694 mm` (`+0.088 mm` vs `10.607 mm`), `Delta p_well = 6.09 Pa`, equal-area split `0.4924`, and `delta_99,3D = 1.096 mm`, the boundary-layer unit of the A12 wall clearance. Coupled two-cell ring at `d_chan = 3.00 mm` (`1,407,670` fluid nodes, `Re_R = 3293.3`) gives `0.142%` port distortion at `+35 deg`.
 - **3D simulated triodos logic (`jobs/triodos_3d_fine/kaggle-output/triodos_3d_fine_results.json`, `52,634` fluid nodes, `d = 16` cells):** Unbiased carry-trit levels `{0, Delta P/3, 2 Delta P/3}` settle within `0.681%` of `Delta P`. Live Theorem A6 Kelvin bias (`B_jun = 12.36 mT`) switches `NAND` to `NOR` within `1.817%` of `Delta P` with bulk-velocity invariance `2.366 × 10⁻²`. All three cascaded two-junction chains (`AND` 4/4, `OR` 4/4, `NOR(NAND(a,b), c)` 8/8) pass 100%.
 
-### 2. Benchtop 3:2 Resonant Swap Gate (3D Simulated, `REPORT.md` Section 9.4)
+### 2. benchtop 3:2 resonant swap gate (3d simulated, `report.md` section 9.4)
 
 Simulated in unsteady 3D D3Q19 TRT-LBM (`jobs/swap_gate_3d/kaggle-output/swap_gate_3d_results.json`, `1,535,654` fluid nodes, `R = 15.0 mm`, `Delta p_0 = 0.50 Pa`, `T_swap = 50.0 ms`). Each open row counts **one swap of two target vessels with the channel held open**, alongside separate closed-channel identity runs.
 
@@ -28,7 +28,7 @@ Simulated in unsteady 3D D3Q19 TRT-LBM (`jobs/swap_gate_3d/kaggle-output/swap_ga
 | **DI water, open swap** | 50.00 | 89.57% transfer | 40.7 : 1 | 4.598 | **0.901** | 28.82 |
 | **DI water, closed identity** | 50.00 | 91.82% return | n/a | 4.598 | **0.721** | 36.82 |
 
-### 3. Reversible Fredkin (CSWAP) Cell (3D Simulated, `REPORT.md` Section 10.2)
+### 3. reversible fredkin (cswap) cell (3d simulated, `report.md` section 10.2)
 
 Simulated in 3D unsteady compressible viscous Navier-Stokes (`jobs/fredkin_3d/kaggle-output/fredkin_3d_results.json`, `1,221,132` fluid voxels) across three vessels (`T_1`, `T_2`, `C`) and a midpoint elastic slit membrane. On the bare `0.441 mm` water row, the target energy counts **one swap of two target vessels with the channel held open** (`1.116 aJ = 389 kT ln 2` at `300 K`), while elastic slit pinch squeeze-film dissipation (`E_sq`) and total operation energy (`E_tot`) appear beside it.
 
@@ -43,7 +43,7 @@ Simulated in 3D unsteady compressible viscous Navier-Stokes (`jobs/fredkin_3d/ka
 | **`0.441 mm` water self-driven (`13.0 kPa`, `0.2052 ms`), `C = 1` open** | Self-driven controlled swap | 64.50% transfer | **0.877 nJ** | 10.70 pJ | **0.890 nJ** | 99.62% (99.24%) |
 | **`0.441 mm` water self-driven (`13.0 kPa`, `0.2050 ms`), `C = 0` closed** | Closed-channel identity | 95.83% isolation | **0.624 nJ** | 0 | **0.624 nJ** | 100.00% (100.00%) |
 
-### 4. Sealed Sub-Landauer Dual-Rail Swap Gate (3D Simulated, `REPORT.md` Sections 11.2–11.3)
+### 4. sealed sub-landauer dual-rail swap gate (3d simulated, `report.md` sections 11.2–11.3)
 
 Simulated in 3D compressible linearized Navier-Stokes (`jobs/sub_landauer_3d/kaggle-output/sub_landauer_3d_results.json`, `jobs/sub_landauer_3d/kaggle-output/section11_3_energy_audit.json`, `2,170,544` fluid voxels) for four rigid `R = 75.0 mm` spheres (`d_ch = 37.5 mm`, `L_ch = 52.5 mm`, `L_rail,3D = 68.44 mm`) at `300 K` with signal energy `E_0 = 50 k_B T = 207.10 zJ` (`SNR_th = 10`, Landauer bound `k_B T ln 2 = 2.8710 zJ`). Zero-drag symplectic drift is `1.27 × 10⁻¹⁶` (water), `1.69 × 10⁻¹⁶` (`MnCl2`), and `2.01 × 10⁻¹⁶` (mercury), confirming numerical `Q_num > 10¹²`.
 
@@ -58,7 +58,7 @@ Each open row counts **one swap of two dual-rail bits with the coupling necks he
 | **Liquid mercury, open swap** | 813.1 / 1,220.0 | 1.2270 | 98.839% transfer | 0.513% | 1,221.9 | **1.062** | **0.370** |
 | **Liquid mercury, closed identity** | 813.1 | 1.2235 | 99.532% return | 0.468% | n/a | **0.969** | **0.338** |
 
-### 5. Controlled Swap at 300 K with Switching Counted (3D Simulated, `REPORT.md` Section 13)
+### 5. controlled swap at 300 k with switching counted (3d simulated, `report.md` section 13)
 
 Simulated in 3D fluid-structure interaction (`jobs/coopt_controlled_swap_3d/coopt_controlled_swap_3d_results.json`) at `300 K`. Every result below is **simulated**; the clock supplies and returns the switching energy, and the control bit steers at **50 kT**.
 
@@ -69,7 +69,7 @@ Simulated in 3D fluid-structure interaction (`jobs/coopt_controlled_swap_3d/coop
 - **Reference switching regimes (simulated):** Standard silicon gives **2.04 kT ln 2**, and the self-driven switch gives **4.09 kT ln 2**.
 - **Energy-balance closure:** The ledger closes to **4.4e-16** in all **13** runs.
 
-### 6. Theorem A14 Reversible Networks at 300 K (Simulated, `REPORT.md` Section 14)
+### 6. theorem a14 reversible networks at 300 k (simulated, `report.md` section 14)
 
 Every result below is **simulated** at `300 K` using Design A controlled-swap gates (`jobs/a14_network_3d/a14_network_3d_results.json`, `data/a14_network_300k.json`).
 
@@ -78,7 +78,7 @@ Every result below is **simulated** at `300 K` using Design A controlled-swap ga
 - **Single-gate ceiling under `kT ln 2` (3D simulated):** The best single gate under **kT ln 2** moves **98.19%** of the energy (`98.191%` at `340 µs`, `0.966 kT ln 2`).
 - **Chain scaling (3D simulated):** Error grows along chains of consecutive swaps, with retained target energy dropping to **68.51%** (**31.49%** total error) after **seven** swaps.
 
-### 7. Regenerated `S_3` Networks and Buckled-Flexure Parametron at 300 K (Simulated, `REPORT.md` Section 15.6)
+### 7. regenerated `s_3` networks and buckled-flexure parametron at 300 k (simulated, `report.md` section 15.6)
 
 Every result below is **simulated** at `300 K` (`data/a15_6_settlement_300k.json`, `jobs/parametron_2w0_3d/parametron_2w0_3d_results.json`).
 
@@ -86,14 +86,14 @@ Every result below is **simulated** at `300 K` (`data/a15_6_settlement_300k.json
 - **Chain envelope (simulated):** The regenerated chain stays within **[98.47%, 99.16%]** for `k = 1` to `100`.
 - **Nonlinear flexure and 3D locking (simulated):** A silicon ribbon biased near Euler buckling supplies the nonlinearity (`β = 0.0533`, derived). In 3D fluid-structure simulation, it shows **+1.348%** Kerr hardening at **50 kT**, and both phases of the `2ω0` parametron lock.
 
-### 8. Exact-Answer Regenerated Controlled Swaps Across Size (Simulated, `REPORT.md` Section 16.5)
+### 8. exact-answer regenerated controlled swaps across size (simulated, `report.md` section 16.5)
 
 Every fluidic figure below is **simulated** at `300 K` (`data/speed_scaling_regenerated_exact.json`) and placed beside measured Tesla T4 benchmarks.
 
 - **Smallest valid cell (simulated):** The smallest valid regenerated controlled swap for exact answers is at `R = 100 µm`.
 - **Litre array beside Tesla T4 (simulated):** A litre gives **2.28×10^12 ops/s** and **1.14×10^12 ops/J** at **2 W** static: **0.66×** the T4's packed NAND (`1.731×10^12`), **51×** the T4's A10 law, and **24×** its scalar NAND.
 
-### 9. Multi-Channel Acoustic Exchange, Micrometre Exact Cells, Sapphire Clock, Fabrication, and Shadow Hologram (Simulated, `REPORT.md` Sections 17–19.5)
+### 9. multi-channel acoustic exchange, micrometre exact cells, sapphire clock, fabrication, and shadow hologram (simulated, `report.md` sections 17–19.5)
 
 One litre of neckless micrometre cells (simulated at `300 K`) delivers **13.9×–82,000×** at `100–10 µm` and **895,000×–2.79M×** at `3–1 µm` against native Tesla T4 32-bit packed NAND (**1.731 × 10¹²** ops/J, measured), counting the **2 W** static budget, fluid, and clock bus (Tables 18.3b and 18.5b): `2.40×10^13` exact controlled swaps/J at `100 µm` in mercury (`13.9×`), `2.83×10^15` at `30 µm` in mercury (`1,635×`), `1.42×10^17` at `10 µm` in n-pentane (`82,000×`), `1.55×10^18` at `3 µm` in n-pentane (`895,000×`), and `4.83×10^18` at `1 µm` in n-pentane (`2.79M×`). With a monocrystalline sapphire clock body (Table 19.2a), a litre of `3 µm` cells in n-pentane or water reaches **1.16×10^19 to 1.17×10^19** exact controlled swaps/J (**6.7×10^6×** native T4 packed NAND).
 
@@ -116,7 +116,7 @@ Every result below is **simulated** at `300 K` (`data/frequency_channels_wdm_300
 - **Exact 3:1 hold (simulated):** Softening the shared septum to a compliance share of **4** returns every channel at the same gate time. In 3D the hold leakage on channel **9** falls from **17.28%** to **0.842%**, and the **5**-channel controlled swap falls from **1.004** to **0.798 kT ln 2** per bit.
 - **Optical photoelastic readout (simulated):** In a water cell at `R = 100 µm`, readout reaches **SNR 10** with **5,220** photons (**1.95 fJ**), carrying **500** to **1,200** wavelength × acoustic channels per fibre.
 
-## Directory Layout
+## directory layout
 
 - `DESIGN.md`: Mechanical architecture, chosen operating point, and Gates G1–G4 specification.
 - `REPORT.md`: Complete sweep tables, axisymmetric and 3D GPU CFD verification, Fredkin cell (Section 10.2), sub-Landauer dual-rail gate (Sections 11.2–11.3), controlled swap with switching counted (Section 13), Theorem A14 reversible networks (Section 14), regenerated `S_3` networks and buckled-flexure parametron (Section 15), exact-answer size scaling (Section 16), multi-channel acoustic exchange and optical readout (Section 17), commensurate dual-ring timing, exact 3:1 hold, 3D five-channel guide fix, neckless micrometre exact cells, multi-channel micro-guides, itemized static budget, and optical I/O (Sections 18.0–18.6), and high-fidelity commensurate ring at 99%, monocrystalline sapphire clock body, 10 µm `S_3` exact network, SOI fabrication stack and cooling, and sapphire shadow-hologram readout (Sections 19.1–19.5).
@@ -128,7 +128,7 @@ Every result below is **simulated** at `300 K` (`data/frequency_channels_wdm_300
 - `data/`: Local sweep and analytical JSON/CSV outputs referenced by `DESIGN.md`, `REPORT.md`, and `UNIFIED-FORM-FACTORS.md`, including `a14_network_300k.json`, `a15_s3_network_300k.json`, `acoustic_parametron_300k.json`, `a15_6_settlement_300k.json`, `speed_scaling_vs_size.json`, `speed_scaling_regenerated_exact.json`, `frequency_channels_wdm_300k.json`, `s18_0_ring12_commensurate.json`, `s18_1_exact_hold_3to1.json`, `s18_3_micrometre_exact.json`, `s18_4_micro_wdm.json`, `s18_5_static_2w.json`, `s18_6_optical_io.json`, `s19_1_commensurate_ring_99.json`, `s19_2_onchip_resonant_clock.json`, `s19_2_sapphire_monolithic_clock.json`, `s19_3_micro_s3_network.json`, `s19_4_fab_and_heat.json`, `s19_5_shadow_hologram_readout.json`, and `sapphire_shadow_unifier.json`.
 - `jobs/`: Self-contained 3D GPU and compiled-C simulation scripts, result JSONs, and logs for `triodos_3d_fine`, `cavity_3d_re3500`, `drive_3d_compare`, `drive_3d_iter2`, `swap_gate_3d`, `fredkin_3d`, `sub_landauer_3d`, `coopt_controlled_swap_3d`, `a14_network_3d`, `a15_s3_high_alpha_3d`, `parametron_2w0_3d`, `speed_scaling_3d`, `freq_channels_3d`, `s18_0_ring12_3d`, `s18_1_hold_3to1_3d`, `s18_2_n7_n9_fix_3d`, `s18_3_micro_cells_3d`, `s19_1_ring12_99_3d`, `s19_3_micro_s3_calib_3d`, and `s19_5_shadow_waveoptics_3d`.
 
-## How to Rerun
+## how to rerun
 
 Rerunning requires Python 3.10+, NumPy, SciPy, PyTorch with CUDA for the 3D GPU jobs, and OpenSCAD for `cad/aquarius_benchtop.scad`.
 

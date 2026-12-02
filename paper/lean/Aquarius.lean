@@ -20,7 +20,7 @@ import Aquarius.SwitchAtRest
 # Aquarius Master Formal Ledger & Axiom Audit (Paper #17)
 
 Imports all seventeen submodules (eighteen Lean 4 files) and verifies the foundational axiom
-footprint of all 147 declarations across Theorems `A0` through `A19` plus the mirror-parity,
+footprint of all 148 declarations across Theorems `A0` through `A19` plus the mirror-parity,
 bridge-law, and integrated ternary algebraic synthesis lemmas.
 -/
 
@@ -97,7 +97,7 @@ bridge-law, and integrated ternary algebraic synthesis lemmas.
 #print axioms Aquarius.A9_modalFlow_ode_and_energy
 #print axioms Aquarius.A9_damped_dissipation_and_resonance
 
--- Ternary State Algebra (The Unifier + AquariusV2)
+-- Ternary State Algebra (The Unifier + Aquarius)
 #print axioms Aquarius.tritShift_assoc
 #print axioms Aquarius.unify_assoc
 #print axioms Aquarius.liftUnifier_left_inv
@@ -109,7 +109,7 @@ bridge-law, and integrated ternary algebraic synthesis lemmas.
 #print axioms Aquarius.su3_bracket_closure
 #print axioms Aquarius.shear_tensor_decomposition
 
--- A10: Hydrostatic Trit Junction and Corrected Half-Open Threshold Projections
+-- A10: Hydrostatic Trit Junction and Half-Open Threshold Projections
 #print axioms Aquarius.A10_junction_solution
 #print axioms Aquarius.A10_trit_bijection
 #print axioms Aquarius.A10_biased_nand_iff
@@ -204,3 +204,4 @@ bridge-law, and integrated ternary algebraic synthesis lemmas.
 #print axioms Aquarius.A19_no_switch_work
 #print axioms Aquarius.A19_energy_through_switches
 #print axioms Aquarius.A19_ring
+#print axioms Aquarius.A19_nested_boundary_erasure

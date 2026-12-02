@@ -60,13 +60,13 @@
 
 \title{\LARGE Aquarius: Exact Reading and Writing\\in a Closed Circulation}
 \author{{\authorsymbol 🜘}\,lmtlssss\,{\authorsymbol 🜐}}
-\date{29 November 2026\\[3pt]\small Version 1.7.0}
+\date{2 December 2026\\[3pt]\small Version 1.8.0}
 
 \begin{document}
 \maketitle\thispagestyle{plain}
 
 \begin{abstract}
-One closed circulation of water runs through this paper, from the heat that turns it to what a single return reads and writes, and one constant of the vessel's shape governs both. Inside a closed ellipsoid of equatorial radius $R$, the circulation with streamfunction $\Psi(u,w)=u(1-u-w^2)$ solves the steady incompressible Euler and Navier--Stokes momentum equations at every viscosity $\mu\ge 0$, while its midplane pressure takes its minimum on the ring $r_*=R/\sqrt{2}$ that splits the midplane into equal areas. At uniform susceptibility a static magnetic field sets the interior pressure, and for axisymmetric profiles crossed gradients of thermal susceptibility and magnetic energy drive vorticity directly along the circulation's own axis. Twelve coupled vessels on a ring split as $\Z/12\Z\cong\Trit\times\Z/4\Z$, the table of modes and elements of the twelve signs, and wherever three branches meet a junction holds the carry trit $t(a,b)=a+b$, which one scalar bias reads as $\operatorname{NOR}$ or $\operatorname{NAND}$. The field sets that bias, so one network of junctions with fixed wiring computes every Boolean function of its inputs, its program held in the field. With controlled swaps on the same wiring, the network permutes its wires, reads its program and erases nothing; two vessels joined by one channel, their modes tuned three to two, exchange their states exactly, so the open or closed channel is the control. Each wire held in a pair of vessels, the whole network runs in the water: open channels exchange two wires, the root pair carries the answer, the vessels keep their energy and the stages run backward to the start. Two guides sharing one compliant wall split every harmonic three to two, so one wall and one clock run the network on every odd harmonic at once; pressure at the boundary writes one phase on light, and the discrete Fourier transform returns every channel exactly. Positive couplings at distances one, three and five join the twelve vessels on the ring: every mode turns at an odd harmonic, and one opening exchanges all twelve. Where a boundary writes a phase of $\pi$, light crossing it goes dark along the seam at every depth, and media sharing one quotient compute one map; switched while every vessel is at rest, the walls do no work. All of it composes into one factorization, $f_t=D\circ\Phi_t\circ E=\bar D\circ\bar\Phi_t\circ\bar E$, under which the main theorems of eleven of the author's sixteen earlier papers fall as instances of Theorem~A0 and its bridge laws. On every interior stream surface ($0<a<\tfrac12$) the shape constant is $K>0$, determined by the aspect ratio and the shell alone: the return angle reads a relation among three phases that no pair of modes carries, a small torsion turns independent phases into a relation among three modes written in the shifted amplitudes, and at constant inertia $K=0$ and both leading channels go silent. The theorems are machine-checked in Lean~4 with Mathlib, and their analytic parts, among them the elliptic form of the period in Theorem~A3 and the uniform remainder bounds of Theorem~A12(a), are proved in the text.
+One closed circulation of water runs through this paper, from the heat that turns it to what a single return reads and writes, and one constant of the vessel's shape governs both. Inside a closed ellipsoid of equatorial radius $R$, the circulation with streamfunction $\Psi(u,w)=u(1-u-w^2)$ solves the steady incompressible Euler and Navier--Stokes momentum equations at every viscosity $\mu\ge 0$, while its midplane pressure takes its minimum on the ring $r_*=R/\sqrt{2}$ that splits the midplane into equal areas. At uniform susceptibility the magnetic force is a gradient, so a static magnetic field sets the interior pressure; for axisymmetric profiles crossed gradients of thermal susceptibility and magnetic energy drive vorticity directly along the circulation's own axis, as crossed gradients of density and pressure do in a baroclinic fluid. Twelve coupled vessels on a ring split as $\Z/12\Z\cong\Trit\times\Z/4\Z$, the table of modes and elements of the twelve signs. Wherever three branches meet, a junction holds the carry trit $t(a,b)=a+b$, which takes the values $0$, $1$ or $2$ on binary inputs and which one scalar bias reads as $\operatorname{NOR}$ or $\operatorname{NAND}$. The field sets that bias, and either gate alone is functionally complete, so one network of junctions with fixed wiring computes every Boolean function of its inputs, its program held in the field. With controlled swaps on the same wiring, the network permutes its wires, reads its program and erases nothing; two vessels joined by one channel, their modes tuned three to two, exchange their states exactly, so the open or closed channel is the control. Each wire held in a pair of vessels, the whole network runs in the water: open channels exchange two wires, the root pair carries the answer, the vessels keep their energy and the stages run backward to the start. Two guides sharing one compliant wall split every harmonic three to two, so one wall and one clock run the network on every odd harmonic at once; pressure at the boundary writes one phase on light, and the discrete Fourier transform returns every channel exactly. Positive couplings at distances one, three and five join the twelve vessels on the ring: every mode turns at an odd harmonic, and one opening exchanges all twelve. Where a boundary writes a phase of $\pi$, light crossing it goes dark along the seam at every depth, and media sharing one quotient compute one map; switched while every vessel is at rest, the walls do no work. Many erasure-free computers therefore nest inside one boundary where erasure occurs: mandatory Landauer erasure, at least $k_BT\ln 2$ per erased bit, stays fixed to that boundary while interior reversible computation scales across channels and coupled modes, alongside measured silicon and simulated fluidic dissipation. All of it composes into one factorization, $f_t=D\circ\Phi_t\circ E=\bar D\circ\bar\Phi_t\circ\bar E$, under which the main theorems of eleven of the author's sixteen earlier papers fall as instances of Theorem~A0 and its bridge laws. On every interior stream surface ($0<a<\tfrac12$) the shape constant is $K>0$, determined by the aspect ratio and the shell alone: the return angle reads a relation among three phases that no pair of modes carries, a small torsion turns independent phases into a relation among three modes written in the shifted amplitudes, and at constant inertia $K=0$ and both leading channels go silent. The theorems are machine-checked in Lean~4 with Mathlib, and their analytic parts, among them the elliptic form of the period in Theorem~A3 and the uniform remainder bounds of Theorem~A12(a), are proved in the text.
 \end{abstract}
 
 \noindent\textit{Keywords.} Exact state contraction; closed circulation; Navier--Stokes; thermo-magnetic vorticity; circulant ring; carry trit; reciprocal turn; Lean~4.
@@ -142,7 +142,7 @@ Sections~2 to~8 trace one chain,
 \begin{equation}\label{eq:chain}
 \text{thermal energy} \;\longrightarrow\; \text{resonance} \;\longrightarrow\; \text{geometry} \;\longrightarrow\; \text{state} \;\longrightarrow\; \text{information},
 \end{equation}
-and each arrow carries its full hypotheses into the theorem that proves it. Section~2 builds the vessel and its circulation; Section~3 turns the water with heat and sets the pressure with the field; Section~4 puts twelve vessels on a ring; Section~5 finds the trit where three branches meet; Section~6 composes the arrows into one theorem; Section~7 follows a single turn of the water to the constant that reads and writes; and Section~8 writes the program into the field, so one fixed network computes every function.
+and each arrow carries its full hypotheses into the theorem that proves it. Section~2 builds the vessel and its circulation; Section~3 turns the water with heat and sets the pressure with the field; Section~4 puts twelve vessels on a ring; Section~5 finds the trit where three branches meet; Section~6 composes the arrows into one theorem; Section~7 follows a single turn of the water to the constant that reads and writes; and Section~8 writes the program into the field, runs it reversibly across coupled vessels and odd-harmonic waveguides without interior erasure or switching work, nests many erasure-free channels inside one shared boundary, and lifts every medium onto one quotient spine (Theorems~A13--A19).
 
 \section{The vessel}
 
@@ -615,7 +615,7 @@ Slots $1$ and $2$ contribute $-\frac{1}{2}\alpha^5 Q_g(b_0 b_1 b_2)\rho_0^2\rho_
 (e) Linearity gives $\sum_m\omega_m(I_{*,m}+tk_m)=\sum_m\omega_m I_{*,m}+t\sum_m\omega_m k_m=\sum_m\omega_m I_{*,m}$. If $R_k(I_*+tk)=0$ for all $t\in[t_b,0]$, the Fundamental Theorem of Calculus gives $W(I_*)-W(I_*+t_b k)=\int_{t_b}^0(-iR_k(I_*+tk))\dd t=0$, so $W(I_*)=W(I_*+t_b k)=0$, a contradiction when $W(I_*)\ne 0$. Finally, when $j(s)\equiv j_0$, $\chi(s)=-s^2 j_0+2j_0(\frac{1}{2}s^2)=0$ identically, whence $K=0$, $D=0$, and $Q_g=-K/S=0$ by \eqref{eq:Qg_and_cubic}.
 \end{proof}
 
-\section{The field holds the program}\label{sec:program}
+\section{Program, reversibility, channels, and the common spine}\label{sec:program}
 
 A computer holds its program as a state. Lovelace wrote that the Analytical Engine ``weaves algebraical patterns just as the Jacquard-loom weaves flowers and leaves''~\cite{lovelace1843}: the pattern lives in the cards, the loom stays as it was built, and in the junction the card is the field. The Kelvin bias $\Delta P_B$ of Theorem~A10 is the pressure the field sets (Theorem~A6); that bias alone chooses the gate, so one fixed network of junctions runs every program held in the field.
 
@@ -729,7 +729,16 @@ Where Theorem~A16 writes $\pi$ on a boundary, light crossing it goes dark along 
 (a) $\frac{1}{2}K'q^2-\frac{1}{2}Kq^2$. (b) By Theorem~A16(b) each gate carries the states of the two vessels to plus or minus their own or each other's, so zero displacements stay zero. (c) By Theorem~A16(c) every wire carries $\pm(0,u)$ at the end; at zero displacement the energy of a vessel is $\frac{1}{2}Mu^2$ whatever its stiffness, and (a) makes every switch free. Theorem~A17(c) gives the ring.
 \end{proof}
 
-Theorem~A14 erases nothing, and Theorem~A19 spends nothing on its controls: the walls switch as every vessel passes through rest, so the clock, the channels and the ring of Theorems~A16 and~A17 return the water's energy whole.
+Theorem~A14 erases nothing, and Theorem~A19 spends nothing on its controls: the walls switch as every vessel passes through rest, so the clock, the channels and the ring of Theorems~A16 and~A17 return the water's energy whole. Across $N$ parallel odd-harmonic channels sharing one boundary clock, every interior channel performs zero switching work and conserves total modal energy identically (\texttt{A19\_nested\_boundary\_erasure}), locking mandatory Landauer erasure to the boundary read/write cut while interior reversible computation scales with $N$.
+
+\begin{corollary}[Boundary-locked erasure across nested channels]\label{cor:nested_erasure}
+Let $N$ odd-harmonic reversible channel computers $P_0,\dots,P_{N-1}$ of Theorem~A16 share one boundary whose mandatory Landauer erasure budget is $E_{\mathrm{bdy}}\ge 0$, each encoded at rest with velocity-peaked signal $(0,u_j)$. Across arbitrary wall-stiffness switches $\Lambda_0\to\Lambda\to\Lambda_1$ at the network boundaries, total interior switching work vanishes ($W_{\mathrm{in}}=W_{\mathrm{out}}=0$), total interior modal energy is conserved identically across all $N$ channels, and the combined mandatory erasure plus interior switching work remains $E_{\mathrm{bdy}}+W_{\mathrm{in}}+W_{\mathrm{out}}=E_{\mathrm{bdy}}$ independent of $N$.
+\end{corollary}
+\begin{proof}
+Direct from Theorem~A19(c): $W_{\mathrm{in}}=0$ and $W_{\mathrm{out}}=0$, leaving $E_{\mathrm{bdy}}+0+0=E_{\mathrm{bdy}}$ and preserving total modal energy across all $N$ channels.
+\end{proof}
+
+Irreversible computers erase information at every gate step, tying their mandatory thermodynamic floor linearly to total gate count. Corollary~\ref{cor:nested_erasure} separates the two layers: many erasure-free reversible computers nest inside one machine whose erasure occurs at the boundary, locking the mandatory Landauer erasure term to that boundary while actual physical dissipation remains an engineering quantity governed by vessel geometry, fluid viscosity, and clock quality factor.
 
 \section{Conclusion}
 The vessel holds one circulation at every viscosity, its midplane split at the ring of least pressure (Theorems~A1--A5). At uniform susceptibility the field sets the pressure (Theorem~A6), crossed with heat it turns the water, and the centrifugal curl selects the swirl the circulation keeps (Theorems~A7 and~A8). Heat drives the circulation and the vessel holds it to be read, Schopenhauer's world as will and as representation: a blind, restless striving and the form in which it appears~\cite{schopenhauer1819}. Twelve vessels on a ring carry seven levels (Theorem~A9), and the twelve is a three and a four (Theorem~A0(d)). The junction of three waters keeps a trit (Proposition~\ref{prop:ternary}, Theorem~A10), one bias chooses the gate that reads it (Theorem~A11), and one network with fixed wiring computes every Boolean function, its program held in the field (Theorem~A13). The same network with controlled swaps erases nothing, and two vessels joined by one channel, their modes tuned three to two, perform that swap exactly (Theorem~A14); its wires held in pairs of vessels, the whole network runs in the water (Theorem~A15), and with one compliant wall between two guides, one clock runs it on every odd harmonic at once, one boundary phase carrying every channel to the light (Theorem~A16). On the ring of twelve vessels, couplings at distances one, three and five place the seven levels on the odd harmonics one through thirteen, and one opening exchanges all twelve modes (Theorem~A17). A boundary written to phase $\pi$ casts a shadow at every depth, and media sharing one quotient compute one map (Theorem~A18); switched at rest, the walls do no work (Theorem~A19). All of \eqref{eq:chain} composes into one factorization, the evolution of a geometry contracted through what its observation keeps, bringing eleven earlier papers under Theorem~A0 and Proposition~\ref{prop:bridge} (Table~\ref{tab:sixteen}).
@@ -741,7 +750,7 @@ Observation-relative contraction grows out of~\cite{taa,unifier} alongside the c
 Triad resonance in fluids is classical~\cite{craik1985}, bispectra capture three-phase relations invisible to pairs~\cite{hasselmann1963,kimpowers1979}, oscillator-bath coupling follows~\cite{zwanzig1973}, return maps and symmetry reduction rest on~\cite{mmr1990,katokhasselblatt1995}, and geometric phases in chaotic Hamiltonian systems are developed in~\cite{silvaefrati2025}. The table of modes and elements comes down from the astrologers, its four elements matching Aristotle's pairs of qualities~\cite{aristotle_gc}; fluidic logic has been realized in the laboratory~\cite{prakash2007}, and Turing-complete steady Euler flows exist in three dimensions~\cite{cardona2021}.
 
 \subsection*{The Aquarius hypothesis}
-Theorem~A13 proves the computer. One fixed network of junctions computes every Boolean function, its program held in the field. What stays open is a physical claim about a real fluid: a closed reciprocal circulation is a channel that reads and writes collective phase information, with coupling constant $K$ fixed by the shape alone (Theorem~A12). Returns compose (Theorem~A0), and under this hypothesis the channel composes with them, so a computation becomes a composition of returns where the retained state is the phase relation and the heat left by one move drives the next. Theorem~A12(b) proves that the paired fluid geometry lies in the reciprocal class, and the triad law hands the hypothesis its first measurable test: an angular shift proportional to $K\,b_0b_1b_2\,\rho_0\rho_1\rho_2\cos\psi$, a prefactor of opposite sign in the shifted-amplitude connected response, and silence of both leading channels at constant inertia. Jacobi held that a chain of conditions, however complete its demonstration, rests on something given immediately, outside the chain~\cite{jacobi1785}; here the proofs hand the verdict to the real water. The experiment decides it.
+Theorems~A13--A19 prove the computer: one fixed network computes every Boolean function from field bias, runs reversibly across coupled vessels and odd-harmonic waveguides with zero interior erasure and zero switching work at rest, nests parallel channels behind one fixed erasure boundary, and transfers identically across every medium sharing its quotient spine. The laboratory test of the monograph is a direct physical prediction about a real fluid: a closed reciprocal circulation acts as a channel that reads and writes collective phase information with coupling constant $K$ fixed by the shape alone (Theorem~A12). Returns compose (Theorem~A0). Under this hypothesis the channel composes with them, so a computation becomes a composition of returns in which the retained state is the phase relation and the heat left by one move drives the next. Theorem~A12(b) proves that the paired fluid geometry lies in the reciprocal class, and the triad law hands the hypothesis its first measurable test: an angular shift proportional to $K\,b_0b_1b_2\,\rho_0\rho_1\rho_2\cos\psi$, a prefactor of opposite sign in the shifted-amplitude connected response, and silence of both leading channels at constant inertia. Jacobi held that a chain of conditions, however complete its demonstration, rests on something given immediately, outside the chain~\cite{jacobi1785}; here the proofs hand the verdict to the real water. The experiment decides it.
 
 \section{Executable and visual verification}
 
@@ -755,7 +764,7 @@ Run \texttt{python3 verify.py}; it exits with a nonzero status on any failure an
 
 \section{Formal verification}
 
-The theorems and propositions of this paper are machine-checked in Lean~4.35.0~\cite{lean4} with Mathlib v4.35.0~\cite{mathlib} (\texttt{56a00585...}). The text proves their analytic parts: the elliptic-integral form \eqref{eq:elliptic_period} of the period in Theorem~A3, the rectified angle of Theorem~A5, the scale invariance of $K$ in Theorem~A12(b), the uniform remainder bounds and the section transport of Theorem~A12(a), and the one-line corollaries (pressure absorption in Theorem~A6, the order $24$ and half-angle form in Theorem~A9(b), and the largest margin in Theorem~A10(b)). Table~\ref{tab:lean} lists the declarations and their files in \texttt{lean/}; \texttt{lake build Aquarius} rebuilds all seventeen submodules, and \texttt{lake env lean Aquarius.lean} prints the axioms of all $147$ listed declarations. None uses \texttt{sorry}, \texttt{admit}, a custom axiom or \texttt{native\_decide}, and \texttt{\#print axioms} reports only \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}, or no axiom.
+The theorems and propositions of this paper are machine-checked in Lean~4.35.0~\cite{lean4} with Mathlib v4.35.0~\cite{mathlib} (\texttt{56a00585...}). The text proves their analytic parts: the elliptic-integral form \eqref{eq:elliptic_period} of the period in Theorem~A3, the rectified angle of Theorem~A5, the scale invariance of $K$ in Theorem~A12(b), the uniform remainder bounds and the section transport of Theorem~A12(a), and the one-line corollaries (pressure absorption in Theorem~A6, the order $24$ and half-angle form in Theorem~A9(b), and the largest margin in Theorem~A10(b)). Table~\ref{tab:lean} lists the declarations and their files in \texttt{lean/}; \texttt{lake build Aquarius} rebuilds all $18$ Lean~4 modules (root \texttt{Aquarius.lean} and $17$ submodules), and \texttt{lake env lean Aquarius.lean} prints the axioms of all $148$ listed declarations. None uses \texttt{sorry}, \texttt{admit}, a custom axiom or \texttt{native\_decide}, and \texttt{\#print axioms} reports only \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}, or no axiom.
 
 {\footnotesize
 \begin{longtable}{@{}l>{\raggedright\arraybackslash}p{0.53\textwidth}l@{}}
@@ -792,7 +801,7 @@ Theorem~A15 & \texttt{A15\_rail\_cswap},\allowbreak\ \texttt{A15\_net\_runs},\al
 Theorem~A16 & \texttt{A16\_split\_open},\allowbreak\ \texttt{A16\_split\_hold},\allowbreak\ \texttt{A16\_tuned},\allowbreak\ \texttt{A16\_channel\_open},\allowbreak\ \texttt{A16\_channel\_hold},\allowbreak\ \texttt{A16\_channel\_cswap},\allowbreak\ \texttt{A16\_channel\_net},\allowbreak\ \texttt{A16\_word},\allowbreak\ \texttt{A16\_energy},\allowbreak\ \texttt{A16\_boundary\_linear},\allowbreak\ \texttt{A16\_readout},\allowbreak\ \texttt{A16\_parseval},\allowbreak\ \texttt{A16\_readout\_exp} & \texttt{Channels.lean}\\
 Theorem~A17 & \texttt{A17\_couplings\_pos},\allowbreak\ \texttt{A17\_ring\_odd},\allowbreak\ \texttt{A17\_eigen},\allowbreak\ \texttt{A17\_freq},\allowbreak\ \texttt{A17\_one\_opening},\allowbreak\ \texttt{A17\_word} & \texttt{OddRing.lean}\\
 Theorem~A18 & \texttt{A18\_seam\_bright},\allowbreak\ \texttt{A18\_pi\_seam\_shadow},\allowbreak\ \texttt{A18\_seam\_contrast\_law},\allowbreak\ \texttt{A18\_energy\_gradient\_shadow},\allowbreak\ \texttt{A18\_antisym\_dark\_all\_z},\allowbreak\ \texttt{A18\_vortex\_bright},\allowbreak\ \texttt{A18\_trit\_vortex\_shadow},\allowbreak\ \texttt{A18\_vortex12\_shadow},\allowbreak\ \texttt{A18\_birefringent\_orthogonality},\allowbreak\ \texttt{A18\_sapphire\_ray\_card},\allowbreak\ \texttt{A18\_form\_factor\_eval},\allowbreak\ \texttt{A18\_cross\_medium\_transfer},\allowbreak\ \texttt{A18\_compression\_lifts\_to\_all\_media} & \texttt{SapphireFormFactors.lean}\\
-Theorem~A19 & \texttt{A19\_switch\_work},\allowbreak\ \texttt{A19\_switch\_at\_rest},\allowbreak\ \texttt{A19\_gate\_keeps\_rest},\allowbreak\ \texttt{A19\_net\_keeps\_rest},\allowbreak\ \texttt{A19\_no\_switch\_work},\allowbreak\ \texttt{A19\_energy\_through\_switches},\allowbreak\ \texttt{A19\_ring} & \texttt{SwitchAtRest.lean}\\
+Theorem~A19 & \texttt{A19\_switch\_work},\allowbreak\ \texttt{A19\_switch\_at\_rest},\allowbreak\ \texttt{A19\_gate\_keeps\_rest},\allowbreak\ \texttt{A19\_net\_keeps\_rest},\allowbreak\ \texttt{A19\_no\_switch\_work},\allowbreak\ \texttt{A19\_energy\_through\_switches},\allowbreak\ \texttt{A19\_ring},\allowbreak\ \texttt{A19\_nested\_boundary\_erasure} & \texttt{SwitchAtRest.lean}\\
 \bottomrule
 \end{longtable}
 }
@@ -1010,42 +1019,42 @@ Irreversibility and heat generation in the computing process,
 \bibitem{threebit}
 {\authorsymbol 🜘}\,lmtlssss\,{\authorsymbol 🜐},
 \emph{A Three-Bit Boundary for Cyclic Boolean--Modular Inversion},
-27 October 2026, Version 1.0.0. \href{https://doi.org/10.5281/zenodo.23680529}{doi:10.5281/zenodo.23680529}.
+28 November 2026, Version 1.1.0. \href{https://doi.org/10.5281/zenodo.24618370}{doi:10.5281/zenodo.24618370}.
 
 \bibitem{tensor12}
 {\authorsymbol 🜘}\,lmtlssss\,{\authorsymbol 🜐},
 \emph{Twenty Signed Products for a Twelve-State Composition Tensor},
-27 October 2026, Version 1.0.0. \href{https://doi.org/10.5281/zenodo.23695066}{doi:10.5281/zenodo.23695066}.
+28 November 2026, Version 1.1.0. \href{https://doi.org/10.5281/zenodo.24618344}{doi:10.5281/zenodo.24618344}.
 
 \bibitem{tapspan}
 {\authorsymbol 🜘}\,lmtlssss\,{\authorsymbol 🜐},
 \emph{Exact Counting for a Boolean--Modular Equation with Bounded Tap Span},
-27 October 2026, Version 1.0.0. \href{https://doi.org/10.5281/zenodo.23697063}{doi:10.5281/zenodo.23697063}.
+28 November 2026, Version 1.1.0. \href{https://doi.org/10.5281/zenodo.24618362}{doi:10.5281/zenodo.24618362}.
 
 \bibitem{affinefibers}
 {\authorsymbol 🜘}\,lmtlssss\,{\authorsymbol 🜐},
 \emph{Affine Fibers and a Fibonacci Bound for Boolean--Modular Inversion},
-27 October 2026, Version 1.0.0. \href{https://doi.org/10.5281/zenodo.23697726}{doi:10.5281/zenodo.23697726}.
+28 November 2026, Version 1.1.0. \href{https://doi.org/10.5281/zenodo.24618357}{doi:10.5281/zenodo.24618357}.
 
 \bibitem{twostage}
 {\authorsymbol 🜘}\,lmtlssss\,{\authorsymbol 🜐},
 \emph{Exact State Complexity of Two-Stage Addition},
-27 October 2026, Version 1.0.0. \href{https://doi.org/10.5281/zenodo.23698617}{doi:10.5281/zenodo.23698617}.
+28 November 2026, Version 1.1.0. \href{https://doi.org/10.5281/zenodo.24618293}{doi:10.5281/zenodo.24618293}.
 
 \bibitem{cascaded}
 {\authorsymbol 🜘}\,lmtlssss\,{\authorsymbol 🜐},
 \emph{Exact Counts of Sum-and-Carry Functions for Cascaded Addition},
-27 October 2026, Version 1.0.0. \href{https://doi.org/10.5281/zenodo.23700193}{doi:10.5281/zenodo.23700193}.
+28 November 2026, Version 1.1.0. \href{https://doi.org/10.5281/zenodo.24618367}{doi:10.5281/zenodo.24618367}.
 
 \bibitem{binop}
 {\authorsymbol 🜘}\,lmtlssss\,{\authorsymbol 🜐},
 \emph{Two Sparse Binary Operators with Optimal Generating Length},
-27 October 2026, Version 1.0.0. \href{https://doi.org/10.5281/zenodo.23701587}{doi:10.5281/zenodo.23701587}.
+28 November 2026, Version 1.1.0. \href{https://doi.org/10.5281/zenodo.24618340}{doi:10.5281/zenodo.24618340}.
 
 \bibitem{frontiers}
 {\authorsymbol 🜘}\,lmtlssss\,{\authorsymbol 🜐},
 \emph{Ordered Carry Frontiers for Parallel Addition},
-27 October 2026, Version 1.0.0. \href{https://doi.org/10.5281/zenodo.23702847}{doi:10.5281/zenodo.23702847}.
+28 November 2026, Version 1.1.0. \href{https://doi.org/10.5281/zenodo.24618369}{doi:10.5281/zenodo.24618369}.
 
 \bibitem{cyclicshift}
 {\authorsymbol 🜘}\,lmtlssss\,{\authorsymbol 🜐},
@@ -1055,7 +1064,7 @@ Irreversibility and heat generation in the computing process,
 \bibitem{latticephase}
 {\authorsymbol 🜘}\,lmtlssss\,{\authorsymbol 🜐},
 \emph{Robust Amplitude Elimination and Exact Lattice-Phase Selection},
-2 November 2026, Version 1.0.0. \href{https://doi.org/10.5281/zenodo.23897131}{doi:10.5281/zenodo.23897131}.
+28 November 2026, Version 1.1.0. \href{https://doi.org/10.5281/zenodo.24618350}{doi:10.5281/zenodo.24618350}.
 
 \bibitem{damped}
 {\authorsymbol 🜘}\,lmtlssss\,{\authorsymbol 🜐},
@@ -1065,22 +1074,22 @@ Irreversibility and heat generation in the computing process,
 \bibitem{affinecycles}
 {\authorsymbol 🜘}\,lmtlssss\,{\authorsymbol 🜐},
 \emph{Affine Cycles: Exact Cut Defects and Minimal Retained State},
-3 November 2026, Version 1.0.0. \href{https://doi.org/10.5281/zenodo.23931722}{doi:10.5281/zenodo.23931722}.
+28 November 2026, Version 1.1.0. \href{https://doi.org/10.5281/zenodo.24618347}{doi:10.5281/zenodo.24618347}.
 
 \bibitem{taa}
 {\authorsymbol 🜘}\,lmtlssss\,{\authorsymbol 🜐},
 \emph{Exact State Contraction (TAA): Definition, Observation-Relative Quotients, and Affine Trace Composition},
-8 November 2026, Version 1.0.0. \href{https://doi.org/10.5281/zenodo.24054438}{doi:10.5281/zenodo.24054438}.
+28 November 2026, Version 1.1.0. \href{https://doi.org/10.5281/zenodo.24618368}{doi:10.5281/zenodo.24618368}.
 
 \bibitem{unifier}
 {\authorsymbol 🜘}\,lmtlssss\,{\authorsymbol 🜐},
 \emph{The Unifier: Exact State Contraction on the Hydrostatic Inertia Plane},
-21 November 2026, Version 1.0.0. \href{https://doi.org/10.5281/zenodo.24415211}{doi:10.5281/zenodo.24415211}.
+28 November 2026, Version 1.1.0. \href{https://doi.org/10.5281/zenodo.24618372}{doi:10.5281/zenodo.24618372}.
 
 \bibitem{winding}
 {\authorsymbol 🜘}\,lmtlssss\,{\authorsymbol 🜐},
 \emph{Winding and Mirrored: Exact Two-Sheet Geometry on the Hilbert Ring},
-21 November 2026, Version 1.0.0. \href{https://doi.org/10.5281/zenodo.24417767}{doi:10.5281/zenodo.24417767}.
+28 November 2026, Version 1.1.0. \href{https://doi.org/10.5281/zenodo.24618375}{doi:10.5281/zenodo.24618375}.
 
 \bibitem{lovelace1843}
 A.~A. Lovelace,

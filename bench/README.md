@@ -1,4 +1,4 @@
-# Aquarius GPU and Physical Benchmarks (`bench/`)
+# aquarius gpu and physical benchmarks (`bench/`)
 
 **Author:** 🜘lmtlssss🜐  
 **Lab:** aquarius♒︎lab  
@@ -6,7 +6,7 @@
 
 This directory holds the measured NVIDIA Tesla T4 GPU speed and energy benchmarks for Aquarius, paired with the Theorem A0 structural contraction receipts and the Prototype 1.5.0 physical hardware crossover against measured Tesla T4 silicon. Every GPU energy figure in this directory is **measured** on Tesla T4 hardware through the NVML board energy counter (`nvmlDeviceGetTotalEnergyConsumption`), idle-subtracted against a P0 CUDA-context idle baseline under the same protocol, repeated three times, and checked for zero errors.
 
-## Compounding Gains Over Native Silicon
+## compounding gains over native silicon
 
 Aquarius delivers orders-of-magnitude gains over native silicon through three compounding layers: physical hardware efficiency in one litre, structural circuit contraction on existing silicon, and native-beating compiled GPU execution.
 
@@ -18,11 +18,11 @@ Aquarius delivers orders-of-magnitude gains over native silicon through three co
 | **Compiled `LUT-3` GPU Execution (`1×` and `2×` Tesla T4)** | [`engine-opt/REPORT.md`](engine-opt/REPORT.md) Section 1 (`measured`, `0` mismatches) | **`1.11×` to `1.14×`** faster in machine-ticks/s and **`1.09×` to `1.13×`** higher energy efficiency in ticks/J than matched-width native Tesla T4 code across widths `32`, `64`, and `128`, reaching **`1.084 × 10¹³` ticks/s** and **`1.456 × 10¹¹` ticks/J** on two T4s (`16` `LOP3` instructions/tick against `20.4` emitted by `nvcc`). |
 | **Full 180,737-Junction `AQ-8R` Computer (`1×` and `2×` Tesla T4)** | [`engine-opt/REPORT.md`](engine-opt/REPORT.md) Section 2 (`measured`, `0` mismatches) | **`4.031 × 10¹³`** strict junction evaluations/s (**`1.028 × 10¹²`** je/J) on one T4, and **`8.066 × 10¹³`** strict / **`9.620 × 10¹³`** compiled junction evaluations/s (**`1.246 × 10¹²`** je/J) on two T4s, verified across `1,000` differential programs × `24` cycles. |
 
-## Fixed-Ceiling Multi-Channel Particle Engine
+## fixed-ceiling multi-channel particle engine
 
 In the Aquarius particle engine, advancing a circulating particle sets a **fixed energy ceiling per particle-step**. Packing independent orthogonal channels (meridional clock `ψ`, swirl clock `λ`, rational torus shell `s`, and `Z/12` vessel sector) inside that exact closed-form circulation multiplies both information density and throughput per joule inside the same ceiling with zero errors.
 
-### Multi-Channel Particle State Scaling (Tesla T4, Measured, 0 Errors)
+### multi-channel particle state scaling (tesla t4, measured, 0 errors)
 
 | Stage (`engine-opt/` & `bench/`) | Bits / Particle | Net Throughput / J (`1×` / `2×` T4) | Verified Checks & Speed |
 |---|---:|---:|---|
@@ -36,12 +36,12 @@ In the Aquarius particle engine, advancing a circulating particle sets a **fixed
 | **VRAM multi-radix streaming (`Z/12`, `536.9M` particles)** | **`3.58`** | **`2.79 × 10⁸`** bits/J | `0` errors across **`3.51 × 10¹²`** checks; `60,168×` minimum phase readout margin (`job_particles/`) |
 | **Initial VRAM binary streaming (`B = 2`, `536.9M` particles)** | **`1.00`** | **`6.84 × 10⁷`** bits/J | **`1.79 × 10⁸`** particle updates/J; `0` errors across **`2 × 10¹¹`** checks (`job_particles/`) |
 
-### Particle-Register Computing (Pass D, Tesla T4, Measured, 0 Errors)
+### particle-register computing (pass d, tesla t4, measured, 0 errors)
 
 - **200-junction Fibonacci in `13` circulating particles (`engine-opt/REPORT.md` Section 5):** Runs at **`9.275 × 10⁸`** steps/s (`9.3 × 10⁸`) and **`36.0 nJ`** per step (`0.03604 µJ`), a **`219×`** energy leap over the initial streaming particle-computing tier (`4,194,304` parallel machines holding `855,638,016` particles in `13.06 GB` VRAM with `0` errors across `2.1 × 10⁹` steps).
 - **Direct 32-bit and 8-bit arithmetic inside particle registers:** `32`-bit adds run at **`6.863 × 10⁹`** adds/s (`4.8 nJ` each) and `8`-bit adds run at **`1.35 × 10¹⁰`** adds/s (`2.53 nJ` each, `3,115×` gain), evaluating the Theorem A10 junction law directly inside register-resident circulating particles with `0` errors.
 
-## Complete Measured Reports & Directory Layout
+## complete measured reports & directory layout
 
 Full comparative tables covering every raw per-tier measurement, single-card and dual-T4 capacity/ceiling sweeps (`8.59 × 10⁹` native machines and `1.34 × 10⁸` junction machines / `26.84` billion junctions on `2×` T4), same-card native GPU memory baselines, fixed-domain 3D LBM fluid rows, SASS instruction audits, and per-repeat NVML logs live in the full technical reports and raw JSON receipts:
 
@@ -50,7 +50,7 @@ Full comparative tables covering every raw per-tier measurement, single-card and
 - `fib_netlist.json`, `levelise.py`, `batched_lbm.py`, `plot_crossover.py`: Reference 200-junction netlist, Tarjan/Kahn leveliser, batched 3D D3Q19 solver, and chart generator.
 - `job/`, `job_capacity/`, `job_ceiling/`, `job_fixed_domain/`, `job_particles/`, `job_particle_compute/`, `job_particle_channels/`: Reproducible CUDA kernels, PTX, Python runners, and measured JSON receipts for every sweep.
 
-## How to Rerun
+## how to rerun
 
 Rerunning requires Python 3.10+, NumPy, PyTorch with CUDA, `nvcc` (`sm_75` for Tesla T4 or matching GPU architecture), and NVML (`libnvidia-ml.so.1`).
 

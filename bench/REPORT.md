@@ -39,13 +39,13 @@ Measured on GPU 0 for 65.00 s before each repeat (after a 5 s post-activity sett
 | 1 | 65.004 | 2,073.923 | 31.905 | 31.98 ± 0.45 | 65 / 70 |
 | 2 | 65.003 | 2,113.076 | 32.507 | 32.59 ± 0.29 | 72 / 72 |
 | 3 | 65.003 | 2,093.996 | 32.214 | 32.25 ± 0.16 | 71 / 69 |
-| **Mean ± Stdev** | **65.003** | **2,093.665 ± 19.579** | **32.209 ± 0.301** | — | — |
+| **Mean ± Stdev** | **65.003** | **2,093.665 ± 19.579** | **32.209 ± 0.301** | - | - |
 
 *Note:* Cold pre-CUDA P8 idle on the same Tesla T4 (before initializing a CUDA context) was measured at `10.19 W` in the initial NVML probe. With a live CUDA context holding VRAM allocations, the T4 stays in P0 idle (`32.21 W`), which is the idle floor active during kernel execution. Both net (P0-idle-subtracted) and gross (unsubtracted) numbers are reported above; using P8 idle instead of P0 idle changes the Way 2 / Way 1 and Way 3 (`d=16`) / Way 2 ratios by less than 2%.
 
 ## Per-Repeat Measurements
 
-### Way 1 — Native (`M = 1,048,576`, `184,520,000` ticks/machine = `1.9348 × 10¹⁴` steps/repeat)
+### Way 1: Native (`M = 1,048,576`, `184,520,000` ticks/machine = `1.9348 × 10¹⁴` steps/repeat)
 
 | Repeat | Duration (s) | Throughput (steps/s) | Gross Power (W) | Gross `ΔE` (J) | Net `ΔE` (J) | Net J / step |
 |---:|---:|---:|---:|---:|---:|---:|
@@ -53,7 +53,7 @@ Measured on GPU 0 for 65.00 s before each repeat (after a 5 s post-activity sett
 | 2 | 66.332 | 2.917 × 10¹² | 65.93 | 4,373.325 | 2,217.048 | 1.1459 × 10⁻¹¹ |
 | 3 | 66.240 | 2.921 × 10¹² | 65.94 | 4,367.614 | 2,233.763 | 1.1545 × 10⁻¹¹ |
 
-### Way 2 — Junction Level (`M = 1,048,576`, `14,700` ticks/machine = `1.5414 × 10¹⁰` steps/repeat, `464` evals/tick)
+### Way 2: Junction Level (`M = 1,048,576`, `14,700` ticks/machine = `1.5414 × 10¹⁰` steps/repeat, `464` evals/tick)
 
 | Repeat | Duration (s) | Throughput (steps/s) | Gross Power (W) | Gross `ΔE` (J) | Net `ΔE` (J) | Net J / step |
 |---:|---:|---:|---:|---:|---:|---:|
@@ -61,7 +61,7 @@ Measured on GPU 0 for 65.00 s before each repeat (after a 5 s post-activity sett
 | 2 | 66.262 | 2.326 × 10⁸ | 66.96 | 4,436.819 | 2,282.814 | 1.4810 × 10⁻⁷ |
 | 3 | 65.923 | 2.338 × 10⁸ | 67.50 | 4,449.936 | 2,326.292 | 1.5092 × 10⁻⁷ |
 
-### Way 3 — Fluid Level (`triodos_lbm.py` 3D D3Q19, multiplied by `464` evals/tick)
+### Way 3: Fluid Level (`triodos_lbm.py` 3D D3Q19, multiplied by `464` evals/tick)
 
 **3D `d=8` (`6,338` fluid nodes, max error `0.216%` of ΔP, `52` settles = `13` full 4-input cycles/repeat):**
 
@@ -143,7 +143,7 @@ Same card (NVIDIA Tesla T4, GPU 0, Driver `580.178.04`, CUDA `13.0`, PyTorch `2.
 - **Batched LBM equivalence check (`batched_lbm.py` vs. unmodified `triodos_lbm.py` at 3D `d = 8`):** Exact match on all four inputs `(0,0), (0,1), (1,0), (1,1)` at both `N = 1` and `N = 4` (`max |ΔP_node| = 2.81 × 10⁻¹⁶ Pa`, identical step counts, `0.216%` max error vs. paper levels).
 - **Correctness across every size and repeat:** Way 1 and Way 2 matched `F(k) mod 256` and each other bit-for-bit across all `M` machines at every checkpoint, with `0` Theorem A10 mismatches across all `200 × M` junctions; every batched fluid run verified `< 1% ΔP` (`0.216%` max) and exact NAND output on all `N` junctions across all four inputs.
 
-### 1. Fluid Level — Batched 3D `d = 8` A10 Junctions (`N = 1 .. 256`)
+### 1. Fluid Level: Batched 3D `d = 8` A10 Junctions (`N = 1 .. 256`)
 
 Each batched run settles `N` independent 3D D3Q19 junctions (`6,338` fluid nodes/junction) simultaneously in FP64; complete 4-input cycles `{(0,0), (0,1), (1,0), (1,1)}` are executed at every `N` (mean `687.5` LBM steps/run).
 
@@ -157,7 +157,7 @@ Each batched run settles `N` independent 3D D3Q19 junctions (`6,338` fluid nodes
 
 - **Saturation:** Power saturates at the T4's 70 W board ceiling (`67.6 W`) already at **`N = 4`** (`25,352` FP64 fluid nodes). Throughput reaches 96% of peak at **`N = 16`** (`4.29 settles/s`) and peaks at **`N = 64`** (`4.48 settles/s`). Beyond `N = 16`, joules per run scales linearly with `N`, and joules per junction settle levels out at **`7.70 – 8.02 J/settle`** (`2.48×` cheaper per settle than `N = 1`).
 
-### 2. Junction Level — 200-Junction Aquarius Fibonacci Machine (`M = 1 .. 1,048,576`)
+### 2. Junction Level: 200-Junction Aquarius Fibonacci Machine (`M = 1 .. 1,048,576`)
 
 | `M` Machines | Gross / Net Power (W) | Machine-Ticks / s | J / Batch-Tick (Net ± Stdev) | J / Machine-Tick (Net ± Stdev) | Gross J / Machine-Tick |
 |---:|---:|---:|---:|---:|---:|
@@ -170,7 +170,7 @@ Each batched run settles `N` independent 3D D3Q19 junctions (`6,338` fluid nodes
 
 - **Saturation:** From `M = 1` to `M = 256` (1–2 blocks of 128 threads on 1–2 of 40 SMs), batch-tick cost is nearly flat (`6.12 × 10⁻⁴` to `6.90 × 10⁻⁴ J`), so cost per machine-tick drops `227×`. All 40 SMs fill between `M = 4,096` (32 blocks) and **`M = 65,536`** (512 blocks, 94% of peak throughput and 95% of peak energy efficiency). Above `M = 65,536`, joules per batch-tick scales linearly with `M` (`1.52 × 10⁻⁷ J/machine-tick` at `M = 1,048,576`, a `4,020×` reduction vs. `M = 1`).
 
-### 3. Native — 8-Bit Fibonacci CUDA Kernel (`M = 1 .. 1,048,576`)
+### 3. Native: 8-Bit Fibonacci CUDA Kernel (`M = 1 .. 1,048,576`)
 
 | `M` Machines | Gross / Net Power (W) | Machine-Ticks / s | J / Batch-Tick (Net ± Stdev) | J / Machine-Tick (Net ± Stdev) | Gross J / Machine-Tick |
 |---:|---:|---:|---:|---:|---:|
@@ -188,13 +188,13 @@ Each batched run settles `N` independent 3D D3Q19 junctions (`6,338` fluid nodes
 | Size (`M` or `N`) | Native (machine-ticks / J) | Junction (machine-ticks / J) | Fluid `d=8` (junction settles / J) | Fluid `d=8` (implied Fib ticks / J) |
 |---:|---:|---:|---:|---:|
 | **1** | 2.042 × 10⁷ | 1.661 × 10³ | 0.0527 | 1.136 × 10⁻⁴ |
-| **4** | — | — | 0.1017 | 2.192 × 10⁻⁴ |
+| **4** | - | - | 0.1017 | 2.192 × 10⁻⁴ |
 | **16** | 3.148 × 10⁸ | 2.561 × 10⁴ | 0.1187 | 2.557 × 10⁻⁴ |
-| **64** | — | — | 0.1251 | 2.695 × 10⁻⁴ |
+| **64** | - | - | 0.1251 | 2.695 × 10⁻⁴ |
 | **256** | 4.249 × 10⁹ | 3.710 × 10⁵ | 0.1303 | 2.807 × 10⁻⁴ |
-| **4,096** | 3.399 × 10¹⁰ | 3.459 × 10⁶ | — | — |
-| **65,536** | 7.981 × 10¹⁰ | 6.253 × 10⁶ | — | — |
-| **1,048,576** | **8.664 × 10¹⁰** | **6.592 × 10⁶** | — | — |
+| **4,096** | 3.399 × 10¹⁰ | 3.459 × 10⁶ | - | - |
+| **65,536** | 7.981 × 10¹⁰ | 6.253 × 10⁶ | - | - |
+| **1,048,576** | **8.664 × 10¹⁰** | **6.592 × 10⁶** | - | - |
 
 Command run for the capacity sweep:
 ```bash
@@ -282,7 +282,7 @@ All three methods were verified across all four NAND inputs `{(0,0), (0,1), (1,0
   - Engine floor (`821.4 J/run`) crosses **direct A10 junction law** (`2.397 × 10⁻¹¹ J/gate`) at **`W_cross = 3.43 × 10¹³` gates/run**.
   - Engine floor crosses **native scalar Boolean NAND** (`1.122 × 10⁻¹¹ J/gate`) at **`W_cross = 7.32 × 10¹³` gates/run**.
   - Engine floor crosses **native 32-bit packed Boolean NAND** (`3.126 × 10⁻¹³ J/gate`) at **`W_cross = 2.63 × 10¹⁵` gates/run**.
-  - The fixed 380,160-node domain stops producing exact answers at `K = 4` (`1% ΔP`) and `K = 144` planar / `< 576` 3D (bit errors) — **11 to 13 orders of magnitude below the crossover**, and the crossover exceeds the total number of lattice nodes in the domain (`380,160`) by 8 to 10 orders of magnitude.
+  - The fixed 380,160-node domain stops producing exact answers at `K = 4` (`1% ΔP`) and `K = 144` planar / `< 576` 3D (bit errors): **11 to 13 orders of magnitude below the crossover**, and the crossover exceeds the total number of lattice nodes in the domain (`380,160`) by 8 to 10 orders of magnitude.
 
 Command run for the fixed-domain test and gate baselines:
 ```bash
@@ -304,11 +304,11 @@ Exact closed-form Aquarius circulation (`generate_exact_data.py` & `FlowParticle
 
 | Measurement (Tesla T4 GPU 0, 3 Repeats × ≥ 32 s) | Gross Power (W) | Particle Updates / s | Particle Updates / J (Net) | Bits Written & Read / s | Bits Written & Read / J (Net ± Stdev) | Bit Errors |
 |---|---:|---:|---:|---:|---:|---:|
-| **Static particle load alone** (`T = 420–440` steps/rep) | 69.04 | **7.044 × 10⁹ ± 2.84 × 10⁸** | **1.794 × 10⁸ ± 2.45 × 10⁶** | — | — | **0** *(verified at final `T`)* |
+| **Static particle load alone** (`T = 420–440` steps/rep) | 69.04 | **7.044 × 10⁹ ± 2.84 × 10⁸** | **1.794 × 10⁸ ± 2.45 × 10⁶** | - | - | **0** *(verified at final `T`)* |
 | **Particle load + state R/W (`T = 1` step)** | 67.86 | 2.605 × 10⁹ | 6.841 × 10⁷ | **2.605 × 10⁹ ± 4.31 × 10⁷** | **6.841 × 10⁷ ± 2.23 × 10⁶** | **0** |
 | **Particle load + state R/W (`T = 30` steps = 1.0 s)** | 69.07 | 6.700 × 10⁹ | 1.705 × 10⁸ | **2.233 × 10⁸ ± 9.92 × 10⁵** | **5.685 × 10⁶ ± 1.03 × 10⁵** | **0** |
-| **Direct GPU memory R/W (`uint8`, 1 bit/byte)** | 68.36 | — | — | **3.189 × 10¹⁰ ± 1.52 × 10⁷** | **8.267 × 10⁸ ± 1.69 × 10⁷** | **0** |
-| **Direct GPU memory R/W (`uint32`, 32 bits/word)** | 68.37 | — | — | **5.398 × 10¹¹ ± 1.98 × 10⁸** | **1.399 × 10¹⁰ ± 3.00 × 10⁸** | **0** |
+| **Direct GPU memory R/W (`uint8`, 1 bit/byte)** | 68.36 | - | - | **3.189 × 10¹⁰ ± 1.52 × 10⁷** | **8.267 × 10⁸ ± 1.69 × 10⁷** | **0** |
+| **Direct GPU memory R/W (`uint32`, 32 bits/word)** | 68.37 | - | - | **5.398 × 10¹¹ ± 1.98 × 10⁸** | **1.399 × 10¹⁰ ± 3.00 × 10⁸** | **0** |
 
 ### Separate Particle-Load Cost vs. Incremental State-Throughput Cost at Saturation (`N_max = 536,870,912`)
 
@@ -430,9 +430,9 @@ cd job_particle_compute && python3 run.py
 
 Each particle of the exact closed-form Aquarius circulation carries up to **three independent channels** encoded simultaneously into a single 3D world position `(x_w, y_w, z_l)` (`job_particle_channels/run.py`, `channels_kernels.cu`, `job_particle_channels/results/channels_results.json`, `channels_kernels.ptx`):
 
-- **Channel 1 — Meridional clock (`ψ`):** independent symbol in `Z/2`, `Z/3`, or `Z/12` (`2πk / B_ψ` phase offset).
-- **Channel 2 — Swirl clock (`λ`, Theorem A5):** independent symbol in `Z/2`, `Z/3`, or `Z/12` (`2πk / B_λ` phase offset, evolving at `ω_λ = π/6`).
-- **Channel 3 — Rational shell frequency (`s ∈ {0, 1, 2, 3, 4}`):** one of five nested invariant tori with periods `T_ψ = 72 / n` (`n ∈ {16, 15, 14, 13, 12}`) and distinct invariant radii `a_s ∈ {0.128514, 0.293012, 0.372796, 0.422385, 0.454459}` (`min Δa = a₄ - a₃ = 0.032074`).
+- **Channel 1: Meridional clock (`ψ`):** independent symbol in `Z/2`, `Z/3`, or `Z/12` (`2πk / B_ψ` phase offset).
+- **Channel 2: Swirl clock (`λ`, Theorem A5):** independent symbol in `Z/2`, `Z/3`, or `Z/12` (`2πk / B_λ` phase offset, evolving at `ω_λ = π/6`).
+- **Channel 3: Rational shell frequency (`s ∈ {0, 1, 2, 3, 4}`):** one of five nested invariant tori with periods `T_ψ = 72 / n` (`n ∈ {16, 15, 14, 13, 12}`) and distinct invariant radii `a_s ∈ {0.128514, 0.293012, 0.372796, 0.422385, 0.454459}` (`min Δa = a₄ - a₃ = 0.032074`).
 
 **Readout strictly from 3D world position `(x_w, y_w, z_l)` alone:** after inverting the vessel ring transform to local `(x_l, y_l, z_l)` and computing `u = (x_l² + y_l²) / R_v²`, `w = z_l / H_v`, all three channels separate algebraically with zero crosstalk:
 - **Shell `s`:** invariant torus radius `a_meas = √((0.5 - u)² + u · w²)` decoded against the four exact midpoints `{0.210763, 0.332904, 0.397590, 0.438422}`.
@@ -453,21 +453,21 @@ Measured on one NVIDIA Tesla T4 (GPU 0, Driver `580.178.04`, CUDA `13.0`, PyTorc
 | **1-ch Binary `B = 2`** *(prior radix run)* | 1 | 2 | 1.00000 | 1 | 2.936 × 10⁹ | **7.818 × 10⁷ ± 2.17 × 10⁶** | 1.373 × 10⁸ | 0.095× | 179.0× below | 0 |
 | **1-ch Ternary `B = 3`** *(prior radix run)* | 1 | 3 | 1.58496 | 1 | 4.652 × 10⁹ | **1.239 × 10⁸ ± 3.35 × 10⁶** | 2.176 × 10⁸ | 0.150× | 112.9× below | 0 |
 | **1-ch `Z/12` `B = 12`** *(prior radix run)* | 1 | 12 | 3.58496 | 1 | 1.051 × 10¹⁰ | **2.790 × 10⁸ ± 7.72 × 10⁶** | 4.883 × 10⁸ | 0.337× | 50.2× below | 0 |
-| **1-ch `Z/12` (`12 × 1`)** *(in-run check)* | 1 | 12 | 3.58496 | 1 | 8.345 × 10⁹ | **2.470 × 10⁸ ± 8.28 × 10⁶** | 4.292 × 10⁸ | 0.299× | 56.7× below | **0** (`0, —, —`) |
-| **2-ch Binary × Binary (`2 × 2`)** | 2 | 4 | 2.00000 | 1 | 4.346 × 10⁹ | **1.292 × 10⁸ ± 3.08 × 10⁶** | 2.144 × 10⁸ | 0.156× | 108.3× below | **0** (`0, 0, —`) |
-| **2-ch Ternary × Ternary (`3 × 3`)** | 2 | 9 | 3.16993 | 1 | 6.768 × 10⁹ | **2.012 × 10⁸ ± 4.67 × 10⁶** | 3.303 × 10⁸ | 0.243× | 69.5× below | **0** (`0, 0, —`) |
-| **2-ch `Z/12 × Z/12` (`12 × 12`)** | 2 | 144 | 7.16993 | 1 | 1.530 × 10¹⁰ | **4.561 × 10⁸ ± 1.30 × 10⁷** | 7.500 × 10⁸ | 0.552× | 30.7× below | **0** (`0, 0, —`) |
+| **1-ch `Z/12` (`12 × 1`)** *(in-run check)* | 1 | 12 | 3.58496 | 1 | 8.345 × 10⁹ | **2.470 × 10⁸ ± 8.28 × 10⁶** | 4.292 × 10⁸ | 0.299× | 56.7× below | **0** (`0, , , , `) |
+| **2-ch Binary × Binary (`2 × 2`)** | 2 | 4 | 2.00000 | 1 | 4.346 × 10⁹ | **1.292 × 10⁸ ± 3.08 × 10⁶** | 2.144 × 10⁸ | 0.156× | 108.3× below | **0** (`0, 0, , `) |
+| **2-ch Ternary × Ternary (`3 × 3`)** | 2 | 9 | 3.16993 | 1 | 6.768 × 10⁹ | **2.012 × 10⁸ ± 4.67 × 10⁶** | 3.303 × 10⁸ | 0.243× | 69.5× below | **0** (`0, 0, , `) |
+| **2-ch `Z/12 × Z/12` (`12 × 12`)** | 2 | 144 | 7.16993 | 1 | 1.530 × 10¹⁰ | **4.561 × 10⁸ ± 1.30 × 10⁷** | 7.500 × 10⁸ | 0.552× | 30.7× below | **0** (`0, 0, , `) |
 | **3-ch `2 × 2 × 5`** | 3 | 20 | 4.32193 | 1 | 9.124 × 10⁹ | **2.711 × 10⁸ ± 7.46 × 10⁶** | 4.419 × 10⁸ | 0.328× | 51.6× below | **0** (`0, 0, 0`) |
 | **3-ch `3 × 3 × 5`** | 3 | 45 | 5.49185 | 1 | 1.155 × 10¹⁰ | **3.436 × 10⁸ ± 8.94 × 10⁶** | 5.589 × 10⁸ | 0.416× | 40.7× below | **0** (`0, 0, 0`) |
 | **3-ch `12 × 12 × 5`** | **3** | **720** | **9.49185** | **1** | **1.993 × 10¹⁰** | **5.940 × 10⁸ ± 1.48 × 10⁷** | **9.664 × 10⁸ ± 5.14 × 10⁷** | **0.719×** *(marg 1.17×)* | **23.6× below** *(marg 14.5×)* | **0** (`0, 0, 0`) |
-| **2-ch `2 × 2`** | 2 | 4 | 2.00000 | 30 | 3.475 × 10⁸ | **1.026 × 10⁷ ± 2.68 × 10⁵** | 2.823 × 10⁸ | 0.012× | 1,363× below | **0** (`0, 0, —`) |
-| **2-ch `3 × 3`** | 2 | 9 | 3.16993 | 30 | 5.507 × 10⁸ | **1.624 × 10⁷ ± 3.94 × 10⁵** | 4.200 × 10⁸ | 0.020× | 861× below | **0** (`0, 0, —`) |
-| **2-ch `12 × 12`** | 2 | 144 | 7.16993 | 30 | 1.245 × 10⁹ | **3.679 × 10⁷ ± 9.45 × 10⁵** | 1.030 × 10⁹ | 0.044× | 380× below | **0** (`0, 0, —`) |
+| **2-ch `2 × 2`** | 2 | 4 | 2.00000 | 30 | 3.475 × 10⁸ | **1.026 × 10⁷ ± 2.68 × 10⁵** | 2.823 × 10⁸ | 0.012× | 1,363× below | **0** (`0, 0, , `) |
+| **2-ch `3 × 3`** | 2 | 9 | 3.16993 | 30 | 5.507 × 10⁸ | **1.624 × 10⁷ ± 3.94 × 10⁵** | 4.200 × 10⁸ | 0.020× | 861× below | **0** (`0, 0, , `) |
+| **2-ch `12 × 12`** | 2 | 144 | 7.16993 | 30 | 1.245 × 10⁹ | **3.679 × 10⁷ ± 9.45 × 10⁵** | 1.030 × 10⁹ | 0.044× | 380× below | **0** (`0, 0, , `) |
 | **3-ch `2 × 2 × 5`** | 3 | 20 | 4.32193 | 30 | 7.561 × 10⁸ | **2.221 × 10⁷ ± 5.88 × 10⁵** | 6.830 × 10⁸ | 0.027× | 630× below | **0** (`0, 0, 0`) |
 | **3-ch `3 × 3 × 5`** | 3 | 45 | 5.49185 | 30 | 9.622 × 10⁸ | **2.832 × 10⁷ ± 7.34 × 10⁵** | 1.049 × 10⁹ | 0.034× | 494× below | **0** (`0, 0, 0`) |
 | **3-ch `12 × 12 × 5`** | **3** | **720** | **9.49185** | **30** | **1.666 × 10⁹** | **4.895 × 10⁷ ± 1.45 × 10⁶** | **1.907 × 10⁹** | **0.059×** *(marg 2.31×)* | **286× below** *(marg 7.34×)* | **0** (`0, 0, 0`) |
-| **Direct GPU memory (`uint8`)** *(same T4)* | — | 2 | 1 / byte | — | 3.189 × 10¹⁰ | **8.267 × 10⁸ ± 1.69 × 10⁷** | — | **1.0×** | 16.9× below | **0** |
-| **Direct GPU memory (`uint32`)** *(same T4)* | — | 2³² | 32 / word | — | 5.398 × 10¹¹ | **1.399 × 10¹⁰ ± 3.00 × 10⁸** | — | **16.9×** | **1.0×** | **0** |
+| **Direct GPU memory (`uint8`)** *(same T4)* | - | 2 | 1 / byte | - | 3.189 × 10¹⁰ | **8.267 × 10⁸ ± 1.69 × 10⁷** | - | **1.0×** | 16.9× below | **0** |
+| **Direct GPU memory (`uint32`)** *(same T4)* | - | 2³² | 32 / word | - | 5.398 × 10¹¹ | **1.399 × 10¹⁰ ± 3.00 × 10⁸** | - | **16.9×** | **1.0×** | **0** |
 
 - **`N` scaling for 3-channel `12 × 12 × 5` (`9.492` bits/particle, `T = 1`, net bits/J):**
   - `N = 1,048,576`: `6.180 × 10⁸ ± 3.23 × 10⁷` bits/J (`2.087 × 10¹⁰` bits/s, `0` errors across `2.111 × 10¹¹` particles)
@@ -482,15 +482,15 @@ Every particle at `N_max = 536,870,912` was audited on GPU across all three repe
 
 | Configuration (`N = 536,870,912`) | Channel 1: Meridional `ψ` Min Sep / Max Err (Ratio) | Channel 2: Swirl `λ` Min Sep / Max Err (Ratio) | Channel 3: Shell Radius `a` Min Sep / Max Err (Ratio) | Combined 3D Nearest-Neighbor Min Sep / Max Err (Ratio) |
 |---|---:|---:|---:|---:|
-| **2-ch `2 × 2` (`T = 1`)** | `3.1416` / `8.11 × 10⁻⁶` rad (**387,553×**) | `3.1416` / `2.38 × 10⁻⁶` rad (**1,317,680×**) | — | `0.2933` / `2.22 × 10⁻⁶` m (**132,149×**) |
-| **2-ch `3 × 3` (`T = 1`)** | `2.0944` / `8.34 × 10⁻⁶` rad (**250,987×**) | `2.0944` / `3.10 × 10⁻⁶` rad (**675,733×**) | — | `0.2525` / `3.15 × 10⁻⁶` m (**80,224×**) |
-| **2-ch `12 × 12` (`T = 1`)** | `0.5236` / `8.46 × 10⁻⁶` rad (**61,863×**) | `0.5236` / `3.34 × 10⁻⁶` rad (**156,867×**) | — | `0.0744` / `3.23 × 10⁻⁶` m (**23,012×**) |
+| **2-ch `2 × 2` (`T = 1`)** | `3.1416` / `8.11 × 10⁻⁶` rad (**387,553×**) | `3.1416` / `2.38 × 10⁻⁶` rad (**1,317,680×**) | - | `0.2933` / `2.22 × 10⁻⁶` m (**132,149×**) |
+| **2-ch `3 × 3` (`T = 1`)** | `2.0944` / `8.34 × 10⁻⁶` rad (**250,987×**) | `2.0944` / `3.10 × 10⁻⁶` rad (**675,733×**) | - | `0.2525` / `3.15 × 10⁻⁶` m (**80,224×**) |
+| **2-ch `12 × 12` (`T = 1`)** | `0.5236` / `8.46 × 10⁻⁶` rad (**61,863×**) | `0.5236` / `3.34 × 10⁻⁶` rad (**156,867×**) | - | `0.0744` / `3.23 × 10⁻⁶` m (**23,012×**) |
 | **3-ch `2 × 2 × 5` (`T = 1`)** | `3.1416` / `9.06 × 10⁻⁶` rad (**346,758×**) | `3.1416` / `2.50 × 10⁻⁶` rad (**1,254,933×**) | `0.032074` / `1.43 × 10⁻⁶` (**22,422×**) | `0.0265` / `2.24 × 10⁻⁶` m (**11,820×**) |
 | **3-ch `3 × 3 × 5` (`T = 1`)** | `2.0944` / `8.94 × 10⁻⁶` rad (**234,254×**) | `2.0944` / `2.98 × 10⁻⁶` rad (**702,762×**) | `0.032074` / `1.43 × 10⁻⁶` (**22,422×**) | `0.0265` / `3.17 × 10⁻⁶` m (**8,360×**) |
 | **3-ch `12 × 12 × 5` (`T = 1`)** | `0.5236` / `8.58 × 10⁻⁶` rad (**61,004×**) | `0.5236` / `3.10 × 10⁻⁶` rad (**168,933×**) | `0.032074` / `1.43 × 10⁻⁶` (**22,422×**) | `0.0265` / `3.16 × 10⁻⁶` m (**8,383×**) |
-| **2-ch `2 × 2` (`T = 30`)** | `3.1416` / `9.06 × 10⁻⁶` rad (**346,758×**) | `3.1416` / `2.74 × 10⁻⁶` rad (**1,145,808×**) | — | `0.2933` / `2.67 × 10⁻⁶` m (**109,772×**) |
-| **2-ch `3 × 3` (`T = 30`)** | `2.0944` / `8.58 × 10⁻⁶` rad (**244,015×**) | `2.0944` / `3.10 × 10⁻⁶` rad (**675,733×**) | — | `0.2525` / `3.01 × 10⁻⁶` m (**83,991×**) |
-| **2-ch `12 × 12` (`T = 30`)** | `0.5236` / `8.82 × 10⁻⁶` rad (**59,355×**) | `0.5236` / `3.34 × 10⁻⁶` rad (**156,867×**) | — | `0.0744` / `2.99 × 10⁻⁶` m (**24,884×**) |
+| **2-ch `2 × 2` (`T = 30`)** | `3.1416` / `9.06 × 10⁻⁶` rad (**346,758×**) | `3.1416` / `2.74 × 10⁻⁶` rad (**1,145,808×**) | - | `0.2933` / `2.67 × 10⁻⁶` m (**109,772×**) |
+| **2-ch `3 × 3` (`T = 30`)** | `2.0944` / `8.58 × 10⁻⁶` rad (**244,015×**) | `2.0944` / `3.10 × 10⁻⁶` rad (**675,733×**) | - | `0.2525` / `3.01 × 10⁻⁶` m (**83,991×**) |
+| **2-ch `12 × 12` (`T = 30`)** | `0.5236` / `8.82 × 10⁻⁶` rad (**59,355×**) | `0.5236` / `3.34 × 10⁻⁶` rad (**156,867×**) | - | `0.0744` / `2.99 × 10⁻⁶` m (**24,884×**) |
 | **3-ch `2 × 2 × 5` (`T = 30`)** | `3.1416` / `9.54 × 10⁻⁶` rad (**329,420×**) | `3.1416` / `2.62 × 10⁻⁶` rad (**1,197,890×**) | `0.032074` / `1.46 × 10⁻⁶` (**21,964×**) | `0.0620` / `2.60 × 10⁻⁶` m (**23,872×**) |
 | **3-ch `3 × 3 × 5` (`T = 30`)** | `2.0944` / `9.18 × 10⁻⁶` rad (**228,170×**) | `2.0944` / `3.10 × 10⁻⁶` rad (**675,733×**) | `0.032074` / `1.46 × 10⁻⁶` (**21,964×**) | `0.0620` / `2.95 × 10⁻⁶` m (**20,982×**) |
 | **3-ch `12 × 12 × 5` (`T = 30`)** | `0.5236` / `8.82 × 10⁻⁶` rad (**59,355×**) | `0.5236` / `3.10 × 10⁻⁶` rad (**168,933×**) | `0.032074` / `1.52 × 10⁻⁶` (**21,103×**) | `0.0620` / `3.08 × 10⁻⁶` m (**20,145×**) |

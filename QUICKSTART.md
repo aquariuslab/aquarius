@@ -1,6 +1,6 @@
-# Quick start
+# quick start
 
-Install Aquarius 1.3.0 user-locally into `~/.local` on macOS (`arm64` Apple Metal) or Linux (`NVIDIA CUDA` + CPU v2 reference) without `sudo`:
+Install Aquarius 1.4.0 user-locally into `~/.local` on macOS (`arm64` Apple Metal) or Linux (`NVIDIA CUDA` + CPU v2 reference) without `sudo`:
 
 ```sh
 curl -fsSL https://aquariuslab.org/install.sh | sh
@@ -14,7 +14,7 @@ aq info
 
 Run the virtual Aquarius computer in a terminal. Node 20 or later is required.
 
-## 1. Open the AQ-8R monitor
+## 1. open the aq-8r monitor
 
 ```sh
 git clone https://github.com/aquariuslab/aquarius.git
@@ -44,7 +44,7 @@ HI
 
 Passing `--verify` (`npx aquarius monitor --verify`) runs the instruction-level reference simulator in lockstep and audits every CPU and RAM latch junction against Theorem A10 on exit.
 
-## 2. Run an AQ-8R assembly file
+## 2. run an aq-8r assembly file
 
 ```sh
 npx aquarius run examples/fibonacci.asm
@@ -62,7 +62,7 @@ To inspect the exact junction count by subsystem:
 npx aquarius info
 ```
 
-## 3. Use the engine as a library
+## 3. use the engine as a library
 
 The standalone ESM package in `engine/` has zero runtime dependencies. After `npm install`, import from `aquarius` (see `examples/library-demo.mjs`):
 
@@ -126,25 +126,22 @@ node examples/library-demo.mjs
 ```
 
 
-## 4. Native computational expansion (C, Python, JS/TS, CLI, REST, MCP)
+## 4. native computational expansion (c, python, js/ts, cli, rest, mcp)
 
-### `aq` CLI, compiler lowering, localhost REST, and stdio MCP
+### `aq` cli, compiler lowering, localhost rest, and stdio mcp
 
 ```sh
-# Execute Stacked-Capacity ABI v2 (32 B/element in -> 20 B/element out, 10^15 CRT depth, 12 phase channels)
+# execute stacked-capacity abi v2 (32 b/element in -> 20 b/element out, 10^15 crt depth, 12 phase channels)
 aq run --stacked-v2 --n 65536 --json
 
-# Lower & fuse a mathematical/application pipeline via Theorem A0 observation-cut contraction
+# lower & fuse a mathematical/application pipeline via theorem a0 observation-cut contraction
 aq compile --count 1000 --execute --json
 
-# Start localhost REST API (127.0.0.1:8787, CORS enabled for the 3D prototype visualizer at /v1/stacked/execute)
-aq serve --port 8787
 
-# Start stdio JSON-RPC 2.0 MCP server
-aq mcp
+# start stdio json-rpc 2.0 mcp server
 ```
 
-### C/C++ shared library (`include/aquarius.h`)
+### c/c++ shared library (`include/aquarius.h`)
 
 ```sh
 make -C engine/runtime/kernels/metal stacked   # or make -C engine/runtime/kernels/cuda stacked on Linux
@@ -152,13 +149,13 @@ make -C native all
 ./bin/native_c_app 65536
 ```
 
-### Python `ctypes` SDK (`bindings/python/aquarius`)
+### python `ctypes` sdk (`bindings/python/aquarius`)
 
 ```sh
 python3 examples/native_python_app.py 65536
 ```
 
-### JavaScript / TypeScript SDK (`examples/native_js_app.mjs`)
+### javascript / typescript sdk (`examples/native_js_app.mjs`)
 
 ```sh
 node --experimental-strip-types examples/native_js_app.mjs 65536

@@ -22,7 +22,7 @@ structure ReciprocalSymmetry (H : ℝ) where
   hg_anti : ∀ s, g (s + H) = -g s
   hg_refl : ∀ s, g (H - s) = -g s
 
-/-- Full nonstationary reciprocal inertial metric class (`AQUARIUS-CORE-THEOREM` §1). -/
+/-- Full nonstationary reciprocal inertial metric class (Section 7, Definition 7.1). -/
 structure ReciprocalMetric (H : ℝ) extends ReciprocalSymmetry H where
   hj_pos : ∀ s, 0 < j s
   hj_anti : StrictAntiOn j (Set.Icc 0 (H / 2))

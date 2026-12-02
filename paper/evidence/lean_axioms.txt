@@ -145,3 +145,4 @@
 'Aquarius.A19_no_switch_work' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Aquarius.A19_energy_through_switches' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Aquarius.A19_ring' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Aquarius.A19_nested_boundary_erasure' depends on axioms: [propext, Classical.choice, Quot.sound]
