@@ -3,7 +3,7 @@ import Mathlib.Data.Fintype.Card
 import Mathlib.Tactic
 
 /-!
-# Native Ternary State Algebra (*The Unifier* & `Aquarius` Synthesis)
+# Native Ternary State Algebra (*The Unifier*)
 
 Formalizes the native three-state algebra on `Trit = Fin 3`:
 - Cyclic shift group and generation by two involution swaps (`swap01 ∘ swap12 = (+1)`).

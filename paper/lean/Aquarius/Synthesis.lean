@@ -6,7 +6,7 @@ import Aquarius.Junction
 /-!
 # Theorem A11: Master Synthesis Theorem (`f_t = D ∘ Φ_t ∘ E`)
 
-Unites the five-stage physical-to-information chain
+Unites the five-stage chain
   `thermal energy → resonance → geometry → state → information`
 into explicit, machine-checked commutative diagrams and contracted flow laws:
 1. **Continuum Torus Contraction:** Any rectified action-angle chart on an interior shell

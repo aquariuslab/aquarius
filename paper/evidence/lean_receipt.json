@@ -7,7 +7,7 @@
   "sorry_count": 0,
   "native_decide_count": 0,
   "custom_axiom_count": 0,
-  "axiom_checked_declarations": 147,
+  "axiom_checked_declarations": 159,
   "allowed_axioms": [
     "propext",
     "Classical.choice",
@@ -43,6 +43,10 @@
       "sha256": "8d987d916e60bc4e6e16d7b710853b0411df5fc8d42a45df11fa2de916bed49b"
     },
     {
+      "path": "lean/Aquarius/MonadInTheCup.lean",
+      "sha256": "57f9cf9ccf7812fd13b26accad8c07a36e9333e072682b51210b17ac81c70da8"
+    },
+    {
       "path": "lean/Aquarius/OddRing.lean",
       "sha256": "bccd1a4e6356649e0898d351838467fca6b5a33a525d1fc26e54420ceb1a6952"
     },
@@ -52,7 +56,7 @@
     },
     {
       "path": "lean/Aquarius/ReciprocalResponse.lean",
-      "sha256": "0abacaf645642703bbb3b245459d7d3592789262edd280d7adda5038758bcf18"
+      "sha256": "ea710abc12dbca0930d1d8167823b8d0d8b959442a033a3e7dbb6d8910d44fa3"
     },
     {
       "path": "lean/Aquarius/Reversible.lean",
@@ -72,19 +76,19 @@
     },
     {
       "path": "lean/Aquarius/SwitchAtRest.lean",
-      "sha256": "9b4970d3d9d521b32fbd92c409d4330fc0eaba7ee4d8a6054c73e8d733e7873a"
+      "sha256": "1246085b358ab115e6a88909f6a8678d4a20e0129d084ece9b3163f9c519ca96"
     },
     {
       "path": "lean/Aquarius/Synthesis.lean",
-      "sha256": "0f63ed22d16e3a35cf57e2c78032c03053e728350c3ff9dbe921bca84ce9c002"
+      "sha256": "0f93d15e2c8edf00c784343a87757f2e47acb4410b794aa5e65d7f2de4a1794b"
     },
     {
       "path": "lean/Aquarius/TernaryAlgebra.lean",
-      "sha256": "40fc6a8e9682ed1d872bdd43e27c1b533db62608e1b53892f60c121c49f6bb84"
+      "sha256": "840880078de7766da22d349d141c98ed5e65d345fe74addda37dc17a99374547"
     },
     {
       "path": "lean/Aquarius.lean",
-      "sha256": "ecad3ded333a85207f9c9befa3b03fbffbfde2fb776f3a3fc0b5013234f17e3d"
+      "sha256": "754d6491d5e94e805ec64ed138a7045bbc5864f2dd237b9af25164d6aaafd8c9"
     }
   ]
 }

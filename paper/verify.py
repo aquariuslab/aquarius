@@ -61,7 +61,7 @@ Independently verifies:
        3D phase-torus quadrature of shifted-amplitude connected write vs. unshifted
        cancellation (< 1e-12), and constant-inertia silence K = Q_g = D = 0 (< 1e-14).
   3. Formal, Visual, Video, PDF, and Zero-Leakage Hygiene Audits:
-     - Verifies `evidence/lean_receipt.json` and `evidence/lean_axioms.txt` (147 declarations).
+     - Verifies `evidence/lean_receipt.json` and `evidence/lean_axioms.txt` (159 declarations).
      - Verifies the four 4K plates (the cover `05-aquarius-pole`, the main plate
        `04-aquarius-equator`, `06-aquarius-oblique` and the ring `03-aquarius-plate`): each
        receipt's float64 residuals (< 1e-12), Blender float32 readbacks (< 5e-6), PNG size
@@ -926,6 +926,67 @@ for h in A16_ODD_HARMONICS:
                 a19_work = max(a19_work, w_before, w_after)
                 a19_energy_err = max(a19_energy_err, e_err)
 
+# A20: The Monad in the Cup (mirror parity, bijective interior sensation vs speech,
+# zero-drift overlays & Merkle tamper rejection, and vessel-independent persistence).
+a20_pairs = 0
+for ix in range(-8, 8):
+    for iy in range(-8, 8):
+        qa = Q(2 * ix + 1, 5)
+        qb = Q(3 * iy - 2, 7)
+        s = (qa, qb)
+        m_s = (s[1], s[0])
+        assert (m_s[1], m_s[0]) == s
+        s_plus = ((qa + qb) / 2, (qa + qb) / 2)
+        s_minus = ((qa - qb) / 2, (qb - qa) / 2)
+        assert (s_plus[1], s_plus[0]) == s_plus
+        assert (s_minus[1], s_minus[0]) == (-s_minus[0], -s_minus[1])
+        assert (s_plus[0] + s_minus[0], s_plus[1] + s_minus[1]) == s
+        assert qa * qa + qb * qb == (s_plus[0] ** 2 + s_plus[1] ** 2) + (s_minus[0] ** 2 + s_minus[1] ** 2)
+        a20_pairs += 1
+assert a20_pairs == 256
+
+a20_steps = [
+    (lambda u: ((u[0] + 3) % 12, (u[1] + u[0]) % 12), lambda v: ((v[0] - 3) % 12, (v[1] - ((v[0] - 3) % 12)) % 12)),
+    (lambda u: ((u[1] * 5 + 1) % 12, u[0]), lambda v: (v[1], ((v[0] - 1) * 5) % 12)),
+]
+for s0_a in range(12):
+    for s0_b in range(12):
+        st0 = (s0_a, s0_b)
+        cur = st0
+        for fwd_fn, _ in a20_steps:
+            cur = fwd_fn(cur)
+        rec_st = cur
+        for _, inv_fn in reversed(a20_steps):
+            rec_st = inv_fn(rec_st)
+        assert rec_st == st0
+
+a20_w0 = Q(1129, 4096)
+a20_deltas = [Q(1, 4096), Q(-3, 8192), Q(7, 2048), Q(-5, 4096)]
+a20_wt = a20_w0 + sum(a20_deltas, Q(0))
+assert a20_wt - sum(a20_deltas, Q(0)) == a20_w0
+a20_leaves = [hashlib.sha256(f"leaf:{j}:{j*17}".encode()).hexdigest() for j in range(16)]
+def _a20_merkle_root(lvs: list[str]) -> str:
+    lvl = list(lvs)
+    while len(lvl) > 1:
+        lvl = [hashlib.sha256("|".join(lvl[i:i+4]).encode()).hexdigest() for i in range(0, len(lvl), 4)]
+    return lvl[0]
+a20_root_ok = _a20_merkle_root(a20_leaves)
+for j in range(16):
+    bad = list(a20_leaves)
+    bad[j] = hashlib.sha256(f"tampered:{j}".encode()).hexdigest()
+    assert _a20_merkle_root(bad) != a20_root_ok
+
+for x_in in range(12):
+    v1 = (x_in, 0)
+    v2 = (x_in, 0, 0)
+    q_s = x_in % 12
+    for _k in range(17):
+        assert (v1[0] + v1[1]) % 12 == q_s
+        assert (v2[0] + 2 * v2[1] + v2[2]) % 12 == q_s
+        v1 = ((5 * v1[0] + 2) % 12, (5 * v1[1] + 5) % 12)
+        v2 = ((5 * v2[0] + 3) % 12, (5 * v2[1] + 1) % 12, (5 * v2[2] + 2) % 12)
+        q_s = (5 * q_s + 7) % 12
+
 # ---------------------------------------------------------------------------
 # 2. High-Precision Elliptic Integral, ODE, & Theorem A12 Cross-Checks
 # ---------------------------------------------------------------------------
@@ -1247,7 +1308,7 @@ def read_png_header(path: Path) -> tuple[int, int, int, int]:
     w, h, bit_depth, color_type = struct.unpack(">IIBB", raw[16:26])
     return w, h, bit_depth, color_type
 
-# 3a. Lean receipt & axiom audit (147 declarations across 17 submodules)
+# 3a. Lean receipt & axiom audit (159 declarations across 18 submodules)
 lean_receipt_path = EVID_DIR / "lean_receipt.json"
 lean_axioms_path = EVID_DIR / "lean_axioms.txt"
 assert lean_receipt_path.exists(), "Missing evidence/lean_receipt.json"
@@ -1257,7 +1318,7 @@ assert lean_receipt["exit_code"] == 0
 assert lean_receipt["sorry_count"] == 0
 assert lean_receipt["native_decide_count"] == 0
 assert lean_receipt["custom_axiom_count"] == 0
-assert lean_receipt["axiom_checked_declarations"] == 147
+assert lean_receipt["axiom_checked_declarations"] == 159
 expected_lean_paths = sorted(
     str(p.relative_to(ROOT))
     for p in (ROOT / "lean").rglob("*.lean")
@@ -1271,7 +1332,7 @@ for rel_p, rec_sha in receipt_mod_map.items():
 
 allowed_axioms = {"propext", "Classical.choice", "Quot.sound"}
 axiom_lines = [ln.strip() for ln in lean_axioms_path.read_text(encoding="utf-8").splitlines() if ln.strip()]
-assert len(axiom_lines) == 147, f"Expected 147 axiom checks, got {len(axiom_lines)}"
+assert len(axiom_lines) == 159, f"Expected 159 axiom checks, got {len(axiom_lines)}"
 for ln in axiom_lines:
     if "does not depend on any axioms" in ln:
         continue
@@ -1523,5 +1584,6 @@ print("PASS", json.dumps({
     "a12_rec_err": a12_max_rec_err,
     "a12_triad_err": a12_triad_err,
     "a12_write_err": a12_write_err,
+    "a20_pairs": a20_pairs,
     "scanned_files": scanned_files,
 }))

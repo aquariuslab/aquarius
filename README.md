@@ -1,8 +1,8 @@
 # aquarius
 
-**🜘lmtlssss🜐 · 2 December 2026 · paper 1.8.0 · engine 1.4.0 · prototype 1.5.0**
+**🜘lmtlssss🜐 · 3 December 2026 · paper 1.9.0 · engine 1.4.0 · prototype 1.5.0**
 
-[paper 1.8.0 (`paper.pdf`)](paper/paper.pdf) · [doi `10.5281/zenodo.24756098`](https://doi.org/10.5281/zenodo.24756098) · [concept doi](https://doi.org/10.5281/zenodo.24620018) · [aquarius♒︎lab](https://aquariuslab.org) · [live computer](https://computer.aquariuslab.org) · [live prototype](https://visualizer.aquariuslab.org)
+[paper 1.9.0 (`paper.pdf`)](paper/paper.pdf) · [doi `10.5281/zenodo.24807975`](https://doi.org/10.5281/zenodo.24807975) · [concept doi](https://doi.org/10.5281/zenodo.24620018) · [aquarius♒︎lab](https://aquariuslab.org) · [live computer](https://computer.aquariuslab.org) · [live prototype](https://visualizer.aquariuslab.org)
 
 aquarius separates computational depth from physical execution depth by nesting erasure-free reversible computers inside one fixed erasure boundary. a composition of reversible maps is reversible, so interior steps add zero erasure and lock mandatory Landauer cost ($k_B T \ln 2$ per erased bit) strictly to the boundary cut.
 
@@ -148,7 +148,7 @@ stock GPU fixed boundary (T4 / M1)  engine/runtime/receipts/STACKED-CUDA-V2-023.
 EPFL twenty 405x & Pass G/H NVML    bench/engine-opt/REPORT.md
 GPU benchmark ladder                bench/README.md · bench/REPORT.md
 PMMA benchtop & sapphire Tables     prototype/REPORT.md (Tables 19.2a & 19.4c)
-formal proofs (148 Lean 4 decls)    paper/VERIFICATION.md · paper/evidence/lean_axioms.txt
+formal proofs (159 Lean 4 decls)    paper/VERIFICATION.md · paper/evidence/lean_axioms.txt
 ```
 
 ## proofs
@@ -159,13 +159,13 @@ cd paper/lean && lake build Aquarius && lake env lean Aquarius.lean
 python3 paper/verify.py
 ```
 
-all `148` Lean 4.35.0 declarations across `18` modules (`Aquarius.lean` + `17` submodules, Theorems `A0` through `A19` including `A19_nested_boundary_erasure`) compile with zero `sorry` on the standard axioms alone (`propext`, `Classical.choice`, `Quot.sound`).
+all `159` Lean 4.35.0 declarations across `19` modules (`Aquarius.lean` + `18` submodules, Theorems `A0` through `A20` including `A19_nested_boundary_erasure`) compile with zero `sorry` on the standard axioms alone (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## layout
 
 ```text
 aquarius/
-├─ paper/        monograph v1.8.0 (paper.tex, paper.pdf, 18 Lean 4 modules, verify.py)
+├─ paper/        monograph v1.9.0 (paper.tex, paper.pdf, 19 Lean 4 modules, verify.py)
 ├─ prototype/    Prototype 1.5.0 CAD, PMMA benchtop & 300 K sapphire simulations
 ├─ bench/        NVML dual-T4 & Apple M1 Metal benchmarks, Pass C-H & 10^16 EPFL receipts
 ├─ engine/       Engine 1.4.0 runtime, Kernel Library v1, AQ-8R, installer, tests

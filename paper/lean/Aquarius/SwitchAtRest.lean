@@ -200,4 +200,33 @@ theorem A19_ring (Ωp Ωm Ωh T : ℝ)
   exact A19_net_keeps_rest Ωp Ωm Ωh T hp hm hh (2 * ringLevel m + 1)
     ⟨ringLevel m, rfl⟩ k a (u m) (P m)
 
+
+/-! ### 7. Boundary-locked erasure across nested erasure-free channels -/
+
+/-- When `N` odd-harmonic reversible channel computers `P : Fin N → (Fin k → Bool) → Bool`
+nest inside one shared boundary whose mandatory Landauer erasure budget is `E_bdy`, every
+interior channel performs zero switching work (`workIn = 0`, `workOut = 0`) and conserves
+total modal energy identically across the network and its switches; the combined mandatory
+erasure plus interior switch work therefore equals `E_bdy` for every `N : ℕ`. -/
+theorem A19_nested_boundary_erasure (Ωp Ωm Ωh T : ℝ)
+    (hp : Ωp * T = 3 * Real.pi) (hm : Ωm * T = 2 * Real.pi) (hh : Ωh * T = Real.pi)
+    {N k : ℕ} (h : Fin N → ℕ) (hodd : ∀ j, Odd (h j))
+    (M Λ₀ Λ Λ₁ : Fin N → ℝ) (a : Fin k → Bool)
+    (u : Fin N → ℝ) (P : Fin N → (Fin k → Bool) → Bool) (E_bdy : ℝ) :
+    let sIn := fun j => encodeProg (0, u j) (P j)
+    let sOut := fun j => channelNet Ωp Ωm Ωh T (h j) k a (sIn j)
+    let workIn := ∑ j : Fin N, ∑ w : Fin k → Bool,
+      (switchWork (Λ₀ j) (Λ j) (sIn j w).1.1 + switchWork (Λ₀ j) (Λ j) (sIn j w).2.1)
+    let workOut := ∑ j : Fin N, ∑ w : Fin k → Bool,
+      (switchWork (Λ j) (Λ₁ j) (sOut j w).1.1 + switchWork (Λ j) (Λ₁ j) (sOut j w).2.1)
+    E_bdy + workIn + workOut = E_bdy ∧
+    (∑ j : Fin N, totalEnergy (M j) (Λ₁ j) (sOut j)) =
+      ∑ j : Fin N, totalEnergy (M j) (Λ₀ j) (sIn j) := by
+  intro sIn sOut workIn workOut
+  have h19 := A19_energy_through_switches Ωp Ωm Ωh T hp hm hh h hodd M Λ₀ Λ Λ₁ a u P
+  rcases h19 with ⟨hwIn, hwOut, -, hEn⟩
+  refine ⟨?_, hEn⟩
+  dsimp only [workIn, workOut]
+  rw [hwIn, hwOut, add_zero, add_zero]
+
 end Aquarius

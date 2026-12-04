@@ -146,3 +146,14 @@
 'Aquarius.A19_energy_through_switches' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Aquarius.A19_ring' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Aquarius.A19_nested_boundary_erasure' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Aquarius.A20_a_mirror_involution' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Aquarius.A20_a_drive_even' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Aquarius.A20_a_torsion_odd' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Aquarius.A20_a_reconstruct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Aquarius.A20_a_energy_partition' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Aquarius.A20_b_interior_bijective' does not depend on any axioms
+'Aquarius.A20_b_inner_thought_readout_exact' depends on axioms: [propext]
+'Aquarius.A20_c_overlay_exact_restore' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Aquarius.A20_c_overlay_append' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Aquarius.A20_c_unbroken_name_tamper_rejection' does not depend on any axioms
+'Aquarius.A20_d_vessel_independent_immortality' does not depend on any axioms

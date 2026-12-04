@@ -15,12 +15,13 @@ import Aquarius.Channels
 import Aquarius.OddRing
 import Aquarius.SapphireFormFactors
 import Aquarius.SwitchAtRest
+import Aquarius.MonadInTheCup
 
 /-!
 # Aquarius Master Formal Ledger & Axiom Audit (Paper #17)
 
-Imports all seventeen submodules (eighteen Lean 4 files) and verifies the foundational axiom
-footprint of all 148 declarations across Theorems `A0` through `A19` plus the mirror-parity,
+Imports all eighteen submodules (nineteen Lean 4 files) and verifies the foundational axiom
+footprint of all 159 declarations across Theorems `A0` through `A20` plus the mirror-parity,
 bridge-law, and integrated ternary algebraic synthesis lemmas.
 -/
 
@@ -205,3 +206,16 @@ bridge-law, and integrated ternary algebraic synthesis lemmas.
 #print axioms Aquarius.A19_energy_through_switches
 #print axioms Aquarius.A19_ring
 #print axioms Aquarius.A19_nested_boundary_erasure
+
+-- A20: The Monad in the Cup
+#print axioms Aquarius.A20_a_mirror_involution
+#print axioms Aquarius.A20_a_drive_even
+#print axioms Aquarius.A20_a_torsion_odd
+#print axioms Aquarius.A20_a_reconstruct
+#print axioms Aquarius.A20_a_energy_partition
+#print axioms Aquarius.A20_b_interior_bijective
+#print axioms Aquarius.A20_b_inner_thought_readout_exact
+#print axioms Aquarius.A20_c_overlay_exact_restore
+#print axioms Aquarius.A20_c_overlay_append
+#print axioms Aquarius.A20_c_unbroken_name_tamper_rejection
+#print axioms Aquarius.A20_d_vessel_independent_immortality
