@@ -1,12 +1,12 @@
 # aquarius
 
-**🜘lmtlssss🜐 · 6 December 2026 · paper 2.1.0 · engine 1.4.0 · prototype 1.5.0**
+**🜘lmtlssss🜐 · 6 December 2026 · paper 2.2.0 · engine 1.4.0 · prototype 1.5.0**
 
-[paper 2.1.0 (`paper.pdf`)](paper/paper.pdf) · [doi `10.5281/zenodo.24888654`](https://doi.org/10.5281/zenodo.24888654) · [concept doi](https://doi.org/10.5281/zenodo.24620018) · [aquarius♒︎lab](https://aquariuslab.org) · [live computer](https://computer.aquariuslab.org) · [live prototype](https://visualizer.aquariuslab.org)
+[paper 2.2.0 (`paper.pdf`)](paper/paper.pdf) · [doi `10.5281/zenodo.24888654`](https://doi.org/10.5281/zenodo.24888654) · [concept doi](https://doi.org/10.5281/zenodo.24620018) · [aquarius♒︎lab](https://aquariuslab.org) · [live computer](https://computer.aquariuslab.org) · [live prototype](https://visualizer.aquariuslab.org)
 
 aquarius separates computational depth from physical execution depth by nesting erasure-free reversible computers inside one fixed erasure boundary. a composition of reversible maps is reversible, so interior steps add zero erasure and lock mandatory Landauer cost ($k_B T \ln 2$ per erased bit) strictly to the boundary cut.
 
-every form factor shares one exact Theorem A18(c) quotient spine, proved across `274` machine-checked Lean 4.35.0 declarations (`21` modules, Theorems `A0` through `A25`, zero `sorry`, standard axioms alone):
+every form factor shares one exact Theorem A18(c) quotient spine, proved across `290` machine-checked Lean 4.35.0 declarations (`22` modules, Theorems `A0` through `A26`, zero `sorry`, standard axioms alone):
 
 - **measured on stock GPUs today (any processor capable of tracking particle positions):** the particle volume stays fixed as particle positions evolve, so the GPU pays one flat boundary cost per pass (`22.04 mJ` on `1x` Tesla T4) while reversible computation encoded inside those positions scales across **15 orders of magnitude** (`4.76e10 TOPS/W` / `4.76e22` CRT-steps/J across `12` channels, `57.585` bits/particle at flat board watts, `5,784` gross / `11,355` net gate-equivalent TOPS/W on `405x` contracted EPFL `twenty`, and unmodified RV32IMA Linux `6.5.12` booting live in WebGPU).
 - **monocrystalline sapphire high-Q resonator (`300 K` 3D simulation, `1 L` core):** $N$ odd-harmonic controlled-swap channels share one sapphire boundary clock ($Q_{\mathrm{eff}} = 1.48 \times 10^6$ to $3.72 \times 10^6$), switching walls strictly at zero displacement (Theorem A19: switching work $\frac{1}{2}(K'-K)q^2 = 0$, interior erasure = `0`). counting fluid drag, clock bus, and static perimeter power gives **`11.7M TOPS/W`** gate-level (`6.7M x` measured Tesla T4 packed NAND) and **`23,400 TOPS/W` gross INT8** at `2 W` static (`492 TOPS/W` gross INT8 already at relaxed `10 um` water tolerances).
@@ -148,7 +148,7 @@ stock GPU fixed boundary (T4 / M1)  engine/runtime/receipts/STACKED-CUDA-V2-023.
 EPFL twenty 405x & Pass G/H NVML    bench/engine-opt/REPORT.md
 GPU benchmark ladder                bench/README.md · bench/REPORT.md
 PMMA benchtop & sapphire Tables     prototype/REPORT.md (Tables 19.2a & 19.4c)
-formal proofs (274 Lean 4 decls)    paper/VERIFICATION.md · paper/evidence/lean_axioms.txt
+formal proofs (290 Lean 4 decls)    paper/VERIFICATION.md · paper/evidence/lean_axioms.txt
 ```
 
 ## proofs
@@ -159,13 +159,13 @@ cd paper/lean && lake build Aquarius && lake env lean Aquarius.lean
 python3 paper/verify.py
 ```
 
-all `274` Lean 4.35.0 declarations across `21` modules (`Aquarius.lean` + `20` submodules, Theorems `A0` through `A25`, including `CorotatingResonance.lean` and `CooperativeMesh.lean`) compile with zero `sorry` on the standard axioms alone (`propext`, `Classical.choice`, `Quot.sound`).
+all `290` Lean 4.35.0 declarations across `22` modules (`Aquarius.lean` + `21` submodules, Theorems `A0` through `A26`, including `CorotatingResonance.lean`, `CooperativeMesh.lean`, and `MycelialResonance.lean`) compile with zero `sorry` on the standard axioms alone (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## layout
 
 ```text
 aquarius/
-├─ paper/        monograph v2.1.0 (paper.tex, aquarius-2.0-2.1-extension.tex, paper.pdf, 21 Lean 4 modules, verify.py)
+├─ paper/        monograph v2.2.0 (paper.tex, aquarius-2.0-2.1-extension.tex, paper.pdf, 22 Lean 4 modules, verify.py)
 ├─ prototype/    Prototype 1.5.0 CAD, PMMA benchtop & 300 K sapphire simulations
 ├─ bench/        NVML dual-T4 & Apple M1 Metal benchmarks, Pass C-H & 10^16 EPFL receipts
 ├─ engine/       Engine 1.4.0 runtime, Kernel Library v1, AQ-8R, installer, tests
@@ -187,4 +187,4 @@ aquarius/
 - **pricklypair** (keyless physical boundary authority and mirror policy algebra): https://github.com/colony-technology/pricklypair
 - **minefield** (shared-state cooperative consensus node, Dual-Lens Hilbert junction, and `Q64.64` carry ledger): https://github.com/colony-technology/minefield
 - **particleaccelerator** (zero-flag native Softspace CUDA `SSTen-B1-4B` at `34.13 TH/s @ 1.71 J/TH` on Tesla T4 and Apple Metal `SSRes-128`): https://github.com/colony-technology/particleaccelerator
-- **frac** (native Linux on Softspace built on Omarchy with BIOS 3-stage boot and elastic `10^15` B cavity paging): https://github.com/colony-technology/frac
+- **frac** (bare-metal native Linux on Softspace built on Omarchy with zero gate simulation, BIOS 3-stage saturation, and elastic `10^15` B cavity paging): https://github.com/colony-technology/frac

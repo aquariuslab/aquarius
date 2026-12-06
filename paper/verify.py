@@ -61,7 +61,7 @@ Independently verifies:
        3D phase-torus quadrature of shifted-amplitude connected write vs. unshifted
        cancellation (< 1e-12), and constant-inertia silence K = Q_g = D = 0 (< 1e-14).
   3. Formal, Visual, Video, PDF, and Zero-Leakage Hygiene Audits:
-     - Verifies `evidence/lean_receipt.json` and `evidence/lean_axioms.txt` (159 declarations).
+     - Verifies `evidence/lean_receipt.json` and `evidence/lean_axioms.txt` (290 declarations).
      - Verifies the four 4K plates (the cover `05-aquarius-pole`, the main plate
        `04-aquarius-equator`, `06-aquarius-oblique` and the ring `03-aquarius-plate`): each
        receipt's float64 residuals (< 1e-12), Blender float32 readbacks (< 5e-6), PNG size
@@ -1296,6 +1296,117 @@ c3_sh_exact = (
 a12_write_err = max(abs(c3_sh_num - c3_sh_exact), abs(c3_un_num))
 assert a12_write_err < 1e-12, f"Connected write quadrature error: {a12_write_err}"
 
+# 2g. Theorem A26: Mycelial cycle-space factorization, suffix-minimum pruning, and unbiased discovery
+k8_edges = (8 * 7) // 2
+k8_cycle_rank = k8_edges - 8 + 1
+assert (k8_edges, k8_cycle_rank) == (28, 21), f"Bad K8 cycle rank: {(k8_edges, k8_cycle_rank)}"
+
+for s_trit in (0, 1, 2):
+    ph_val = 1 if s_trit == 0 else (-1 if s_trit == 2 else 0)
+    assert (ph_val == 0) == (s_trit == 1), f"phase_ch flattened trit {s_trit}"
+
+A26_D13_PER_LANE = (18 ** 6) * 12
+A26_CELL_STATES = 32 * A26_D13_PER_LANE
+A26_LEASE_STATES = (1 << 26) * A26_CELL_STATES
+assert A26_D13_PER_LANE == 408_146_688
+assert A26_CELL_STATES == 13_060_694_016
+assert A26_LEASE_STATES == 876_488_338_465_357_824
+assert 6 * 32 + 64 == 256
+assert (12 + 4) * 5 == 80
+
+
+def mct_encode_py(tup: tuple[int, int, int, int, int, int, int]) -> int:
+    b0, b1, b2, b3, b4, b5, b6 = tup
+    return b0 + 18 * (b1 + 18 * (b2 + 18 * (b3 + 18 * (b4 + 18 * (b5 + 18 * b6)))))
+
+
+def mct_decode_py(idx: int) -> tuple[int, int, int, int, int, int, int]:
+    rem = idx
+    out = []
+    for _ in range(6):
+        out.append(rem % 18)
+        rem //= 18
+    out.append(rem)
+    return (out[0], out[1], out[2], out[3], out[4], out[5], out[6])
+
+
+def pack_mct_header_coords(cell_ofs: int, lane_idx: int, mct_idx: int) -> tuple[int, int, int]:
+    ver_bits = ((cell_ofs >> 15) & 0x7FF) | ((lane_idx & 0x1F) << 11)
+    nt_delta = ((cell_ofs >> 3) & 0xFFF) ^ (((mct_idx >> 29) & 0x7) << 9)
+    nonce32 = ((cell_ofs & 0x7) << 29) | (mct_idx & 0x1FFFFFFF)
+    return ver_bits, nt_delta, nonce32
+
+
+a26_bijection_checks = 0
+for sample_i in range(512):
+    m_idx = 0 if sample_i == 0 else (A26_D13_PER_LANE - 1 if sample_i == 1 else ((sample_i * 2654435761) % A26_D13_PER_LANE))
+    dec = mct_decode_py(m_idx)
+    assert all(0 <= dec[j] < 18 for j in range(6)) and 0 <= dec[6] < 12
+    assert mct_encode_py(dec) == m_idx
+    a26_bijection_checks += 1
+
+seen_coords = set()
+for sample_i in range(512):
+    c_ofs = (sample_i * 104729) & ((1 << 26) - 1)
+    l_idx = (sample_i * 7) & 31
+    m_idx = (sample_i * 791913) % A26_D13_PER_LANE
+    vb, ntd, n32 = pack_mct_header_coords(c_ofs, l_idx, m_idx)
+    assert 0 <= vb < (1 << 16) and 0 <= ntd < 4096 and 0 <= n32 < (1 << 32)
+    seen_coords.add((vb, ntd, n32))
+assert len(seen_coords) == 512, "Header coordinate collision detected"
+
+# Exhaustive 4-branch (18x18x18x12 = 69,984 states) exact suffix-minimum pruning check (eta == 1)
+tbl0 = [(37 * i + 11) % 33 for i in range(18)]
+tbl1 = [(53 * i + 5) % 33 for i in range(18)]
+tbl2 = [(29 * i + 19) % 33 for i in range(18)]
+tbl3 = [(41 * i + 7) % 65 for i in range(12)]
+m0, m1, m2, m3 = min(tbl0), min(tbl1), min(tbl2), min(tbl3)
+suf0 = m1 + m2 + m3
+suf1 = m2 + m3
+suf2 = m3
+thresh_tau = m0 + m1 + m2 + m3 + 6
+unpruned_hits = []
+pruned_hits = []
+for b0 in range(18):
+    d0 = tbl0[b0]
+    for b1 in range(18):
+        d01 = d0 + tbl1[b1]
+        for b2 in range(18):
+            d012 = d01 + tbl2[b2]
+            for b3 in range(12):
+                tot = d012 + tbl3[b3]
+                if tot <= thresh_tau:
+                    unpruned_hits.append((b0, b1, b2, b3))
+for b0 in range(18):
+    d0 = tbl0[b0]
+    if d0 + suf0 > thresh_tau:
+        continue
+    for b1 in range(18):
+        d01 = d0 + tbl1[b1]
+        if d01 + suf1 > thresh_tau:
+            continue
+        for b2 in range(18):
+            d012 = d01 + tbl2[b2]
+            if d012 + suf2 > thresh_tau:
+                continue
+            for b3 in range(12):
+                if d012 + tbl3[b3] <= thresh_tau:
+                    pruned_hits.append((b0, b1, b2, b3))
+assert len(unpruned_hits) > 0 and pruned_hits == unpruned_hits, "Suffix pruning altered exact survivor set"
+
+# Exact rational Fubini linearity of expectation under arbitrary intra-cell correlation
+# Four-outcome joint sample space with correlated indicators I_0, I_1, I_2 each having marginal p = 3/8
+joint_probs = [Q(1, 8), Q(1, 4), Q(1, 4), Q(3, 8)]
+ind_vectors = [(1, 1, 1), (1, 1, 0), (0, 0, 1), (0, 0, 0)]
+assert sum(joint_probs) == Q(1, 1)
+for k_coord in range(3):
+    marg_k = sum(p * v[k_coord] for p, v in zip(joint_probs, ind_vectors))
+    assert marg_k == Q(3, 8)
+expected_hits_joint = sum(p * sum(v) for p, v in zip(joint_probs, ind_vectors))
+assert expected_hits_joint == 3 * Q(3, 8)
+r_hat_expectation = expected_hits_joint / Q(3, 8)
+assert r_hat_expectation == Q(3, 1)
+
 # ---------------------------------------------------------------------------
 # 3. Artifact, Lean Axiom, Visual, Video, PDF & Zero-Leakage Hygiene Checks
 # ---------------------------------------------------------------------------
@@ -1308,7 +1419,7 @@ def read_png_header(path: Path) -> tuple[int, int, int, int]:
     w, h, bit_depth, color_type = struct.unpack(">IIBB", raw[16:26])
     return w, h, bit_depth, color_type
 
-# 3a. Lean receipt & axiom audit (274 declarations across 20 submodules)
+# 3a. Lean receipt & axiom audit (290 declarations across 21 submodules)
 lean_receipt_path = EVID_DIR / "lean_receipt.json"
 lean_axioms_path = EVID_DIR / "lean_axioms.txt"
 assert lean_receipt_path.exists(), "Missing evidence/lean_receipt.json"
@@ -1318,7 +1429,7 @@ assert lean_receipt["exit_code"] == 0
 assert lean_receipt["sorry_count"] == 0
 assert lean_receipt["native_decide_count"] == 0
 assert lean_receipt["custom_axiom_count"] == 0
-assert lean_receipt["axiom_checked_declarations"] == 274
+assert lean_receipt["axiom_checked_declarations"] == 290
 expected_lean_paths = sorted(
     str(p.relative_to(ROOT))
     for p in (ROOT / "lean").rglob("*.lean")
@@ -1332,7 +1443,7 @@ for rel_p, rec_sha in receipt_mod_map.items():
 
 allowed_axioms = {"propext", "Classical.choice", "Quot.sound"}
 axiom_lines = [ln.strip() for ln in lean_axioms_path.read_text(encoding="utf-8").splitlines() if ln.strip()]
-assert len(axiom_lines) == 274, f"Expected 274 axiom checks, got {len(axiom_lines)}"
+assert len(axiom_lines) == 290, f"Expected 290 axiom checks, got {len(axiom_lines)}"
 for ln in axiom_lines:
     if "does not depend on any axioms" in ln:
         continue
@@ -1514,7 +1625,7 @@ for path in sorted(ROOT.rglob("*")):
         scanned_files += 1
 
 verification_summary = {
-    "schema": "aquarius.verification.v2.1",
+    "schema": "aquarius.verification.v2.2",
     "status": "PASS",
     "exact_rational_checks": {
         "a0_mordell_and_dial_instances": dial_checks + 97,
@@ -1526,6 +1637,9 @@ verification_summary = {
         "a9_ring12_max_dft_residual": max_dft_err,
         "a10_half_open_nand_nor_verified": True,
         "a13_program_functions": a13_functions,
+        "a26_k8_cycle_rank": k8_cycle_rank,
+        "a26_mct_bijection_tuples": a26_bijection_checks,
+        "a26_suffix_pruned_hits_exact": len(pruned_hits),
     },
     "numerical_checks": {
         "scipy_cross_checked": scipy_checked,

@@ -1,5 +1,5 @@
 {
-  "schema": "aquarius.lean_receipt.v2.1",
+  "schema": "aquarius.lean_receipt.v2.2",
   "toolchain": "leanprover/lean4:v4.35.0",
   "mathlib_rev": "56a005855ea17e0b0958f73ec801ae140b0a1679",
   "target": "Aquarius",
@@ -7,17 +7,13 @@
   "sorry_count": 0,
   "native_decide_count": 0,
   "custom_axiom_count": 0,
-  "axiom_checked_declarations": 274,
+  "axiom_checked_declarations": 290,
   "allowed_axioms": [
     "propext",
     "Classical.choice",
     "Quot.sound"
   ],
   "modules": [
-    {
-      "path": "lean/Aquarius.lean",
-      "sha256": "66a1fcdb7dfbd985dad69f92f2203b42af5a1cf749cea55434132a47cfd02d9f"
-    },
     {
       "path": "lean/Aquarius/Basic.lean",
       "sha256": "cc5df2b543328a236dbe4ec1bca3aca5bf54db2778e67d48d6642b67285f8391"
@@ -59,6 +55,10 @@
       "sha256": "57f9cf9ccf7812fd13b26accad8c07a36e9333e072682b51210b17ac81c70da8"
     },
     {
+      "path": "lean/Aquarius/MycelialResonance.lean",
+      "sha256": "c2ae3f796d1819e4e044b8dffb146f59fd0d52c6c8cc631d35ca72ff63b5ed75"
+    },
+    {
       "path": "lean/Aquarius/OddRing.lean",
       "sha256": "bccd1a4e6356649e0898d351838467fca6b5a33a525d1fc26e54420ceb1a6952"
     },
@@ -97,6 +97,10 @@
     {
       "path": "lean/Aquarius/TernaryAlgebra.lean",
       "sha256": "840880078de7766da22d349d141c98ed5e65d345fe74addda37dc17a99374547"
+    },
+    {
+      "path": "lean/Aquarius.lean",
+      "sha256": "7d37409d3d4fa5d57c68c8f0c21063081eb62e5555a2dcf4b57dc29cc474dce3"
     }
   ]
 }

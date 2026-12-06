@@ -1,6 +1,6 @@
 %% ============================================================================
-%% Aquarius 2.0 and 2.1 -- additive extension of Paper 1.9.0
-%% Theorems A21--A22 (Aquarius 2.0) and Theorems A23--A25 (Aquarius 2.1)
+%% Aquarius 2.0, 2.1 and 2.2 -- additive extension of Paper 1.9.0
+%% Theorems A21--A22 (Aquarius 2.0), A23--A25 (Aquarius 2.1) and A26 (Aquarius 2.2)
 %%
 %% PLACEMENT. In paper/paper.tex insert the single line
 %%     \input{aquarius-2.0-2.1-extension.tex}
@@ -80,7 +80,7 @@
 \newcommand{\bomega}{\boldsymbol{\omega}}
 \newcommand{\xor}{\mathbin{\oplus}}
 
-\hypersetup{pdftitle={Aquarius 2.0 and 2.1: Theorems A21--A25 (additive extension of Paper 1.9.0)}}
+\hypersetup{pdftitle={Aquarius 2.0, 2.1 and 2.2: Theorems A21--A26 (additive extension of Paper 1.9.0)}}
 \begin{document}
 %% ---- numbers of Paper 1.9.0 at the insertion point --------------------------
 \setcounter{section}{8}\setcounter{equation}{50}\setcounter{corollary}{1}
@@ -92,7 +92,7 @@
 \AqExtPaperLabel{tab:lean}{1}
 \AqExtPaperLabel{cor:nested_erasure}{8.1}
 \makeatother
-\noindent{\large\bfseries Aquarius 2.0 and 2.1: Theorems A21--A25}\par\smallskip
+\noindent{\large\bfseries Aquarius 2.0, 2.1 and 2.2: Theorems A21--A26}\par\smallskip
 \noindent\textit{Additive extension of Paper~1.9.0, for insertion directly after Theorem~A20 (The Monad in the Cup) and before the Conclusion. In standalone review builds, section, equation, and citation numbers match those of the inserted version.}\par\medskip
 \fi
 %% ---- tables of the extension are numbered E1, E2, ... -----------------------
@@ -447,13 +447,100 @@ credited sub-units from an empty start. The record marks conservation as exact a
 \item \emph{Verifier and energy (Theorem~A25).} The stateless verifier occupies $6864$ bytes, within the $32{,}768$ of a $32$~KiB microcontroller, performs no elliptic-curve operation and spends $0.0341~\mu$J on a verification, the measured scale of $\varepsilon_{\mathrm{node}}$. The recorded energy costs per $10^{12}$ units of work are $95.0$, $34.0$, $13.5$ and $9.5$~J for the four fixed-function classes and $2.1951$ and $2.1451$~J for the two observed separable-tensor runs, so $e_{\mathrm{ss}}<e_{\mathrm{fixed}}$ holds against every class, by the recorded factor $9.5/2.1451=4.43$ against the most efficient. The two kinds of device count different units of work, and Theorem~A25 applies to them under one reward density $\rho$ per recorded unit. The record holds no value of $f$, $s$, $s_R$, $t_i$, $v_i$, $\beta$, $R_{\mathrm{node}}$ or $\rho$.
 \end{enumerate}
 
-\subsection*{Formal verification of Theorems A21--A25}\label{sec:aquarius-ext-lean}
+%% ============================================================================
+%% Aquarius 2.2
+%% ============================================================================
+\subsection*{Aquarius 2.2: Mycelial Cycle-Space Factorization, Exact Suffix-Pruned Tensor Resonance, and Unbiased Multi-Target Discovery}\label{sec:aquarius-twotwo}
 
-Theorems~A21--A25 are machine-checked in the Lean~4.35.0 and Mathlib v4.35.0 of Theorems~A0--A20~\cite{lean4,mathlib}, in two additive modules that import the existing development and modify none of it: \texttt{CorotatingResonance.lean} for Theorems~A21 and~A22, and \texttt{CooperativeMesh.lean} for Theorems~A23--A25. Table~\ref{tab:ext-lean} lists their $115$ declarations, which stand beside the $159$ of Table~\ref{tab:lean}. None uses \texttt{sorry}, \texttt{admit}, a custom axiom or \texttt{native\_decide}, and \texttt{\#print axioms} reports only \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}, or no axiom. The strong law of large numbers in Theorem~A21(c) and the characteristic function of the Gaussian in Theorem~A23(b) are those of Mathlib. Stated in the text and not formalized are the readings that join the checked statements to the machine: the residence time as a round trip in Theorem~A21(c), the passage from the integer brackets of Theorem~A22(a) to logarithms and from the count \eqref{eq:tail} to a probability and to an expected number of candidates, the locality of the Hilbert curve after Theorem~A23, and the laboratory records of Tables~\ref{tab:ext-m1}--\ref{tab:ext-mesh}.
+Theorem~A22(b) splits a $256$-bit pattern into two halves of $128$ bits, turning $64\times 64=4096$ candidate evaluations into $64+64$ binary inner products per target. Where eight particles meet in one cavity, their complete interaction graph $K_8$ has $|V|=8$ vertices, $|E|=\binom{8}{2}=28$ edges and first Betti number $\beta_1(K_8)=|E|-|V|+1=21$ independent fundamental cycles by Kirchhoff's circuit law~\cite{kirchhoff1847}. Grouping those twenty-one cycles into six three-cycle branches of alphabet size $18$ alongside one residue branch of size $12$ carries a single cavity cell from two branches of sixty-four to seven additive branches spanning $18^6\cdot 12=408{,}146{,}688$ tuples per target lane. Across $32$ target lanes evaluated concurrently in one binary matrix tile pass, a single cell resolves $32\cdot 408{,}146{,}688=13{,}060{,}694{,}016$ distinct header coordinates on chip while Bellman's principle of optimality~\cite{bellman1957} prunes every suboptimal prefix against exact suffix minima without losing any solution.
+
+\begin{definition}[Mycelial cycle tuple and header coordinate map]\label{def:mycelial}
+Define the bipolar ternary channel phase $\varphi:\Trit\to\{-1,0,+1\}$ by $\varphi(0)=+1$, $\varphi(1)=0$ and $\varphi(2)=-1$. Let $\mathcal{M}=(\Z/18\Z)^6\times(\Z/12\Z)$ be the seven-branch mycelial tuple space, with mixed-radix index $\operatorname{enc}_{\mathcal{M}}:\mathcal{M}\to\N$ given for $b=(b_0,\dots,b_6)\in\mathcal{M}$ by
+\begin{equation}\label{eq:mct_encode}
+\operatorname{enc}_{\mathcal{M}}(b)=b_0+18\Bigl(b_1+18\bigl(b_2+18(b_3+18(b_4+18(b_5+18 b_6)))\bigr)\Bigr).
+\end{equation}
+For a cell offset $c\in\{0,\dots,2^{26}-1\}$, a target lane $\ell\in\{0,\dots,31\}$ and a tuple index $m\in\{0,\dots,408{,}146{,}687\}$, define the header coordinate map $\Pi(c,\ell,m)=(\mathrm{ver},\Delta t,\mathrm{nonce})\in\N^3$ by
+\begin{equation}\label{eq:mct_pack}
+\begin{aligned}
+\mathrm{ver}&=\bigl((c\gg 15)\bmod 2^{11}\bigr)+2^{11}\ell,\\
+\Delta t&=\bigl((c\gg 3)\bmod 2^{12}\bigr)\xor\bigl(2^9(m\gg 29)\bigr),\\
+\mathrm{nonce}&=2^{29}(c\bmod 8)+(m\bmod 2^{29}),
+\end{aligned}
+\end{equation}
+writing $\gg$ for integer division by the corresponding power of two and $\xor$ for bitwise exclusive-or on $12$-bit integers.
+\end{definition}
+
+\begin{theorem}[Mycelial cycle-space factorization and suffix-pruned discovery]{A26}
+\begin{enumerate}
+\item[(a)] \emph{Cycle rank, mixed-radix bijection and coordinate injectivity.} The complete graph $K_8$ on the eight particles of a cavity has $|E|=28$ edges and cycle rank $\beta_1(K_8)=21$, and the bipolar phase $\varphi$ vanishes solely on the neutral trit $s=1$. The map $\operatorname{enc}_{\mathcal{M}}$ is a bijection between $\mathcal{M}$ and $\{0,\dots,408{,}146{,}687\}$, so $|\mathcal{M}|=18^6\cdot 12=408{,}146{,}688$ and each cell spans $32|\mathcal{M}|=13{,}060{,}694{,}016$ pairs $(\ell,m)$. Moreover, $\Pi$ maps $\{0,\dots,2^{26}-1\}\times\{0,\dots,31\}\times\{0,\dots,408{,}146{,}687\}$ injectively into $\{0,\dots,2^{16}-1\}\times\{0,\dots,4095\}\times\{0,\dots,2^{32}-1\}$, spanning $2^{26}\cdot 13{,}060{,}694{,}016=876{,}488{,}338{,}465{,}357{,}824$ distinct header coordinates per lease without collision.
+\item[(b)] \emph{Tropical min-plus separation and exact suffix-minimum pruning.} Partition a $256$-bit target $w\in\Bset^{256}$ into six $32$-bit slices $w_0,\dots,w_5$ and one $64$-bit slice $w_6$ ($6\cdot 32+64=256$), and assign to each branch $r\in\{0,\dots,6\}$ and symbol $b_r$ a slice codeword $u^{(r)}_{b_r}$ of matching bit width with slice Hamming distance $d_{r,b_r}=d_H(u^{(r)}_{b_r},w_r)$. For every $b\in\mathcal{M}$ the concatenated codeword $u(b)=u^{(0)}_{b_0}\cdots u^{(6)}_{b_6}$ satisfies
+\begin{equation}\label{eq:mct_sep}
+d_H\bigl(u(b),w\bigr)=\sum_{r=0}^6 d_{r,b_r},\qquad \min_{b\in\mathcal{M}} d_H\bigl(u(b),w\bigr)=\sum_{r=0}^6 m_r,
+\end{equation}
+where $m_r=\min_{b_r} d_{r,b_r}$. Writing the suffix lower bounds $\sigma_k=\sum_{r=k+1}^6 m_r$ for $0\le k\le 5$, a tuple $b\in\mathcal{M}$ obeys $d_H(u(b),w)\le\tau$ at threshold $\tau\in\N$ if and only if $\sum_{r=0}^k d_{r,b_r}+\sigma_k\le\tau$ holds at every prefix $k\in\{0,\dots,5\}$ together with $\sum_{r=0}^6 d_{r,b_r}\le\tau$. Suffix-minimum pruning therefore retains the exact survivor set with recovery efficiency $\eta=1$.
+\item[(c)] \emph{Binary tensor tile count and unbiased discovery under arbitrary intra-cell correlation.} Across $32=4\cdot 8$ target lanes, evaluating the six $32$-bit branch alphabets (padded from $18$ to $24=3\cdot 8$ rows) and the $64$-bit residue alphabet (padded from $12$ to $16=2\cdot 8$ rows) via $8\times 8\times 128$ binary matrix-multiply-accumulate tiles requires $(3\cdot 4)\cdot 5 + (2\cdot 4)\cdot 2 + 4 = 80$ tile operations per cell ($16$ tile operations per branch pair across five $128$-bit packs), or $80 / 13{,}060{,}694{,}016 = 6.125\times 10^{-9}$ tile operations per candidate coordinate. Furthermore, let $x_0,\dots,x_{N-1}$ be $N$ distinct header coordinates evaluated in wall time $\Delta t_{\mathrm{wall}}>0$, and on any probability space $(\Omega,\mathbb{P})$ let $I_k:\Omega\to\{0,1\}$ be the discovery indicator at coordinate $k$ with marginal expectation $\mathbb{E}[I_k]=p_T>0$. Without any assumption of independence among $(I_0,\dots,I_{N-1})$, the total discovery count $X=\sum_{k=0}^{N-1} I_k$ and empirical rate estimator $\widehat{R}=X/(p_T\Delta t_{\mathrm{wall}})$ satisfy
+\begin{equation}\label{eq:mct_fubini}
+\mathbb{E}[X]=\sum_{k=0}^{N-1}\mathbb{E}[I_k]=N p_T,\qquad \mathbb{E}[\widehat{R}]=\frac{N}{\Delta t_{\mathrm{wall}}}.
+\end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(a) In $K_8$, $8\cdot 7/2=28$ and $28-8+1=21$; inspecting $s\in\{0,1,2\}$ gives $\varphi(s)=0\iff s=1$. Because $0\le b_r<18$ for $0\le r\le 5$ and $0\le b_6<12$, nested Euclidean division by $18$ recovers $(b_0,\dots,b_6)$ uniquely from $\operatorname{enc}_{\mathcal{M}}(b)$ and bounds $\operatorname{enc}_{\mathcal{M}}(b)<18^6\cdot 12=408{,}146{,}688$, establishing the bijection (\texttt{mctEquiv}). Since $m<408{,}146{,}688<536{,}870{,}912=2^{29}$, every $m\in\{0,\dots,408{,}146{,}687\}$ satisfies $m\gg 29=0$ and $m\bmod 2^{29}=m$; hence $\Delta t=(c\gg 3)\bmod 2^{12}<4096$, $\mathrm{ver}<2^{11}+2^{11}\cdot 31=2^{16}$ and $\mathrm{nonce}<2^{32}$. If $\Pi(c,\ell,m)=\Pi(c',\ell',m')$, quotient and remainder of $\mathrm{ver}$ modulo $2^{11}$ give $\ell=\ell'$ and $(c\gg 15)=(c'\gg 15)$, quotient and remainder of $\mathrm{nonce}$ modulo $2^{29}$ give $(c\bmod 8)=(c'\bmod 8)$ and $m=m'$, and $\Delta t$ fixes $(c\gg 3)\bmod 2^{12}$; the three disjoint bit-slices $(c\gg 15)$, $(c\gg 3)\bmod 2^{12}$ and $(c\bmod 8)$ cover all $11+12+3=26$ bits of $c<2^{26}$ and reconstruct $c=c'$ uniquely (\texttt{A26\_a\_header\_\allowbreak pack\_\allowbreak injective}).
+
+(b) Summing bitwise differences over the seven disjoint slices of widths $32,32,32,32,32,32,64$ gives $d_H(u(b),w)=\sum_{r=0}^6 d_{r,b_r}$. Since $m_r\le d_{r,b_r}$ for each $r$ and each finite non-empty branch alphabet attains its minimum at some $b_r^\star$, $\sum_{r=0}^6 m_r$ is attained at $b^\star=(b_0^\star,\dots,b_6^\star)$ and bounds every tuple below. If $\sum_{r=0}^6 d_{r,b_r}\le\tau$, then for every $k\le 5$ replacing the suffix $\sum_{r=k+1}^6 d_{r,b_r}$ by its lower bound $\sigma_k=\sum_{r=k+1}^6 m_r$ preserves $\sum_{r=0}^k d_{r,b_r}+\sigma_k\le\tau$; the converse holds immediately from the final clause $\sum_{r=0}^6 d_{r,b_r}\le\tau$ (\texttt{A26\_b\_suffix\_prune\_iff}).
+
+(c) Arithmetic gives $6\cdot 32+64=256$ and $(12+4)\cdot 5=80$. On any probability space, finite additivity of the integral exchanges the finite sum over $k\in\{0,\dots,N-1\}$ with expectation without invoking product measure, giving $\mathbb{E}[X]=\sum_{k=0}^{N-1}\mathbb{E}[I_k]=Np_T$ and $\mathbb{E}[X/(p_T\Delta t_{\mathrm{wall}})]=N/\Delta t_{\mathrm{wall}}$ (\texttt{A26\_c\_total\_\allowbreak hits\_\allowbreak fubini}, \texttt{A26\_c\_unbiased\_\allowbreak discovery\_\allowbreak estimator}).
+\end{proof}
+
+\paragraph*{Laboratory records for Theorem A26.}
+Table~\ref{tab:ext-mct21} records the mycelial seven-branch study (\texttt{MYCELIAL-M1-M5-STUDY.json}, Gates~M1--M5) and the native GPU mycelial engine (\texttt{SSTen-MCT21} in \texttt{MCT21-COROTATING-M1-E2E.json}) alongside the four-bank Tesla~T4 binary tensor baseline (\texttt{TENSOR-B1-4BANK-T4-E2E.json}), paired with stateless $O(1)$ header verification and co-rotating \texttt{HTTPC02} mode-$8$ settlement. Every recorded hit is an $80$-byte header distinct from all others in the run and verified independently on the host CPU with zero Pass~H decode, uncompute or coordinate-restore errors.
+
+{\footnotesize\setlength{\LTcapwidth}{\textwidth}
+\begin{longtable}{@{}p{0.52\textwidth}ll@{}}
+\caption{Observed records of mycelial cycle-space tensor resonance (\texttt{SSTen-MCT21}), Theorem~A26.}\label{tab:ext-mct21}\\
+\toprule
+Quantity & Recorded value & Reading in Theorem~A26\\
+\midrule
+\endfirsthead
+\toprule
+Quantity & Recorded value & Reading in Theorem~A26\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\multicolumn{3}{@{}l}{\emph{Structural and exhaustive pruning audit (Gates~M2--M5)}}\\
+Independent $K_8$ cycles $\beta_1(K_8)$ & $21$ & $28-8+1$, Theorem~A26(a)\\
+Tuples per target lane $|\mathcal{M}|=18^6\cdot 12$ & $408{,}146{,}688$ & \texttt{mctEquiv}, Theorem~A26(a)\\
+Distinct coordinates per cell ($32|\mathcal{M}|$) & $13{,}060{,}694{,}016$ & Theorem~A26(a)\\
+Distinct coordinates per $2^{26}$-cell lease & $876{,}488{,}338{,}465{,}357{,}824$ & $\Pi$ injective, Theorem~A26(a)\\
+Symplectic $64$-step trajectories / inversion errors & $2000$ / $0$ & zero-aliasing round trip\\
+Exhaustive $4$-branch states ($18^3\cdot 12$) & $69{,}984$ & four-branch subspace\\
+Brute-force vs.\ suffix-pruned survivors & $5464$ / $5464$ & $\eta=1.0$, Theorem~A26(b)\\
+False negatives / false positives & $0$ / $0$ & \texttt{A26\_b\_suffix\_prune\_iff}\\[3pt]
+\multicolumn{3}{@{}l}{\emph{Apple~M1 Metal standalone calibration ($6$ seeds, $z=50$, $\tau=65$)}}\\
+Distinct coordinates evaluated & $82{,}170{,}781{,}731{,}127{,}296$ & $N$ in \eqref{eq:mct_fubini}\\
+GPU pass time ($6$ seeds combined, s) & $0.154366$ & $\Delta t_{\mathrm{wall}}$\\
+Unique $80$-byte headers recovered & $30$ & $X$ in \eqref{eq:mct_fubini}\\
+Duplicate $80$-byte headers / CPU verifier mismatches & $0$ / $0$ & $O(1)$ host check\\
+Pass~H decode / uncompute / restore errors & $0$ / $0$ / $0$ & Theorem~A22(a)\\
+Deterministic domain rate ($10^{15}$~coordinates/s) & $532.3104$ & $N/\Delta t_{\mathrm{wall}}$\\
+Unbiased empirical discovery rate $\widehat{R}$ ($10^{15}$/s) & $265.9824$ & $X/(p_T\Delta t_{\mathrm{wall}})$, Theorem~A26(c)\\[3pt]
+\multicolumn{3}{@{}l}{\emph{Multi-world co-rotating \texttt{HTTPC02} settlement and four-bank \texttt{sm\_75} reference}}\\
+Apple~M1 co-rotating sustained rate ($10^{15}$/s, world~B) & $479.5284$ & mode-$8$ \texttt{HTTPC02}\\
+Apple~M1 silent-stroke suppression (\%) & $87.5$ & $28$ of $32$ strokes on chip\\
+Admitted shares / two-block conservation ($5\times 10^9$ units) & $7$ / valid & $2\times 10^9 + 3\times 10^9$ units\\
+Tesla~T4 four-bank \texttt{SSTen-B1-4B} rate ($10^{12}$/s) & $34.131$ & $96$ \texttt{BMMA} ops, $1.7125$~J/$10^{12}$\\
+\end{longtable}
+}
+
+\subsection*{Formal verification of Theorems A21--A26}\label{sec:aquarius-ext-lean}
+
+Theorems~A21--A26 are machine-checked in the Lean~4.35.0 and Mathlib v4.35.0 of Theorems~A0--A20~\cite{lean4,mathlib}, in three additive modules that import the existing development and modify none of it: \texttt{CorotatingResonance.lean} for Theorems~A21 and~A22, \texttt{CooperativeMesh.lean} for Theorems~A23--A25, and \texttt{MycelialResonance.lean} for Theorem~A26. Table~\ref{tab:ext-lean} lists their $131$ declarations, which stand beside the $159$ of Table~\ref{tab:lean}. None uses \texttt{sorry}, \texttt{admit}, a custom axiom or \texttt{native\_decide}, and \texttt{\#print axioms} reports only \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}, or no axiom. The strong law of large numbers in Theorem~A21(c) and the characteristic function of the Gaussian in Theorem~A23(b) are those of Mathlib. Stated in the text and not formalized are the readings that join the checked statements to the machine: the residence time as a round trip in Theorem~A21(c), the passage from the integer brackets of Theorem~A22(a) to logarithms and from the count \eqref{eq:tail} to a probability and to an expected number of candidates, the locality of the Hilbert curve after Theorem~A23, and the laboratory records of Tables~\ref{tab:ext-m1}--\ref{tab:ext-mct21}.
 
 {\footnotesize\setlength{\LTcapwidth}{\textwidth}
 \begin{longtable}{@{}l>{\raggedright\arraybackslash}p{0.53\textwidth}l@{}}
-\caption{Machine-checked Lean~4 declarations of Theorems~A21--A25, additive to \texttt{lean/Aquarius/}.}\label{tab:ext-lean}\\
+\caption{Machine-checked Lean~4 declarations of Theorems~A21--A26, additive to \texttt{lean/Aquarius/}.}\label{tab:ext-lean}\\
 \toprule
 Statement & Checked Lean declarations & Module\\
 \midrule
@@ -475,6 +562,9 @@ Theorem~A24(a) & \texttt{A24\_a\_merge\_semilattice},\allowbreak\ \texttt{A24\_a
 Theorem~A24(b) & \texttt{A24\_b\_account\_exact},\allowbreak\ \texttt{A24\_b\_carry\_lt},\allowbreak\ \texttt{A24\_b\_epoch\_conservation},\allowbreak\ \texttt{A24\_b\_conservation},\allowbreak\ \texttt{A24\_b\_vault\_lt},\allowbreak\ \texttt{A24\_b\_micro\_contributor},\allowbreak\ \texttt{A24\_b\_mesh\_epoch\_conservation},\allowbreak\ \texttt{A24\_b\_mesh\_conservation},\allowbreak\ \texttt{A24\_b\_q64\_conservation} & \texttt{CooperativeMesh.lean}\\
 Theorem~A25(a) & \texttt{A25\_a\_gain\_identity},\allowbreak\ \texttt{A25\_a\_strict\_dominance},\allowbreak\ \texttt{A25\_a\_dominance\_ideal},\allowbreak\ \texttt{A25\_a\_asymmetric\_gain} & \texttt{CooperativeMesh.lean}\\
 Theorem~A25(b) & \texttt{A25\_b\_margin\_expansion},\allowbreak\ \texttt{A25\_b\_regime\_nonempty},\allowbreak\ \texttt{A25\_b\_tabulated\_regime},\allowbreak\ \texttt{A25\_b\_verifier\_positive},\allowbreak\ \texttt{A25\_b\_verifier\_standalone},\allowbreak\ \texttt{A25\_b\_strict\_nash},\allowbreak\ \texttt{A25\_b\_all\_ring\_nash},\allowbreak\ \texttt{A25\_b\_unique\_nash},\allowbreak\ \texttt{A25\_b\_payoff\_dominant\_of\_monotone},\allowbreak\ \texttt{A25\_b\_mesh\_dominant},\allowbreak\ \texttt{A25\_b\_payoff\_dominant},\allowbreak\ \texttt{A25\_cooperative\_equilibrium} & \texttt{CooperativeMesh.lean}\\
+Theorem~A26(a) & \texttt{A26\_a\_k8\_cycle\_rank},\allowbreak\ \texttt{A26\_a\_phase\_ch\_bipolar},\allowbreak\ \texttt{A26\_a\_mct\_encode\_lt},\allowbreak\ \texttt{A26\_a\_mct\_decode\_encode},\allowbreak\ \texttt{A26\_a\_mct\_encode\_decode},\allowbreak\ \texttt{mctEquiv},\allowbreak\ \texttt{A26\_a\_domain\_cardinalities},\allowbreak\ \texttt{A26\_a\_header\_field\_bounds},\allowbreak\ \texttt{A26\_a\_header\_pack\_injective} & \texttt{MycelialResonance.lean}\\
+Theorem~A26(b) & \texttt{A26\_b\_sum\_branchMin\_le},\allowbreak\ \texttt{A26\_b\_exists\_global\_min},\allowbreak\ \texttt{A26\_b\_suffix\_prune\_iff} & \texttt{MycelialResonance.lean}\\
+Theorem~A26(c) & \texttt{A26\_c\_slice\_and\_bmma\_counts},\allowbreak\ \texttt{A26\_c\_bit\_sum\_partition\_256},\allowbreak\ \texttt{A26\_c\_total\_hits\_fubini},\allowbreak\ \texttt{A26\_c\_unbiased\_discovery\_estimator} & \texttt{MycelialResonance.lean}\\
 \end{longtable}
 }
 %% ---- restore the table counter of Paper 1.9.0 --------------------------------
@@ -483,6 +573,11 @@ Theorem~A25(b) & \texttt{A25\_b\_margin\_expansion},\allowbreak\ \texttt{A25\_b\
 %% References added by Theorems A21--A25
 %% ============================================================================
 \newcommand{\AquariusExtensionReferences}{%
+\bibitem{bellman1957}
+R. Bellman,
+\emph{Dynamic Programming},
+Princeton University Press, Princeton, 1957.
+
 \bibitem{bennett2002}
 M. Bennett, M.~F. Schatz, H. Rockwood and K. Wiesenfeld,
 Huygens's clocks,
@@ -537,6 +632,11 @@ Ueber die stetige Abbildung einer Linie auf ein Fl\"achenst\"uck,
 C. Huygens,
 Letters of February 1665 on the sympathy of two clocks,
 in \emph{\OE uvres compl\`etes de Christiaan Huygens}, vol.~5, Martinus Nijhoff, The Hague, 1893.
+
+\bibitem{kirchhoff1847}
+G. Kirchhoff,
+Ueber die Aufl\"osung der Gleichungen, auf welche man bei der Untersuchung der linearen Vertheilung galvanischer Str\"ome gef\"uhrt wird,
+\emph{Annalen der Physik und Chemie} \textbf{148} (1847), 497--508. \href{https://doi.org/10.1002/andp.18471481202}{doi:10.1002/andp.18471481202}.
 
 \bibitem{knowlton1965}
 K.~C. Knowlton,

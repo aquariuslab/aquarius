@@ -18,12 +18,13 @@ import Aquarius.SwitchAtRest
 import Aquarius.MonadInTheCup
 import Aquarius.CorotatingResonance
 import Aquarius.CooperativeMesh
+import Aquarius.MycelialResonance
 
 /-!
 # Aquarius Master Formal Ledger & Axiom Audit (Paper #17)
 
-Imports all twenty submodules (twenty-one Lean 4 files) and verifies the foundational axiom
-footprint of all 274 declarations across Theorems `A0` through `A25` plus the mirror-parity,
+Imports all twenty-one submodules (twenty-two Lean 4 files) and verifies the foundational axiom
+footprint of all 290 declarations across Theorems `A0` through `A26` plus the mirror-parity,
 bridge-law, and integrated ternary algebraic synthesis lemmas.
 -/
 
@@ -340,3 +341,21 @@ bridge-law, and integrated ternary algebraic synthesis lemmas.
 #print axioms Aquarius.A25_b_mesh_dominant
 #print axioms Aquarius.A25_b_payoff_dominant
 #print axioms Aquarius.A25_cooperative_equilibrium
+
+-- A26: Mycelial Cycle-Space Factorization and Exact Suffix-Pruned Tensor Resonance (Aquarius 2.2)
+#print axioms Aquarius.A26_a_k8_cycle_rank
+#print axioms Aquarius.A26_a_phase_ch_bipolar
+#print axioms Aquarius.A26_a_mct_encode_lt
+#print axioms Aquarius.A26_a_mct_decode_encode
+#print axioms Aquarius.A26_a_mct_encode_decode
+#print axioms Aquarius.mctEquiv
+#print axioms Aquarius.A26_a_domain_cardinalities
+#print axioms Aquarius.A26_a_header_field_bounds
+#print axioms Aquarius.A26_a_header_pack_injective
+#print axioms Aquarius.A26_b_sum_branchMin_le
+#print axioms Aquarius.A26_b_exists_global_min
+#print axioms Aquarius.A26_b_suffix_prune_iff
+#print axioms Aquarius.A26_c_slice_and_bmma_counts
+#print axioms Aquarius.A26_c_bit_sum_partition_256
+#print axioms Aquarius.A26_c_total_hits_fubini
+#print axioms Aquarius.A26_c_unbiased_discovery_estimator
