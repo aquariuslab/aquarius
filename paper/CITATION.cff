@@ -5,11 +5,14 @@ authors:
   - name: "🜘lmtlssss🜐"
 version: 2.1.0
 date-released: 2026-12-06
-doi: 10.5281/zenodo.24807975
+doi: 10.5281/zenodo.24888654
 identifiers:
   - type: doi
     value: 10.5281/zenodo.24620018
     description: Concept DOI representing all versions
+  - type: doi
+    value: 10.5281/zenodo.24888654
+    description: Version 2.1.0 DOI
   - type: doi
     value: 10.5281/zenodo.24807975
     description: Version 1.9.0 DOI

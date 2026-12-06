@@ -2,7 +2,7 @@
 
 **🜘lmtlssss🜐 · 6 December 2026 · paper 2.1.0 · engine 1.4.0 · prototype 1.5.0**
 
-[paper 2.1.0 (`paper.pdf`)](paper/paper.pdf) · [doi `10.5281/zenodo.24807975`](https://doi.org/10.5281/zenodo.24807975) · [concept doi](https://doi.org/10.5281/zenodo.24620018) · [aquarius♒︎lab](https://aquariuslab.org) · [live computer](https://computer.aquariuslab.org) · [live prototype](https://visualizer.aquariuslab.org)
+[paper 2.1.0 (`paper.pdf`)](paper/paper.pdf) · [doi `10.5281/zenodo.24888654`](https://doi.org/10.5281/zenodo.24888654) · [concept doi](https://doi.org/10.5281/zenodo.24620018) · [aquarius♒︎lab](https://aquariuslab.org) · [live computer](https://computer.aquariuslab.org) · [live prototype](https://visualizer.aquariuslab.org)
 
 aquarius separates computational depth from physical execution depth by nesting erasure-free reversible computers inside one fixed erasure boundary. a composition of reversible maps is reversible, so interior steps add zero erasure and lock mandatory Landauer cost ($k_B T \ln 2$ per erased bit) strictly to the boundary cut.
 
