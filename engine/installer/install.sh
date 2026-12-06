@@ -47,7 +47,7 @@ Lifecycle modes:
   --preview, --dry-run        Print detected host, source, checksum, and target paths without writing
 
 Options:
-  --version <ver>             Release version (default: 1.3.0)
+  --version <ver>             Release version (default: 1.4.0)
   --prefix <dir>              User-local prefix (default: ~/.local)
   --bin-dir <dir>             Override executable directory (default: <prefix>/bin)
   --lib-dir <dir>             Override shared library directory (default: <prefix>/lib)

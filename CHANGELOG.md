@@ -1,5 +1,10 @@
 # changelog
 
+## 1.4.0 / paper 2.1.0 (2026-12-06)
+
+- Paper 2.1.0 (`aquarius-2.0-2.1-extension.tex`, 63 pages): strictly additive Aquarius 2.0 and 2.1 extension (Theorems A21 to A25, Equations (51) to (59), Tables E1 to E4, references 77 to 97) formalizing co-rotating conjugate transport, bijective native cavity resolution, Kronecker-separable binary tensor resonance, counter-rotating dual-lens dyadic partitions, order-independent `Q64.64` conservation, and asymmetric cooperative equilibrium across `274` machine-checked Lean 4.35.0 declarations in `21` modules (`0` `sorry`, standard axioms alone).
+- Paper 1.9.0 (2026-12-03, DOI `10.5281/zenodo.24807975`): Theorem A20 (*The Monad in the Cup*: mirror-parity partition, bijective interior sensation, zero-drift additive overlays, and vessel-independent persistence across `159` Lean 4.35.0 declarations in `19` modules).
+
 ## 1.4.0 / paper 1.8.0 (2026-12-02)
 
 - Paper 1.8.0: explicit boundary-locked erasure nesting (`A19_nested_boundary_erasure`, 148 Lean 4.35.0 declarations across 18 modules, 0 sorry, standard axioms alone), updated Section 1/8/9 scope, and upgraded all 13 prior-paper bibliography DOIs to v1.1.0.

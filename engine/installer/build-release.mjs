@@ -525,6 +525,10 @@ function addSingleFile(diskPath, archivePath, fileMap, opts = {}) {
 function main() {
   const { sourceRoot, snapshotMeta, outDir, overlayMode, overlayDir, includeNativeBins } =
     parseArgs(process.argv.slice(2));
+  const resolveSharedAsset = (...segs) =>
+    existsSync(join(sourceRoot, ...segs))
+      ? join(sourceRoot, ...segs)
+      : join(resolve(sourceRoot, ".."), ...segs);
 
   const requiredPaths = [
     join(sourceRoot, "package.json"),
@@ -532,13 +536,13 @@ function main() {
     join(sourceRoot, "src", "localServer.ts"),
     join(sourceRoot, "src", "cli.ts"),
     join(sourceRoot, "src", "compiler.ts"),
-    join(sourceRoot, "include", "aquarius.h"),
-    join(sourceRoot, "native", "Makefile"),
-    join(sourceRoot, "native", "aquarius_c_sdk.cpp"),
-    join(sourceRoot, "bindings", "python", "aquarius", "__init__.py"),
-    join(sourceRoot, "examples", "native_c_app.c"),
-    join(sourceRoot, "examples", "native_python_app.py"),
-    join(sourceRoot, "examples", "native_js_app.mjs"),
+    resolveSharedAsset("include", "aquarius.h"),
+    resolveSharedAsset("native", "Makefile"),
+    resolveSharedAsset("native", "aquarius_c_sdk.cpp"),
+    resolveSharedAsset("bindings", "python", "aquarius", "__init__.py"),
+    resolveSharedAsset("examples", "native_c_app.c"),
+    resolveSharedAsset("examples", "native_python_app.py"),
+    resolveSharedAsset("examples", "native_js_app.mjs"),
     join(sourceRoot, "runtime", "manifest.json"),
     join(sourceRoot, "runtime", "src", "contract.ts"),
     join(sourceRoot, "runtime", "src", "capacityEvidence.ts"),
@@ -599,16 +603,16 @@ function main() {
   collectDirectoryFiles(join(sourceRoot, "src"), posix.join(pkgName, "src"), fileMap, {
     sourceTag: "integrated-engine-src",
   });
-  collectDirectoryFiles(join(sourceRoot, "include"), posix.join(pkgName, "include"), fileMap, {
+  collectDirectoryFiles(resolveSharedAsset("include"), posix.join(pkgName, "include"), fileMap, {
     sourceTag: "integrated-c-sdk-include",
   });
-  collectDirectoryFiles(join(sourceRoot, "native"), posix.join(pkgName, "native"), fileMap, {
+  collectDirectoryFiles(resolveSharedAsset("native"), posix.join(pkgName, "native"), fileMap, {
     sourceTag: "integrated-c-sdk-native",
   });
-  collectDirectoryFiles(join(sourceRoot, "bindings"), posix.join(pkgName, "bindings"), fileMap, {
+  collectDirectoryFiles(resolveSharedAsset("bindings"), posix.join(pkgName, "bindings"), fileMap, {
     sourceTag: "integrated-python-sdk",
   });
-  collectDirectoryFiles(join(sourceRoot, "examples"), posix.join(pkgName, "examples"), fileMap, {
+  collectDirectoryFiles(resolveSharedAsset("examples"), posix.join(pkgName, "examples"), fileMap, {
     sourceTag: "integrated-examples",
   });
   addSingleFile(

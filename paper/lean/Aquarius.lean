@@ -16,12 +16,14 @@ import Aquarius.OddRing
 import Aquarius.SapphireFormFactors
 import Aquarius.SwitchAtRest
 import Aquarius.MonadInTheCup
+import Aquarius.CorotatingResonance
+import Aquarius.CooperativeMesh
 
 /-!
 # Aquarius Master Formal Ledger & Axiom Audit (Paper #17)
 
-Imports all eighteen submodules (nineteen Lean 4 files) and verifies the foundational axiom
-footprint of all 159 declarations across Theorems `A0` through `A20` plus the mirror-parity,
+Imports all twenty submodules (twenty-one Lean 4 files) and verifies the foundational axiom
+footprint of all 274 declarations across Theorems `A0` through `A25` plus the mirror-parity,
 bridge-law, and integrated ternary algebraic synthesis lemmas.
 -/
 
@@ -219,3 +221,122 @@ bridge-law, and integrated ternary algebraic synthesis lemmas.
 #print axioms Aquarius.A20_c_overlay_append
 #print axioms Aquarius.A20_c_unbroken_name_tamper_rejection
 #print axioms Aquarius.A20_d_vessel_independent_immortality
+
+-- A21–A22: Co-Rotating Conjugate Transport and Separable Binary Tensor Resonance (Aquarius 2.0)
+#print axioms Aquarius.A21_a_step_count
+#print axioms Aquarius.A21_a_schedule_sum
+#print axioms Aquarius.A21_a_schedule_increasing
+#print axioms Aquarius.A21_a_two_pow_popcount_le
+#print axioms Aquarius.A21_a_popcount_le_log
+#print axioms Aquarius.A21_a_popcount_all_ones
+#print axioms Aquarius.A21_a_popcount_le_width
+#print axioms Aquarius.A21_a_span_steps
+#print axioms Aquarius.A21_a_lift_bytes
+#print axioms Aquarius.A21_a_corotate_eq_iterate
+#print axioms Aquarius.A21_a_composition
+#print axioms Aquarius.A21_a_conjugate_transport
+#print axioms Aquarius.A21_a_rotor_corotate
+#print axioms Aquarius.A21_a_uniform_frame
+#print axioms Aquarius.A21_a_lift_fits_frame
+#print axioms Aquarius.A21_b_orbit_injective_of_tick
+#print axioms Aquarius.A21_b_orbit_injective_of_aperiodic
+#print axioms Aquarius.A21_b_span_binding
+#print axioms Aquarius.A21_b_event_binding
+#print axioms Aquarius.A21_b_mismatch_detected
+#print axioms Aquarius.A21_b_transcript_binding
+#print axioms Aquarius.A21_b_tick_reading
+#print axioms Aquarius.A21_b_tick_mismatch
+#print axioms Aquarius.A21_b_endpoints_agree
+#print axioms Aquarius.A21_c_duty_identity
+#print axioms Aquarius.A21_c_duty_limit
+#print axioms Aquarius.A21_c_duty_cycle_ae
+#print axioms Aquarius.A21_c_gap
+#print axioms Aquarius.A21_c_ring_never_stalls
+#print axioms Aquarius.A21_c_ring_sharp
+#print axioms Aquarius.A21_c_decoupled_gt_blocking
+#print axioms Aquarius.cavityEquiv
+#print axioms Aquarius.A22_a_particle_card
+#print axioms Aquarius.A22_a_cavity_card
+#print axioms Aquarius.A22_a_information_bracket
+#print axioms Aquarius.A22_a_register_card
+#print axioms Aquarius.A22_a_turn_bijective
+#print axioms Aquarius.A22_a_two_turns_bijective
+#print axioms Aquarius.A22_a_uncompute_exact
+#print axioms Aquarius.A22_a_compute_copy_uncompute
+#print axioms Aquarius.A22_a_decode_exact
+#print axioms Aquarius.A22_a_resolution_round_trip
+#print axioms Aquarius.A22_a_code_fits
+#print axioms Aquarius.A22_b_hamming_eq_popc_xor
+#print axioms Aquarius.A22_b_concat
+#print axioms Aquarius.A22_b_inner_product
+#print axioms Aquarius.A22_b_separation
+#print axioms Aquarius.A22_b_rail_separation
+#print axioms Aquarius.A22_b_rail_separation_64
+#print axioms Aquarius.A22_b_global_min
+#print axioms Aquarius.A22_b_resonance_exists
+#print axioms Aquarius.A22_b_work_count
+#print axioms Aquarius.A22_b_candidate_counts
+#print axioms Aquarius.A22_b_verify_iff
+#print axioms Aquarius.A22_b_shell_card
+#print axioms Aquarius.A22_b_tail_card
+#print axioms Aquarius.A22_b_pair_shell_card
+#print axioms Aquarius.A22_b_pair_tail_card
+#print axioms Aquarius.A22_b_pair_space_card
+
+-- A23–A25: Counter-Rotating Dual-Lens Partition, Order-Independent Conservation, and Cooperative Equilibrium (Aquarius 2.1)
+#print axioms Aquarius.A23_a_step_cover
+#print axioms Aquarius.A23_a_step_width
+#print axioms Aquarius.A23_a_exact_cover
+#print axioms Aquarius.A23_a_width_conservation
+#print axioms Aquarius.A23_a_kraft
+#print axioms Aquarius.A23_a_no_gap
+#print axioms Aquarius.A23_a_no_overlap
+#print axioms Aquarius.A23_a_inside
+#print axioms Aquarius.A23_a_carve_steps
+#print axioms Aquarius.A23_a_carve_reachable
+#print axioms Aquarius.A23_a_carve_width
+#print axioms Aquarius.A23_a_carve_buddies
+#print axioms Aquarius.A23_a_hilbert_transport
+#print axioms Aquarius.A23_a_manifold_states
+#print axioms Aquarius.A23_a_min_aperture
+#print axioms Aquarius.A23_b_harmonic_sum
+#print axioms Aquarius.A23_b_harmonic_cancellation
+#print axioms Aquarius.A23_b_harmonic_resonance
+#print axioms Aquarius.A23_b_ring12
+#print axioms Aquarius.A23_b_mirror_conj
+#print axioms Aquarius.A23_b_mirror_lens
+#print axioms Aquarius.A23_b_dual_lens_real
+#print axioms Aquarius.A23_b_gaussian_jitter
+#print axioms Aquarius.A23_b_jitter_residual
+#print axioms Aquarius.A24_a_merge_semilattice
+#print axioms Aquarius.A24_a_order_independent
+#print axioms Aquarius.A24_a_permutation
+#print axioms Aquarius.A24_a_duplication
+#print axioms Aquarius.A24_a_disjoint_subtrees
+#print axioms Aquarius.A24_a_epoch_convergence
+#print axioms Aquarius.A24_a_commit_binding
+#print axioms Aquarius.A24_b_account_exact
+#print axioms Aquarius.A24_b_carry_lt
+#print axioms Aquarius.A24_b_epoch_conservation
+#print axioms Aquarius.A24_b_conservation
+#print axioms Aquarius.A24_b_vault_lt
+#print axioms Aquarius.A24_b_micro_contributor
+#print axioms Aquarius.A24_b_mesh_epoch_conservation
+#print axioms Aquarius.A24_b_mesh_conservation
+#print axioms Aquarius.A24_b_q64_conservation
+#print axioms Aquarius.A25_a_gain_identity
+#print axioms Aquarius.A25_a_strict_dominance
+#print axioms Aquarius.A25_a_dominance_ideal
+#print axioms Aquarius.A25_a_asymmetric_gain
+#print axioms Aquarius.A25_b_margin_expansion
+#print axioms Aquarius.A25_b_regime_nonempty
+#print axioms Aquarius.A25_b_tabulated_regime
+#print axioms Aquarius.A25_b_verifier_positive
+#print axioms Aquarius.A25_b_verifier_standalone
+#print axioms Aquarius.A25_b_strict_nash
+#print axioms Aquarius.A25_b_all_ring_nash
+#print axioms Aquarius.A25_b_unique_nash
+#print axioms Aquarius.A25_b_payoff_dominant_of_monotone
+#print axioms Aquarius.A25_b_mesh_dominant
+#print axioms Aquarius.A25_b_payoff_dominant
+#print axioms Aquarius.A25_cooperative_equilibrium

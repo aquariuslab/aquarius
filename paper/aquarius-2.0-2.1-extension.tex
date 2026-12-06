@@ -1,0 +1,632 @@
+%% ============================================================================
+%% Aquarius 2.0 and 2.1 -- additive extension of Paper 1.9.0
+%% Theorems A21--A22 (Aquarius 2.0) and Theorems A23--A25 (Aquarius 2.1)
+%%
+%% PLACEMENT. In paper/paper.tex insert the single line
+%%     \input{aquarius-2.0-2.1-extension.tex}
+%% (or paste this whole file) directly after the paragraph that closes
+%% Theorem A20, "Inside the cup, the circulation senses directly ... in
+%% circulating water and monocrystalline sapphire.", and before
+%% \section{Conclusion}.
+%%
+%% ADDITIVITY. No word, equation, theorem or proof of A0--A20 is changed, and no
+%% existing number moves:
+%%   * the two layers are unnumbered subsections of Section 8, as "The Monad in
+%%     the Cup" is, so every section keeps its number;
+%%   * displayed equations continue the paper's counter after (50), and no
+%%     equation of Paper 1.9.0 follows the insertion point;
+%%   * the tables of this extension are numbered E1--E4, so Tables 1 and 2 of
+%%     Paper 1.9.0 keep their numbers;
+%%   * the new references are appended after the last of the 76 existing
+%%     entries by the hook at the end of this file, as the references of
+%%     Theorem A20 were appended in 1.9.0, so every citation keeps its number.
+%%
+%% STANDALONE. Compiled on its own, this file loads the preamble of Paper 1.9.0
+%% and typesets the extension alone for review, with the section, equation and
+%% citation numbers preset to those of the inserted version.
+%% ============================================================================
+\ifdefined\thmid\def\AqExtStandalone{0}\else\def\AqExtStandalone{1}\fi
+\ifnum\AqExtStandalone=1
+%% ---- standalone preamble: copied from paper/paper.tex (Version 1.9.0) -------
+\documentclass[11pt,a4paper]{article}
+\usepackage[a4paper,textwidth=155mm,textheight=218mm,centering,footskip=15mm]{geometry}
+\usepackage{fontspec}
+\setmainfont{lmroman10-regular.otf}[BoldFont=lmroman10-bold.otf,ItalicFont=lmroman10-italic.otf,BoldItalicFont=lmroman10-bolditalic.otf]
+\setsansfont{lmsans10-regular.otf}
+\setmonofont{lmmono10-regular.otf}[Scale=MatchLowercase]
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,longtable,array,graphicx}
+\usepackage{microtype}
+\usepackage[hidelinks,unicode]{hyperref}
+\usepackage{titlesec}
+\titleformat{\section}{\normalfont\large\bfseries}{\thesection}{0.9em}{}
+\titlespacing*{\section}{0pt}{6ex plus 1ex minus .4ex}{2.6ex plus .3ex}
+\titleformat{\subsection}{\normalfont\normalsize\bfseries}{\thesubsection}{0.8em}{}
+\titlespacing*{\subsection}{0pt}{4ex plus .8ex minus .3ex}{1.6ex plus .2ex}
+\pagestyle{plain}
+\linespread{1.12}
+\setlength{\parindent}{1.2em}
+\setlength{\parskip}{0pt plus 1pt}
+\setlength{\emergencystretch}{2em}
+
+\newtheoremstyle{airy}{14pt plus 3pt minus 2pt}{14pt plus 3pt minus 2pt}{\itshape}{}{\bfseries}{.}{0.6em}{}
+\newtheoremstyle{airydef}{14pt plus 3pt minus 2pt}{14pt plus 3pt minus 2pt}{\normalfont}{}{\bfseries}{.}{0.6em}{}
+\theoremstyle{airy}
+\newcommand{\thmid}{}
+\newtheorem*{idtheorem}{Theorem~\thmid}
+\newenvironment{theorem}[2][]{\renewcommand{\thmid}{#2}%
+  \if\relax\detokenize{#1}\relax\begin{idtheorem}\else\begin{idtheorem}[#1]\fi}%
+  {\end{idtheorem}}
+\newtheorem{corollary}{Corollary}[section]
+\newtheorem{proposition}{Proposition}[section]
+\theoremstyle{airydef}
+\newtheorem{definition}{Definition}[section]
+\newtheorem{remark}{Remark}[section]
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\T}{\mathbb{T}}
+\newcommand{\Bset}{\{0,1\}}
+\newcommand{\Trit}{\mathsf{Trit}}
+\newcommand{\dd}{\,\mathrm{d}}
+\newcommand{\bv}{\mathbf{v}}
+\newcommand{\bJ}{\mathbf{J}}
+\newcommand{\bF}{\mathbf{F}}
+\newcommand{\bB}{\mathbf{B}}
+\newcommand{\bfK}{\mathbf{f}_K}
+\newcommand{\bfL}{\mathbf{f}_L}
+\newcommand{\bomega}{\boldsymbol{\omega}}
+\newcommand{\xor}{\mathbin{\oplus}}
+
+\hypersetup{pdftitle={Aquarius 2.0 and 2.1: Theorems A21--A25 (additive extension of Paper 1.9.0)}}
+\begin{document}
+%% ---- numbers of Paper 1.9.0 at the insertion point --------------------------
+\setcounter{section}{8}\setcounter{equation}{50}\setcounter{corollary}{1}
+\makeatletter
+\def\@currentlabel{8}
+\def\AqExtPaperLabel#1#2{\@ifundefined{r@#1}{\expandafter\gdef\csname r@#1\endcsname{{#2}{}{}{Doc-Start}{}}}{}}
+\AqExtPaperLabel{eq:central}{1}
+\AqExtPaperLabel{eq:modalflow}{19}
+\AqExtPaperLabel{tab:lean}{1}
+\AqExtPaperLabel{cor:nested_erasure}{8.1}
+\makeatother
+\noindent{\large\bfseries Aquarius 2.0 and 2.1: Theorems A21--A25}\par\smallskip
+\noindent\textit{Additive extension of Paper~1.9.0, for insertion directly after Theorem~A20 (The Monad in the Cup) and before the Conclusion. In standalone review builds, section, equation, and citation numbers match those of the inserted version.}\par\medskip
+\fi
+%% ---- tables of the extension are numbered E1, E2, ... -----------------------
+\newcounter{AqExtSavedTable}\setcounter{AqExtSavedTable}{\value{table}}\setcounter{table}{0}
+\let\AqExtSavedTheTable\thetable \let\AqExtSavedTheHTable\theHtable
+\renewcommand{\thetable}{E\arabic{table}}\renewcommand{\theHtable}{E\arabic{table}}
+%% ============================================================================
+%% Aquarius 2.0
+%% ============================================================================
+\subsection*{Aquarius 2.0: Co-Rotating Conjugate Transport and Separable Binary Tensor Resonance}\label{sec:aquarius-two}
+
+Theorem~A20 leaves one resident in one vessel: an interior that erases nothing, and a boundary across which it speaks. Aquarius~2.0 puts two questions to that boundary. How seldom may it speak while a witness outside still holds the vessel's state exactly, and how much of a search can the interior settle before a single word crosses?
+
+The scribe Ahmose multiplies by doubling: he writes the multiplicand, doubles it line by line, and adds only the lines he has marked, one for each binary digit one of the multiplier~\cite{chace1927}; this is the binary method of powers~\cite[Section~4.6.3]{knuth1997}. Leibniz asked how two clocks can agree at every hour and counted three ways: an influence passing between them, as between the two pendulums that Huygens hung from one beam~\cite{huygens1665}; an attendant who sets one by the other at every moment; or a making so exact that each keeps the other's time by following its own law~\cite{leibniz1696}. Theorem~A21 takes the third way and keeps the second as its test. The lattice and its witness each advance one conjugate root by the same deterministic law. While no oscillation crosses the threshold the channel is silent, and the quiet ticks are counted where they occur; when the boundary speaks, the witness crosses the whole silence in the doublings of Ahmose, and one frame of fixed size exposes any disagreement.
+
+\begin{definition}[Lifting ladder and co-rotating transport]\label{def:corotate}
+Let $\Sigma$ be a set of state roots. A \emph{ladder} is a family of maps $L_j:\Sigma\to\Sigma$ ($j\in\N$), and it is a \emph{lifting ladder} when it obeys the doubling law $L_{j+1}=L_j\circ L_j$ for every $j$. Write $n\in\N$ in binary as $n=2^{j_1}+\dots+2^{j_p}$ with $j_1<\dots<j_p$, so that $p=\operatorname{popcount}(n)$. The \emph{lifting schedule} of $n$ is $(j_1,\dots,j_p)$, and the \emph{co-rotating transport} of a root $r$ across $n$ quiet ticks is
+\begin{equation}\label{eq:corotate}
+\operatorname{corotate}(r,\ell,n)=L_{j_p}\circ\dots\circ L_{j_1}(r),
+\end{equation}
+one step for each rung of the schedule, where $\ell$ names the partition whose ladder $L=L^{\ell}$ is used. Given an emission map $F_{\mathrm{next}}:\Sigma\times\mathcal{O}\to\Sigma$, an \emph{event} $e=(n,\mathrm{obs})\in\N\times\mathcal{O}$ carries a root $r$ to
+\begin{equation}\label{eq:emit}
+r_{\mathrm{next}}(r,e)=F_{\mathrm{next}}\bigl(\operatorname{corotate}(r,\ell,n),\,\mathrm{obs}\bigr),
+\end{equation}
+and a list of events carries a root $r_0$ to its \emph{root transcript}, the list of the roots after each event.
+\end{definition}
+
+\begin{theorem}[Co-rotating conjugate transport and logarithmic quiet-step folding]{A21}
+Let a reversible cavity lattice with states $\mathcal{G}$ advance by one oscillation $F:\mathcal{G}\to\mathcal{G}$ on each tick $k\in\N$, and let an external verifier hold the conjugate state root $r_k=\pi(g_k)\in\Sigma$ of a partition $\ell$, where $\pi:\mathcal{G}\to\Sigma$ and $\pi\circ F=\bar F\circ\pi$ as in Theorem~A0(a). Let $L$ be a ladder on $\Sigma$ with $L_0=\bar F$. An oscillation that crosses no threshold is \emph{quiet}: its transition count and invariant counters stay in the rotor memory of the lattice and the channel stays silent. When the oscillation at tick $k'=k+\Delta k$ ($\Delta k\ge 1$) is the first after tick $k$ to cross, the root crosses the $\Delta k-1$ quiet ticks by \eqref{eq:corotate} and the emission by \eqref{eq:emit}, with $n=\Delta k-1$.
+\begin{enumerate}
+\item[(a)] \emph{Logarithmic step complexity and composition law.} For every ladder and every $n$, the transport \eqref{eq:corotate} takes exactly $\operatorname{popcount}(n)$ steps, on rungs with $2^{j_1}+\dots+2^{j_p}=n$, and $2^{\operatorname{popcount}(n)}\le n+1$. A quiet span of $\Delta k-1$ ticks therefore takes exactly
+\[
+\operatorname{popcount}(\Delta k-1)\le\lfloor\log_2\Delta k\rfloor
+\]
+steps, with equality at every $\Delta k=2^w$. For a lifting ladder,
+\[
+\operatorname{corotate}(r,\ell,n)=\bar F^{\,n}(r),\qquad
+\operatorname{corotate}\bigl(\operatorname{corotate}(r,\ell,m),\ell,n\bigr)=\operatorname{corotate}(r,\ell,m+n),
+\]
+and $\pi\bigl(F^n(g)\bigr)=\operatorname{corotate}\bigl(\pi(g),\ell,n\bigr)$ for every lattice state $g$. Every rotor $\gamma$ of a monoid acting on $\Sigma$ supplies a lifting ladder $L_j(r)=\gamma^{2^j}\cdot r$, built by repeated squaring, for which $\operatorname{corotate}(r,\ell,n)=\gamma^n\cdot r$. With steps of $89$ bytes, the step messages of a span total $89\operatorname{popcount}(\Delta k-1)\le 89\lfloor\log_2\Delta k\rfloor$ bytes, at most the $4096-184=3912$ bytes that a boundary frame leaves after its header whenever $\Delta k-1<2^{43}$; the frame forms a word of exactly $4096$ bytes for every span and every observation, with no geometry delta.
+\item[(b)] \emph{Deterministic synchronization invariant.} Let the lattice emit by $G_{\mathrm{next}}:\mathcal{G}\times\mathcal{O}\to\mathcal{G}$ with $\pi\bigl(G_{\mathrm{next}}(g,o)\bigr)=F_{\mathrm{next}}\bigl(\pi(g),o\bigr)$, and let $L$ be a lifting ladder. Then $\pi\bigl(G_{\mathrm{next}}(F^n(g),o)\bigr)=r_{\mathrm{next}}\bigl(\pi(g),(n,o)\bigr)$: two endpoints that start from one root $r_0$ hold one root after every event. If moreover $F_{\mathrm{next}}$ is injective and $n\mapsto\operatorname{corotate}(r,\ell,n)$ is injective for every $r$, then $e\mapsto r_{\mathrm{next}}(r,e)$ is injective, and so is the root transcript as a function of the list of events: a report whose quiet span, observation, or number or order of events differs from the lattice's yields a different root. The transport of a lifting ladder is injective in $n$ whenever the orbit $n\mapsto\bar F^{\,n}(r)$ is, as when $\bar F$ is injective and $r$ is not periodic, or when the root carries a tick reading $\tau:\Sigma\to\N$ with $\tau\circ\bar F=\tau+1$. If also $\tau\bigl(F_{\mathrm{next}}(r,o)\bigr)=\tau(r)+1$, then $\tau\bigl(r_{\mathrm{next}}(r,e)\bigr)=\tau(r)+n+1$, which at $\tau(r)=k$ and $n=\Delta k-1$ is $k'$: a reported tick index $\tilde k\ne k'$ contradicts the root.
+\item[(c)] \emph{Decoupled duty cycle.} Let one oscillation take the time $T_{\mathrm{osc}}>0$ and the packing of one frame $T_{\mathrm{pack}}\ge 0$. Over $n\ge1$ emissions that span $k_n\ge 1$ ticks, the utilization is
+\begin{equation}\label{eq:duty}
+\eta_n=\frac{k_n\,T_{\mathrm{osc}}}{k_n\,T_{\mathrm{osc}}+n\,T_{\mathrm{pack}}}=\frac{T_{\mathrm{osc}}}{T_{\mathrm{osc}}+T_{\mathrm{pack}}/(k_n/n)}.
+\end{equation}
+If the spans $\Delta k_1,\Delta k_2,\dots$ are pairwise independent, identically distributed and integrable with $\mathbb{E}[\Delta k]>0$, and $k_n=\Delta k_1+\dots+\Delta k_n$, then almost surely
+\begin{equation}\label{eq:duty_limit}
+\eta_n\longrightarrow\frac{T_{\mathrm{osc}}}{T_{\mathrm{osc}}+T_{\mathrm{pack}}/\mathbb{E}[\Delta k]}\qquad(n\to\infty),
+\end{equation}
+a limit in which neither the event-to-dispatch latency $T_{\mathrm{wake}}$ nor the verification round trip $T_{\mathrm{rtt}}$ appears. Let frame $i$ be emitted at the time $t_i$, with $t_{i+1}\ge t_i+T_{\mathrm{osc}}$, and hold one slot of a ring buffer of depth $R$ for a residence time $\varrho_i\le\varrho_{\max}$ (the round trip $T_{\mathrm{rtt}}$, when a slot is held until its verification returns). If $R\,T_{\mathrm{osc}}>\varrho_{\max}$, then at every emission at most $R-1$ earlier frames still hold slots, so the lattice never waits for the channel. When $R\,T_{\mathrm{osc}}<\varrho$ and frames one oscillation apart each reside for $\varrho$, all $R$ slots remain held when the next frame arrives, making the bound sharp. A channel that instead waits out $T_{\mathrm{wake}}+T_{\mathrm{rtt}}$ at every emission has the limit \eqref{eq:duty_limit} with $T_{\mathrm{pack}}+T_{\mathrm{wake}}+T_{\mathrm{rtt}}$ in place of $T_{\mathrm{pack}}$, which is strictly smaller whenever $T_{\mathrm{rtt}}>0$.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+(a) The schedule lists the places of the ones of $n$, so it has $\operatorname{popcount}(n)$ rungs and their powers of two sum to $n$. Halving gives $\operatorname{popcount}(n)=(n\bmod 2)+\operatorname{popcount}(\lfloor n/2\rfloor)$, and by induction $2^{\operatorname{popcount}(n)}\le 2^{\,n\bmod 2}\bigl(\lfloor n/2\rfloor+1\bigr)\le n+1$. At $n=\Delta k-1$ this is $2^{\operatorname{popcount}(\Delta k-1)}\le\Delta k$, which gives the logarithm, and $2^w-1$ has $w$ ones. Under the doubling law $L_j=\bar F^{\,2^j}$ by induction on $j$, so \eqref{eq:corotate} applies $\bar F$ exactly $2^{j_1}+\dots+2^{j_p}=n$ times; iterates compose by adding their exponents, and Theorem~A0(a) gives $\pi\circ F^n=\bar F^{\,n}\circ\pi$. For a rotor, $\gamma^{2^{j+1}}=\gamma^{2^j}\gamma^{2^j}$ is the doubling law and $L_0^{\,n}(r)=\gamma^n\cdot r$. A span below $2^{43}$ has at most $43$ ones, and $43\cdot 89=3827\le 3912$; the frame has $4096$ bytes by its definition.
+(b) By (a) and the hypothesis on $G_{\mathrm{next}}$, $\pi(G_{\mathrm{next}}(F^n(g),o))=F_{\mathrm{next}}(\pi(F^n(g)),o)=F_{\mathrm{next}}(\operatorname{corotate}(\pi(g),\ell,n),o)$. If $r_{\mathrm{next}}(r,e)=r_{\mathrm{next}}(r,e')$, injectivity of $F_{\mathrm{next}}$ gives equal transported roots and equal observations, and injectivity of the transport gives equal spans. Two equal transcripts have equal first roots, hence equal first events, hence one root from which the remaining events start, and induction on the list finishes. By (a) the transport of a lifting ladder is the orbit map $n\mapsto\bar F^{\,n}(r)$. If $\tau\circ\bar F=\tau+1$, then $\tau(\bar F^{\,n}(r))=\tau(r)+n$ separates the points of the orbit; if $\bar F$ is injective and $\bar F^{\,m}(r)=\bar F^{\,n}(r)$ with $m<n$, cancelling $m$ applications leaves $\bar F^{\,n-m}(r)=r$, a period. Finally $\tau\bigl(F_{\mathrm{next}}(\bar F^{\,n}(r),o)\bigr)=\tau(r)+n+1$.
+(c) The lattice computes for $k_n\,T_{\mathrm{osc}}$ and packs for $n\,T_{\mathrm{pack}}$; dividing numerator and denominator by $k_n$ gives \eqref{eq:duty}. By the strong law of large numbers for pairwise independent, identically distributed, integrable variables~\cite{etemadi1981}, $k_n/n\to\mathbb{E}[\Delta k]$ almost surely, and $x\mapsto T_{\mathrm{osc}}/(T_{\mathrm{osc}}+T_{\mathrm{pack}}/x)$ is continuous at every $x>0$. For the ring, $t_{j+d}\ge t_j+d\,T_{\mathrm{osc}}$ by induction on $d$, so a frame $j<i$ still held at $t_i$, that is $t_i<t_j+\varrho_j$, has $(i-j)\,T_{\mathrm{osc}}<\varrho_{\max}<R\,T_{\mathrm{osc}}$ and hence $i-j\le R-1$; at most $R-1$ such $j$ exist. With $t_i=i\,T_{\mathrm{osc}}$ every $j<R$ has $t_R-t_j\le R\,T_{\mathrm{osc}}<\varrho$. The comparison holds because the denominator grows by $(T_{\mathrm{wake}}+T_{\mathrm{rtt}})/\mathbb{E}[\Delta k]>0$.
+\end{proof}
+
+In \eqref{eq:central} the lattice is $\Phi$ and its witness holds $\bar\Phi$: the root is the conjugate of the state under $\pi$, and co-rotation is the statement that the two sides of $\pi\circ F=\bar F\circ\pi$ turn together~\cite{katokhasselblatt1995}. Silence is therefore information. A quiet oscillation tells the witness one thing, that one more tick has passed, and the witness advances that count directly; the frame that ends the silence is bound to everything before it, as in a chain of time-stamps~\cite{haberstornetta1991}, with injectivity standing for collision resistance as in Theorem~A20(c). The step count holds for every ladder. The doubling law is the one assumption the composition law needs beyond determinism: a quiet tick must act on the root as a rotor does, so that its powers can be squared. Part~(c) is the reason to fold. The latency of the channel enters only through the depth of the ring that must outlast it, and the utilization keeps the form \eqref{eq:duty_limit} however slow the witness is.
+
+The second question is how much the interior can settle unaided. Descartes' second rule divides each difficulty into as many parts as it admits~\cite{descartes1637}, and a sum of two distances obeys it exactly: the least sum of two independent choices is the sum of the two least. Hamming measured the distance between two binary words by the number of places in which they differ~\cite{hamming1950}. Theorem~A22 keeps each cavity in its own lossless code, turns it by additions, rotations and exclusive ors that Theorem~A20(b) composes into an exact bijection, and searches two rails of sixty-four words against a lane of targets by measuring every rail once.
+
+\begin{theorem}[Native cavity resolution and separable binary tensor resonance]{A22}
+Let a cavity of $128$ bytes hold eight vessel-local particles of Pass~H, each of $56$ active state bits and one odd-harmonic trit of Theorem~A17, and each resolved in a register of four words of $32$ bits, $(a,b,c,d)\in(\Z/2^{32}\Z)^4$.
+\begin{enumerate}
+\item[(a)] \emph{Bijective native cavity resolution.} A particle has $2^{56}\cdot 3$ states, and the eight particles of a cavity are in bijection with $\Bset^{448}\times\Trit^{8}$: $448$ active state bits and eight trits, with no padding coordinate and $2^{448}3^{8}$ states, where
+\[
+2^{460}<2^{448}3^{8}<2^{461},\qquad 2^{1584}<3^{1000}<2^{1585},\qquad 2^{12679}<3^{8000}<2^{12680}.
+\]
+A particle therefore carries $56+\log_23\in(57.584,\,57.585)$ bits and a cavity $448+8\log_23\in(460.679,\,460.680)$ bits, within the $2^{128}$ states of one register and the $8\cdot 128$ bits of one cavity. A \emph{vessel turn} with rotation amounts $\kappa=(\kappa_1,\kappa_2,\kappa_3,\kappa_4)$ runs the six steps
+\[
+a\leftarrow a+b,\quad d\leftarrow d\xor a,\quad d\leftarrow d\lll\kappa_1,\quad c\leftarrow c+d,\quad b\leftarrow b\xor c,\quad b\leftarrow b\lll\kappa_2,
+\]
+and then the same six with $\kappa_3$ and $\kappa_4$, the additions taken modulo $2^{32}$. For all rotation amounts every vessel turn, and the composite $T$ of two, is a bijection of the $2^{128}$ register states with $T^{-1}(T(s))=s$. Computing $T(s)$, copying a readout $\mathrm{out}(T(s))$ into a fresh register by $\xor$ and uncomputing returns $s$ and leaves the readout, the copy being its own inverse. For every decoding $\mathrm{dec}$ of particles into the register with $\mathrm{enc}\circ\mathrm{dec}=\mathrm{id}$,
+\[
+\mathrm{enc}\Bigl(T^{-1}\bigl(T(\mathrm{dec}(x))\bigr)\Bigr)=x
+\]
+for every particle $x$: decoding, uncomputing and restoring leave no discrepancy, and no bit of the register is erased.
+\item[(b)] \emph{Kronecker-separable binary tensor resonance.} For $x,y\in\Bset^{n}$ let $d_H(x,y)=\operatorname{popc}_n(x\xor y)$ be the number of places in which they differ. Let $L_r,R_c\in\Bset^{128}$ be the words of a left and a right rail, $r,c\in\{0,\dots,63\}$, let $P_v\in\Bset^{128}$ be $B$ lane targets, $v\in\{0,\dots,B-1\}$, and let
+\[
+D(r,c,v)=d_H(L_r,P_v)+d_H(R_c,P_v),
+\]
+the Hamming distance between the $256$-bit words $L_r\Vert R_c$ and $P_v\Vert P_v$. Then for every $v$
+\begin{equation}\label{eq:separation}
+\min_{r,c}\bigl(d_H(L_r,P_v)+d_H(R_c,P_v)\bigr)=\Bigl(\min_{r}d_H(L_r,P_v)\Bigr)+\Bigl(\min_{c}d_H(R_c,P_v)\Bigr).
+\end{equation}
+If $r^\star(v)$ and $c^\star(v)$ minimize the two rail distances for each $v$, and $v^\star$ minimizes $D(r^\star(v),c^\star(v),v)$, then $D\bigl(r^\star(v^\star),c^\star(v^\star),v^\star\bigr)\le D(r,c,v)$ for all $64\cdot 64\cdot B$ candidates, and such minimizers exist. The $(64+64)B$ rail distances determine them, each one binary inner product of $128$-bit words, $\sum_i(-1)^{x_i+y_i}=128-2\,d_H(x,y)$. Since $64\cdot 64\cdot B=32\,(64+64)B$, every inner product settles thirty-two candidates: $65{,}536$ candidates from $2048$ inner products, or $32$ tiles of $8\times 8$, at $B=16$, and $131{,}072$ from $4096$, or $64$ tiles, at $B=32$. A claimed candidate is verified against a threshold $\theta$ by the single test $\operatorname{popc}_{128}(L_r\xor P_v)+\operatorname{popc}_{128}(R_c\xor P_v)\le\theta$, whose cost depends neither on $B$ nor on the number of candidates. For every target $t\in\Bset^{n}$ exactly $\binom{n}{j}$ words lie at distance $j$ from $t$, and exactly $\binom{2n}{j}$ pairs $(x,y)$ have $d_H(x,t)+d_H(y,t)=j$; at $n=128$, among the $2^{256}$ pairs,
+\begin{equation}\label{eq:tail}
+\#\bigl\{(x,y):d_H(x,t)+d_H(y,t)\le\theta\bigr\}=\sum_{j=0}^{\theta}\binom{256}{j},
+\end{equation}
+so the distance of a uniformly random pair of rail words from any target is distributed exactly as $\mathrm{Binomial}(256,\tfrac12)$.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+(a) $\Bset^{56}\times\Trit$ has $2^{56}\cdot 3$ elements; regrouping eight pairs as a pair of eight-tuples and reading $8\times 56$ bits as $448$ is a bijection, and the three brackets compare integers. They give $1.584<\log_23<1.585$ and $12.679<8\log_23<12.680$, while $2^{56}\cdot 3\le 2^{128}$ and $2^{448}3^8<2^{461}\le 2^{1024}$. Each of the six steps is a bijection of the register with an explicit inverse: subtraction modulo $2^{32}$ undoes the addition, the exclusive or is its own inverse, and rotation to the right undoes rotation to the left by any amount. Theorem~A20(b) composes them, so a turn of twelve steps and a pair of turns are bijections with $T^{-1}(T(s))=s$. Uncomputing returns $s$ while the fresh register holds $0\xor\mathrm{out}(T(s))$, and a second copy restores any register since $y\xor u\xor u=y$, as in Theorem~A14(c). Finally $\mathrm{enc}(T^{-1}(T(\mathrm{dec}(x))))=\mathrm{enc}(\mathrm{dec}(x))=x$.
+(b) $x_i\ne y_i$ exactly when $(x\xor y)_i=1$, and the places of a concatenation are those of its two halves. For \eqref{eq:separation}, every sum $a_r+b_c$ is at least $\min a+\min b$, and the pair of minimizers attains it. Applying this for each $v$ and then minimizing over $v$ gives the global statement, and minimizers exist on finite nonempty sets. In $\sum_i(-1)^{x_i+y_i}$ the $d_H(x,y)$ differing places contribute $-1$ and the others $+1$. The counts are $64\cdot 64\cdot B=32\cdot 128\,B$, $128\cdot 16=2048=32\cdot 64$ and $128\cdot 32=4096=64\cdot 64$, and the test is the definition of $D$. The map $x\mapsto x\xor t$ is a bijection of $\Bset^n$ carrying the words at distance $j$ from $t$ to the words with $j$ ones, which number $\binom{n}{j}$; by the concatenation identity a pair is a word of $2n$ bits at distance $j$ from $t\Vert t$, which gives $\binom{2n}{j}$, and summing over $j\le\theta$ gives \eqref{eq:tail}.
+\end{proof}
+
+Theorem~A14 makes any Boolean map reversible by carrying its program on $2^n$ wires. A vessel turn needs no such wrapper: addition modulo $2^{32}$, rotation and exclusive or are already bijections of the register, in the quarter-round shape of~\cite{bernstein2008}, so the cavity computes, copies its answer and uncomputes in the manner of Bennett~\cite{bennett1973} on its own $128$ bits. The table $D(\cdot,\cdot,v)$ is the Kronecker sum of two vectors of sixty-four entries, and \eqref{eq:separation} is the distributive law of addition over the minimum. The pair of rail minima is a retained boundary in the sense of Section~1: $64+64$ numbers through which the minimum over $64\cdot 64$ candidates factors, exactly. Read in signs, the least distance is the greatest inner product, and that is the resonance: each rail is struck once against each target, and the loudest answer on the left and the loudest on the right are together the loudest of all. The test of part~(b) certifies that a claimed candidate lies under its threshold; it does not certify that the candidate is the least. The count \eqref{eq:tail} is exact for rail words drawn uniformly and independently. Candidates that share a rail are not independent of one another, so \eqref{eq:tail} calibrates the expected number of candidates under a threshold, by linearity of expectation, and makes no claim about their joint law.
+
+\medskip\noindent\emph{Laboratory record for Theorems~A21 and~A22.} Tables~\ref{tab:ext-m1} and~\ref{tab:ext-t4} reproduce, value for value, the measurements recorded in \texttt{measurements/\allowbreak hardware-metrology.json} (schema \texttt{aquarius.\allowbreak empirical-metrology.v2}) on an Apple~M1, with isolated operating-system processes, and on a Tesla~T4. The record fixes a boundary frame of $4096$ bytes with a header of $184$ bytes, a geometry delta of $0$ bytes and step messages of $89$ bytes; a cavity of $128$ bytes holding $8$ particles, $460.68$ lossless bits and $0$ unused padding bits; and for the T4 $40$ streaming multiprocessors, a board power limit of $70.0$~W, an idle power of $10.73$~W, no register spills and $32$ binary matrix-multiply operations per cell. Its tick-desynchronization control was rejected, and it reports a batch wire compression of $64.72$ against serial transmission. The measurements anchor the theorems and are used in none of their proofs.
+
+{\footnotesize\setlength{\tabcolsep}{4pt}\setlength{\LTcapwidth}{\textwidth}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.44\textwidth}rrrrr@{}}
+\caption{Recorded on an Apple~M1. Co-rotating conjugate transport through the embedded gate wrapper (Theorem~A21): G1, multi-domain gate; G2, high-silence threshold gate; G3, full lattice of $112$~MiB. Native cavity resolution (Theorem~A22(a)): N1, full lattice; N2, high-frequency run. A dash marks a quantity the record does not hold for that run; ``32k'' is the size named by the record where it holds no exact count.}\label{tab:ext-m1}\\
+\toprule
+Recorded quantity & G1 & G2 & G3 & N1 & N2\\
+\midrule
+\endfirsthead
+\toprule
+Recorded quantity & G1 & G2 & G3 & N1 & N2\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+Cavities & $32{,}768$ & 32k & $917{,}504$ & $917{,}504$ & 32k\\
+Particles & $262{,}144$ & -- & $7{,}340{,}032$ & $7{,}340{,}032$ & --\\
+Stacked depth & -- & -- & -- & $32$ & --\\
+Oscillations executed & $64$ & $64$ & -- & $16$ & $64$\\
+Quiet oscillations folded on chip & $37$ & $59$ & -- & $6$ & $55$\\
+Boundary frames emitted & $27$ & $5$ & -- & -- & --\\
+Frame suppression (\%) & $57.81$ & $92.19$ & -- & $37.5$ & $85.94$\\
+Wire bytes each way & -- & $20{,}480$ & -- & -- & --\\
+Hardware occupancy (\%) & $99.92$ & $99.92$ & $100.0$ & $99.96$ & --\\
+Wall utilization (\%) & $99.76$ & $99.73$ & $99.8$ & $99.55$ & --\\
+Event wake to dispatch, mean ($\mu$s) & $46.51$ & $40.25$ & $70.49$ & $21.55$ & $21.03$\\
+Sustained end to end, forward-equivalent ($10^{6}$/s) & -- & -- & $166.948$ & -- & --\\
+Raw device, forward-equivalent ($10^{6}$/s) & -- & -- & $167.2844$ & -- & --\\
+Sustained end to end, reversible ($10^{9}$/s) & -- & -- & -- & $5.1812$ & --\\
+Sustained end to end, forward-equivalent ($10^{9}$/s) & -- & -- & -- & $10.3623$ & $9.4239$\\
+Acceleration over embedded gate wrapper & -- & -- & -- & $62.07$ & --\\
+Theorem~A17 transitions ($10^{22}$/s) & -- & $3.980144$ & $4.1737$ & $259.0575$ & $235.5978$\\
+Theorem~A17 transitions, total ($10^{24}$) & -- & -- & -- & $3.758096$ & --\\
+Two-domain verified events & $42$ & -- & -- & -- & --\\
+Two-domain high-threshold events & $14$ & -- & -- & -- & --\\
+Two-domain quiet oscillations folded & $59$ & -- & -- & -- & --\\
+Exact base-unit conservation & true & -- & -- & true & --\\
+Base units conserved & $5\times10^{9}$ & -- & -- & -- & --\\
+Decode, uncompute, restore discrepancies & $0,0,0$ & $0,0,0$ & $0,0,0$ & $0,0,0$ & $0,0,0$\\
+\end{longtable}
+}
+
+{\footnotesize\setlength{\tabcolsep}{4pt}\setlength{\LTcapwidth}{\textwidth}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.40\textwidth}rrrrr@{}}
+\caption{Recorded on a Tesla~T4 (Theorems~A21 and~A22(b)): S, scalar \texttt{int32} baseline at full memory; P, separable tensor peak; V, separable tensor at full memory ($88\%$); C1, co-rotating end-to-end run over multiple domains; C2, co-rotating high-silence run. A dash marks a quantity the record does not hold for that run.}\label{tab:ext-t4}\\
+\toprule
+Recorded quantity & S & P & V & C1 & C2\\
+\midrule
+\endfirsthead
+\toprule
+Recorded quantity & S & P & V & C1 & C2\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+Cavities & $100{,}469{,}504$ & $4{,}194{,}304$ & $100{,}469{,}504$ & -- & --\\
+Particles & $803{,}756{,}032$ & $33{,}554{,}432$ & $803{,}756{,}032$ & -- & --\\
+Memory allocated (GiB) & $11.9769$ & -- & $11.9769$ & -- & --\\
+Lossless Pass~H bits & -- & -- & $4.6284\times10^{10}$ & -- & --\\
+Elapsed (ms) & -- & $1165.6749$ & $2421.5364$ & -- & --\\
+Reversible evaluations ($10^{9}$/s) & $3.9223$ & -- & -- & -- & --\\
+Forward-equivalent evaluations ($10^{9}$/s) & $7.8446$ & -- & -- & -- & --\\
+Theorem~A17 transitions, single pass ($10^{25}$) & $2.572$ & -- & -- & -- & --\\
+Raw $128$-bit projections ($10^{9}$/s) & -- & $943.2404$ & -- & -- & --\\
+Raw one-bit tensor operations ($10^{12}$/s) & -- & $241.4695$ & $216.1675$ & -- & --\\
+Factored $256$-bit candidates ($10^{12}$/s) & -- & $30.1837$ & $27.0209$ & -- & --\\
+Sustained end-to-end candidates ($10^{12}$/s) & -- & -- & -- & $28.8264$ & $28.8716$\\
+Pure device candidates ($10^{12}$/s) & -- & -- & -- & $29.4289$ & --\\
+Speedup over scalar \texttt{int32} & -- & $3847.7$ & -- & -- & --\\
+Pass~H VRAM time share (\%) & -- & $0.5336$ & -- & -- & --\\
+Average power (W) & $56.93$ & $66.25$ & $64.75$ & $64.97$ & $61.93$\\
+Joules per $10^{12}$ candidates & -- & $2.1951$ & $2.3963$ & $2.2537$ & $2.1451$\\
+$10^{12}$ candidates per joule & -- & $0.4556$ & -- & -- & $0.4662$\\
+Oscillations executed & -- & -- & -- & -- & $32$\\
+Quiet oscillations folded on chip & -- & -- & -- & -- & $28$\\
+Frame suppression (\%) & -- & -- & -- & -- & $87.5$\\
+Wire bytes each way & -- & -- & -- & -- & $16{,}384$\\
+Hardware occupancy (\%) & -- & -- & -- & $98.5$ & $99.0$\\
+Wall utilization (\%) & -- & -- & -- & $97.95$ & $98.73$\\
+Event wake to dispatch, mean ($\mu$s) & -- & -- & -- & $23.03$ & $50.42$\\
+Two-domain verified events & -- & -- & -- & $41$ & --\\
+Two-domain quiet oscillations folded & -- & -- & -- & $19$ & --\\
+Exact base-unit conservation & -- & -- & -- & true & --\\
+Reference parity mismatches & $0$ & $0$ & $0$ & -- & --\\
+Decode, uncompute, restore discrepancies & $0,0,0$ & $0,0,0$ & $0,0,0$ & -- & $0,0,0$\\
+\end{longtable}
+}
+
+\noindent The recorded values meet the theorems at the following points, each an exact computation on the tabulated figures.
+\begin{enumerate}
+\item \emph{Folding and the uniform frame (Theorem~A21(a)).} Where the record holds both counts, quiet and emitting oscillations sum to the oscillations executed, $37+27=64$ and $59+5=64$, and the recorded suppression is the quiet fraction in every run: $37/64=57.8125\%$, $59/64=92.1875\%$, $6/16=37.5\%$, $55/64=85.9375\%$ and $28/32=87.5\%$. The bytes on the wire are whole frames: $20{,}480=5\cdot 4096$ for the five frames of G2, and $16{,}384=4\cdot 4096$ for the $32-28=4$ emitting oscillations of C2. The runs that record their length execute at most $64$ oscillations, so their quiet spans lie far below the $2^{43}$ of part~(a).
+\item \emph{Synchronization (Theorem~A21(b)).} The tick-desynchronization control was rejected, the observed counterpart of the root mismatch of part~(b). The two-domain gate G1 verified $42$ events, $14$ of them above the high threshold, with $59$ quiet oscillations folded, and the two-domain run C1 verified $41$ events with $19$ folded.
+\item \emph{Duty cycle (Theorem~A21(c)).} Where both rates are recorded, wall utilization is the ratio of the sustained end-to-end rate to the raw device rate: $166.948/167.2844=99.80\%$ on G3 and $28.8264/29.4289=97.95\%$ on C1. Across all runs it stays between $97.95\%$ and $99.8\%$ while the mean latency from event wake to dispatch ranges from $21.03$ to $70.49~\mu$s. G1 and G2 emit $27$ and $5$ frames and differ by $0.03$ points of wall utilization, so the record does not resolve a cost of packing a frame at this scale. The record holds no value of $T_{\mathrm{osc}}$, $T_{\mathrm{pack}}$, $T_{\mathrm{rtt}}$ or $R$, so the limit \eqref{eq:duty_limit} and the ring condition are not tested numerically by these data.
+\item \emph{Cavity code and exact return (Theorem~A22(a)).} The recorded $460.68$ lossless bits per cavity are $448+8\log_23=460.6797\ldots$ to two places, inside the bracket of part~(a). $917{,}504$ cavities of $128$ bytes are $112$~MiB and $100{,}469{,}504$ are $11.9769$~GiB, as recorded, and $100{,}469{,}504\,(448+8\log_23)=4.6284\times10^{10}$ bits. Every run records zero decode, zero uncompute and zero restore discrepancies. The forward-equivalent rate is twice the reversible rate wherever both are recorded ($10.3623/5.1812$ on N1 and $7.8446/3.9223$ on S), consistent with a reversible evaluation counted as one computation and one uncomputation. N1 sustains $10.3623\times10^{9}$ forward-equivalent evaluations per second against the $166.948\times10^{6}$ of G3 on the same lattice, which is the recorded factor $62.07$.
+\item \emph{Separation and resonance (Theorem~A22(b)).} P evaluates $35{,}184{,}372{,}088{,}832=2^{45}$ candidates in $1165.6749$~ms, which is the recorded $30.1837\times10^{12}$ per second, and V evaluates $65{,}432{,}171{,}053{,}056$ in $2421.5364$~ms, the recorded $27.0209\times10^{12}$; both totals, and the $52{,}776{,}558{,}133{,}248=3\cdot 2^{44}$ candidates of the two domains of C1, are multiples of $64\cdot 64$. The ratio of factored candidates to raw $128$-bit projections on P is $30.1837\times10^{12}/943.2404\times10^{9}=32.000$, the factor $64\cdot 64\cdot B/\bigl((64+64)B\bigr)$ of part~(b), and the $32$ binary matrix-multiply operations per cell of the record equal the number of tiles at $B=16$. The factored result agrees with the scalar reference at every comparison (zero parity mismatches), which is \eqref{eq:separation} observed, and the recorded speedup $3847.7$ is $30.1837\times10^{12}/7.8446\times10^{9}$. Energy per $10^{12}$ candidates is average power over rate: $66.25/30.1837$, $64.75/27.0209$, $64.97/28.8264$ and $61.93/28.8716$ give $2.195$, $2.396$, $2.254$ and $2.145$~J, against the recorded $2.1951$, $2.3963$, $2.2537$ and $2.1451$.
+\item \emph{Transition counts.} The record also counts transitions of the ring of Theorem~A17. Wherever it holds both rates, that count is $2.5\times10^{14}$ per forward-equivalent evaluation: $2.590575\times10^{24}/10.3623\times10^{9}$ on N1, $4.1737\times10^{22}/166.948\times10^{6}$ on G3 and $2.355978\times10^{24}/9.4239\times10^{9}$ on N2; the recorded total of N1 is $10^{15}$ times the product $7{,}340{,}032\cdot 32\cdot 16$ of its particles, stacked depth and oscillations. These factors serve purely as conventions of the record, outside the theorems and claims proved above.
+\end{enumerate}
+An NVIDIA~L4 reference run at $151{,}772{,}160$ cavities ($1{,}214{,}177{,}280$ particles, $18.0927$~GiB, a Pass~H VRAM time share of $0.5015\%$) records $1.4502\times10^{9}$ reversible and $2.9004\times10^{9}$ forward-equivalent evaluations per second with zero discrepancies. The record also holds a projected efficiency for a medium other than those measured; a projection is not an observation, and it is not tabulated here.
+
+%% ============================================================================
+%% Aquarius 2.1
+%% ============================================================================
+\subsection*{Aquarius 2.1: Multi-Oscillator Shared-State Equilibrium and Exact Conservation}\label{sec:aquarius-two-one}
+
+One vessel and one witness keep one root. Aquarius~2.1 asks what many oscillators keep together: how they divide one state space without touching, why their strokes cancel on the common beam, how witnesses who hear the same events in different orders come to hold the same record, how a reward is divided without the loss of a fraction, and why every device does better inside such a ring than outside it.
+
+In the \emph{Timaeus} the craftsman cuts the fabric of the world's soul into two bands, bends them into an outer circle of the Same and an inner circle of the Different, and sets them revolving in opposite senses~\cite{plato_timaeus}. Huygens, kept to his room in February 1665, saw two pendulum clocks hung from one beam fall into opposite swings and stay there~\cite{huygens1665}; in the modern account that is the motion in which their pulls on the beam cancel~\cite{bennett2002}. Theorem~A23 gives each oscillator a place and a phase. The places are dyadic apertures cut from one manifold, with the uncut remainder kept on the books as negative space; the phases are the $N$-th roots of unity, taken once by an outer lens and once, in the opposite sense, by its mirror.
+
+\begin{definition}[Dyadic apertures and the aperture ledger]\label{def:ledger}
+Fix $D\in\N$ and the manifold $\mathcal{M}=[0,2^{D})\subset\N$. The \emph{dyadic aperture} of zoom depth $d\le D$ and index $i$ is the aligned interval $[\,i\,2^{D-d},\,(i+1)\,2^{D-d})$ of width $2^{D-d}$; for $d<D$ its two halves, of depth $d+1$ and indices $2i$ and $2i+1$, are \emph{buddies}. An \emph{aperture ledger} is a pair $(\mathcal{A},\mathcal{N})$ of finite multisets of apertures, the allocated apertures and the remaining negative space. It starts at $(\emptyset,\{\mathcal{M}\})$ and changes by four moves: \emph{split} a cell of $\mathcal{N}$ of depth less than $D$ into its two buddies; \emph{allocate} a cell of $\mathcal{N}$ to an oscillator, moving it to $\mathcal{A}$; \emph{release} a cell of $\mathcal{A}$ back to $\mathcal{N}$; and \emph{merge} two buddies of $\mathcal{N}$ into their parent. A ledger is \emph{reachable} when finitely many moves produce it.
+\end{definition}
+
+\begin{theorem}[Counter-rotating dual-lens dyadic partition and harmonic wave cancellation]{A23}
+On the $36$-bit three-dimensional Hilbert state manifold $\mathcal{M}=[0,2^{36})$ of $68{,}719{,}476{,}736$ states, let an outer physical helicoid lens stand at the phases $+\theta_j=2\pi j/N$ and a counter-rotating conjugate mirror lens at $-\theta_j\pmod{2\pi}$, and let each participating oscillator of dyadic zoom depth $d\in\{0,\dots,24\}$ hold an aligned aperture of width $2^{36-d}$ carved from the negative space.
+\begin{enumerate}
+\item[(a)] \emph{Exact fractal partition conservation.} For every $D$, every move of the ledger leaves unchanged the number of cells that contain each state and the total width of all cells. In every reachable ledger each state $x<2^{D}$ therefore lies in exactly one cell of $\mathcal{A}\cup\mathcal{N}$ and no cell reaches outside $\mathcal{M}$: there are no gaps and no overlaps, and
+\[
+\sum_{A\in\mathcal{A}}|A|+\sum_{C\in\mathcal{N}}|C|=2^{D}.
+\]
+Carving an aperture $q$ levels below a free cell of depth $d_0$, with $d_0+q\le D$, is $q$ splits and one allocation; it yields an aperture of width $2^{D-d_0-q}$ and leaves $q$ buddies in the negative space. For every bijection $H$ of $[0,2^{D})$ onto a set of sites, such as the Hilbert curve onto the sites of a cubic grid, the state $H^{-1}(y)$ of every site $y$ lies in exactly one cell of the ledger. At $D=36$ all $2^{36}$ states are conserved through every sequence of moves and every mixture of depths, and an aperture of depth $d\le 24$ holds at least $2^{12}=4096$ states.
+\item[(b)] \emph{Harmonic wave cancellation and the Gaussian phase-jitter identity.} For every harmonic $m$ the mirror lens carries the conjugate phasor, $e^{im(-\theta_j)}=\overline{e^{im\theta_j}}=e^{im\theta_{N-j}}$: the two lenses pass through the same $N$ phases in opposite order, and each pair sums to the real number $2\cos m\theta_j$. The ideal phasor sum is
+\[
+S_m=\sum_{j=0}^{N-1}e^{im\theta_j}=\begin{cases}N,&N\mid m,\\[2pt]0,&N\nmid m,\end{cases}
+\]
+so $S_m=0$ on the harmonics $1\le m\le N-1$ and $S_N=N$; at $N=12$ the eleven harmonics $1,\dots,11$ cancel and the twelfth sums to $12$. If the phases are $\phi_j=\theta_j+\epsilon_j$ with $\epsilon_0,\dots,\epsilon_{N-1}$ pairwise independent, each distributed as $\mathcal{N}(0,\sigma^2)$, then $Z_m=\sum_{j=0}^{N-1}e^{im\phi_j}$ satisfies
+\begin{equation}\label{eq:jitter}
+\mathbb{E}\bigl[\,|Z_m|^2\,\bigr]=N+\bigl(|S_m|^2-N\bigr)\,e^{-m^2\sigma^2}
+\end{equation}
+for every $m$, which is $N\bigl(1-e^{-m^2\sigma^2}\bigr)$ for $1\le m\le N-1$.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+(a) A cell of depth $d<D$ is the disjoint union of its two buddies, each of half its width, so a split or a merge changes neither the number of cells that contain a given state nor the total width; allocation and release move a cell between $\mathcal{A}$ and $\mathcal{N}$ and change neither. In the initial ledger the single cell $\mathcal{M}$ contains exactly the states $x<2^{D}$ and has width $2^{D}$, and induction on the number of moves carries both statements to every reachable ledger. A count of one on every state of $\mathcal{M}$ is the absence of gaps and of overlaps, and a count of zero outside keeps every cell inside. Carving follows a path of child choices below the free cell: each split leaves the buddy not chosen in $\mathcal{N}$, $q$ splits reach depth $d_0+q$, and the cell reached is allocated. A bijection relabels the states, and the count is taken at $H^{-1}(y)<2^{D}$. For $d\le 24$, $2^{36-d}\ge 2^{12}$.
+(b) Conjugation negates the phase, and $-m\theta_j\equiv m\theta_{N-j}\pmod{2\pi}$ for every integer $m$. With $\zeta=e^{2\pi i/N}$, $S_m=\sum_j(\zeta^m)^j$, which by Theorem~A18(b) is $N$ when $\zeta^m=1$ and $0$ otherwise; $\zeta$ is a primitive $N$-th root of unity, so $\zeta^m=1$ exactly when $N$ divides $m$. For the jitter, $|Z_m|^2=\sum_{j,k}e^{im(\theta_j-\theta_k)}e^{im\epsilon_j}e^{-im\epsilon_k}$. Each of the $N$ diagonal terms is $1$. For $j\ne k$ independence factors the expectation, and the characteristic function of the Gaussian, $\mathbb{E}[e^{it\epsilon}]=e^{-\sigma^2t^2/2}$, gives $\mathbb{E}[e^{im\epsilon_j}]\,\mathbb{E}[e^{-im\epsilon_k}]=e^{-m^2\sigma^2}$; the off-diagonal phasors sum to $|S_m|^2-N$. With $S_m=0$ the total is $N-N\,e^{-m^2\sigma^2}$.
+\end{proof}
+
+Part~(a) is the buddy system of storage allocation~\cite{knowlton1965} read as a conservation law. Dividing the width identity by $2^{36}$, the allocated depths satisfy Kraft's inequality $\sum_{A\in\mathcal{A}}2^{-d(A)}\le 1$~\cite{kraft1949}, with the negative space as its exact slack and equality when none remains. The Hilbert curve~\cite{hilbert1891} enters only as a relabelling, so the partition holds for every curve and in every dimension; what the curve adds is locality, since it carries each aligned interval of $8^{q}$ states onto a cube of side $2^{q}$, and a deepest aperture onto a cube of $16^3$ sites. Part~(b) is the mirror of Theorem~A9 written for phases: the reflection $j\mapsto N-j$ of the dihedral ring~\cite{golubitskystewart2002} is complex conjugation, and the cancellation is the dark core of Theorem~A18(b). In \eqref{eq:jitter} the jitter attenuates the coherent part by $e^{-m^2\sigma^2}$ and returns the remainder as an incoherent floor $N(1-e^{-m^2\sigma^2})$, the form in which Debye and Waller found thermal motion to act on a diffracted beam~\cite{debye1913,waller1923}. At small $\sigma$ the floor is $N m^2\sigma^2$ to first order: the leakage of a ring of clocks is its phase variance.
+
+Pacioli's rule for the merchant's books is that every entry is written twice, once as debit and once as credit, so that the two sides close on one sum and nothing leaves the books unrecorded~\cite{pacioli1494}. Shapiro and his co-authors showed that replicas whose state only grows, under a merge that is commutative, associative and idempotent, converge whatever the network does to the order of their messages~\cite{shapiro2011}. Theorem~A24 joins the two. The witnesses of the ring merge what they hear by union and commit to it in one canonical order, and the reward they settle is carried in fixed point, with the part no whole unit can express kept as a carry.
+
+\begin{theorem}[Order-independent co-rotating set-union convergence and exact fixed-point $Q_{64.64}$ conservation]{A24}
+Let $K$ independent verifying nodes, synchronized by uniform $4096$-byte peer state frames, admit verified events over disjoint dyadic subtrees of $[0,2^{36})$.
+\begin{enumerate}
+\item[(a)] \emph{Order-independent epoch convergence.} Let each node hold its admitted events as a finite set $s$ and admit a delivered batch $\mathcal{B}$ by $s\mapsto s\cup\mathcal{B}$. Union is idempotent, commutative and associative, and after any schedule of batches $\mathcal{B}_1,\dots,\mathcal{B}_q$ the node holds $s\cup\mathcal{B}_1\cup\dots\cup\mathcal{B}_q$. Two schedules that deliver the same events, in any order, with any repetition and in any batching, therefore leave the same set and the same canonical sorted commitment
+\[
+C_h=\mathrm{Root}\bigl(\operatorname{sort}(s)\bigr),
+\]
+for every root map and every linear order of the events; if $\mathrm{Root}$ is injective, two nodes hold one commitment if and only if they hold the same events. Events admitted in disjoint apertures form disjoint sets, so the union over disjoint subtrees counts every event once.
+\item[(b)] \emph{Exact $Q_{64.64}$ sub-unit and verifier-pool conservation.} Let $U$ sub-units make one base unit, $U=2^{64}=18{,}446{,}744{,}073{,}709{,}551{,}616$ in $Q_{64.64}$. A pool holds for each account $i$ a carry $c_i$ and a count $P_i$ of settled whole units, and a vault $V$ of undistributed sub-units. An epoch with a budget of $b$ sub-units and integer weights $w_i$ credits the floor shares $q_i=\lfloor(b+V)\,w_i/\sum_jw_j\rfloor$, taken as $0$ when every weight is zero, and sets
+\begin{equation}\label{eq:settle}
+p_i=\Bigl\lfloor\frac{c_i+q_i}{U}\Bigr\rfloor,\qquad c_i'=(c_i+q_i)\bmod U,\qquad P_i'=P_i+p_i,\qquad V'=b+V-\sum_iq_i .
+\end{equation}
+Then $U P_i'+c_i'=U P_i+c_i+q_i$ for every account, $c_i'<U$, the vault $V'$ is less than the number of accounts whenever some weight is positive, and the total value $U\sum_iP_i+\sum_ic_i+V$ rises by exactly $b$. Over any sequence of epochs, with any budgets and any weights, it rises by exactly the sum of the budgets. Let each epoch reward $R_h$ be divided between a pool of contributors weighted by work and a pool of low-power verifiers weighted by verification, the verifiers receiving the budget $\lfloor\beta R_h\rfloor$ of a fixed-point share $\beta\le 1$ with $\beta U\in\N$, and the contributors the rest. Then the value held by the two pools together rises by exactly $R_h$ in every epoch, and by exactly the sum of the rewards over any sequence of epochs: there is no rounding drift, and no remainder is lost.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+(a) The three laws are those of the union of sets. By induction on the schedule, $(\cdots((s\cup\mathcal{B}_1)\cup\mathcal{B}_2)\cdots)\cup\mathcal{B}_q=s\cup(\mathcal{B}_1\cup\dots\cup\mathcal{B}_q)$, which depends only on the set of events delivered; permuting the batches or repeating one does not change that set. Equal sets have equal sorted lists and hence equal commitments, and an injective $\mathrm{Root}$ returns the sorted list, whose entries form $s$. An event lying in two disjoint apertures would place one state in both.
+(b) Division with remainder gives $c_i+q_i=U p_i+c_i'$ with $c_i'<U$, which is the account identity. Each floor share is at most its exact share, so $\sum_iq_i\le b+V$ and $V'$ is a natural number; summing the account identity and adding $V'$ gives $U\sum_iP_i'+\sum_ic_i'+V'=U\sum_iP_i+\sum_ic_i+\sum_iq_i+\bigl(b+V-\sum_iq_i\bigr)$, in which the credits cancel and $b$ remains. Writing $(b+V)\,w_i=q_iW+z_i$ with $z_i<W=\sum_jw_j$ and summing over the accounts, $V'W=\sum_iz_i<|I|\,W$. Induction on the list of epochs gives the sequence. For two pools, $\lfloor\beta R_h\rfloor\le R_h$ because $\beta\le 1$, so the two budgets are natural numbers with sum $R_h$, and the identity of one pool applies to each.
+\end{proof}
+
+Part~(a) is the grow-only set of replicated data types~\cite{shapiro2011}: because the merge is a join, a node needs no clock and no ordering from the network, only that every event arrives at last, and Theorem~A21 supplies the frames that carry them. The commitment is the Name of Theorem~A20(c) taken over the canonical order, so two nodes compare one root in place of two sets. Part~(b) keeps the carry, as the junction of Theorem~A10 does: the fraction that a payout cannot express is neither rounded away nor paid early, and it stays in the account that earned it. Every sub-unit is at each moment in exactly one of three places, a settled unit, a carry or the vault, which is Pacioli's balance proved for every sequence of epochs.
+
+Rousseau's hunters can take a stag only together, and each is tempted by a hare that he can take alone~\cite{rousseau1755}. That game has two equilibria, and Harsanyi and Selten distinguish the one that pays every player more from the one that risks less~\cite{harsanyiselten1988}. A ring with exact carries, no rent and suppressed stale work changes the game: joining is better whatever the others do, so there is one equilibrium~\cite{nash1950}, and it is the one that pays everyone more.
+
+\begin{theorem}[Asymmetric cooperative equilibrium across heterogeneous hardware]{A25}
+Let a heterogeneous population $I$ of physical computing devices have energy costs $e_i>0$ in joules per unit of work, spanning legacy and current fixed-function hardware and native separable-tensor devices, let value be counted in units of the cost of one joule, and let $\rho>0$ be the expected reward per unit of work. Under standalone coordination a device pays a proportional coordination fee $f$, loses a fraction $s$ of its work as stale, loses $t_i\ge 0$ per unit of work to minimum-payout truncation and earns no verification income. Inside the shared-state cooperative ring it pays no coordination rent, loses only the residual stale fraction $s_R$ left by the harmonic suppression of Theorem~A23(b), loses nothing to truncation by Theorem~A24(b), and earns $v_i\ge 0$ per unit of work for verification. Its net expected returns per joule are
+\begin{equation}\label{eq:returns}
+u_i^{\mathrm{S}}=\frac{(1-f)(1-s)\,\rho-t_i}{e_i}-1,\qquad u_i^{\mathrm{R}}=\frac{(1-s_R)\,\rho+v_i}{e_i}-1,
+\end{equation}
+and a low-power verifying node that spends $\varepsilon_{\mathrm{node}}>0$ per epoch and receives the share $\beta$ of the node reward $R_{\mathrm{node}}$ has the return $u^{\mathrm{V}}=\beta R_{\mathrm{node}}/\varepsilon_{\mathrm{node}}-1$.
+\begin{enumerate}
+\item[(a)] \emph{Strict dominance across all fixed-function tiers.} For every device,
+\[
+u_i^{\mathrm{R}}-u_i^{\mathrm{S}}=\frac{\rho\,(f+s-fs-s_R)+v_i+t_i}{e_i},
+\]
+so $u_i^{\mathrm{R}}>u_i^{\mathrm{S}}$ at every energy cost whenever $s_R<f+s-fs=1-(1-f)(1-s)$. When the ring suppresses stale work entirely ($s_R=0$) and $f\ge 0$, $0\le s\le 1$, this holds whenever $f+s>0$. The gain $G_i=\rho\,(f+s-fs-s_R)+v_i+t_i$ per unit of work is worth $G_i/e_i$ per joule, strictly more to a device of lower energy cost.
+\item[(b)] \emph{Positive-margin expansion for native separable-tensor devices and low-power verifiers.} If $e_{\mathrm{ss}}<(1-s_R)\,\rho$ and $(1-f)(1-s)\,\rho<e_{\mathrm{fixed}}$, a native separable-tensor device of cost $e_{\mathrm{ss}}$ has positive return in the ring while a fixed-function device of cost $e_{\mathrm{fixed}}$ has negative return standalone, and such reward densities $\rho$ exist whenever $0<e_{\mathrm{ss}}<e_{\mathrm{fixed}}$, $s_R<1$ and $s_R<f+s-fs$. A verifying node has $u^{\mathrm{V}}>0$ if and only if $\beta R_{\mathrm{node}}>\varepsilon_{\mathrm{node}}$, and $u^{\mathrm{V}}=-1$ with no share. In the game in which each device chooses the ring or standalone coordination and is paid $u_i^{\mathrm{R}}$ or $u_i^{\mathrm{S}}$ accordingly, under the condition of~(a) joining is strictly dominant; the profile in which every device joins is a strict Nash equilibrium and the only Nash equilibrium; and it pays every device at least as much as every other profile, and strictly more than the profile in which none joins. For general payoffs under which joining is strictly dominant and no member of the ring is harmed when others join, the all-ring profile likewise pays every device at least as much as every other profile.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+(a) Subtracting the two returns of \eqref{eq:returns}, the terms $-1$ cancel and $(1-s_R)-(1-f)(1-s)=f+s-fs-s_R$. With $\rho>0$, $t_i,v_i\ge 0$ and $e_i>0$ the difference is positive. At $s_R=0$, $f+s-fs=f(1-s)+s>0$ when $f\ge 0$, $0\le s\le 1$ and $f+s>0$. For $0<e_1<e_2$ and $G>0$, $G/e_2<G/e_1$.
+(b) $u^{\mathrm{R}}>0$ is $(1-s_R)\rho+v>e_{\mathrm{ss}}$ and $u^{\mathrm{S}}<0$ is $(1-f)(1-s)\rho-t<e_{\mathrm{fixed}}$, which the two hypotheses give because $v,t\ge 0$. The density $\rho=e_{\mathrm{fixed}}/(1-s_R)$ satisfies both: $(1-s_R)\rho=e_{\mathrm{fixed}}>e_{\mathrm{ss}}$, and $(1-f)(1-s)<1-s_R$ gives $(1-f)(1-s)\rho<e_{\mathrm{fixed}}$. $\beta R_{\mathrm{node}}/\varepsilon_{\mathrm{node}}>1$ is $\beta R_{\mathrm{node}}>\varepsilon_{\mathrm{node}}$. By (a) each device is paid strictly more for joining whatever the others choose. So no device gains by leaving the all-ring profile, and in any other profile a device outside the ring gains by joining, so no other profile is an equilibrium. The payoff of a device in any profile is $u_i^{\mathrm{R}}$ or the smaller $u_i^{\mathrm{S}}$, hence at most its all-ring payoff $u_i^{\mathrm{R}}$. In the general case a member of the ring is paid no more than when all join, and a device outside is paid less than it would be after joining.
+\end{proof}
+
+The asymmetry is in the denominator. The ring returns the same gain per unit of work to every device, and a joule buys the efficient device more work, so the devices that need the ring least gain the most from it, and none loses. Theorem~A25 is a theorem about the payoff model \eqref{eq:returns}. The fee, the stale fractions, the truncation loss, the reward density and the verification share are its parameters, and whether a population of devices meets its hypotheses is a question for measurement.
+
+\medskip\noindent\emph{Laboratory record for Theorems~A23--A25.} Table~\ref{tab:ext-mesh} reproduces the recorded values for the mesh and its settlement, each beside the claim it meets.
+
+{\footnotesize\setlength{\tabcolsep}{4pt}\setlength{\LTcapwidth}{\textwidth}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.40\textwidth}r>{\raggedright\arraybackslash}p{0.30\textwidth}@{}}
+\caption{Recorded for the multi-oscillator mesh and its settlement (Theorems~A23--A25). The four fixed-function classes are reference classes of the record; only the two Tesla~T4 figures are marked there as observed.}\label{tab:ext-mesh}\\
+\toprule
+Recorded quantity & Value & Claim it meets\\
+\midrule
+\endfirsthead
+\toprule
+Recorded quantity & Value & Claim it meets\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\multicolumn{3}{@{}l}{\emph{Dual-lens Hilbert partition}}\\
+Manifold bits & $36$ & $D=36$, Theorem~A23(a)\\
+Total states & $68{,}719{,}476{,}736$ & $2^{36}$\\
+Allocated apertures & $20$ & $|\mathcal{A}|$\\
+Negative-space fragments & $18$ & $|\mathcal{N}|$\\
+Overlaps & $0$ & exact cover, Theorem~A23(a)\\
+Gaps & $0$ & exact cover, Theorem~A23(a)\\
+Exact partition conserved & true & width identity, Theorem~A23(a)\\
+Bijective three-dimensional Hilbert cells verified & $4096$ & relabelling $H$ on $16^3$ sites\\
+Unit Manhattan steps verified & $4095$ & $4096-1$ consecutive sites\\[3pt]
+\multicolumn{3}{@{}l}{\emph{Harmonic piston wave on the ring of twelve}}\\
+Oscillators & $12$ & $N=12$\\
+Cancelled harmonics, largest magnitude & $9.3\times10^{-15}$ & $S_m=0$ for $1\le m\le 11$\\
+Coherent sum on the $N$-th harmonic & $12.0$ & $S_{12}=12$\\
+Phase jitter $\sigma$ (rad) & $0.00083$ & hypothesis of \eqref{eq:jitter}\\
+First-harmonic leakage power ratio & $6.889\times10^{-7}$ & $1-e^{-\sigma^2}$\\
+Suppression against a $0.1$~rad baseline & $14{,}443.56$ & $(1-e^{-0.01})/(1-e^{-\sigma^2})$\\
+Suppression against random phase & $1{,}451{,}589.99$ & $1/(1-e^{-\sigma^2})$\\[3pt]
+\multicolumn{3}{@{}l}{\emph{Fixed-point $Q_{64.64}$ conservation}}\\
+Sub-units per base unit & $18{,}446{,}744{,}073{,}709{,}551{,}616$ & $U=2^{64}$\\
+Micro-contributor epochs & $8$ & epochs of \eqref{eq:settle}\\
+Micro-contributor whole units settled & $3$ & $P_i$\\
+Micro-contributor retained carry (sub-units) & $6{,}640{,}827{,}866{,}535{,}438{,}584$ & $c_i<U$\\
+Exact conservation & true & Theorem~A24(b), one pool\\
+Unified multi-tier settlement conserved & true & Theorem~A24(b), two pools\\[3pt]
+\multicolumn{3}{@{}l}{\emph{Stateless sub-watt verifier}}\\
+Memory footprint (bytes) & $6864$ & below $32{,}768$\\
+Fits a $32$~KiB microcontroller & true & \\
+Elliptic-curve operations & $0$ & \\
+Verification energy ($\mu$J) & $0.0341$ & scale of $\varepsilon_{\mathrm{node}}$, Theorem~A25(b)\\
+Valid & true & \\[3pt]
+\multicolumn{3}{@{}l}{\emph{Energy cost, joules per $10^{12}$ units of work}}\\
+Legacy fixed-function, class~A & $95.0$ & $e_{\mathrm{fixed}}$\\
+Mid-generation fixed-function, class~B & $34.0$ & $e_{\mathrm{fixed}}$\\
+Current air-cooled fixed-function, class~C & $13.5$ & $e_{\mathrm{fixed}}$\\
+Current liquid-cooled fixed-function, class~D & $9.5$ & $e_{\mathrm{fixed}}$\\
+Observed Tesla~T4 separable tensor, peak & $2.1951$ & $e_{\mathrm{ss}}$\\
+Observed Tesla~T4 separable tensor, co-rotating end to end & $2.1451$ & $e_{\mathrm{ss}}$\\
+Efficiency ratio against class~D & $4.43$ & $9.5/2.1451$\\
+\end{longtable}
+}
+
+\begin{enumerate}
+\item \emph{Partition (Theorem~A23(a)).} The recorded manifold has $36$ bits and $68{,}719{,}476{,}736=2^{36}$ states, and its $20$ allocated apertures and $18$ negative-space fragments cover it with no overlap and no gap. The Hilbert relabelling was verified bijective on $4096=16^3$ sites, with $4095$ unit Manhattan steps between consecutive sites; $4096$ is the size of one deepest aperture.
+\item \emph{Cancellation and jitter (Theorem~A23(b)).} With $12$ oscillators the cancelled harmonics have recorded magnitude at most $9.3\times10^{-15}$, the floating-point shadow of the exact $S_m=0$, and the coherent sum is $12.0=S_{12}$. At the recorded jitter $\sigma=0.00083$~rad, \eqref{eq:jitter} gives a first-harmonic leakage $\mathbb{E}|Z_1|^2/N=1-e^{-\sigma^2}=6.889\times10^{-7}$, a suppression $1/(1-e^{-\sigma^2})=1{,}451{,}589.99$ against uniformly random phases, for which $\mathbb{E}|Z_1|^2=N$, and a suppression $(1-e^{-0.01})/(1-e^{-\sigma^2})=14{,}443.56$ against a jitter of $0.1$~rad. These are the three recorded values to every recorded digit.
+\item \emph{Convergence and conservation (Theorem~A24).} The record takes $U=2^{64}$ sub-units to the base unit, written out as $18{,}446{,}744{,}073{,}709{,}551{,}616$. A micro-contributor settled $3$ whole units over $8$ epochs and retains a carry of $6{,}640{,}827{,}866{,}535{,}438{,}584<2^{64}$ sub-units, a settled state of \eqref{eq:settle} that by the account identity holds
+\[
+3\cdot 2^{64}+6{,}640{,}827{,}866{,}535{,}438{,}584=61{,}981{,}060{,}087{,}664{,}093{,}432
+\]
+credited sub-units from an empty start. The record marks conservation as exact and the unified settlement of several tiers as conserved, and the co-rotating gate G1 of Table~\ref{tab:ext-m1} conserves $5\times10^{9}$ base units exactly.
+\item \emph{Verifier and energy (Theorem~A25).} The stateless verifier occupies $6864$ bytes, within the $32{,}768$ of a $32$~KiB microcontroller, performs no elliptic-curve operation and spends $0.0341~\mu$J on a verification, the measured scale of $\varepsilon_{\mathrm{node}}$. The recorded energy costs per $10^{12}$ units of work are $95.0$, $34.0$, $13.5$ and $9.5$~J for the four fixed-function classes and $2.1951$ and $2.1451$~J for the two observed separable-tensor runs, so $e_{\mathrm{ss}}<e_{\mathrm{fixed}}$ holds against every class, by the recorded factor $9.5/2.1451=4.43$ against the most efficient. The two kinds of device count different units of work, and Theorem~A25 applies to them under one reward density $\rho$ per recorded unit. The record holds no value of $f$, $s$, $s_R$, $t_i$, $v_i$, $\beta$, $R_{\mathrm{node}}$ or $\rho$.
+\end{enumerate}
+
+\subsection*{Formal verification of Theorems A21--A25}\label{sec:aquarius-ext-lean}
+
+Theorems~A21--A25 are machine-checked in the Lean~4.35.0 and Mathlib v4.35.0 of Theorems~A0--A20~\cite{lean4,mathlib}, in two additive modules that import the existing development and modify none of it: \texttt{CorotatingResonance.lean} for Theorems~A21 and~A22, and \texttt{CooperativeMesh.lean} for Theorems~A23--A25. Table~\ref{tab:ext-lean} lists their $115$ declarations, which stand beside the $159$ of Table~\ref{tab:lean}. None uses \texttt{sorry}, \texttt{admit}, a custom axiom or \texttt{native\_decide}, and \texttt{\#print axioms} reports only \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}, or no axiom. The strong law of large numbers in Theorem~A21(c) and the characteristic function of the Gaussian in Theorem~A23(b) are those of Mathlib. Stated in the text and not formalized are the readings that join the checked statements to the machine: the residence time as a round trip in Theorem~A21(c), the passage from the integer brackets of Theorem~A22(a) to logarithms and from the count \eqref{eq:tail} to a probability and to an expected number of candidates, the locality of the Hilbert curve after Theorem~A23, and the laboratory records of Tables~\ref{tab:ext-m1}--\ref{tab:ext-mesh}.
+
+{\footnotesize\setlength{\LTcapwidth}{\textwidth}
+\begin{longtable}{@{}l>{\raggedright\arraybackslash}p{0.53\textwidth}l@{}}
+\caption{Machine-checked Lean~4 declarations of Theorems~A21--A25, additive to \texttt{lean/Aquarius/}.}\label{tab:ext-lean}\\
+\toprule
+Statement & Checked Lean declarations & Module\\
+\midrule
+\endfirsthead
+\toprule
+Statement & Checked Lean declarations & Module\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+Theorem~A21(a) & \texttt{A21\_a\_step\_count},\allowbreak\ \texttt{A21\_a\_schedule\_sum},\allowbreak\ \texttt{A21\_a\_schedule\_increasing},\allowbreak\ \texttt{A21\_a\_two\_pow\_popcount\_le},\allowbreak\ \texttt{A21\_a\_popcount\_le\_log},\allowbreak\ \texttt{A21\_a\_popcount\_all\_ones},\allowbreak\ \texttt{A21\_a\_popcount\_le\_width},\allowbreak\ \texttt{A21\_a\_span\_steps},\allowbreak\ \texttt{A21\_a\_lift\_bytes},\allowbreak\ \texttt{A21\_a\_corotate\_eq\_iterate},\allowbreak\ \texttt{A21\_a\_composition},\allowbreak\ \texttt{A21\_a\_conjugate\_transport},\allowbreak\ \texttt{A21\_a\_rotor\_corotate},\allowbreak\ \texttt{A21\_a\_uniform\_frame},\allowbreak\ \texttt{A21\_a\_lift\_fits\_frame} & \texttt{CorotatingResonance.lean}\\
+Theorem~A21(b) & \texttt{A21\_b\_orbit\_injective\_of\_tick},\allowbreak\ \texttt{A21\_b\_orbit\_injective\_of\_aperiodic},\allowbreak\ \texttt{A21\_b\_span\_binding},\allowbreak\ \texttt{A21\_b\_event\_binding},\allowbreak\ \texttt{A21\_b\_mismatch\_detected},\allowbreak\ \texttt{A21\_b\_transcript\_binding},\allowbreak\ \texttt{A21\_b\_tick\_reading},\allowbreak\ \texttt{A21\_b\_tick\_mismatch},\allowbreak\ \texttt{A21\_b\_endpoints\_agree} & \texttt{CorotatingResonance.lean}\\
+Theorem~A21(c) & \texttt{A21\_c\_duty\_identity},\allowbreak\ \texttt{A21\_c\_duty\_limit},\allowbreak\ \texttt{A21\_c\_duty\_cycle\_ae},\allowbreak\ \texttt{A21\_c\_gap},\allowbreak\ \texttt{A21\_c\_ring\_never\_stalls},\allowbreak\ \texttt{A21\_c\_ring\_sharp},\allowbreak\ \texttt{A21\_c\_decoupled\_gt\_blocking} & \texttt{CorotatingResonance.lean}\\
+Theorem~A22(a) & \texttt{cavityEquiv},\allowbreak\ \texttt{A22\_a\_particle\_card},\allowbreak\ \texttt{A22\_a\_cavity\_card},\allowbreak\ \texttt{A22\_a\_information\_bracket},\allowbreak\ \texttt{A22\_a\_register\_card},\allowbreak\ \texttt{A22\_a\_turn\_bijective},\allowbreak\ \texttt{A22\_a\_two\_turns\_bijective},\allowbreak\ \texttt{A22\_a\_uncompute\_exact},\allowbreak\ \texttt{A22\_a\_compute\_copy\_uncompute},\allowbreak\ \texttt{A22\_a\_decode\_exact},\allowbreak\ \texttt{A22\_a\_resolution\_round\_trip},\allowbreak\ \texttt{A22\_a\_code\_fits} & \texttt{CorotatingResonance.lean}\\
+Theorem~A22(b) & \texttt{A22\_b\_hamming\_eq\_popc\_xor},\allowbreak\ \texttt{A22\_b\_concat},\allowbreak\ \texttt{A22\_b\_inner\_product},\allowbreak\ \texttt{A22\_b\_separation},\allowbreak\ \texttt{A22\_b\_rail\_separation},\allowbreak\ \texttt{A22\_b\_rail\_separation\_64},\allowbreak\ \texttt{A22\_b\_global\_min},\allowbreak\ \texttt{A22\_b\_resonance\_exists},\allowbreak\ \texttt{A22\_b\_work\_count},\allowbreak\ \texttt{A22\_b\_candidate\_counts},\allowbreak\ \texttt{A22\_b\_verify\_iff},\allowbreak\ \texttt{A22\_b\_shell\_card},\allowbreak\ \texttt{A22\_b\_tail\_card},\allowbreak\ \texttt{A22\_b\_pair\_shell\_card},\allowbreak\ \texttt{A22\_b\_pair\_tail\_card},\allowbreak\ \texttt{A22\_b\_pair\_space\_card} & \texttt{CorotatingResonance.lean}\\
+Theorem~A23(a) & \texttt{A23\_a\_step\_cover},\allowbreak\ \texttt{A23\_a\_step\_width},\allowbreak\ \texttt{A23\_a\_exact\_cover},\allowbreak\ \texttt{A23\_a\_width\_conservation},\allowbreak\ \texttt{A23\_a\_kraft},\allowbreak\ \texttt{A23\_a\_no\_gap},\allowbreak\ \texttt{A23\_a\_no\_overlap},\allowbreak\ \texttt{A23\_a\_inside},\allowbreak\ \texttt{A23\_a\_carve\_steps},\allowbreak\ \texttt{A23\_a\_carve\_reachable},\allowbreak\ \texttt{A23\_a\_carve\_width},\allowbreak\ \texttt{A23\_a\_carve\_buddies},\allowbreak\ \texttt{A23\_a\_hilbert\_transport},\allowbreak\ \texttt{A23\_a\_manifold\_states},\allowbreak\ \texttt{A23\_a\_min\_aperture} & \texttt{CooperativeMesh.lean}\\
+Theorem~A23(b) & \texttt{A23\_b\_harmonic\_sum},\allowbreak\ \texttt{A23\_b\_harmonic\_cancellation},\allowbreak\ \texttt{A23\_b\_harmonic\_resonance},\allowbreak\ \texttt{A23\_b\_ring12},\allowbreak\ \texttt{A23\_b\_mirror\_conj},\allowbreak\ \texttt{A23\_b\_mirror\_lens},\allowbreak\ \texttt{A23\_b\_dual\_lens\_real},\allowbreak\ \texttt{A23\_b\_gaussian\_jitter},\allowbreak\ \texttt{A23\_b\_jitter\_residual} & \texttt{CooperativeMesh.lean}\\
+Theorem~A24(a) & \texttt{A24\_a\_merge\_semilattice},\allowbreak\ \texttt{A24\_a\_order\_independent},\allowbreak\ \texttt{A24\_a\_permutation},\allowbreak\ \texttt{A24\_a\_duplication},\allowbreak\ \texttt{A24\_a\_disjoint\_subtrees},\allowbreak\ \texttt{A24\_a\_epoch\_convergence},\allowbreak\ \texttt{A24\_a\_commit\_binding} & \texttt{CooperativeMesh.lean}\\
+Theorem~A24(b) & \texttt{A24\_b\_account\_exact},\allowbreak\ \texttt{A24\_b\_carry\_lt},\allowbreak\ \texttt{A24\_b\_epoch\_conservation},\allowbreak\ \texttt{A24\_b\_conservation},\allowbreak\ \texttt{A24\_b\_vault\_lt},\allowbreak\ \texttt{A24\_b\_micro\_contributor},\allowbreak\ \texttt{A24\_b\_mesh\_epoch\_conservation},\allowbreak\ \texttt{A24\_b\_mesh\_conservation},\allowbreak\ \texttt{A24\_b\_q64\_conservation} & \texttt{CooperativeMesh.lean}\\
+Theorem~A25(a) & \texttt{A25\_a\_gain\_identity},\allowbreak\ \texttt{A25\_a\_strict\_dominance},\allowbreak\ \texttt{A25\_a\_dominance\_ideal},\allowbreak\ \texttt{A25\_a\_asymmetric\_gain} & \texttt{CooperativeMesh.lean}\\
+Theorem~A25(b) & \texttt{A25\_b\_margin\_expansion},\allowbreak\ \texttt{A25\_b\_regime\_nonempty},\allowbreak\ \texttt{A25\_b\_tabulated\_regime},\allowbreak\ \texttt{A25\_b\_verifier\_positive},\allowbreak\ \texttt{A25\_b\_verifier\_standalone},\allowbreak\ \texttt{A25\_b\_strict\_nash},\allowbreak\ \texttt{A25\_b\_all\_ring\_nash},\allowbreak\ \texttt{A25\_b\_unique\_nash},\allowbreak\ \texttt{A25\_b\_payoff\_dominant\_of\_monotone},\allowbreak\ \texttt{A25\_b\_mesh\_dominant},\allowbreak\ \texttt{A25\_b\_payoff\_dominant},\allowbreak\ \texttt{A25\_cooperative\_equilibrium} & \texttt{CooperativeMesh.lean}\\
+\end{longtable}
+}
+%% ---- restore the table counter of Paper 1.9.0 --------------------------------
+\setcounter{table}{\value{AqExtSavedTable}}\let\thetable\AqExtSavedTheTable \let\theHtable\AqExtSavedTheHTable
+%% ============================================================================
+%% References added by Theorems A21--A25
+%% ============================================================================
+\newcommand{\AquariusExtensionReferences}{%
+\bibitem{bennett2002}
+M. Bennett, M.~F. Schatz, H. Rockwood and K. Wiesenfeld,
+Huygens's clocks,
+\emph{Proceedings of the Royal Society of London A} \textbf{458} (2002), 563--579. \href{https://doi.org/10.1098/rspa.2001.0888}{doi:10.1098/rspa.2001.0888}.
+
+\bibitem{bernstein2008}
+D.~J. Bernstein,
+ChaCha, a variant of Salsa20,
+in \emph{Workshop Record of SASC 2008: The State of the Art of Stream Ciphers}, Lausanne, 2008.
+
+\bibitem{chace1927}
+A.~B. Chace,
+\emph{The Rhind Mathematical Papyrus}, vol.~1,
+Mathematical Association of America, Oberlin, 1927.
+
+\bibitem{debye1913}
+P. Debye,
+Interferenz von R\"ontgenstrahlen und W\"armebewegung,
+\emph{Annalen der Physik} \textbf{348} (1913), 49--92. \href{https://doi.org/10.1002/andp.19133480105}{doi:10.1002/andp.19133480105}.
+
+\bibitem{descartes1637}
+R. Descartes,
+\emph{Discours de la m\'ethode}, Part~II,
+Ian Maire, Leiden, 1637.
+
+\bibitem{etemadi1981}
+N. Etemadi,
+An elementary proof of the strong law of large numbers,
+\emph{Zeitschrift f\"ur Wahrscheinlichkeitstheorie und verwandte Gebiete} \textbf{55} (1981), 119--122. \href{https://doi.org/10.1007/BF01013465}{doi:10.1007/BF01013465}.
+
+\bibitem{haberstornetta1991}
+S. Haber and W.~S. Stornetta,
+How to time-stamp a digital document,
+\emph{Journal of Cryptology} \textbf{3} (1991), 99--111. \href{https://doi.org/10.1007/BF00196791}{doi:10.1007/BF00196791}.
+
+\bibitem{hamming1950}
+R.~W. Hamming,
+Error detecting and error correcting codes,
+\emph{Bell System Technical Journal} \textbf{29} (1950), 147--160. \href{https://doi.org/10.1002/j.1538-7305.1950.tb00463.x}{doi:10.1002/j.1538-7305.1950.tb00463.x}.
+
+\bibitem{harsanyiselten1988}
+J.~C. Harsanyi and R. Selten,
+\emph{A General Theory of Equilibrium Selection in Games},
+MIT Press, Cambridge, MA, 1988.
+
+\bibitem{hilbert1891}
+D. Hilbert,
+Ueber die stetige Abbildung einer Linie auf ein Fl\"achenst\"uck,
+\emph{Mathematische Annalen} \textbf{38} (1891), 459--460. \href{https://doi.org/10.1007/BF01199431}{doi:10.1007/BF01199431}.
+
+\bibitem{huygens1665}
+C. Huygens,
+Letters of February 1665 on the sympathy of two clocks,
+in \emph{\OE uvres compl\`etes de Christiaan Huygens}, vol.~5, Martinus Nijhoff, The Hague, 1893.
+
+\bibitem{knowlton1965}
+K.~C. Knowlton,
+A fast storage allocator,
+\emph{Communications of the ACM} \textbf{8} (1965), 623--624. \href{https://doi.org/10.1145/365628.365655}{doi:10.1145/365628.365655}.
+
+\bibitem{knuth1997}
+D.~E. Knuth,
+\emph{The Art of Computer Programming, Volume~2: Seminumerical Algorithms}, 3rd edition,
+Addison-Wesley, Reading, MA, 1997.
+
+\bibitem{kraft1949}
+L.~G. Kraft,
+\emph{A Device for Quantizing, Grouping, and Coding Amplitude-Modulated Pulses},
+M.S. thesis, Massachusetts Institute of Technology, Cambridge, MA, 1949.
+
+\bibitem{leibniz1696}
+G.~W. Leibniz,
+Postscript of a letter to Basnage de Beauval (1696),
+in \emph{Philosophical Essays}, edited and translated by R. Ariew and D. Garber, Hackett, Indianapolis, 1989.
+
+\bibitem{nash1950}
+J.~F. Nash,
+Equilibrium points in $n$-person games,
+\emph{Proceedings of the National Academy of Sciences} \textbf{36} (1950), 48--49. \href{https://doi.org/10.1073/pnas.36.1.48}{doi:10.1073/pnas.36.1.48}.
+
+\bibitem{pacioli1494}
+L. Pacioli,
+\emph{Summa de arithmetica, geometria, proportioni et proportionalita},
+Paganino de Paganini, Venice, 1494. (Distinctio~IX, Tractatus~XI: \emph{Particularis de computis et scripturis}.)
+
+\bibitem{plato_timaeus}
+Plato,
+\emph{Timaeus}, 36b--d,
+translated by D.~J. Zeyl, Hackett, Indianapolis, 2000.
+
+\bibitem{rousseau1755}
+J.-J. Rousseau,
+\emph{Discours sur l'origine et les fondements de l'in\'egalit\'e parmi les hommes}, Part~II,
+Marc-Michel Rey, Amsterdam, 1755.
+
+\bibitem{shapiro2011}
+M. Shapiro, N. Pregui\c{c}a, C. Baquero and M. Zawirski,
+Conflict-free replicated data types,
+in \emph{Stabilization, Safety, and Security of Distributed Systems}, Lecture Notes in Computer Science 6976, Springer, Berlin, 2011, 386--400. \href{https://doi.org/10.1007/978-3-642-24550-3_29}{doi:10.1007/978-3-642-24550-3\_29}.
+
+\bibitem{waller1923}
+I. Waller,
+Zur Frage der Einwirkung der W\"armebewegung auf die Interferenz von R\"ontgenstrahlen,
+\emph{Zeitschrift f\"ur Physik} \textbf{17} (1923), 398--408. \href{https://doi.org/10.1007/BF01328696}{doi:10.1007/BF01328696}.
+}
+\ifnum\AqExtStandalone=0
+%% ---- inserted in paper.tex: append the new entries to its bibliography -------
+\makeatletter
+\let\AqExt@endthebibliography\endthebibliography
+\def\endthebibliography{\AquariusExtensionReferences\AqExt@endthebibliography}
+\makeatother
+\fi
+\ifnum\AqExtStandalone=1
+%% ---- standalone: entries of Paper 1.9.0 cited above, copied verbatim with ----
+%% ---- their numbers there, followed by the new entries numbered from 77 -------
+\begin{thebibliography}{76}\footnotesize\raggedright
+\setlength{\itemsep}{0pt plus 0.5pt}\setlength{\parsep}{0pt}
+\bibitem[5]{bennett1973}
+C.~H. Bennett,
+Logical reversibility of computation,
+\emph{IBM Journal of Research and Development} \textbf{17} (1973), 525--532. \href{https://doi.org/10.1147/rd.176.0525}{doi:10.1147/rd.176.0525}.
+
+\bibitem[19]{golubitskystewart2002}
+M. Golubitsky and I. Stewart,
+\emph{The Symmetry Perspective: From Equilibrium to Chaos in Phase Space and Physical Space},
+Progress in Mathematics 200, Birkh\"auser, Basel, 2002.
+
+\bibitem[26]{katokhasselblatt1995}
+A. Katok and B. Hasselblatt,
+\emph{Introduction to the Modern Theory of Dynamical Systems},
+Cambridge University Press, Cambridge, 1995.
+
+\bibitem[50]{mathlib}
+The mathlib Community,
+The Lean mathematical library,
+in \emph{Proceedings of the 9th ACM SIGPLAN International Conference on Certified Programs and Proofs}, ACM, 2020, 367--381. \href{https://doi.org/10.1145/3372885.3373824}{doi:10.1145/3372885.3373824}.
+
+\bibitem[52]{lean4}
+L. de Moura and S. Ullrich,
+The Lean~4 theorem prover and programming language,
+in \emph{Automated Deduction -- CADE 28}, Lecture Notes in Computer Science 12699, Springer, Cham, 2021, 625--635. \href{https://doi.org/10.1007/978-3-030-79876-5_37}{doi:10.1007/978-3-030-79876-5\_37}.
+\setcounter{enumiv}{76}
+\AquariusExtensionReferences
+\end{thebibliography}
+\fi
+\def\AqExtFinish{\end{document}}
+\ifnum\AqExtStandalone=1 \expandafter\AqExtFinish\fi

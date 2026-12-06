@@ -1,6 +1,6 @@
 {
   "name": "aquarius",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "description": "Aquarius computational expansion & junction-level engine: Stacked-Capacity ABI v2 (Apple Metal, NVIDIA CUDA, WebGPU), Theorem A0/A10/A13/A17/A18(c) lowering compiler, RV32IMA particle runtime, and 180,737-junction AQ-8R virtual computer.",
   "type": "module",
   "engines": {

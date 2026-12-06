@@ -87,7 +87,7 @@
     "a12_connected_write_quadrature_error": 7.373057018444335e-17
   },
   "formal_audit": {
-    "axiom_checked_declarations": 159,
+    "axiom_checked_declarations": 274,
     "allowed_axioms_only": true
   },
   "media_audit": {
@@ -125,8 +125,8 @@
       "frames": 900,
       "duration_s": 30.0
     },
-    "paper_pdf_bytes": 353741
+    "paper_pdf_bytes": 454675
   },
-  "hygiene_scanned_files": 50,
+  "hygiene_scanned_files": 53,
   "hygiene_leaks": 0
 }

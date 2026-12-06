@@ -7,13 +7,17 @@
   "sorry_count": 0,
   "native_decide_count": 0,
   "custom_axiom_count": 0,
-  "axiom_checked_declarations": 159,
+  "axiom_checked_declarations": 274,
   "allowed_axioms": [
     "propext",
     "Classical.choice",
     "Quot.sound"
   ],
   "modules": [
+    {
+      "path": "lean/Aquarius.lean",
+      "sha256": "66a1fcdb7dfbd985dad69f92f2203b42af5a1cf749cea55434132a47cfd02d9f"
+    },
     {
       "path": "lean/Aquarius/Basic.lean",
       "sha256": "cc5df2b543328a236dbe4ec1bca3aca5bf54db2778e67d48d6642b67285f8391"
@@ -25,6 +29,14 @@
     {
       "path": "lean/Aquarius/Circulation.lean",
       "sha256": "da51b576674e222b19a6db7d2b70ff781107cad640658fa9c269d3f21a74fee2"
+    },
+    {
+      "path": "lean/Aquarius/CooperativeMesh.lean",
+      "sha256": "30d39c9fc30dc86e72041bbb44513de883e3312747fcb7c0948ee461d0582bff"
+    },
+    {
+      "path": "lean/Aquarius/CorotatingResonance.lean",
+      "sha256": "1405e9850ec0c2fc3a279a7ad2093f1ab2af149a5bca8636bbfba1e7482e9450"
     },
     {
       "path": "lean/Aquarius/EulerClosure.lean",
@@ -85,10 +97,6 @@
     {
       "path": "lean/Aquarius/TernaryAlgebra.lean",
       "sha256": "840880078de7766da22d349d141c98ed5e65d345fe74addda37dc17a99374547"
-    },
-    {
-      "path": "lean/Aquarius.lean",
-      "sha256": "754d6491d5e94e805ec64ed138a7045bbc5864f2dd237b9af25164d6aaafd8c9"
     }
   ]
 }
