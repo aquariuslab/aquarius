@@ -2,7 +2,7 @@
 """
 Aquarius Section 15 — High-Alpha Phase-Trimmed Controlled Swap (300 K) for S_3 > 95% Modal Fidelity.
 
-Attacks BOTH coherent error mechanisms identified in Section 14 while staying strictly under
+Addresses BOTH coherent error mechanisms identified in Section 14 while staying strictly under
 k_B T ln 2 = 2.8710 zJ per controlled swap at 300 K:
   1. Raises septum stiffness contrast 6x: alpha = 120 (vs. 20 in Section 14), slashing locked
      septum elastic deflection, chained parametric unloading, and C = 0 crosstalk by > 6x-30x

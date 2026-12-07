@@ -80,12 +80,12 @@ def solve_quadrupole_3d_em(
     with the 4-pole external AC quadrupole field B = -G_B(y, x, 0) (poles at
     45, 135, 225, 315 deg, finite axial length L_pole = 44 mm).
 
-    Exploits 4-fold quadrupole symmetry (V(phi + pi/2) = -V(phi), V(-z) = V(z))
+    Leverages 4-fold quadrupole symmetry (V(phi + pi/2) = -V(phi), V(-z) = V(z))
     on a boundary-fitted Cartesian 3D voxel grid inside the octant / full cavity
     via fast vectorized Red-Black SOR.
     """
     H_cut = R_cut * gamma
-    # 3D Cartesian grid over the upper half (z >= 0) exploiting z-even symmetry V(x,y,-z)=V(x,y,z)
+    # 3D Cartesian grid over the upper half (z >= 0) leveraging z-even symmetry V(x,y,-z)=V(x,y,z)
     # and 90-deg anti-symmetry V(-y, x, z) = -V(x, y, z) on full x,y box for zero approximation
     nx = ny = 49  # dx = 0.65 mm
     nz = 49       # dz = 0.65 mm over z in [0, H_cut]

@@ -276,7 +276,7 @@ def build_3d_finite_electrode_lorentz_force(
     fy_g = 0.5 * (Ez * Bx - Ex * Bz) * inside
     fz_g = 0.5 * (Ex * By - Ey * Bx) * inside
 
-    # Trilinearly interpolate 3D vector Lorentz force onto every 3D LBM node (exploiting symmetry across z=0:
+    # Trilinearly interpolate 3D vector Lorentz force onto every 3D LBM node (leveraging symmetry across z=0:
     # V is even in z -> Ex, Ey even, Ez odd; fB_z even -> Bx, By even, Bz odd;
     # thus fx = Ey*Bz - Ez*By is ODD in z, fy = Ez*Bx - Ex*Bz is ODD in z, fz = Ex*By - Ey*Bx is EVEN in z!)
     x_n, y_n, z_n = coords[:, 0], coords[:, 1], coords[:, 2]

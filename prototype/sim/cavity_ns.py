@@ -48,7 +48,7 @@ from a12_sweep import compute_paired_scalars, normalized_period_P  # noqa: E402
 
 class EllipsoidAxisymNS:
     """Singularity-free axisymmetric Navier-Stokes solver in exact boundary-fitted
-    ellipsoidal polar coordinates (xi, theta) exploiting mirror symmetry across z = 0.
+    ellipsoidal polar coordinates (xi, theta) leveraging mirror symmetry across z = 0.
     """
 
     def __init__(

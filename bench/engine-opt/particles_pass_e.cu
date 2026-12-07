@@ -4,7 +4,7 @@
 //   - Shell s in {0..K_s-1}: decoded in pure closed form via exact torus invariant
 //     a = sqrt((0.5 - u)^2 + u * w^2) -> s = rint((a - A_MIN) / dA) (no shell lookup tables).
 //   - Meridional phase maps theta(psi; a) - psi and psi(theta; a) - theta:
-//     Exact low-rank SVD (R_th = 4, R_psi = 6) over half-period [0, pi] (W_eff = 1024) exploiting
+//     Exact low-rank SVD (R_th = 4, R_psi = 6) over half-period [0, pi] (W_eff = 1024) leveraging
 //     exact odd symmetry f(0) = f(pi) = 0 (so index 512 wraps to index 0 = 0.0f branchlessly!).
 //     ALL basis vectors AND ALL 256 shell coefficients + frequencies + inv_a fit in EXACTLY
 //     32,768 bytes (32.000 KB) of shared memory per 512-thread block -> 2 blocks/SM = 100%
@@ -90,7 +90,7 @@ __device__ __forceinline__ float atan2_ieee_pos(float y, float x) {
 }
 
 // Shared-memory Rank-4 odd SVD evaluation of theta(psi; s) - psi (returns delta_theta in rad).
-// Exploits exact f(0) = f(pi) = 0 so index 512 wraps cleanly to index 0 via (i0 + 1) & 511!
+// Leverages exact f(0) = f(pi) = 0 so index 512 wraps cleanly to index 0 via (i0 + 1) & 511!
 __device__ __forceinline__ float eval_smem_dtheta(
     float psi_turn, int sh,
     const float4* __restrict__ s_B_th,

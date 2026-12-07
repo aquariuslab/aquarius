@@ -20,7 +20,7 @@
  *      conjugacy through the same runtime while explicitly rejecting arbitrary
  *      sequential RV32 workloads (never generalizing endpoint jumps to Linux boot).
  *   5. Metal (`rv32_metal_host_a0`) & CUDA (`rv32_cuda_host_a0`) A0 overlay runners
- *      with explicit availability reporting (zero silent fallback, zero bypass).
+ *      with explicit availability reporting (zero silent fallback, zero unverified shortcut).
  */
 
 import { execFileSync } from "node:child_process";
