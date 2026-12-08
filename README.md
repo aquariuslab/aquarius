@@ -182,7 +182,7 @@ aquarius/
 
 ## connected protocol stack
 
-- **softspace** (Softspace & Softerspace, IETF `draft-lmtlssss-softspace-01` Submission `173836`, archival `-00` Zenodo DOI `10.5281/zenodo.24782017`): https://github.com/colony-technology/softspace
+- **softspace** (Softspace & Softerspace, IETF `draft-lmtlssss-softspace-02` Submission `173840`, archival `-00` Zenodo DOI `10.5281/zenodo.24782017`): https://github.com/colony-technology/softspace
 - **httpc** (conjugate state transfer and uniform `4,096`-byte co-rotating air-gap): https://github.com/colony-technology/httpc
 - **pricklypair** (keyless physical boundary authority and mirror policy algebra): https://github.com/colony-technology/pricklypair
 - **minefield** (shared-state cooperative consensus node, Dual-Lens Hilbert junction, and `Q64.64` carry ledger): https://github.com/colony-technology/minefield
