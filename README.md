@@ -46,7 +46,32 @@ INT8 sapphire rows apply a conservative `1,000` reversible CSWAPs per INT8 MAC i
 
 ## install
 
-### linux / macos
+### desktop app: aquarius computer (macOS, Linux, Windows)
+
+the offline-first [computer.aquariuslab.org](https://computer.aquariuslab.org) UI as a local desktop app: Linux 6.5.12 and BIOS terminals, the Pass H / `softerspace` runtime, the `colony` suite, and the water (PMMA D12) / sapphire split-screen visualizer, served from `127.0.0.1` with COOP / COEP and bridged to the native engine at `/api/local-softspace/*`. it opens a frameless app window in Brave, Chrome, Edge, or Chromium and needs Node.js 20+ only.
+
+macOS and Linux (`~/Applications/Aquarius Computer.app` or `~/.local/share/applications/aquarius-computer.desktop`, plus `~/.local/bin/aquarius-computer`):
+
+```bash
+curl -fsSL https://aquariuslab.org/install.sh | sh -s -- --desktop-only
+```
+
+Windows (`%LOCALAPPDATA%\aquarius-computer` plus a Start Menu shortcut):
+
+```powershell
+irm https://aquariuslab.org/install.ps1 | iex
+```
+
+from a checkout, without installing:
+
+```bash
+node app/aquarius-computer.mjs              # open the app window
+node app/aquarius-computer.mjs --self-test  # verify the bundle, headers, and engine bridge
+```
+
+the plain `install.sh` run installs both the engine and the desktop app; `--no-desktop` skips the app.
+
+### engine: linux / macos
 
 ```bash
 curl -fsSL https://aquariuslab.org/install.sh | sh
@@ -69,8 +94,8 @@ AQUARIUS_VERSION=v1.4.0 sh install.sh
 from source:
 
 ```bash
-git clone https://github.com/aquariuslab/aquarius.git
-cd aquarius
+git clone https://github.com/aquariuslab/computer.git
+cd computer
 npm install
 npx aquarius
 ```
@@ -164,7 +189,8 @@ all `290` Lean 4.35.0 declarations across `22` modules (`Aquarius.lean` + `21` s
 ## layout
 
 ```text
-aquarius/
+computer/
+├─ app/         aquarius computer desktop app (aquarius-computer.mjs + web/ build of computer.aquariuslab.org)
 ├─ paper/        monograph v2.2.0 (paper.tex, aquarius-2.0-2.1-extension.tex, paper.pdf, 22 Lean 4 modules, verify.py)
 ├─ prototype/    Prototype 1.5.0 CAD, PMMA benchtop & 300 K sapphire simulations
 ├─ bench/        NVML dual-T4 & Apple M1 Metal benchmarks, Pass C-H & 10^16 EPFL receipts
@@ -172,7 +198,8 @@ aquarius/
 ├─ include/      C/C++ ABI v2 headers (aquarius.h, aquarius_guest_bridge.h)
 ├─ bindings/     Python @aquarius.kernel and native SDK bindings
 ├─ proofs/       standalone reversible swap Lean 4 proofs & Python verifier
-└─ scripts/      release hygiene gate (check-release-clean.sh)
+├─ scripts/      release hygiene gate (check-release-clean.sh)
+└─ install.sh · install.ps1   engine + desktop app installers (macOS / Linux · Windows)
 ```
 
 ## license
@@ -182,7 +209,7 @@ aquarius/
 
 ## connected protocol stack
 
-- **softspace** (Softspace & Softerspace, IETF `draft-lmtlssss-softspace-02` Submission `173840`, archival `-00` Zenodo DOI `10.5281/zenodo.24782017`): https://github.com/colony-technology/softspace
+- **softspace** (Softspace & Softerspace, IETF `draft-lmtlssss-softspace-03` Submission `173872`, DOI `10.5281/zenodo.24985270`, archival `-00` Zenodo DOI `10.5281/zenodo.24782017`): https://github.com/colony-technology/softspace
 - **httpc** (conjugate state transfer and uniform `4,096`-byte co-rotating air-gap): https://github.com/colony-technology/httpc
 - **pricklypair** (keyless physical boundary authority and mirror policy algebra): https://github.com/colony-technology/pricklypair
 - **minefield** (shared-state cooperative consensus node, Dual-Lens Hilbert junction, and `Q64.64` carry ledger): https://github.com/colony-technology/minefield

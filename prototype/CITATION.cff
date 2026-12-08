@@ -13,6 +13,6 @@ identifiers:
   - type: doi
     value: 10.5281/zenodo.24665054
     description: Version 1.5.0 DOI
-url: "https://github.com/aquariuslab/aquarius/tree/main/prototype"
+url: "https://github.com/aquariuslab/computer/tree/main/prototype"
 license: CC-BY-4.0
 type: dataset

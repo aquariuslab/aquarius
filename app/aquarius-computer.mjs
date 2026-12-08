@@ -1,0 +1,516 @@
+#!/usr/bin/env node
+// aquarius computer — local desktop app (macOS, Linux, Windows).
+//
+// Serves the same offline-first computer UI as computer.aquariuslab.org (terminals, Pass H /
+// softerspace runtime, colony suite, water / sapphire split-screen visualizer) from app/web/ on
+// http://127.0.0.1:<port>, bridges /api/local-softspace/* to the native aquarius engine when one
+// is built or installed, and opens a frameless app window in Brave, Chrome, Edge, or Chromium.
+//
+// Node 20+ standard library only. No npm dependencies.
+//
+//   node app/aquarius-computer.mjs              start and open the app window
+//   node app/aquarius-computer.mjs --no-open    start the server only and print its URL
+//   node app/aquarius-computer.mjs --self-test  start, verify every surface, and exit
+//
+// Options: --port <n> (default 47312, falls back to a free port), --host <addr> (default
+// 127.0.0.1), --web <dir>, --engine <dir>, --browser <path>.
+
+import { spawn } from 'node:child_process';
+import { existsSync, mkdirSync, readFileSync, statSync } from 'node:fs';
+import { readFile } from 'node:fs/promises';
+import { createServer } from 'node:http';
+import { homedir, platform } from 'node:os';
+import { dirname, extname, join, normalize, resolve, sep } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+
+const APP_DIR = dirname(fileURLToPath(import.meta.url));
+const REPO_DIR = resolve(APP_DIR, '..');
+const DEFAULT_PORT = 47312;
+const APP_NAME = 'aquarius computer';
+const APP_VERSION = readAppVersion();
+
+const MIME = {
+  '.html': 'text/html; charset=utf-8',
+  '.js': 'text/javascript; charset=utf-8',
+  '.mjs': 'text/javascript; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.json': 'application/json; charset=utf-8',
+  '.webmanifest': 'application/manifest+json',
+  '.wasm': 'application/wasm',
+  '.svg': 'image/svg+xml',
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.webp': 'image/webp',
+  '.ico': 'image/x-icon',
+  '.txt': 'text/plain; charset=utf-8',
+  '.xml': 'application/xml; charset=utf-8',
+  '.csv': 'text/csv; charset=utf-8',
+  '.bin': 'application/octet-stream',
+  '.dtb': 'application/octet-stream',
+  '.h': 'text/plain; charset=utf-8',
+};
+
+// Cross-origin isolation for SharedArrayBuffer / high-resolution timers in the guest runtime.
+const ISOLATION_HEADERS = {
+  'cross-origin-opener-policy': 'same-origin',
+  'cross-origin-embedder-policy': 'require-corp',
+  'cross-origin-resource-policy': 'same-origin',
+  'x-content-type-options': 'nosniff',
+  'referrer-policy': 'no-referrer',
+};
+
+function readAppVersion() {
+  try {
+    return JSON.parse(readFileSync(join(APP_DIR, 'package.json'), 'utf8')).version ?? '0.0.0';
+  } catch {
+    return '0.0.0';
+  }
+}
+
+function parseArgs(argv) {
+  const opts = {
+    port: Number(process.env.AQUARIUS_COMPUTER_PORT || DEFAULT_PORT),
+    host: '127.0.0.1',
+    open: true,
+    selfTest: false,
+    web: process.env.AQUARIUS_COMPUTER_WEB || join(APP_DIR, 'web'),
+    engine: process.env.AQUARIUS_ENGINE_DIR || '',
+    browser: process.env.AQUARIUS_COMPUTER_BROWSER || '',
+  };
+  for (let i = 0; i < argv.length; i++) {
+    const a = argv[i];
+    const next = () => {
+      const v = argv[++i];
+      if (v === undefined) throw new Error(`${a} needs a value`);
+      return v;
+    };
+    if (a === '--port') opts.port = Number(next());
+    else if (a === '--host') opts.host = next();
+    else if (a === '--no-open') opts.open = false;
+    else if (a === '--self-test') {
+      opts.selfTest = true;
+      opts.open = false;
+    } else if (a === '--web') opts.web = resolve(next());
+    else if (a === '--engine') opts.engine = resolve(next());
+    else if (a === '--browser') opts.browser = next();
+    else if (a === '--version') {
+      console.log(APP_VERSION);
+      process.exit(0);
+    } else if (a === '--help' || a === '-h') {
+      console.log(readFileSync(fileURLToPath(import.meta.url), 'utf8').split('\n').slice(1, 17).map((l) => l.replace(/^\/\/ ?/, '')).join('\n'));
+      process.exit(0);
+    } else throw new Error(`unknown option ${a}`);
+  }
+  if (!Number.isInteger(opts.port) || opts.port < 0 || opts.port > 65535) throw new Error('--port must be 0–65535');
+  return opts;
+}
+
+// ── native engine bridge ─────────────────────────────────────────────────────
+
+function engineCandidates(explicit) {
+  const home = homedir();
+  const shareRoot =
+    platform() === 'win32'
+      ? join(process.env.LOCALAPPDATA || join(home, 'AppData', 'Local'), 'aquarius', 'current')
+      : join(home, '.local', 'share', 'aquarius', 'current');
+  return [explicit, join(REPO_DIR, 'engine'), shareRoot].filter(Boolean);
+}
+
+function createEngineBridge(explicit) {
+  let state = null; // { dir, mod, session } | { error }
+  const locate = () => {
+    for (const dir of engineCandidates(explicit)) {
+      const entry = join(dir, 'dist', 'localServer.js');
+      if (existsSync(entry)) return { dir, entry };
+    }
+    return null;
+  };
+  const ensure = async () => {
+    if (state) return state;
+    const found = locate();
+    if (!found) {
+      state = { error: 'engine_not_built', candidates: engineCandidates(explicit) };
+      return state;
+    }
+    try {
+      const mod = await import(pathToFileURL(found.entry).href);
+      const session = await mod.createLocalEngineSession({});
+      state = { dir: found.dir, mod, session };
+    } catch (err) {
+      state = { error: 'engine_load_failed', detail: err instanceof Error ? err.message : String(err), dir: found.dir };
+    }
+    return state;
+  };
+  return {
+    locate,
+    async dispatch(method, subpath, body) {
+      const s = await ensure();
+      if (!s.session) {
+        return {
+          status: 503,
+          body: {
+            ok: false,
+            engine: s.error,
+            detail: s.detail ?? null,
+            hint: 'build the native engine with `cd engine && npm install && npm run build`, or run install.sh',
+            browserRuntime: 'the in-browser softspace runtime keeps running without the native engine',
+          },
+        };
+      }
+      const res = await s.mod.dispatchLocalApiRequest(s.session, {
+        method,
+        path: `/v1/${subpath}`,
+        body,
+        baseUrl: 'http://127.0.0.1',
+      });
+      return { status: res.status, body: res.body, headers: res.headers };
+    },
+  };
+}
+
+// ── HTTP server ──────────────────────────────────────────────────────────────
+
+function sendJson(res, status, body, extra = {}) {
+  const text = JSON.stringify(body, (_k, v) => (typeof v === 'bigint' ? v.toString() : v));
+  res.writeHead(status, {
+    ...ISOLATION_HEADERS,
+    'content-type': 'application/json; charset=utf-8',
+    'cache-control': 'no-store',
+    ...extra,
+  });
+  res.end(text);
+}
+
+async function readJsonBody(req, limit = 1 << 20) {
+  if (req.method === 'GET' || req.method === 'HEAD') return {};
+  const chunks = [];
+  let size = 0;
+  for await (const chunk of req) {
+    size += chunk.length;
+    if (size > limit) throw Object.assign(new Error('request body too large'), { status: 413 });
+    chunks.push(chunk);
+  }
+  if (!chunks.length) return {};
+  try {
+    return JSON.parse(Buffer.concat(chunks).toString('utf8'));
+  } catch {
+    throw Object.assign(new Error('request body is not JSON'), { status: 400 });
+  }
+}
+
+function resolveStatic(webDir, pathname) {
+  let rel = decodeURIComponent(pathname);
+  if (rel.endsWith('/')) rel += 'index.html';
+  const file = normalize(join(webDir, rel));
+  if (file !== webDir && !file.startsWith(webDir + sep)) return null;
+  try {
+    const st = statSync(file);
+    if (st.isDirectory()) return { redirect: `${pathname}/` };
+    return { file, size: st.size };
+  } catch {
+    return null;
+  }
+}
+
+function cacheControlFor(pathname) {
+  if (pathname.startsWith('/assets/') || pathname.startsWith('/visualizer/assets/')) {
+    return 'public, max-age=31536000, immutable';
+  }
+  return 'no-cache';
+}
+
+function createAppServer({ webDir, engine }) {
+  return createServer(async (req, res) => {
+    const url = new URL(req.url || '/', 'http://127.0.0.1');
+    const { pathname } = url;
+    try {
+      if (pathname === '/api/local-softspace/instance') {
+        return sendJson(res, 200, { app: APP_NAME, version: APP_VERSION, pid: process.pid });
+      }
+      if (pathname.startsWith('/api/local-softspace/') || pathname === '/api/local-softspace') {
+        const sub = pathname.replace(/^\/api\/local-softspace\/?/, '') || 'health';
+        if (!/^[a-z0-9/-]+$/.test(sub)) return sendJson(res, 400, { ok: false, error: 'invalid path' });
+        const body = await readJsonBody(req);
+        const out = await engine.dispatch(req.method || 'GET', sub, body);
+        return sendJson(res, out.status, out.body);
+      }
+      if (pathname === '/api/me') {
+        // The desktop app runs as a local guest: the httpc airgap stays closed.
+        return sendJson(res, 200, { authenticated: false, email: null, local: true });
+      }
+      if (pathname.startsWith('/api/') || pathname.startsWith('/wisp') || pathname.startsWith('/httpc-shell')) {
+        return sendJson(res, 401, {
+          error: 'local desktop session: internet egress is closed',
+          code: 'HTTPC_AIRGAP_AUTH_REQUIRED',
+        });
+      }
+      if (req.method !== 'GET' && req.method !== 'HEAD') {
+        return sendJson(res, 405, { error: 'method not allowed' }, { allow: 'GET, HEAD' });
+      }
+      const hit = resolveStatic(webDir, pathname);
+      if (!hit) {
+        res.writeHead(404, { ...ISOLATION_HEADERS, 'content-type': 'text/plain; charset=utf-8' });
+        return res.end('not found');
+      }
+      if (hit.redirect) {
+        res.writeHead(301, { ...ISOLATION_HEADERS, location: hit.redirect + url.search });
+        return res.end();
+      }
+      const headers = {
+        ...ISOLATION_HEADERS,
+        'content-type': MIME[extname(hit.file).toLowerCase()] || 'application/octet-stream',
+        'content-length': String(hit.size),
+        'cache-control': cacheControlFor(pathname),
+      };
+      if (pathname === '/sw.js') headers['service-worker-allowed'] = '/';
+      res.writeHead(200, headers);
+      if (req.method === 'HEAD') return res.end();
+      res.end(await readFile(hit.file));
+    } catch (err) {
+      const status = err && typeof err.status === 'number' ? err.status : 500;
+      sendJson(res, status, { ok: false, error: err instanceof Error ? err.message : String(err) });
+    }
+  });
+}
+
+function listen(server, host, port) {
+  return new Promise((resolveListen, reject) => {
+    const onError = (err) => {
+      server.off('listening', onListening);
+      reject(err);
+    };
+    const onListening = () => {
+      server.off('error', onError);
+      resolveListen(server.address().port);
+    };
+    server.once('error', onError);
+    server.once('listening', onListening);
+    server.listen(port, host);
+  });
+}
+
+/** True when an aquarius computer instance already answers on this port. */
+async function probeExisting(host, port) {
+  try {
+    const res = await fetch(`http://${host}:${port}/api/local-softspace/instance`, {
+      signal: AbortSignal.timeout(1500),
+    });
+    const body = await res.json();
+    return body && body.app === APP_NAME;
+  } catch {
+    return false;
+  }
+}
+
+async function listenPreferred(server, host, port) {
+  try {
+    return await listen(server, host, port);
+  } catch (err) {
+    if (port !== 0 && err && err.code === 'EADDRINUSE') return listen(server, host, 0);
+    throw err;
+  }
+}
+
+// ── app window ───────────────────────────────────────────────────────────────
+
+function browserCandidates() {
+  const p = platform();
+  if (p === 'darwin') {
+    const apps = ['Brave Browser', 'Google Chrome', 'Microsoft Edge', 'Chromium'];
+    return apps.flatMap((name) => [
+      `/Applications/${name}.app/Contents/MacOS/${name}`,
+      join(homedir(), 'Applications', `${name}.app`, 'Contents', 'MacOS', name),
+    ]);
+  }
+  if (p === 'win32') {
+    const roots = [process.env.PROGRAMFILES, process.env['PROGRAMFILES(X86)'], process.env.LOCALAPPDATA].filter(Boolean);
+    const rels = [
+      ['BraveSoftware', 'Brave-Browser', 'Application', 'brave.exe'],
+      ['Google', 'Chrome', 'Application', 'chrome.exe'],
+      ['Microsoft', 'Edge', 'Application', 'msedge.exe'],
+      ['Chromium', 'Application', 'chrome.exe'],
+    ];
+    return roots.flatMap((root) => rels.map((r) => join(root, ...r)));
+  }
+  const names = ['brave-browser', 'brave', 'google-chrome', 'google-chrome-stable', 'microsoft-edge', 'chromium', 'chromium-browser'];
+  const dirs = (process.env.PATH || '').split(':').concat(['/usr/bin', '/usr/local/bin', '/snap/bin']);
+  return names.flatMap((n) => dirs.map((d) => join(d, n)));
+}
+
+function profileDir() {
+  const home = homedir();
+  const p = platform();
+  const base =
+    p === 'darwin'
+      ? join(home, 'Library', 'Application Support', 'aquarius-computer')
+      : p === 'win32'
+        ? join(process.env.LOCALAPPDATA || join(home, 'AppData', 'Local'), 'aquarius-computer')
+        : join(process.env.XDG_DATA_HOME || join(home, '.local', 'share'), 'aquarius-computer');
+  const dir = join(base, 'browser-profile');
+  mkdirSync(dir, { recursive: true });
+  return dir;
+}
+
+function openAppWindow(url, explicitBrowser) {
+  const browser = [explicitBrowser, ...browserCandidates()].find((b) => b && existsSync(b));
+  if (browser) {
+    const child = spawn(
+      browser,
+      [
+        `--app=${url}`,
+        `--user-data-dir=${profileDir()}`,
+        '--no-first-run',
+        '--no-default-browser-check',
+        '--enable-unsafe-webgpu',
+        '--window-size=1440,900',
+      ],
+      { stdio: 'ignore', detached: false }
+    );
+    return { kind: 'app-window', browser, child };
+  }
+  // No Chromium-based browser: open the default browser and keep serving until Ctrl+C.
+  const p = platform();
+  const [cmd, args] =
+    p === 'darwin' ? ['open', [url]] : p === 'win32' ? ['cmd', ['/c', 'start', '', url]] : ['xdg-open', [url]];
+  spawn(cmd, args, { stdio: 'ignore', detached: true }).unref();
+  return { kind: 'default-browser', browser: cmd, child: null };
+}
+
+// ── self-test ────────────────────────────────────────────────────────────────
+
+async function selfTest(base, webDir, engine) {
+  const results = [];
+  const check = async (name, fn) => {
+    try {
+      const detail = await fn();
+      results.push({ name, ok: true, detail: detail || '' });
+    } catch (err) {
+      results.push({ name, ok: false, detail: err instanceof Error ? err.message : String(err) });
+    }
+  };
+  const get = async (path, init) => {
+    const res = await fetch(base + path, init);
+    return { res, text: await res.text() };
+  };
+  const expect = (cond, msg) => {
+    if (!cond) throw new Error(msg);
+  };
+
+  await check('web bundle present', () => {
+    expect(existsSync(join(webDir, 'index.html')), `${webDir}/index.html missing`);
+    expect(existsSync(join(webDir, 'sw.js')), 'sw.js missing');
+    expect(existsSync(join(webDir, 'visualizer', 'index.html')), 'visualizer/index.html missing');
+    return webDir;
+  });
+  await check('computer shell served with COOP / COEP', async () => {
+    const { res, text } = await get('/');
+    expect(res.status === 200, `status ${res.status}`);
+    expect(res.headers.get('cross-origin-opener-policy') === 'same-origin', 'COOP missing');
+    expect(res.headers.get('cross-origin-embedder-policy') === 'require-corp', 'COEP missing');
+    expect(text.includes('<div id="root">'), 'not the computer shell');
+    return 'COOP same-origin · COEP require-corp';
+  });
+  await check('service worker precache manifest', async () => {
+    const { res, text } = await get('/sw.js');
+    expect(res.status === 200, `status ${res.status}`);
+    const m = text.match(/const PRECACHE_URLS = (\[.*?\]);/);
+    expect(m, 'no precache list');
+    const urls = JSON.parse(m[1]);
+    expect(urls.includes('/') && urls.includes('/visualizer/'), 'shell or visualizer not precached');
+    for (const u of urls.slice(0, 400)) {
+      const r = await fetch(base + u, { method: 'HEAD' });
+      expect(r.status === 200, `${u} -> ${r.status}`);
+    }
+    return `${urls.length} precached files all served`;
+  });
+  await check('embedded visualizer (water default)', async () => {
+    const { res, text } = await get('/visualizer/?embed=1&vessel=water');
+    expect(res.status === 200, `status ${res.status}`);
+    expect(res.headers.get('cross-origin-embedder-policy') === 'require-corp', 'COEP missing on frame');
+    expect(text.includes('/visualizer/assets/'), 'visualizer bundle not rebased');
+  });
+  await check('wasm served as application/wasm', async () => {
+    const m = readFileSync(join(webDir, 'sw.js'), 'utf8').match(/"(\/[^"]+\.wasm)"/);
+    if (!m) return 'no wasm in bundle';
+    const r = await fetch(base + m[1], { method: 'HEAD' });
+    expect(r.headers.get('content-type') === 'application/wasm', r.headers.get('content-type'));
+    return m[1];
+  });
+  await check('guest session answered locally', async () => {
+    const { res, text } = await get('/api/me');
+    expect(res.status === 200 && JSON.parse(text).authenticated === false, text);
+  });
+  await check('path traversal refused', async () => {
+    const r = await fetch(base + '/..%2f..%2fpackage.json');
+    expect(r.status === 404, `status ${r.status}`);
+  });
+  let engineDetail = '';
+  await check('native softspace engine bridge', async () => {
+    const located = engine.locate();
+    const { res, text } = await get('/api/local-softspace/health');
+    const body = JSON.parse(text);
+    if (!located) {
+      expect(res.status === 503 && body.engine === 'engine_not_built', text);
+      engineDetail = 'engine not built: bridge answers 503 engine_not_built (browser runtime unaffected)';
+      return engineDetail;
+    }
+    expect(res.status === 200 && body.ok === true, text.slice(0, 200));
+    engineDetail = `engine ${body.engineVersion} · backend ${body.backend} · remoteCalls ${body.remoteCalls}`;
+    return engineDetail;
+  });
+
+  for (const r of results) console.log(`${r.ok ? 'PASS' : 'FAIL'}  ${r.name}${r.detail ? `  ·  ${r.detail}` : ''}`);
+  const failed = results.filter((r) => !r.ok).length;
+  console.log(`\n${results.length - failed} passed · ${failed} failed`);
+  return failed === 0;
+}
+
+// ── main ─────────────────────────────────────────────────────────────────────
+
+async function main() {
+  const opts = parseArgs(process.argv.slice(2));
+  const webDir = resolve(opts.web);
+  if (!existsSync(join(webDir, 'index.html'))) {
+    throw new Error(`no computer UI at ${webDir} (expected index.html)`);
+  }
+  const engine = createEngineBridge(opts.engine);
+  if (!opts.selfTest && opts.port !== 0 && (await probeExisting(opts.host, opts.port))) {
+    // Already running: bring up another window on the live instance and leave it serving.
+    const existing = `http://${opts.host}:${opts.port}/`;
+    console.log(`${APP_NAME} already running on ${existing}`);
+    if (opts.open) openAppWindow(existing, opts.browser);
+    return;
+  }
+  const server = createAppServer({ webDir, engine });
+  const port = await listenPreferred(server, opts.host, opts.selfTest ? 0 : opts.port);
+  const url = `http://${opts.host === '0.0.0.0' ? '127.0.0.1' : opts.host}:${port}/`;
+
+  if (opts.selfTest) {
+    console.log(`${APP_NAME} ${APP_VERSION} self-test on ${url}`);
+    const ok = await selfTest(url.replace(/\/$/, ''), webDir, engine);
+    server.close();
+    process.exit(ok ? 0 : 1);
+  }
+
+  console.log(`${APP_NAME} ${APP_VERSION} on ${url}`);
+  const shutdown = () => {
+    server.close();
+    process.exit(0);
+  };
+  process.on('SIGINT', shutdown);
+  process.on('SIGTERM', shutdown);
+
+  if (!opts.open) return;
+  const win = openAppWindow(url, opts.browser);
+  if (win.kind === 'app-window') {
+    console.log(`app window: ${win.browser}`);
+    win.child.on('exit', shutdown);
+  } else {
+    console.log('no Chromium-based browser found: opened the default browser. press Ctrl+C to stop.');
+  }
+}
+
+main().catch((err) => {
+  console.error(`${APP_NAME}: ${err instanceof Error ? err.message : String(err)}`);
+  process.exit(1);
+});

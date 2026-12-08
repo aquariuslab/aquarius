@@ -1,0 +1,18 @@
+{
+  "name": "aquarius-computer-desktop",
+  "version": "1.0.0",
+  "private": true,
+  "description": "aquarius computer local desktop app: the offline-first computer.aquariuslab.org UI served on 127.0.0.1 with a native softspace engine bridge.",
+  "type": "module",
+  "bin": {
+    "aquarius-computer": "./aquarius-computer.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node aquarius-computer.mjs",
+    "self-test": "node aquarius-computer.mjs --self-test"
+  },
+  "license": "MIT"
+}

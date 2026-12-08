@@ -18,8 +18,8 @@ Run the virtual Aquarius computer in a terminal. Node 20 or later is required.
 ## 1. open the aq-8r monitor
 
 ```sh
-git clone https://github.com/aquariuslab/aquarius.git
-cd aquarius
+git clone https://github.com/aquariuslab/computer.git
+cd computer
 npm install
 npx aquarius
 ```
