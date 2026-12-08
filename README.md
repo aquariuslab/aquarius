@@ -2,7 +2,7 @@
 
 **🜘lmtlssss🜐 · 6 December 2026 · paper 2.2.0 · engine 1.4.0 · prototype 1.5.0**
 
-[paper 2.2.0 (`paper.pdf`)](paper/paper.pdf) · [doi `10.5281/zenodo.24888654`](https://doi.org/10.5281/zenodo.24888654) · [concept doi](https://doi.org/10.5281/zenodo.24620018) · [aquarius♒︎lab](https://aquariuslab.org) · [live computer](https://computer.aquariuslab.org) · [live prototype](https://visualizer.aquariuslab.org)
+[paper 2.2.0 (`paper.pdf`)](paper/paper.pdf) · [doi `10.5281/zenodo.24958314`](https://doi.org/10.5281/zenodo.24958314) · [concept doi](https://doi.org/10.5281/zenodo.24620018) · [aquarius♒︎lab](https://aquariuslab.org) · [live computer](https://computer.aquariuslab.org) · [live prototype](https://visualizer.aquariuslab.org)
 
 aquarius separates computational depth from physical execution depth by nesting erasure-free reversible computers inside one fixed erasure boundary. a composition of reversible maps is reversible, so interior steps add zero erasure and lock mandatory Landauer cost ($k_B T \ln 2$ per erased bit) strictly to the boundary cut.
 
@@ -182,7 +182,7 @@ aquarius/
 
 ## connected protocol stack
 
-- **softspace** (Softspace & Softerspace, IETF `draft-lmtlssss-softspace-01` Submission `173818`, archival `-00` Zenodo DOI `10.5281/zenodo.24782017`): https://github.com/colony-technology/softspace
+- **softspace** (Softspace & Softerspace, IETF `draft-lmtlssss-softspace-01` Submission `173836`, archival `-00` Zenodo DOI `10.5281/zenodo.24782017`): https://github.com/colony-technology/softspace
 - **httpc** (conjugate state transfer and uniform `4,096`-byte co-rotating air-gap): https://github.com/colony-technology/httpc
 - **pricklypair** (keyless physical boundary authority and mirror policy algebra): https://github.com/colony-technology/pricklypair
 - **minefield** (shared-state cooperative consensus node, Dual-Lens Hilbert junction, and `Q64.64` carry ledger): https://github.com/colony-technology/minefield
