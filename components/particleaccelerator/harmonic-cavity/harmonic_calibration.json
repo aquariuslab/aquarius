@@ -1,0 +1,651 @@
+{
+  "schema": "fable-alchemical-quest/harmonic-calibration/2",
+  "sealed": "2026-12-08",
+  "calibrated_on": {
+    "machine": "Apple M1 Mac mini (4P+4E), 8 GiB unified RAM",
+    "compiler": "Apple clang 21.0.0",
+    "flags": "-O3 -std=c11 -Wall -Wextra -Werror -pthread"
+  },
+  "cavity": {
+    "medium": "one slab of S = M*K*N slots, three register banks (u, v, w) over F_2",
+    "boundary_cut": "tau(slab) = sum_s u_s (x) v_s (x) w_s = <M,K,N> at every clock t in Z",
+    "slab_limits": {
+      "slots": 128,
+      "register_bits": 32
+    },
+    "observation": "rank = number of slots with three nonzero registers"
+  },
+  "step_law": {
+    "prf": "splitmix64 finalizer mix64(z): z=(z^(z>>30))*0xbf58476d1ce4e5b9; z=(z^(z>>27))*0x94d049bb133111eb; z^(z>>31)",
+    "clock_stride": "0x9e3779b97f4a7c15",
+    "flip_key": "kflip = mix64(key ^ 0x666c69705f6b6579)",
+    "plus_key": "kplus = mix64(key ^ 0x706c75735f6b6579)",
+    "flip_draw": "r = mix64(kflip + t*stride); p = ((r & 0xFFFF)*3) >> 16; i = the (((r>>16)&0xFFFF)*ne >> 16)-th eligible slot of bank p; j = the (((r>>32)&0xFFFF)*(n-1) >> 16)-th other slot sharing reg_p[i]; swap i, j when bit 48 of r is set",
+    "flip": "reg_q[i] ^= reg_q[j]; reg_r[j] ^= reg_r[i]",
+    "rotation_table": {
+      "shared_bank_p": [
+        0,
+        1,
+        2
+      ],
+      "bank_q_written_at_slot_i": [
+        1,
+        2,
+        0
+      ],
+      "bank_r_written_at_slot_j": [
+        2,
+        0,
+        1
+      ]
+    },
+    "plus_draw": "r = mix64(kplus + t*stride); ia = ((r & 0xFFFF)*R) >> 16; ib = (((r>>16)&0xFFFF)*(R-1)) >> 16, ib += (ib >= ia); o = (((r>>32)&0xFFFF)*3) >> 16; l1, l2 = the ia-th, ib-th live slots; z = lowest blank slot",
+    "plus": "with (x,y,w) = (o,o+1,o+2) mod 3: l1.x ^= l2.x; z = (l2.x, l1.y, l1.w ^ l2.w); l2.y ^= l1.y",
+    "plus_trigger": "no eligible flip, or (t - last_event)*stride_sign >= L_plus; and rank < min_rank + band",
+    "demon": "after each write the stalker tests the touched groups for a linear dependency (XOR basis), folds the dependent slot into its group, blanks it and exports one register in a 64-byte album event",
+    "ghost_key": "kghost = mix64(key ^ 0x67686f73745f6b79)",
+    "ghost_tick": "ST_PURE with ghost16 > 0: rg = mix64(kghost + t*stride); the tick is a ghost copy when (rg & 0xFFFF) < ghost16, a flip otherwise",
+    "ghost_draw": "q = (((rg>>16)&0xFFFF)*3) >> 16; z = the ((((rg>>32)&0xFFFF)*nz) >> 16)-th slot with reg_q = 0; p = q+2 mod 3 when bit 48 of rg is set, else q+1 mod 3; s = the ((((rg>>49)&0x7FFF)*rank) >> 15)-th live slot",
+    "ghost_copy": "reg_p[z] ^= reg_p[s]",
+    "rank_ceiling": "a flip whose image holds more than `ceil` live slots is replaced by the identity (reflecting wall); interior selves use ceil = anchor_rank + band",
+    "ghost_phase_space": "G = 2^(a+b+c) - (2^a - 1)(2^b - 1)(2^c - 1) triples with a zero register, a = M*K, b = K*N, c = M*N"
+  },
+  "harmonics": {
+    "selves": [
+      {
+        "clock": "t >= 0 (start 0, stride +1)",
+        "band": 1,
+        "L_plus": 300
+      },
+      {
+        "clock": "t <= -1 (start -1, stride -1)",
+        "band": 1,
+        "L_plus": 3000
+      },
+      {
+        "clock": "t >= 0 (start 0, stride +1)",
+        "band": 3,
+        "L_plus": 300
+      },
+      {
+        "clock": "t <= -1 (start -1, stride -1)",
+        "band": 3,
+        "L_plus": 3000
+      }
+    ],
+    "selves_spec": "f:1:300,b:1:3000,f:3:300,b:3:3000",
+    "steps_per_burst": 4000000,
+    "depth0_pool_slots": 64,
+    "pairing": "selves 2k and 2k+1 share one key and one anchor; one walks t >= 0, the other t <= -1",
+    "round_key": "pk = mix64(mix64(seed ^ round*stride) + pair); anchor = pool[pk mod pool_size]; key = mix64(pk ^ 0xD1CE)"
+  },
+  "N2": {
+    "used_as": "isolated Depth-1 sub-cavity with a private copy of its Depth-0 anchor (at most 1536 B of registers)",
+    "outer_cross_talk_errors": 0,
+    "unfold": "O(1): the private copy is dropped",
+    "metal_lane": "metal/: one immutable Pass H base slab shared without a copy; sub-cavity k holds 16-byte XOR particle deltas, P_inner = P_outer XOR Delta_k; one GPU thread per sub-cavity; key_m = mix64(mix64(mix64(seed) + m) ^ 0xD1CE) for the dual-clock pair m (sub-cavity 2m walks t >= 0, sub-cavity 2m+1 walks t <= -1)"
+  },
+  "N3a": {
+    "used_as": "Pass H trit carries the slot kind at 0 B extra: 0 live, 1 ghost, 2 blank",
+    "carrier": "16-byte Pass H v1 particle, 56-bit payload + 1 trit; two particles per slot when a slot exceeds 56 bits"
+  },
+  "N3b": {
+    "used_as": "outer shell E_out is the identity chart: GL(M,F_2) x GL(K,F_2) x GL(N,F_2) acts on the flip graph by isometries, so every chart walks the same graph",
+    "dual_clock": "one keyed family of involutions T_t, t in Z; paired selves walk the t >= 0 and t <= -1 half-orbits"
+  },
+  "N5": {
+    "depth0": "schemes that passed the exact tensor gate; a rank-lowering promotion also passes replay-from-anchor and rewind-to-anchor (replay_err = 0, inv_err = 0); with --audit-all every admission does, and the champion's ancestry chain is recorded link by link",
+    "depth1": "sub-cavities differing in clock direction, band and L_plus",
+    "depth2": "plus transitions inside the band (uphill excursions of at most `band` above the running minimum)",
+    "fail_closed": "a candidate that misses any gate is unfolded and counted"
+  },
+  "scheduler": {
+    "farm": "lineage l = hunt --seed (seed + l / nself) --selves self[l % nself]; with --whole, lineage l = hunt --seed (seed + l) --selves <list>",
+    "retire_iso": "a stalker burst whose best-rank scheme holds zero eligible flips for G steps ends its lineage (isolated vertex)",
+    "stall_rounds": "a lineage with k rounds in a row and zero promotions is retired",
+    "border": "a scheme for <m,k,n> plus one schoolbook term per index triple outside the block is a scheme for <M,K,N>",
+    "interior_selves": "F:band:g and B:band:g walk the zero-album interior on t >= 0 and t <= -1 with ghost16 = g under the wall anchor_rank + band"
+  },
+  "exact_census_2x2x2": {
+    "flips_only": {
+      "states": 284121,
+      "rank_7": 5832,
+      "rank_8": 278289
+    },
+    "ghost_copies": {
+      "states": 308565,
+      "rank_7": 25956,
+      "rank_8": 282609
+    },
+    "quotient_on_live_terms": {
+      "states": 282645,
+      "rank_7": 36,
+      "rank_8": 282609
+    },
+    "ghost_phase_space": 721,
+    "stationary_fraction_at_rank_7": {
+      "flips_only": "5832/284121",
+      "ghost_copies": "25956/308565"
+    }
+  },
+  "exact_ghost_fibres": {
+    "2,2,2": 721,
+    "2,2,3": 6001,
+    "2,3,3": 68993,
+    "3,3,3": 784897,
+    "law": "with the live terms held fixed, ghost copies carry one non-live slot through every triple with a zero register"
+  },
+  "exact_census_2x2x3": {
+    "rank_11_flip_component_of_the_sealed_scheme": 576072,
+    "bfs_depth": 28,
+    "rank_11_layer": {
+      "schemes": 3510864,
+      "flip_components": {
+        "576072": 6,
+        "9": 6048
+      },
+      "orbits_of_components_under_the_symmetry_group": 2,
+      "symmetry_group_order": 12096,
+      "completeness": "measured: closed under GL(2) x GL(2) x GL(3) and the outer map; a probe of 25,600,000 quotient-walk steps under the wall 12 looked up 6,961,694 rank-11 neighbours, 4 of them outside the store (they opened the second orbit) and every later one inside"
+    }
+  },
+  "exact_census_2x3x3": {
+    "rank_15_layer": {
+      "schemes": 112896,
+      "flip_components": {
+        "1": 112896
+      },
+      "orbits_under_the_symmetry_group": {
+        "84672": "orbit of the sealed scheme, stabilizer of order 4",
+        "28224": "stabilizer of order 12"
+      },
+      "symmetry_group_order": 338688,
+      "completeness": "measured: closed under GL(2) x GL(3) x GL(3) and the outer map; a probe of 25,600,000 quotient-walk steps under the wall 16 looked up 4,407,904 rank-15 neighbours, 4 of them outside the store (they opened the second orbit) and every later one inside"
+    },
+    "ball_of_radius_1_under_the_wall_17": {
+      "states": 2032915,
+      "rank_16_splits": 4755,
+      "rank_17_pair_creations": 2028159
+    }
+  },
+  "seed_coordinates": {
+    "default_seed": "0x0000000fab1e5eed",
+    "champion_seeds": "each champion carries its own seed, selves and steps_per_burst in champions[] and in its recipe line",
+    "selftest_keys": "0xA1C4E3110000 + format index",
+    "negative_control_key": "0xC0117801",
+    "interior_selftest_keys": "0x1A7E0000 + format index; wall arc 0x1A7EC311; interior negative control 0x1A7EC0117"
+  },
+  "champions": [
+    {
+      "tensor": [
+        2,
+        2,
+        2
+      ],
+      "field": "F_2",
+      "rank": 7,
+      "schoolbook_rank": 8,
+      "origin": "schoolbook",
+      "origin_rank": 8,
+      "lowest_published_f2_rank_in_sources_read": 7,
+      "sha256": "8ff82d073424c2a3523e47eb4d3cd4d256dec22b424090e9c1d3439709d52c16",
+      "certificate": "gold/fmm_2x2x2_f2.json",
+      "seed": "0x0000000fab1e5eed",
+      "selves": "f:1:50,b:1:200",
+      "steps_per_burst": 20000,
+      "rounds_to_champion": 1,
+      "reproduce": "athanor hunt 2 2 2 --seed 0x0000000fab1e5eed --selves f:1:50,b:1:200 --steps 20000 --rounds 1 --seconds 1000000000 --audit-all",
+      "ancestry": {
+        "links": 1,
+        "links_replayed_and_rewound": 1,
+        "steps": 425,
+        "boundary_events": 1,
+        "album_bytes": 64,
+        "garbage_bits_across_the_cut": 4
+      }
+    },
+    {
+      "tensor": [
+        2,
+        2,
+        3
+      ],
+      "field": "F_2",
+      "rank": 11,
+      "schoolbook_rank": 12,
+      "origin": "schoolbook",
+      "origin_rank": 12,
+      "lowest_published_f2_rank_in_sources_read": 11,
+      "sha256": "71f44285e73e582e461a8ae6fb6ba2cdccb973a72f555b87d09fb1f8f16347e0",
+      "certificate": "gold/fmm_2x2x3_f2.json",
+      "seed": "0x0000000000000223",
+      "selves": "f:1:300,b:1:3000",
+      "steps_per_burst": 200000,
+      "rounds_to_champion": 1,
+      "reproduce": "athanor hunt 2 2 3 --seed 0x0000000000000223 --selves f:1:300,b:1:3000 --steps 200000 --rounds 1 --seconds 1000000000 --target 11 --audit-all",
+      "ancestry": {
+        "links": 1,
+        "links_replayed_and_rewound": 1,
+        "steps": 563,
+        "boundary_events": 1,
+        "album_bytes": 64,
+        "garbage_bits_across_the_cut": 6
+      }
+    },
+    {
+      "tensor": [
+        2,
+        3,
+        3
+      ],
+      "field": "F_2",
+      "rank": 15,
+      "schoolbook_rank": 18,
+      "origin": "schoolbook",
+      "origin_rank": 18,
+      "lowest_published_f2_rank_in_sources_read": 15,
+      "sha256": "ee575650fe2adc082471815a5d3c672408d14ed54c35d894577c2c68c195f5d0",
+      "certificate": "gold/fmm_2x3x3_f2.json",
+      "seed": "0x0000000fab1e5eed",
+      "selves": "f:1:300,b:1:3000,f:3:300,b:3:3000",
+      "steps_per_burst": 500000,
+      "rounds_to_champion": 1,
+      "reproduce": "athanor hunt 2 3 3 --seed 0x0000000fab1e5eed --selves f:1:300,b:1:3000,f:3:300,b:3:3000 --steps 500000 --rounds 1 --seconds 1000000000 --audit-all",
+      "ancestry": {
+        "links": 1,
+        "links_replayed_and_rewound": 1,
+        "steps": 60790,
+        "boundary_events": 123,
+        "album_bytes": 7872,
+        "garbage_bits_across_the_cut": 483
+      }
+    },
+    {
+      "tensor": [
+        3,
+        3,
+        3
+      ],
+      "field": "F_2",
+      "rank": 23,
+      "schoolbook_rank": 27,
+      "origin": "schoolbook",
+      "origin_rank": 27,
+      "lowest_published_f2_rank_in_sources_read": 23,
+      "sha256": "48a0061204f8e182bf5430a46085ef656fac840e697d185d62152b2eeaa37eec",
+      "certificate": "gold/fmm_3x3x3_f2.json",
+      "seed": "0x0000000fab1e5eed",
+      "selves": "f:1:300,b:1:3000,f:3:300,b:3:3000",
+      "steps_per_burst": 500000,
+      "rounds_to_champion": 1,
+      "reproduce": "athanor hunt 3 3 3 --seed 0x0000000fab1e5eed --selves f:1:300,b:1:3000,f:3:300,b:3:3000 --steps 500000 --rounds 1 --seconds 1000000000 --audit-all",
+      "ancestry": {
+        "links": 1,
+        "links_replayed_and_rewound": 1,
+        "steps": 196608,
+        "boundary_events": 440,
+        "album_bytes": 28160,
+        "garbage_bits_across_the_cut": 1998
+      }
+    },
+    {
+      "tensor": [
+        3,
+        3,
+        4
+      ],
+      "field": "F_2",
+      "rank": 29,
+      "schoolbook_rank": 36,
+      "origin": "schoolbook",
+      "origin_rank": 36,
+      "lowest_published_f2_rank_in_sources_read": 29,
+      "sha256": "31af96fde1594f234177b73f67f780ef8e6872f3fcb6db6431e3a4fbc86dd0e9",
+      "certificate": "gold/fmm_3x3x4_f2.json",
+      "seed": "0x0000000fab1e5eed",
+      "selves": "f:1:300,b:1:3000,f:3:300,b:3:3000",
+      "steps_per_burst": 1000000,
+      "rounds_to_champion": 1,
+      "reproduce": "athanor hunt 3 3 4 --seed 0x0000000fab1e5eed --selves f:1:300,b:1:3000,f:3:300,b:3:3000 --steps 1000000 --rounds 1 --seconds 1000000000 --audit-all",
+      "ancestry": {
+        "links": 1,
+        "links_replayed_and_rewound": 1,
+        "steps": 999424,
+        "boundary_events": 651,
+        "album_bytes": 41664,
+        "garbage_bits_across_the_cut": 3705
+      }
+    },
+    {
+      "tensor": [
+        3,
+        4,
+        4
+      ],
+      "field": "F_2",
+      "rank": 38,
+      "schoolbook_rank": 48,
+      "origin": "schoolbook",
+      "origin_rank": 48,
+      "lowest_published_f2_rank_in_sources_read": 38,
+      "sha256": "558b38a50e1067e097358ecb3b977bb0da77bd12b6f3df92001a2ddb13f337e7",
+      "certificate": "gold/fmm_3x4x4_f2.json",
+      "seed": "0x0000000fab1e5eed",
+      "selves": "f:1:300,b:1:3000,f:3:300,b:3:3000",
+      "steps_per_burst": 4000000,
+      "rounds_to_champion": 4,
+      "reproduce": "athanor hunt 3 4 4 --seed 0x0000000fab1e5eed --selves f:1:300,b:1:3000,f:3:300,b:3:3000 --steps 4000000 --rounds 4 --seconds 1000000000 --audit-all",
+      "ancestry": {
+        "links": 3,
+        "links_replayed_and_rewound": 3,
+        "steps": 10682368,
+        "boundary_events": 9100,
+        "album_bytes": 582400,
+        "garbage_bits_across_the_cut": 63008
+      }
+    },
+    {
+      "tensor": [
+        3,
+        4,
+        5
+      ],
+      "field": "F_2",
+      "rank": 47,
+      "schoolbook_rank": 60,
+      "origin": "schoolbook",
+      "origin_rank": 60,
+      "lowest_published_f2_rank_in_sources_read": 47,
+      "sha256": "a2d5d9d077705e2ab2d50483e3865a32558d5625d801d4f8c7d873266860614a",
+      "certificate": "gold/fmm_3x4x5_f2.json",
+      "seed": "0x0000000000000317",
+      "selves": "f:1:300,b:1:3000,f:3:300,b:3:3000",
+      "steps_per_burst": 4000000,
+      "rounds_to_champion": 10,
+      "reproduce": "athanor hunt 3 4 5 --seed 0x0000000000000317 --selves f:1:300,b:1:3000,f:3:300,b:3:3000 --steps 4000000 --rounds 10 --seconds 1000000000 --target 47 --retire-iso 3000000 --stall-rounds 8 --audit-all",
+      "ancestry": {
+        "links": 8,
+        "links_replayed_and_rewound": 8,
+        "steps": 23243553,
+        "boundary_events": 30383,
+        "album_bytes": 1944512,
+        "garbage_bits_across_the_cut": 253409
+      }
+    },
+    {
+      "tensor": [
+        4,
+        4,
+        4
+      ],
+      "field": "F_2",
+      "rank": 47,
+      "schoolbook_rank": 64,
+      "origin": "schoolbook",
+      "origin_rank": 64,
+      "lowest_published_f2_rank_in_sources_read": 47,
+      "sha256": "6c338028b8ccb5f8f9f3aafdaefbd26b97bd37d6c36bdc4526739e10677f127b",
+      "certificate": "gold/fmm_4x4x4_f2.json",
+      "seed": "0x0000000000000036",
+      "selves": "f:1:300,b:1:3000,f:3:300,b:3:3000",
+      "steps_per_burst": 8000000,
+      "rounds_to_champion": 1,
+      "reproduce": "athanor hunt 4 4 4 --seed 0x0000000000000036 --selves f:1:300,b:1:3000,f:3:300,b:3:3000 --steps 8000000 --rounds 1 --seconds 1000000000 --audit-all",
+      "ancestry": {
+        "links": 1,
+        "links_replayed_and_rewound": 1,
+        "steps": 7798784,
+        "boundary_events": 1309831,
+        "album_bytes": 83829184,
+        "garbage_bits_across_the_cut": 10478784
+      }
+    },
+    {
+      "tensor": [
+        4,
+        4,
+        5
+      ],
+      "field": "F_2",
+      "rank": 60,
+      "schoolbook_rank": 80,
+      "origin": "border/border_4x4x5_rank63.json",
+      "origin_rank": 63,
+      "lowest_published_f2_rank_in_sources_read": 60,
+      "sha256": "1345063b453f064c1d6c89abcb0d2899e63f10e49ded1471fefe7238a5b34210",
+      "certificate": "gold/fmm_4x4x5_f2.json",
+      "seed": "0x0000000000000463",
+      "selves": "f:1:300,b:1:3000,f:3:300,b:3:3000",
+      "steps_per_burst": 4000000,
+      "rounds_to_champion": 7,
+      "reproduce": "athanor hunt 4 4 5 --seed 0x0000000000000463 --selves f:1:300,b:1:3000,f:3:300,b:3:3000 --steps 4000000 --rounds 7 --seconds 1000000000 --from border/border_4x4x5_rank63.json --target 60 --retire-iso 3000000 --stall-rounds 16 --audit-all",
+      "ancestry": {
+        "links": 3,
+        "links_replayed_and_rewound": 3,
+        "steps": 8718551,
+        "boundary_events": 31659,
+        "album_bytes": 2026176,
+        "garbage_bits_across_the_cut": 287440
+      }
+    },
+    {
+      "tensor": [
+        4,
+        5,
+        5
+      ],
+      "field": "F_2",
+      "rank": 74,
+      "schoolbook_rank": 100,
+      "origin": "border/border_4x5x5_rank82.json",
+      "origin_rank": 82,
+      "lowest_published_f2_rank_in_sources_read": 73,
+      "sha256": "071717b7ccfac80a42511ea5ba0d91a3cf304b90431a8cd672b61d66f39c8f0c",
+      "certificate": "gold/fmm_4x5x5_f2.json",
+      "seed": "0x0000000000000582",
+      "selves": "f:1:300,b:1:3000,f:3:300,b:3:3000",
+      "steps_per_burst": 4000000,
+      "rounds_to_champion": 23,
+      "reproduce": "athanor hunt 4 5 5 --seed 0x0000000000000582 --selves f:1:300,b:1:3000,f:3:300,b:3:3000 --steps 4000000 --rounds 23 --seconds 1000000000 --from border/border_4x5x5_rank82.json --target 72 --retire-iso 3000000 --stall-rounds 16 --audit-all",
+      "ancestry": {
+        "links": 10,
+        "links_replayed_and_rewound": 10,
+        "steps": 20955136,
+        "boundary_events": 32124,
+        "album_bytes": 2055936,
+        "garbage_bits_across_the_cut": 345385
+      }
+    },
+    {
+      "tensor": [
+        5,
+        5,
+        5
+      ],
+      "field": "F_2",
+      "rank": 99,
+      "schoolbook_rank": 125,
+      "origin": "border/border_5x5x5_rank99.json",
+      "origin_rank": 99,
+      "lowest_published_f2_rank_in_sources_read": 93,
+      "sha256": "1013e07d3fdb13c99fe3b14e541a5bbc3e0f3b58254d3e07688323a7c1be702f",
+      "certificate": "gold/fmm_5x5x5_f2.json",
+      "seed": "0x0000000000000591",
+      "selves": "f:1:300,b:1:3000,f:3:300,b:3:3000",
+      "steps_per_burst": 4000000,
+      "rounds_to_champion": 0,
+      "reproduce": "athanor hunt 5 5 5 --seed 0x0000000000000591 --selves f:1:300,b:1:3000,f:3:300,b:3:3000 --steps 4000000 --rounds 0 --seconds 1000000000 --from border/border_5x5x5_rank99.json --retire-iso 3000000 --stall-rounds 16 --audit-all",
+      "ancestry": {
+        "links": 0,
+        "links_replayed_and_rewound": 0,
+        "steps": 0,
+        "boundary_events": 0,
+        "album_bytes": 0,
+        "garbage_bits_across_the_cut": 0
+      }
+    }
+  ],
+  "stages": [
+    {
+      "tensor": [
+        4,
+        4,
+        5
+      ],
+      "field": "F_2",
+      "rank": 62,
+      "schoolbook_rank": 80,
+      "origin": "schoolbook",
+      "origin_rank": 80,
+      "lowest_published_f2_rank_in_sources_read": 60,
+      "sha256": "0a026812b43bde229903db72b79f3be656aa86346d8935e1aa5a84772a22df34",
+      "certificate": "stages/fmm_4x4x5_f2_rank62.json",
+      "seed": "0x0000000fab1e5eed",
+      "selves": "f:1:300,b:1:3000,f:3:300,b:3:3000",
+      "steps_per_burst": 4000000,
+      "rounds_to_champion": 47,
+      "reproduce": "athanor hunt 4 4 5 --seed 0x0000000fab1e5eed --selves f:1:300,b:1:3000,f:3:300,b:3:3000 --steps 4000000 --rounds 47 --seconds 1000000000 --audit-all",
+      "ancestry": {
+        "links": 15,
+        "links_replayed_and_rewound": 15,
+        "steps": 51527680,
+        "boundary_events": 88378,
+        "album_bytes": 5656192,
+        "garbage_bits_across_the_cut": 843292
+      }
+    }
+  ],
+  "borders": [
+    {
+      "source": "gold/fmm_4x4x4_f2.json",
+      "tensor": [
+        4,
+        4,
+        5
+      ],
+      "certificate": "border/border_4x4x5_rank63.json",
+      "rank": 63,
+      "sha256": "032c68d70ab510df6cb7fcac10c0b5a3a9952c4e65a39c2ecf9b36e0ec71800c",
+      "built_as": "border of <4,4,4> rank 47 sha256 6c338028b8ccb5f8 with 16 schoolbook terms"
+    },
+    {
+      "source": "stages/fmm_4x4x5_f2_rank62.json",
+      "tensor": [
+        4,
+        5,
+        5
+      ],
+      "certificate": "border/border_4x5x5_rank82.json",
+      "rank": 82,
+      "sha256": "bcbaea086f20189c483f7550d83e4c2004291856834c1fb06d6b04eb7d41e410",
+      "built_as": "border of <4,4,5> rank 62 sha256 0a026812b43bde22 with 20 schoolbook terms"
+    },
+    {
+      "source": "gold/fmm_4x5x5_f2.json",
+      "tensor": [
+        5,
+        5,
+        5
+      ],
+      "certificate": "border/border_5x5x5_rank99.json",
+      "rank": 99,
+      "sha256": "1013e07d3fdb13c99fe3b14e541a5bbc3e0f3b58254d3e07688323a7c1be702f",
+      "built_as": "border of <4,5,5> rank 74 sha256 071717b7ccfac80a with 25 schoolbook terms"
+    }
+  ],
+  "published_f2_ranks": {
+    "read_on": "2026-12-08",
+    "sources": [
+      "Fawzi et al., Nature 610 (2022), https://pmc.ncbi.nlm.nih.gov/articles/PMC9534758/",
+      "Kauers, Moosbauer, arXiv:2212.01175",
+      "Arai, Ichikawa, Hukushima, arXiv:2312.16960",
+      "Moosbauer, Poole, arXiv:2502.04514",
+      "Novikov et al. (AlphaEvolve), arXiv:2506.13131",
+      "Dumas, Pernet, Sedoglavic, arXiv:2506.13242"
+    ],
+    "ranks": {
+      "2,2,2": 7,
+      "2,2,3": 11,
+      "2,3,3": 15,
+      "3,3,3": 23,
+      "3,3,4": 29,
+      "3,4,4": 38,
+      "3,4,5": 47,
+      "4,4,4": 47,
+      "4,4,5": 60,
+      "4,5,5": 73,
+      "5,5,5": 93
+    }
+  },
+  "recipes_format": "M K N seed selves steps_per_burst rounds rank sha256 ancestry_links ancestry_garbage_bits [from=CERT] [iso=G] [target=R] [stall=K]",
+  "recipes_quick": [
+    "2 2 2 0x0000000fab1e5eed f:1:50,b:1:200 20000 1 7 8ff82d073424c2a3523e47eb4d3cd4d256dec22b424090e9c1d3439709d52c16 1 4",
+    "2 2 3 0x0000000000000223 f:1:300,b:1:3000 200000 1 11 71f44285e73e582e461a8ae6fb6ba2cdccb973a72f555b87d09fb1f8f16347e0 1 6 target=11",
+    "2 3 3 0x0000000fab1e5eed f:1:300,b:1:3000,f:3:300,b:3:3000 500000 1 15 ee575650fe2adc082471815a5d3c672408d14ed54c35d894577c2c68c195f5d0 1 483",
+    "3 3 3 0x0000000fab1e5eed f:1:300,b:1:3000,f:3:300,b:3:3000 500000 1 23 48a0061204f8e182bf5430a46085ef656fac840e697d185d62152b2eeaa37eec 1 1998",
+    "3 3 4 0x0000000fab1e5eed f:1:300,b:1:3000,f:3:300,b:3:3000 1000000 1 29 31af96fde1594f234177b73f67f780ef8e6872f3fcb6db6431e3a4fbc86dd0e9 1 3705",
+    "3 4 4 0x0000000fab1e5eed f:1:300,b:1:3000,f:3:300,b:3:3000 4000000 4 38 558b38a50e1067e097358ecb3b977bb0da77bd12b6f3df92001a2ddb13f337e7 3 63008",
+    "3 4 5 0x0000000000000317 f:1:300,b:1:3000,f:3:300,b:3:3000 4000000 10 47 a2d5d9d077705e2ab2d50483e3865a32558d5625d801d4f8c7d873266860614a 8 253409 iso=3000000 target=47 stall=8",
+    "4 4 4 0x0000000000000036 f:1:300,b:1:3000,f:3:300,b:3:3000 8000000 1 47 6c338028b8ccb5f8f9f3aafdaefbd26b97bd37d6c36bdc4526739e10677f127b 1 10478784",
+    "4 4 5 0x0000000000000463 f:1:300,b:1:3000,f:3:300,b:3:3000 4000000 7 60 1345063b453f064c1d6c89abcb0d2899e63f10e49ded1471fefe7238a5b34210 3 287440 from=border/border_4x4x5_rank63.json iso=3000000 target=60 stall=16",
+    "4 5 5 0x0000000000000582 f:1:300,b:1:3000,f:3:300,b:3:3000 4000000 23 74 071717b7ccfac80a42511ea5ba0d91a3cf304b90431a8cd672b61d66f39c8f0c 10 345385 from=border/border_4x5x5_rank82.json iso=3000000 target=72 stall=16",
+    "5 5 5 0x0000000000000591 f:1:300,b:1:3000,f:3:300,b:3:3000 4000000 0 99 1013e07d3fdb13c99fe3b14e541a5bbc3e0f3b58254d3e07688323a7c1be702f 0 0 from=border/border_5x5x5_rank99.json iso=3000000 stall=16"
+  ],
+  "recipes_gold": [
+    "2 2 2 0x0000000fab1e5eed f:1:50,b:1:200 20000 1 7 8ff82d073424c2a3523e47eb4d3cd4d256dec22b424090e9c1d3439709d52c16 1 4",
+    "2 2 3 0x0000000000000223 f:1:300,b:1:3000 200000 1 11 71f44285e73e582e461a8ae6fb6ba2cdccb973a72f555b87d09fb1f8f16347e0 1 6 target=11",
+    "2 3 3 0x0000000fab1e5eed f:1:300,b:1:3000,f:3:300,b:3:3000 500000 1 15 ee575650fe2adc082471815a5d3c672408d14ed54c35d894577c2c68c195f5d0 1 483",
+    "3 3 3 0x0000000fab1e5eed f:1:300,b:1:3000,f:3:300,b:3:3000 500000 1 23 48a0061204f8e182bf5430a46085ef656fac840e697d185d62152b2eeaa37eec 1 1998",
+    "3 3 4 0x0000000fab1e5eed f:1:300,b:1:3000,f:3:300,b:3:3000 1000000 1 29 31af96fde1594f234177b73f67f780ef8e6872f3fcb6db6431e3a4fbc86dd0e9 1 3705",
+    "3 4 4 0x0000000fab1e5eed f:1:300,b:1:3000,f:3:300,b:3:3000 4000000 4 38 558b38a50e1067e097358ecb3b977bb0da77bd12b6f3df92001a2ddb13f337e7 3 63008",
+    "3 4 5 0x0000000000000317 f:1:300,b:1:3000,f:3:300,b:3:3000 4000000 10 47 a2d5d9d077705e2ab2d50483e3865a32558d5625d801d4f8c7d873266860614a 8 253409 iso=3000000 target=47 stall=8",
+    "4 4 4 0x0000000000000036 f:1:300,b:1:3000,f:3:300,b:3:3000 8000000 1 47 6c338028b8ccb5f8f9f3aafdaefbd26b97bd37d6c36bdc4526739e10677f127b 1 10478784",
+    "4 4 5 0x0000000000000463 f:1:300,b:1:3000,f:3:300,b:3:3000 4000000 7 60 1345063b453f064c1d6c89abcb0d2899e63f10e49ded1471fefe7238a5b34210 3 287440 from=border/border_4x4x5_rank63.json iso=3000000 target=60 stall=16",
+    "4 5 5 0x0000000000000582 f:1:300,b:1:3000,f:3:300,b:3:3000 4000000 23 74 071717b7ccfac80a42511ea5ba0d91a3cf304b90431a8cd672b61d66f39c8f0c 10 345385 from=border/border_4x5x5_rank82.json iso=3000000 target=72 stall=16",
+    "5 5 5 0x0000000000000591 f:1:300,b:1:3000,f:3:300,b:3:3000 4000000 0 99 1013e07d3fdb13c99fe3b14e541a5bbc3e0f3b58254d3e07688323a7c1be702f 0 0 from=border/border_5x5x5_rank99.json iso=3000000 stall=16",
+    "4 4 5 0x0000000fab1e5eed f:1:300,b:1:3000,f:3:300,b:3:3000 4000000 47 62 0a026812b43bde229903db72b79f3be656aa86346d8935e1aa5a84772a22df34 15 843292"
+  ],
+  "verification_vectors_format": "M K N mode(0 pure, 1 demon) zero_share stride key steps band L_plus sha256(slab banks LE || clock LE i64) [ghost16 ceil [origin certificate]]",
+  "verification_vectors_source": "computed by model.py alone (parity.py --emit-vectors); the C engine is never consulted",
+  "verification_vectors": [
+    "2 2 2 0 0 1 0x1001 20000 0 0 f7ba32a7f0fddc089e81af7317441cc3f3ee03146566e02002d52445c1e53af0",
+    "2 2 2 0 1 1 0x1002 20000 0 0 1e6128ddb81f392397080d8e599cc8c2d5e60e7079e9136672ffcbc30f257720",
+    "2 2 2 0 0 -1 0x1003 20000 0 0 6d15f845da9964c3a59b0ad9f2ed4e7966ca5ae5b8a4062a89fc949b0b30c7ee",
+    "2 3 3 0 0 1 0x1004 20000 0 0 6b18e779333229b86a4283ad4903bf4dcff742ffe2dc9600555d3b71d1292939",
+    "2 3 3 0 1 -1 0x1005 20000 0 0 ede78916976bb364af24c8f7c47bc49456159f612a2f1a9b841ea2fe9a19d943",
+    "3 3 3 0 0 1 0x1006 20000 0 0 8b32698a587ba893ecb3488b03376e0e298e50a3f96e1371d44625863af0c2b6",
+    "3 3 3 0 1 1 0x1007 20000 0 0 7d02e0ba79a6799c2d0ecc929d4845b425b30f92107a4af2688154cc3b65150b",
+    "4 4 4 0 0 1 0x1008 12000 0 0 a138932f8711f223fe18ff4a817a24250778c8083238719719af311fe9f90284",
+    "2 2 2 1 0 1 0x2001 20000 0 100 fa0562c77c9755f271e60acf34d8562ac0be127be63625bd378261620910e941",
+    "2 2 2 1 0 1 0x2002 20000 1 40 75875e930814ea01902cc007fe12b96c10d367ef4f91c6d4b0d422324644eb73",
+    "2 2 2 1 0 -1 0x2003 20000 2 25 7b78c5eedd0072784831f60815890d772b815c99c53a51bcc808a76647a5029d",
+    "2 2 3 1 0 1 0x2004 20000 2 60 afabebd315bbed36138d64cce697ebfe1b7f4c1f8955bc0665f968f47262433a",
+    "2 3 3 1 0 1 0x2005 30000 1 80 2ebe13ec48ff700ca565e5b1d9b6a7bd52ea7ec339a9e8c662551bef0b74a49b",
+    "2 3 3 1 0 -1 0x2006 30000 3 30 90431e07db0a07e849cb3115e2ba50a1daedcd60220baf263e77005791b56688",
+    "3 3 3 1 0 1 0x2007 40000 1 150 d9307b5c8d37a6a8fbcac0da08ca7248408a224cd7e7266fbcb5dd0588b7fe4f",
+    "3 3 3 1 0 -1 0x2008 40000 2 50 ca1a4a2fc9656791f5fb95f42862a9ab5ba5973de80a292a81ffc9a0c6f1f74a",
+    "3 3 3 1 0 1 0x2009 40000 3 20 776b7156721ba63a469406fe7df82ea2fcaea36c63d7c9255d10280945d7567a",
+    "3 3 4 1 0 1 0x200a 30000 2 100 12e1f53509eac08446c820d3ab7dd18d653850be4c5ef9f60965bbbf2cca67cd",
+    "3 4 5 1 0 -1 0x200b 15000 2 200 a6580f47424d3010c7defe98988ded5b0c95cb41296f18b9df9b7c77becfe023",
+    "4 4 4 1 0 1 0x200c 15000 2 300 5fc5bdae70c2b6108cb04a0a3a0bab38f99923ab52dbead5ae925203b0f22ab4",
+    "4 4 5 1 0 1 0x200d 10000 1 500 4f86ff45c8ce662f75e427ef1b4a940b8124e3ff8baf4f75670638b9d785e777",
+    "4 4 4 1 0 -1 0x300a 120000 1 100 3965f2ef002192a6c5fd63c7c0374e098748a10f587082a8fee4e594937ba7d1",
+    "3 4 5 1 0 1 0x300b 80000 2 60 a8d480bb075199c539602ad5e449cd7e6fde66ed3c2c74b6b36e110e8a87d417",
+    "4 4 5 1 0 -1 0x300c 80000 1 40 110cddaab186a53f99fa4baa8c06cba6f2cef10b35fa3be169b47af2c8eb8928",
+    "2 2 2 0 0 1 0x4001 20000 0 0 c999b92f537fdbe4f2331d2c68f300e52b74b8d7176e7a4a3c6d3bbcfa58d714 16384 0",
+    "2 2 2 0 0 -1 0x4002 20000 0 0 3b6fe8f801da8c220b894bc61dca2f491d474a5f3dcaf7afa20133ead92c6988 4096 0",
+    "2 2 3 0 0 1 0x4003 20000 0 0 5ca0189418a5a79527bd7a4f21de18d1a0589468f1c10feb5c18c9f747f3073a 16384 0",
+    "2 3 3 0 0 -1 0x4004 20000 0 0 1287d8ea6371c2f8aacc114eb61d2b9cae70e9fd542d900f647b8b104668e062 8192 0",
+    "3 3 3 0 0 1 0x4005 20000 0 0 bb570968886ea58b7fe8cde4b8e32cffa54b2c42b437583a429a88a3241c3329 16384 0",
+    "3 3 3 0 1 -1 0x4006 20000 0 0 da1befc9bdfa38c833cb36a12fc017f6ff8868e59636d8871416f9ee204a41b5 32768 0",
+    "3 4 5 0 0 1 0x4007 15000 0 0 7cfa96f14448a7d46eadc89571b8dd5426267de56ee302f53e374d09bb4e2512 8192 0",
+    "4 4 4 0 0 -1 0x4008 15000 0 0 2d0911d553877601a8cf8387a6d0fe10847c7bd1cad4e5e1229cbe78415e79eb 16384 0",
+    "2 2 2 0 0 1 0x5001 20000 0 0 2f85910a551e9233bfaf3773d6404e0d75d5ef0d648e0f7976bfbc8c6cdcd602 16384 8 gold/fmm_2x2x2_f2.json",
+    "2 3 3 0 0 -1 0x5002 20000 0 0 195eadaf64c93eec7c74a54656a15be55e562e50ae0c3013151a77fae794e9db 8192 16 gold/fmm_2x3x3_f2.json",
+    "3 3 3 0 0 1 0x5003 20000 0 0 b0b4ad53b958f7959747e57c9909a8ba49130672ba5092d465475050200a7bc9 4096 24 gold/fmm_3x3x3_f2.json",
+    "3 3 3 0 0 -1 0x5004 20000 0 0 08b79c7fd2c41b244e25ab9af3d11ef4f3e46aa4f7a7d06df1a152b66e904437 16384 25 gold/fmm_3x3x3_f2.json",
+    "3 4 4 0 0 1 0x5005 15000 0 0 364f4e9c5a3c02d7802d70a2a41c912d12a736a191b41bbe57674e348d937e2a 8192 39 gold/fmm_3x4x4_f2.json",
+    "4 4 4 0 0 -1 0x5006 15000 0 0 133eb8a9250835ee3555113c9ec002179e0dd78ed74804078840b4958b261788 8192 48 gold/fmm_4x4x4_f2.json",
+    "4 4 5 0 0 1 0x5007 10000 0 0 0b35519d3cb768fb202453ff1dfde04e85b935ec0dd2f8efbd7938569b3b1b5a 16384 64 gold/fmm_4x4x5_f2.json"
+  ]
+}

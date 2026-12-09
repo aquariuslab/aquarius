@@ -1,0 +1,17 @@
+{
+  "name": "jolt",
+  "version": "0.1.0",
+  "description": "reproducible inference performance and fidelity evidence",
+  "type": "module",
+  "bin": {
+    "jolt": "./bin/jolt.mjs"
+  },
+  "scripts": {
+    "smoke": "node bin/jolt.mjs bench --baseline 'node -e \"console.log(4)\"' --candidate 'node -e \"console.log(4)\"' --runs 3 --out examples/smoke.json && node bin/jolt.mjs verify examples/smoke.json"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "license": "Apache-2.0",
+  "repository": "https://github.com/colony-technology/jolt"
+}

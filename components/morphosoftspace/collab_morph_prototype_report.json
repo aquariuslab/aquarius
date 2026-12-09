@@ -1,0 +1,29 @@
+{
+  "program": "collab_morph_prototype",
+  "params": 1249,
+  "n4_cavity_bytes": 5120,
+  "objA_xor_k1": {
+    "before_pct": 45.3,
+    "morphed_n4_pct": 96.9,
+    "morphed_ph_holo_scout_pct": 96.9,
+    "n3a_trit": 2
+  },
+  "objB_ring_k3": {
+    "before_pct": 56.2,
+    "morphed_n4_pct": 98.4,
+    "morphed_ph_holo_scout_pct": 98.4,
+    "n3a_trit": 2
+  },
+  "poisoned_peer_rejected": true,
+  "loss_before_peer": 0.2112,
+  "loss_after_poison": 5.8036,
+  "n2_crosstalk": 0,
+  "n5_restore_err": 0,
+  "negative_control": "altered",
+  "inv_err": 0,
+  "pass_h_decode_errors": 0,
+  "interior_bits_erased": 0,
+  "external_disk_bytes": 0,
+  "wall_ms": 430.23,
+  "passed": true
+}

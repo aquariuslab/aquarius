@@ -1,0 +1,22 @@
+{
+  "M": 2,
+  "K": 3,
+  "N": 3,
+  "field": "F_2",
+  "rank": 15,
+  "naive_rank": 18,
+  "discovered_from": "schoolbook",
+  "origin_rank": 18,
+  "nnz": 109,
+  "sha256": "ee575650fe2adc082471815a5d3c672408d14ed54c35d894577c2c68c195f5d0",
+  "wall_s": 15.0259,
+  "total_flips": 202087970,
+  "total_steps": 248000000,
+  "disk_bytes_during_search": 0,
+  "inv_errors": 0,
+  "engine": "fable-alchemical-quest/crucible/athanor",
+  "reproduce": "athanor hunt 2 3 3 --seed 0x0000000fab1e5eed --selves f:1:300,b:1:3000,f:3:300,b:3:3000 --steps 500000 --rounds 1 --seconds 1000000000 --audit-all",
+  "u": [1, 3, 5, 7, 9, 16, 17, 18, 23, 24, 32, 33, 36, 39, 40],
+  "v": [358, 224, 336, 208, 7, 11, 35, 56, 16, 3, 66, 322, 448, 192, 2],
+  "w": [36, 5, 3, 18, 32, 9, 33, 1, 17, 40, 63, 39, 7, 23, 24]
+}

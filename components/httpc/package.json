@@ -1,0 +1,55 @@
+{
+  "name": "@colony-technology/httpc",
+  "version": "0.3.0",
+  "private": true,
+  "type": "module",
+  "description": "httpc conjugate state, anonymous custody, and computation certification",
+  "engines": {
+    "node": ">=22"
+  },
+  "bin": {
+    "httpc": "bin/httpc.mjs",
+    "httpc-custody": "bin/custody.mjs"
+  },
+  "files": [
+    "src",
+    "bin",
+    "deploy",
+    "docs",
+    "proofs",
+    "acceptance",
+    "evidence",
+    "test",
+    "README.md",
+    "httpc.md",
+    "Dockerfile",
+    "LICENSE",
+    "CITATION.cff",
+    "SECURITY.md",
+    "CHANGELOG.md",
+    "THIRD-PARTY.md",
+    "lean-toolchain"
+  ],
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "accept": "node acceptance/journey.mjs",
+    "demo": "sh deploy/demo.sh",
+    "prove": "lean proofs/Spine.lean && lean proofs/Conjugate.lean",
+    "accept:custody": "node acceptance/custody.mjs",
+    "demo:custody": "sh deploy/custody-demo.sh"
+  },
+  "dependencies": {
+    "@cloudflare/blindrsa-ts": "0.4.6",
+    "@hpke/core": "1.10.1",
+    "@hpke/dhkem-x25519": "1.8.1"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/colony-technology/httpc.git"
+  },
+  "homepage": "https://github.com/colony-technology/httpc",
+  "bugs": {
+    "url": "https://github.com/colony-technology/httpc/issues"
+  }
+}

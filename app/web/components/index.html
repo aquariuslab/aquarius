@@ -1,0 +1,431 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#000000" />
+    <meta name="color-scheme" content="dark" />
+    <title>components / aquarius computer</title>
+    <link rel="icon" href="/favicon.ico?v=3" sizes="48x48" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=3" />
+    <style>
+      :root {
+        --bg: #000000;
+        --panel: #080808;
+        --line: #222220;
+        --line-strong: #3c3c38;
+        --ink: #f4f4f0;
+        --muted: #8f8f88;
+        --pass: #a3e635;
+        --fail: #f87171;
+        --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+        --sans: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Helvetica, Arial, sans-serif;
+      }
+      * { box-sizing: border-box; }
+      html, body {
+        margin: 0;
+        padding: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: var(--mono);
+        font-size: 13px;
+        line-height: 1.5;
+        -webkit-font-smoothing: antialiased;
+      }
+      a { color: inherit; text-decoration: none; }
+      .topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 14px 24px;
+        border-bottom: 1px solid var(--line);
+        position: sticky;
+        top: 0;
+        background: rgba(0, 0, 0, 0.94);
+        backdrop-filter: blur(8px);
+        z-index: 10;
+      }
+      .brand {
+        display: flex;
+        align-items: baseline;
+        gap: 12px;
+        letter-spacing: 0.04em;
+      }
+      .brand strong { font-weight: 600; font-size: 14px; }
+      .brand span { color: var(--muted); font-size: 11px; }
+      .nav {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      .btn {
+        appearance: none;
+        background: transparent;
+        color: var(--ink);
+        border: 1px solid var(--line-strong);
+        padding: 6px 12px;
+        font-family: var(--mono);
+        font-size: 11px;
+        letter-spacing: 0.04em;
+        cursor: pointer;
+        transition: background 120ms ease, color 120ms ease, border-color 120ms ease;
+      }
+      .btn:hover { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+      .btn:disabled { opacity: 0.45; cursor: wait; }
+      .btn-primary { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+      .btn-primary:hover { background: #d6d6d0; border-color: #d6d6d0; }
+      .shell {
+        max-width: 1380px;
+        margin: 0 auto;
+        padding: 28px 24px 64px;
+      }
+      .hero {
+        display: grid;
+        grid-template-columns: 1.5fr 1fr;
+        gap: 24px;
+        padding-bottom: 24px;
+        border-bottom: 1px solid var(--line);
+        margin-bottom: 24px;
+      }
+      .hero h1 {
+        font-family: var(--sans);
+        font-weight: 500;
+        font-size: 24px;
+        letter-spacing: -0.02em;
+        margin: 0 0 8px;
+      }
+      .hero p {
+        margin: 0;
+        color: var(--muted);
+        max-width: 68ch;
+      }
+      .telemetry {
+        border: 1px solid var(--line);
+        padding: 14px 16px;
+        background: var(--panel);
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px 16px;
+        align-content: start;
+      }
+      .metric-k { color: var(--muted); font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em; }
+      .metric-v { font-size: 14px; font-weight: 600; margin-top: 2px; }
+      .metric-v.pass { color: var(--pass); }
+      .metric-v.fail { color: var(--fail); }
+      .workspace {
+        display: grid;
+        grid-template-columns: 340px 1fr;
+        gap: 24px;
+        align-items: start;
+      }
+      .stack {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        border: 1px solid var(--line);
+      }
+      .stack li + li { border-top: 1px solid var(--line); }
+      .stack-btn {
+        width: 100%;
+        text-align: left;
+        background: transparent;
+        border: 0;
+        color: var(--ink);
+        font-family: var(--mono);
+        padding: 11px 14px;
+        display: grid;
+        grid-template-columns: 28px 1fr auto;
+        gap: 10px;
+        align-items: center;
+        cursor: pointer;
+      }
+      .stack-btn:hover { background: #111110; }
+      .stack-btn[aria-current="true"] { background: #161614; border-left: 2px solid var(--ink); padding-left: 12px; }
+      .idx { color: var(--muted); font-size: 11px; }
+      .cname { font-size: 13px; font-weight: 600; }
+      .csub { display: block; color: var(--muted); font-size: 10px; margin-top: 2px; }
+      .badge {
+        font-size: 10px;
+        padding: 2px 6px;
+        border: 1px solid var(--line-strong);
+        color: var(--muted);
+        letter-spacing: 0.06em;
+      }
+      .badge.pass { border-color: var(--pass); color: var(--pass); }
+      .badge.fail { border-color: var(--fail); color: var(--fail); }
+      .detail {
+        border: 1px solid var(--line);
+        background: var(--panel);
+        padding: 22px 24px;
+      }
+      .kicker { color: var(--muted); font-size: 11px; letter-spacing: 0.05em; }
+      .detail h2 {
+        font-family: var(--sans);
+        font-size: 22px;
+        font-weight: 500;
+        margin: 6px 0 4px;
+      }
+      .role { color: #d8d8d2; margin: 0 0 14px; }
+      .meta-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 12px;
+        padding: 12px 0;
+        border-top: 1px solid var(--line);
+        border-bottom: 1px solid var(--line);
+        margin-bottom: 16px;
+      }
+      .actions {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-bottom: 16px;
+      }
+      .receipt {
+        border: 1px solid var(--line);
+        background: #030303;
+        padding: 14px;
+        margin-bottom: 18px;
+      }
+      .receipt-head {
+        display: flex;
+        justify-content: space-between;
+        color: var(--muted);
+        font-size: 11px;
+        margin-bottom: 8px;
+      }
+      .receipt-summary { color: var(--ink); margin: 0 0 10px; word-break: break-word; }
+      pre {
+        margin: 0;
+        padding: 10px;
+        background: #000;
+        border: 1px solid #181816;
+        color: #c8c8c0;
+        font-size: 11px;
+        overflow-x: auto;
+        max-height: 240px;
+      }
+      .files-title {
+        color: var(--muted);
+        font-size: 11px;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        margin: 0 0 8px;
+      }
+      .file-list {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 4px 16px;
+        font-size: 11px;
+        color: #b4b4ac;
+        max-height: 220px;
+        overflow-y: auto;
+      }
+      @media (max-width: 920px) {
+        .hero, .workspace { grid-template-columns: 1fr; }
+        .meta-grid { grid-template-columns: repeat(2, 1fr); }
+        .file-list { grid-template-columns: 1fr; }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <strong>aquarius computer</strong>
+        <span>integrated colony.technology component bus · 11 layers</span>
+      </div>
+      <nav class="nav">
+        <a class="btn" href="/">computer shell</a>
+        <a class="btn" href="/visualizer/?embed=1&amp;vessel=water">vessel visualizer</a>
+        <button id="run-all-btn" class="btn btn-primary" type="button">verify all 11 components</button>
+      </nav>
+    </header>
+
+    <main class="shell">
+      <section class="hero">
+        <div>
+          <h1>integrated colony.technology stack</h1>
+          <p>
+            eleven distilled colony.technology repositories unified inside aquariuslab/computer under one
+            local-first softspace runtime. every component executes deterministic algebraic, cryptographic,
+            or bijective verification locally against its distilled source files and receipts.
+          </p>
+        </div>
+        <div class="telemetry" aria-live="polite">
+          <div>
+            <div class="metric-k">components</div>
+            <div class="metric-v" id="m-count">—</div>
+          </div>
+          <div>
+            <div class="metric-k">verification</div>
+            <div class="metric-v" id="m-status">idle</div>
+          </div>
+          <div>
+            <div class="metric-k">total suite time</div>
+            <div class="metric-v" id="m-ms">—</div>
+          </div>
+          <div>
+            <div class="metric-k">runtime bus</div>
+            <div class="metric-v" id="m-bus">/api/components</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="workspace">
+        <ol id="component-list" class="stack" aria-label="integrated components"></ol>
+        <article id="component-detail" class="detail" aria-live="polite">
+          <div class="kicker" id="d-layer">loading component manifest…</div>
+          <h2 id="d-name">—</h2>
+          <p class="role" id="d-role"></p>
+          <div class="meta-grid">
+            <div><div class="metric-k">source</div><div id="d-source">—</div></div>
+            <div><div class="metric-k">commit</div><div id="d-commit">—</div></div>
+            <div><div class="metric-k">local path</div><div id="d-path">—</div></div>
+            <div><div class="metric-k">footprint</div><div id="d-size">—</div></div>
+          </div>
+          <div class="actions">
+            <button id="run-one-btn" class="btn btn-primary" type="button">run local verification</button>
+            <span class="kicker" id="d-spec"></span>
+          </div>
+          <div class="receipt">
+            <div class="receipt-head">
+              <span>live local verification receipt</span>
+              <span id="r-timing">—</span>
+            </div>
+            <p class="receipt-summary" id="r-summary">select a component or run verification to execute locally.</p>
+            <pre id="r-json">{}</pre>
+          </div>
+          <h3 class="files-title" id="f-title">distilled files</h3>
+          <ul class="file-list" id="f-list"></ul>
+        </article>
+      </section>
+    </main>
+
+    <script type="module">
+      const listEl = document.getElementById('component-list');
+      const runAllBtn = document.getElementById('run-all-btn');
+      const runOneBtn = document.getElementById('run-one-btn');
+      const state = { components: [], selected: null, receipts: new Map() };
+
+      const fmtKiB = (b) => `${(b / 1024).toFixed(1)} KiB`;
+
+      function renderList() {
+        listEl.innerHTML = '';
+        state.components.forEach((c, idx) => {
+          const li = document.createElement('li');
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'stack-btn';
+          btn.dataset.componentId = c.id;
+          if (state.selected === c.id) btn.setAttribute('aria-current', 'true');
+          const r = state.receipts.get(c.id);
+          const badgeClass = r ? (r.ok ? 'badge pass' : 'badge fail') : 'badge';
+          const badgeText = r ? (r.ok ? 'PASS' : 'FAIL') : c.sourceCommit;
+          btn.innerHTML = `
+            <span class="idx">${String(idx + 1).padStart(2, '0')}</span>
+            <span><span class="cname">${c.name}</span><span class="csub">${c.layer.replace(/^\d+\s*·\s*/, '')}</span></span>
+            <span class="${badgeClass}">${badgeText}</span>
+          `;
+          btn.addEventListener('click', () => selectComponent(c.id));
+          li.appendChild(btn);
+          listEl.appendChild(li);
+        });
+      }
+
+      async function selectComponent(id) {
+        state.selected = id;
+        renderList();
+        const res = await fetch(`/api/components/${encodeURIComponent(id)}`);
+        const detail = await res.json();
+        document.getElementById('d-layer').textContent = detail.layer || '';
+        document.getElementById('d-name').textContent = detail.name || id;
+        document.getElementById('d-role').textContent = detail.role || '';
+        document.getElementById('d-source').textContent = detail.sourceRepo || '';
+        document.getElementById('d-commit').textContent = `${detail.sourceBranch || 'main'}@${detail.sourceCommit || ''}`;
+        document.getElementById('d-path').textContent = detail.path || '';
+        document.getElementById('d-size').textContent = `${detail.fileCount || 0} files · ${fmtKiB(detail.totalBytes || 0)}`;
+        document.getElementById('d-spec').textContent = detail.spec || '';
+
+        const files = detail.files || [];
+        document.getElementById('f-title').textContent = `distilled files (${files.length})`;
+        const fl = document.getElementById('f-list');
+        fl.innerHTML = '';
+        for (const f of files) {
+          const li = document.createElement('li');
+          li.textContent = f;
+          fl.appendChild(li);
+        }
+        renderReceipt(id);
+      }
+
+      function renderReceipt(id) {
+        const r = state.receipts.get(id);
+        if (!r) {
+          document.getElementById('r-timing').textContent = 'not run yet';
+          document.getElementById('r-summary').textContent = 'click "run local verification" to execute this component locally.';
+          document.getElementById('r-json').textContent = '{}';
+          return;
+        }
+        document.getElementById('r-timing').textContent = `${r.ok ? 'PASS' : 'FAIL'} · ${r.durationMs} ms`;
+        document.getElementById('r-summary').textContent = r.summary || r.error || '';
+        document.getElementById('r-json').textContent = JSON.stringify(r, null, 2);
+      }
+
+      async function runOne() {
+        if (!state.selected) return;
+        runOneBtn.disabled = true;
+        try {
+          const res = await fetch(`/api/components/${encodeURIComponent(state.selected)}/demo`, { method: 'POST' });
+          const r = await res.json();
+          state.receipts.set(state.selected, r);
+          renderList();
+          renderReceipt(state.selected);
+        } finally {
+          runOneBtn.disabled = false;
+        }
+      }
+
+      async function runAll() {
+        runAllBtn.disabled = true;
+        document.getElementById('m-status').textContent = 'running…';
+        try {
+          const res = await fetch('/api/components/demo-all', { method: 'POST' });
+          const report = await res.json();
+          for (const r of report.results || []) state.receipts.set(r.id, r);
+          const statusEl = document.getElementById('m-status');
+          statusEl.textContent = `${report.passed}/${report.total} PASS`;
+          statusEl.className = `metric-v ${report.ok ? 'pass' : 'fail'}`;
+          document.getElementById('m-ms').textContent = `${report.durationMs} ms`;
+          renderList();
+          if (state.selected) renderReceipt(state.selected);
+        } finally {
+          runAllBtn.disabled = false;
+        }
+      }
+
+      runOneBtn.addEventListener('click', runOne);
+      runAllBtn.addEventListener('click', runAll);
+
+      async function boot() {
+        const res = await fetch('/api/components');
+        const data = await res.json();
+        state.components = data.components || [];
+        document.getElementById('m-count').textContent = String(state.components.length);
+        if (state.components.length > 0) {
+          await selectComponent(state.components[0].id);
+        }
+      }
+
+      boot().catch((err) => {
+        document.getElementById('m-status').textContent = 'offline';
+        document.getElementById('d-layer').textContent = String(err);
+      });
+    </script>
+  </body>
+</html>

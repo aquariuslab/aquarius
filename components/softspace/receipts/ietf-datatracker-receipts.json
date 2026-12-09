@@ -1,0 +1,42 @@
+{
+  "schema": "colony.softspace.ietf-zenodo-provenance.v1",
+  "document": "draft-lmtlssss-softspace-00",
+  "published_utc": "2026-12-03",
+  "ietf_datatracker_url": "https://datatracker.ietf.org/doc/draft-lmtlssss-softspace/",
+  "ietf_html_url": "https://datatracker.ietf.org/doc/html/draft-lmtlssss-softspace-00",
+  "github_repository": "https://github.com/colony-technology/softspace",
+  "ietf_submission": {
+    "id": "173609",
+    "name": "draft-lmtlssss-softspace",
+    "rev": "00",
+    "status_url": "https://datatracker.ietf.org/api/submission/173609/status",
+    "submission_url": "https://datatracker.ietf.org/submit/status/173609/"
+  },
+  "ietf_post_status": {
+    "id": "173609",
+    "state": "posted",
+    "state_desc": "Posted"
+  },
+  "files": {
+    "draft-lmtlssss-softspace-00.pdf": {
+      "bytes": 25393,
+      "sha256": "65e7c056134e8f4036e04d6cd10b81c91412e6420d4ea76178f9daede5ac8526",
+      "md5": "e35c987346fc8b72b346c9b5ec754f10"
+    },
+    "draft-lmtlssss-softspace-00.txt": {
+      "bytes": 25094,
+      "sha256": "85b5be0a98d911d1c911515846a02fb0bbaee65bcbe7ed71a3ed03d0cd8061d6",
+      "md5": "ae0187d3d76a2d1fc85570486084cffd"
+    },
+    "draft-lmtlssss-softspace-00.xml": {
+      "bytes": 25280,
+      "sha256": "586d45a590cd1c79c968f63e0e897d31cdfb6d6ced2614096baa2ca64ab964ba",
+      "md5": "cfbede084f81fa87faca6f61d2065d38"
+    },
+    "draft-lmtlssss-softspace-00.html": {
+      "bytes": 68252,
+      "sha256": "b89942721ead222764db17150f6170a861e9e2738d1639e9be3ed7b4ce34f7aa",
+      "md5": "f983a381c99c7d904f55cb36d7b10dac"
+    }
+  }
+}

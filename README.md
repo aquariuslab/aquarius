@@ -190,7 +190,8 @@ all `290` Lean 4.35.0 declarations across `22` modules (`Aquarius.lean` + `21` s
 
 ```text
 computer/
-├─ app/         aquarius computer desktop app (aquarius-computer.mjs + web/ build of computer.aquariuslab.org)
+├─ app/         aquarius computer desktop app (aquarius-computer.mjs + web/ build + /components/ workbench)
+├─ components/  11 distilled colony.technology components (manifest.json, index.mjs, verify.mjs)
 ├─ paper/        monograph v2.2.0 (paper.tex, aquarius-2.0-2.1-extension.tex, paper.pdf, 22 Lean 4 modules, verify.py)
 ├─ prototype/    Prototype 1.5.0 CAD, PMMA benchtop & 300 K sapphire simulations
 ├─ bench/        NVML dual-T4 & Apple M1 Metal benchmarks, Pass C-H & 10^16 EPFL receipts
@@ -201,6 +202,29 @@ computer/
 ├─ scripts/      release hygiene gate (check-release-clean.sh)
 └─ install.sh · install.ps1   engine + desktop app installers (macOS / Linux · Windows)
 ```
+
+## integrated colony.technology components
+
+`components/` packages eleven distilled `colony.technology` repositories directly inside `aquariuslab/computer` as one verifiable local-first stack, exposed over `/api/components*` and the `/components/` workbench inside `app/aquarius-computer.mjs`:
+
+```bash
+node components/verify.mjs                  # run all 11 local component verifications
+node app/aquarius-computer.mjs --self-test  # verify shell, visualizer, engine bridge, and /components/
+```
+
+| layer | component | distilled core & live local verification |
+| :--- | :--- | :--- |
+| `01` | `softspace` | IETF `draft-lmtlssss-softspace-03` (`Submission 173872`) + 2,560-step zero-history Feistel bijection (`inv_err = 0`) |
+| `02` | `denserender` | Metal + Rust `wgpu` shaders (`shaders.wgsl`) + exact $\mathbb{Z}_M \times \mathbb{Z}_M$ `O(1)` frame-jump check (`M = 1,474,560,000`) |
+| `03` | `particleaccelerator` | Unified Metal/CUDA Pass H cavity engines + algebraic verification of all 11 sealed $\mathbb{F}_2$ tensor gold certificates (`<2,2,2>=7` through `<5,5,5>=99`) |
+| `04` | `minefield` | BIP v0.4.1, Dual-Lens cavity junction, mainnet anchor receipts + 32-link WOTS-SHA256 keyless hash-chain verification |
+| `05` | `frac` | Bare-metal softspace kernel headers/sources + 65,536-page (`256×256`) Skilling Hilbert bijective round-trip |
+| `06` | `pricklypair` | Keyless boundary authority, delegation & vault + Ed25519 mirror-commitment boundary approval check |
+| `07` | `httpc` | `HTTPC02` conjugate transport + live `src/seam.mjs` 2-of-3 Ed25519 quorum, replay rejection, and peer check |
+| `08` | `speedrunpapi` | R1CS circuit verifier, Circom examples + 4,096-step deterministic replay proof |
+| `09` | `colony-g1` | 18 reproducible Circom G1 benchmark fixtures (11 safe carry/limb/BitVM + 7 negative controls) |
+| `10` | `jolt` | Dual-tier Pass H neural fabric headers + live `lib/bench.mjs` receipt verification |
+| `11` | `morphosoftspace` | Pure-softspace `Softspace²` (`N2+N5+N4+N3a/N3b`) substrate + 10,000-round IPR `master_sha256` audit |
 
 ## license
 

@@ -168,6 +168,54 @@ function createEngineBridge(explicit) {
   };
 }
 
+
+// ── integrated colony.technology component bus ───────────────────────────────
+
+function createComponentsBridge() {
+  let modPromise = null;
+  const load = async () => {
+    if (!modPromise) {
+      const entry = join(REPO_DIR, 'components', 'index.mjs');
+      if (!existsSync(entry)) {
+        modPromise = Promise.resolve(null);
+      } else {
+        modPromise = import(pathToFileURL(entry).href).catch(() => null);
+      }
+    }
+    return modPromise;
+  };
+  return {
+    async handle(method, pathname) {
+      const mod = await load();
+      if (!mod) {
+        return {
+          status: 503,
+          body: { ok: false, error: 'components_not_bundled', hint: 'run from the aquariuslab/computer checkout containing components/' },
+        };
+      }
+      if ((pathname === '/api/components' || pathname === '/api/components/') && method === 'GET') {
+        return { status: 200, body: mod.listComponents() };
+      }
+      if (pathname === '/api/components/demo-all' && (method === 'POST' || method === 'GET')) {
+        return { status: 200, body: await mod.runAllComponentDemos() };
+      }
+      const demoMatch = pathname.match(/^\/api\/components\/([a-z0-9-]+)\/demo$/);
+      if (demoMatch && (method === 'POST' || method === 'GET')) {
+        const result = await mod.runComponentDemo(demoMatch[1]);
+        if (!result) return { status: 404, body: { ok: false, error: 'unknown component' } };
+        return { status: 200, body: result };
+      }
+      const detailMatch = pathname.match(/^\/api\/components\/([a-z0-9-]+)$/);
+      if (detailMatch && method === 'GET') {
+        const detail = mod.getComponent(detailMatch[1]);
+        if (!detail) return { status: 404, body: { ok: false, error: 'unknown component' } };
+        return { status: 200, body: detail };
+      }
+      return { status: 404, body: { ok: false, error: 'unknown components route' } };
+    },
+  };
+}
+
 // ── HTTP server ──────────────────────────────────────────────────────────────
 
 function sendJson(res, status, body, extra = {}) {
@@ -219,7 +267,7 @@ function cacheControlFor(pathname) {
   return 'no-cache';
 }
 
-function createAppServer({ webDir, engine }) {
+function createAppServer({ webDir, engine, components }) {
   return createServer(async (req, res) => {
     const url = new URL(req.url || '/', 'http://127.0.0.1');
     const { pathname } = url;
@@ -232,6 +280,10 @@ function createAppServer({ webDir, engine }) {
         if (!/^[a-z0-9/-]+$/.test(sub)) return sendJson(res, 400, { ok: false, error: 'invalid path' });
         const body = await readJsonBody(req);
         const out = await engine.dispatch(req.method || 'GET', sub, body);
+        return sendJson(res, out.status, out.body);
+      }
+      if (pathname === '/api/components' || pathname.startsWith('/api/components/')) {
+        const out = await components.handle(req.method || 'GET', pathname);
         return sendJson(res, out.status, out.body);
       }
       if (pathname === '/api/me') {
@@ -440,6 +492,24 @@ async function selfTest(base, webDir, engine) {
     const { res, text } = await get('/api/me');
     expect(res.status === 200 && JSON.parse(text).authenticated === false, text);
   });
+  await check('integrated colony components workbench (/components/)', async () => {
+    const { res, text } = await get('/components/');
+    expect(res.status === 200, `status ${res.status}`);
+    expect(res.headers.get('cross-origin-embedder-policy') === 'require-corp', 'COEP missing');
+    expect(text.includes('integrated colony.technology stack'), 'components workbench missing');
+    return '/components/ served with COOP / COEP';
+  });
+  await check('integrated colony components API (11/11 live verify)', async () => {
+    const listRes = await get('/api/components');
+    expect(listRes.res.status === 200, `list status ${listRes.res.status}`);
+    const listBody = JSON.parse(listRes.text);
+    expect(listBody.count === 11, `expected 11 components, got ${listBody.count}`);
+    const demoRes = await get('/api/components/demo-all', { method: 'POST' });
+    expect(demoRes.res.status === 200, `demo-all status ${demoRes.res.status}`);
+    const demoBody = JSON.parse(demoRes.text);
+    expect(demoBody.ok === true && demoBody.passed === 11, `demo-all failed: ${demoBody.passed}/${demoBody.total}`);
+    return `${demoBody.passed}/${demoBody.total} components verified in ${demoBody.durationMs} ms`;
+  });
   await check('path traversal refused', async () => {
     const r = await fetch(base + '/..%2f..%2fpackage.json');
     expect(r.status === 404, `status ${r.status}`);
@@ -474,6 +544,7 @@ async function main() {
     throw new Error(`no computer UI at ${webDir} (expected index.html)`);
   }
   const engine = createEngineBridge(opts.engine);
+  const components = createComponentsBridge();
   if (!opts.selfTest && opts.port !== 0 && (await probeExisting(opts.host, opts.port))) {
     // Already running: bring up another window on the live instance and leave it serving.
     const existing = `http://${opts.host}:${opts.port}/`;
@@ -481,7 +552,7 @@ async function main() {
     if (opts.open) openAppWindow(existing, opts.browser);
     return;
   }
-  const server = createAppServer({ webDir, engine });
+  const server = createAppServer({ webDir, engine, components });
   const port = await listenPreferred(server, opts.host, opts.selfTest ? 0 : opts.port);
   const url = `http://${opts.host === '0.0.0.0' ? '127.0.0.1' : opts.host}:${port}/`;
 

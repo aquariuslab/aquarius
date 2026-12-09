@@ -13,6 +13,7 @@
     "build": "npm --workspace=engine run build",
     "prepare": "npm --workspace=engine run build",
     "test": "npm --workspace=engine test",
-    "start": "node engine/dist/cli.js"
+    "start": "node engine/dist/cli.js",
+    "components:verify": "node components/verify.mjs"
   }
 }

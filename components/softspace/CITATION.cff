@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "If you cite softspace or draft-lmtlssss-softspace-00, please use this metadata."
+title: "Softspace: Boundary-Locked Reversible State Spaces, Quotient Spine Execution, and Verifiable Cavity Memory"
+version: "00"
+date-released: 2026-12-03
+doi: 10.5281/zenodo.24782017
+url: "https://datatracker.ietf.org/doc/draft-lmtlssss-softspace/"
+repository-code: "https://github.com/colony-technology/softspace"
+license: CC-BY-4.0
+authors:
+  - name: "lmtlssss"
+    affiliation: "colony.technology"
+    email: "lmtlssss@colony.technology"
+keywords:
+  - softspace
+  - reversible computing
+  - exact state contraction
+  - Hilbert lattice
+  - Merkle tree
+  - CBOR
+  - COSE
+  - IETF Internet-Draft

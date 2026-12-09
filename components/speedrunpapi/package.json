@@ -1,0 +1,47 @@
+{
+  "name": "speedrunpapi",
+  "version": "0.8.0",
+  "description": "speedrunpapi: local universal engine for building and verifying exact native programs and circuits in Softspace (Circom/R1CS output determinism, exact ONNX verification, independent proofs).",
+  "type": "module",
+  "bin": {
+    "speedrunpapi": "bin/speedrunpapi.mjs"
+  },
+  "files": [
+    "bin/speedrunpapi.mjs",
+    "verifiers/onnx/",
+    "verifiers/cert/",
+    "verifiers/determinism/",
+    "examples/",
+    "README.md",
+    "LICENSE.md"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/colony-technology/speedrunpapi.git"
+  },
+  "homepage": "https://colony.technology",
+  "author": "\ud83d\udf18lmtlssss\ud83d\udf10",
+  "license": "SEE LICENSE IN LICENSE.md",
+  "keywords": [
+    "softspace",
+    "aquarius",
+    "circom",
+    "zk",
+    "zero-knowledge",
+    "r1cs",
+    "under-constrained",
+    "formal-verification",
+    "arithmetic-circuits",
+    "determinism",
+    "exact-arithmetic",
+    "onnx",
+    "hardware-verification",
+    "rtl",
+    "reproducibility",
+    "snark",
+    "audit"
+  ]
+}

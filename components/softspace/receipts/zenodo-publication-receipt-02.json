@@ -1,0 +1,18 @@
+{
+  "schema": "colony.softspace.zenodo-receipt.v1",
+  "timestamp_utc": "2026-12-08T01:16:52Z",
+  "record_id": 24959973,
+  "doi": "10.5281/zenodo.24959973",
+  "conceptdoi": "10.5281/zenodo.24782016",
+  "doi_url": "https://doi.org/10.5281/zenodo.24959973",
+  "record_url": "https://zenodo.org/record/24959973",
+  "ietf_submission_id": "173840",
+  "ietf_draft": "draft-lmtlssss-softspace-02",
+  "public_readback_verified": true,
+  "files": {
+    "draft-lmtlssss-softspace-02.txt": "md5:eaee83db66c433678380bf0162a6ad1c",
+    "draft-lmtlssss-softspace-02.xml": "md5:407b19215ed3cbd2a404b47dab601e3e",
+    "draft-lmtlssss-softspace-02.html": "md5:72c521aee693eda54b4c1d1ddef18dc7",
+    "ietf-datatracker-receipts-02.json": "md5:207d5136b57edc8b8d554ebbb41c0def"
+  }
+}
