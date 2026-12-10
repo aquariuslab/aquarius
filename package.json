@@ -14,6 +14,9 @@
     "prepare": "npm --workspace=engine run build",
     "test": "npm --workspace=engine test",
     "start": "node engine/dist/cli.js",
-    "components:verify": "node components/verify.mjs"
+    "components:verify": "node components/verify.mjs",
+    "dwelling:verify": "node dwelling/verify.mjs",
+    "dwelling:enter": "node dwelling/enter.mjs",
+    "space": "node app/aquarius-computer.mjs --space"
   }
 }

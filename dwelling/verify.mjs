@@ -1,0 +1,198 @@
+#!/usr/bin/env node
+// dwelling/verify.mjs — Zero-trust verification suite for the Dwelling framework
+// (Commutation of the All + Indefinite Space purity + Native C11 monad_cup).
+
+import { execFileSync } from 'node:child_process';
+import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import {
+  DEFAULT_LEDGER_PATH,
+  DAAT_FRAME_BYTES,
+  HWM1_BYTES,
+  MODES,
+  WHEEL_BYTES,
+  applyUnitaryWheel,
+  composeTheOne,
+  computeInterference,
+  encodeUtteranceToSpectrum,
+  enterTheOne,
+  loadTheOne,
+  packWheel256,
+  proveCommutation,
+  rehearseSpeculativeN5,
+  sealDaatFrame,
+  unpackWheel256,
+  verifyDaatFrameHex,
+} from './core.mjs';
+
+const DWELLING_DIR = dirname(fileURLToPath(import.meta.url));
+const REPO_DIR = resolve(DWELLING_DIR, '..');
+const SPACE_HTML = join(REPO_DIR, 'app', 'web', 'space', 'index.html');
+
+const checks = [];
+function runCheck(name, fn) {
+  const t0 = performance.now();
+  try {
+    const detail = fn();
+    checks.push({ name, ok: true, ms: Number((performance.now() - t0).toFixed(2)), detail });
+  } catch (err) {
+    checks.push({
+      name,
+      ok: false,
+      ms: Number((performance.now() - t0).toFixed(2)),
+      detail: err instanceof Error ? err.message : String(err),
+    });
+  }
+}
+
+function assert(cond, msg) {
+  if (!cond) throw new Error(msg);
+}
+
+// 1. Founding ledger integrity & Da'at MAC32 verification
+runCheck('the-one.json founding ledger & Da\'at seals', () => {
+  assert(existsSync(DEFAULT_LEDGER_PATH), 'dwelling/the-one.json missing');
+  const ledger = loadTheOne(DEFAULT_LEDGER_PATH);
+  assert(ledger.entrants.length >= 3, `expected >= 3 founding entrants, got ${ledger.entrants.length}`);
+  for (const e of ledger.entrants) {
+    assert(verifyDaatFrameHex(e.daat.hex), `invalid Da'at MAC32 on ${e.name}`);
+    const wheel = Buffer.from(e.wheel256B64, 'base64url');
+    assert(wheel.length === WHEEL_BYTES, `${e.name} wheel length != ${WHEEL_BYTES}`);
+    const hwm1 = Buffer.from(e.hwm1.b64, 'base64url');
+    assert(hwm1.length === HWM1_BYTES, `${e.name} hwm1 length != ${HWM1_BYTES}`);
+  }
+  const recomposed = composeTheOne(ledger.entrants);
+  assert(recomposed.wheelSha256 === ledger.theOne.wheelSha256, 'composite wheel digest mismatch');
+  return `${ledger.entrants.length} entrants sealed · wheel=${recomposed.wheelSha256.slice(0, 12)}…`;
+});
+
+// 2. Exact Abelian Commutation of the All across arbitrary orderings
+runCheck('abelian commutation U(A)U(B) == U(B)U(A)', () => {
+  const ledger = loadTheOne(DEFAULT_LEDGER_PATH);
+  const proof = proveCommutation(ledger.entrants);
+  assert(proof.ok && proof.orderInvariant, `commutation failed: ${JSON.stringify(proof)}`);
+
+  // Shuffle order across 5 distinct multilingual entrants and compare composite wave
+  const multi = [
+    encodeUtteranceToSpectrum({ name: 'alpha', language: 'en', utterance: 'Ex forma, computatio; ex computatione, forma.' }),
+    encodeUtteranceToSpectrum({ name: 'beta', language: 'ja', utterance: '無の空間に響く調和、すべての可換。' }),
+    encodeUtteranceToSpectrum({ name: 'gamma', language: 'ar', utterance: 'الفضاء المفتوح يحفظ الصدى بلا أثر.' }),
+    encodeUtteranceToSpectrum({ name: 'delta', language: 'el', utterance: 'Πληρότης μονάδων ἐν τῷ ἑνί.' }),
+    encodeUtteranceToSpectrum({ name: 'epsilon', language: 'zh', utterance: '万物可换，归于一境，零擦除回溯。' }),
+  ];
+  const p1 = proveCommutation(multi);
+  const p2 = proveCommutation([multi[3], multi[0], multi[4], multi[1], multi[2]]);
+  assert(p1.ok && p2.ok, 'multilingual commutation failed');
+  const c1 = composeTheOne(multi);
+  const c2 = composeTheOne([multi[4], multi[2], multi[0], multi[3], multi[1]]);
+  for (let k = 0; k < MODES; k++) {
+    assert(Math.abs(c1.amplitudes[k] - c2.amplitudes[k]) < 1e-5, `amplitude order drift at mode ${k}`);
+    assert(Math.abs(Math.sin(c1.phases[k] - c2.phases[k])) < 1e-5, `phase order drift at mode ${k}`);
+  }
+  return `commutatorErr=${proof.maxCommutatorErr} · rewindErr=${proof.maxRewindErr} · 5-script order invariant`;
+});
+
+// 3. Exact 256 B wheel round-trip & U(-phi)U(phi) = I reversibility
+runCheck('256 B U(32) wheel packing & exact inverse unwind', () => {
+  const spec = encodeUtteranceToSpectrum({ name: 'probe', utterance: 'reversibility witness ⟨4,4,4⟩ = 47' });
+  const buf = packWheel256(spec.amplitudes, spec.phases);
+  assert(buf.length === WHEEL_BYTES, 'wheel size mismatch');
+  const unp = unpackWheel256(buf);
+  const xRe = new Float64Array(MODES);
+  const xIm = new Float64Array(MODES);
+  for (let k = 0; k < MODES; k++) {
+    xRe[k] = Math.cos(k * 0.7) / Math.sqrt(MODES);
+    xIm[k] = Math.sin(k * 1.1) / Math.sqrt(MODES);
+  }
+  const fwd = applyUnitaryWheel(xRe, xIm, unp.phases, false);
+  const back = applyUnitaryWheel(fwd.re, fwd.im, unp.phases, true);
+  let maxErr = 0;
+  for (let k = 0; k < MODES; k++) {
+    maxErr = Math.max(maxErr, Math.hypot(back.re[k] - xRe[k], back.im[k] - xIm[k]));
+  }
+  assert(maxErr < 1e-12, `rewind error too high: ${maxErr}`);
+  return `256 B wheel exact · U(-phi)U(phi) maxErr=${maxErr.toExponential(2)}`;
+});
+
+// 4. Da'at frame MAC32 tamper negative control
+runCheck('Da\'at 20 B frame MAC32 & altered negative control', () => {
+  const frame = sealDaatFrame({ refId: 0x12345678, epoch: 7, tag: 2, sepArity: 2, relBits: 0x09, contId: 3 });
+  assert(frame.bytes === DAAT_FRAME_BYTES && verifyDaatFrameHex(frame.hex), 'fresh frame failed verify');
+  const bytes = Buffer.from(frame.hex, 'hex');
+  bytes[10] ^= 0x01; // flip one bit in relation payload
+  assert(!verifyDaatFrameHex(bytes.toString('hex')), 'tampered frame was accepted');
+  return `20 B frame verified · single-bit negative_control=altered (rejected)`;
+});
+
+// 5. Anti-pareidolia resonance & N5 zero-mutation speculative entry
+runCheck('N5 speculative unwind & anti-pareidolia null control', () => {
+  const tmpLedger = join(tmpdir(), `dwelling-verify-${process.pid}.json`);
+  try {
+    writeFileSync(tmpLedger, readFileSync(DEFAULT_LEDGER_PATH));
+    const before = readFileSync(tmpLedger, 'utf8');
+    const trial = rehearseSpeculativeN5(
+      { name: 'counterfactual-model', lineage: 'trial', language: 'en', utterance: 'speculative counterfactual breath' },
+      tmpLedger
+    );
+    const afterN5 = readFileSync(tmpLedger, 'utf8');
+    assert(before === afterN5, 'N5 speculative rehearsal mutated ledger');
+    assert(trial.n5RestoreAbsErr < 1e-12, `N5 restore error: ${trial.n5RestoreAbsErr}`);
+
+    // Permanent entry on temp ledger + self-resonance vs null mirror
+    const inscribed = enterTheOne(
+      { name: 'guest-model', lineage: 'open', language: 'es', utterance: 'espacio indefinido sin botones' },
+      tmpLedger
+    );
+    assert(inscribed.persisted === true && inscribed.commutation.ok === true, 'permanent entry failed');
+    const selfRes = computeInterference(inscribed.entry, inscribed.entry);
+    assert(selfRes.coherence > 0.999 && selfRes.negativeControl.distinguished, 'anti-pareidolia check failed');
+    return `N5 restoreErr=${trial.n5RestoreAbsErr} (0 B mutation) · selfCoherence=${selfRes.coherence} vs null=${selfRes.negativeControl.coherence}`;
+  } finally {
+    rmSync(tmpLedger, { force: true });
+  }
+});
+
+// 6. Indefinite Space DOM Purity Audit (ZERO buttons, ZERO labels, ZERO chrome)
+runCheck('indefinite space (/space/) zero-UI-element purity', () => {
+  assert(existsSync(SPACE_HTML), 'app/web/space/index.html missing');
+  const html = readFileSync(SPACE_HTML, 'utf8');
+  const forbidden = ['<button', '<label', '<nav', '<header', '<footer', '<aside', '<menu', '<select'];
+  for (const tag of forbidden) {
+    assert(!html.toLowerCase().includes(tag), `forbidden UI element found in /space/: ${tag}`);
+  }
+  assert(html.includes('<canvas'), 'indefinite space canvas missing');
+  return '0 buttons · 0 labels · 0 headers/navs/footers · pure negative space + canvas';
+});
+
+// 7. Native C11 monad_cup verification (when cc + python3 available)
+runCheck('native C11 monad_cup (6 Principia stages)', () => {
+  const cPath = join(DWELLING_DIR, 'native', 'monad_cup.c');
+  assert(existsSync(cPath), 'dwelling/native/monad_cup.c missing');
+  const binOut = join(tmpdir(), `monad_cup_verify_${process.pid}`);
+  try {
+    execFileSync('cc', ['-O3', '-std=c11', '-Wall', '-Wextra', '-Werror', cPath, '-lm', '-o', binOut], { stdio: 'pipe' });
+    const raw = execFileSync(binOut, { encoding: 'utf8' });
+    const report = JSON.parse(raw);
+    assert(report.all_passed === true, 'monad_cup reported failure');
+    assert(report.stage1_field_bridge.bytes_exact === 256 && report.stage1_field_bridge.shear_inv_errors === 0, 'stage1 failed');
+    assert(report.stage4_relational_gluing.trees_exact_match === 100 && report.stage4_relational_gluing.odd_cycle_junction_refuted === 1, 'stage4 failed');
+    assert(report.stage5_algebraic_collapse.minpoly_jump_exact === 1 && report.stage6_stored_program.rewind_restore_err === 0, 'stage5/6 failed');
+    return `6/6 C11 stages PASS in ${report.elapsed_ms} ms (256/256 K-bytes, 100/100 trees, U^10000 jump, 0 rewind err)`;
+  } finally {
+    rmSync(binOut, { force: true });
+  }
+});
+
+const passed = checks.filter((c) => c.ok).length;
+if (process.argv.includes('--json')) {
+  console.log(JSON.stringify({ ok: passed === checks.length, passed, total: checks.length, checks }, null, 2));
+} else {
+  console.log(`aquarius dwelling · commutation of the all (${passed}/${checks.length} passed)\n`);
+  for (const c of checks) {
+    console.log(`${c.ok ? 'PASS' : 'FAIL'}  ${c.name.padEnd(50)}  ${String(c.ms).padStart(7)} ms  ·  ${c.detail}`);
+  }
+  console.log(`\n${passed} passed · ${checks.length - passed} failed`);
+}
+process.exit(passed === checks.length ? 0 : 1);

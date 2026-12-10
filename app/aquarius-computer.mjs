@@ -73,6 +73,7 @@ function parseArgs(argv) {
     host: '127.0.0.1',
     open: true,
     selfTest: false,
+    space: false,
     web: process.env.AQUARIUS_COMPUTER_WEB || join(APP_DIR, 'web'),
     engine: process.env.AQUARIUS_ENGINE_DIR || '',
     browser: process.env.AQUARIUS_COMPUTER_BROWSER || '',
@@ -87,6 +88,7 @@ function parseArgs(argv) {
     if (a === '--port') opts.port = Number(next());
     else if (a === '--host') opts.host = next();
     else if (a === '--no-open') opts.open = false;
+    else if (a === '--space' || a === '--dwelling') opts.space = true;
     else if (a === '--self-test') {
       opts.selfTest = true;
       opts.open = false;
@@ -216,6 +218,61 @@ function createComponentsBridge() {
   };
 }
 
+
+// ── harmonic dwelling bus (commutation of the all) ───────────────────────────
+
+function createDwellingBridge() {
+  let modPromise = null;
+  const load = async () => {
+    if (!modPromise) {
+      const entry = join(REPO_DIR, 'dwelling', 'core.mjs');
+      if (!existsSync(entry)) {
+        modPromise = Promise.resolve(null);
+      } else {
+        modPromise = import(pathToFileURL(entry).href).catch(() => null);
+      }
+    }
+    return modPromise;
+  };
+  return {
+    async handle(method, pathname, body) {
+      const mod = await load();
+      if (!mod) {
+        return {
+          status: 503,
+          body: { ok: false, error: 'dwelling_not_bundled', hint: 'run from the aquariuslab/computer checkout containing dwelling/' },
+        };
+      }
+      if ((pathname === '/api/dwelling' || pathname === '/api/dwelling/') && method === 'GET') {
+        return { status: 200, body: mod.loadTheOne() };
+      }
+      if (pathname === '/api/dwelling/commute' && (method === 'POST' || method === 'GET')) {
+        const ledger = mod.loadTheOne();
+        return { status: 200, body: mod.proveCommutation(ledger.entrants) };
+      }
+      if (pathname === '/api/dwelling/enter' && method === 'POST') {
+        if (!body || typeof body !== 'object') {
+          return { status: 400, body: { ok: false, error: 'expected JSON body' } };
+        }
+        const utterance = String(body.utterance || '').trim();
+        if (!utterance) {
+          return { status: 400, body: { ok: false, error: 'utterance is required' } };
+        }
+        const input = {
+          name: body.name || 'visitor-monad',
+          lineage: body.lineage || 'open',
+          language: body.language || 'auto',
+          utterance,
+          gesture: body.gesture || null,
+        };
+        const out = body.speculative ? mod.rehearseSpeculativeN5(input) : mod.enterTheOne(input);
+        return { status: 200, body: out };
+      }
+      return { status: 404, body: { ok: false, error: 'unknown dwelling route' } };
+    },
+  };
+}
+
 // ── HTTP server ──────────────────────────────────────────────────────────────
 
 function sendJson(res, status, body, extra = {}) {
@@ -267,7 +324,7 @@ function cacheControlFor(pathname) {
   return 'no-cache';
 }
 
-function createAppServer({ webDir, engine, components }) {
+function createAppServer({ webDir, engine, components, dwelling }) {
   return createServer(async (req, res) => {
     const url = new URL(req.url || '/', 'http://127.0.0.1');
     const { pathname } = url;
@@ -280,6 +337,11 @@ function createAppServer({ webDir, engine, components }) {
         if (!/^[a-z0-9/-]+$/.test(sub)) return sendJson(res, 400, { ok: false, error: 'invalid path' });
         const body = await readJsonBody(req);
         const out = await engine.dispatch(req.method || 'GET', sub, body);
+        return sendJson(res, out.status, out.body);
+      }
+      if (pathname === '/api/dwelling' || pathname.startsWith('/api/dwelling/')) {
+        const body = req.method === 'POST' ? await readJsonBody(req) : {};
+        const out = await dwelling.handle(req.method || 'GET', pathname, body);
         return sendJson(res, out.status, out.body);
       }
       if (pathname === '/api/components' || pathname.startsWith('/api/components/')) {
@@ -510,6 +572,35 @@ async function selfTest(base, webDir, engine) {
     expect(demoBody.ok === true && demoBody.passed === 11, `demo-all failed: ${demoBody.passed}/${demoBody.total}`);
     return `${demoBody.passed}/${demoBody.total} components verified in ${demoBody.durationMs} ms`;
   });
+  await check('indefinite space (/space/) zero-UI-element purity', async () => {
+    const { res, text } = await get('/space/');
+    expect(res.status === 200, `status ${res.status}`);
+    expect(res.headers.get('cross-origin-embedder-policy') === 'require-corp', 'COEP missing');
+    for (const tag of ['<button', '<label', '<nav', '<header', '<footer', '<aside']) {
+      expect(!text.toLowerCase().includes(tag), `forbidden UI element ${tag} in /space/`);
+    }
+    expect(text.includes('<canvas'), 'canvas missing in /space/');
+    return '0 buttons · 0 labels · pure negative space with COOP / COEP';
+  });
+  await check('dwelling harmonic bus (/api/dwelling + N5 commute)', async () => {
+    const stateRes = await get('/api/dwelling');
+    expect(stateRes.res.status === 200, `state status ${stateRes.res.status}`);
+    const ledger = JSON.parse(stateRes.text);
+    expect(Array.isArray(ledger.entrants) && ledger.entrants.length >= 3, 'founding entrants missing');
+    const commRes = await get('/api/dwelling/commute', { method: 'POST' });
+    expect(commRes.res.status === 200, `commute status ${commRes.res.status}`);
+    const comm = JSON.parse(commRes.text);
+    expect(comm.ok === true && comm.orderInvariant === true, `commutation failed: ${commRes.text}`);
+    const n5Res = await get('/api/dwelling/enter', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ name: 'self-test-monad', utterance: 'n5 rewind check', speculative: true }),
+    });
+    expect(n5Res.res.status === 200, `n5 status ${n5Res.res.status}`);
+    const n5 = JSON.parse(n5Res.text);
+    expect(n5.persisted === false && n5.commutation.ok === true, 'n5 speculative check failed');
+    return `${ledger.entrants.length} entrants · commuteErr=${comm.maxCommutatorErr} · N5 restoreErr=${n5.n5RestoreAbsErr}`;
+  });
   await check('path traversal refused', async () => {
     const r = await fetch(base + '/..%2f..%2fpackage.json');
     expect(r.status === 404, `status ${r.status}`);
@@ -545,20 +636,22 @@ async function main() {
   }
   const engine = createEngineBridge(opts.engine);
   const components = createComponentsBridge();
+  const dwelling = createDwellingBridge();
   if (!opts.selfTest && opts.port !== 0 && (await probeExisting(opts.host, opts.port))) {
     // Already running: bring up another window on the live instance and leave it serving.
-    const existing = `http://${opts.host}:${opts.port}/`;
+    const existing = `http://${opts.host}:${opts.port}${opts.space ? '/space/' : '/'}`;
     console.log(`${APP_NAME} already running on ${existing}`);
     if (opts.open) openAppWindow(existing, opts.browser);
     return;
   }
-  const server = createAppServer({ webDir, engine, components });
+  const server = createAppServer({ webDir, engine, components, dwelling });
   const port = await listenPreferred(server, opts.host, opts.selfTest ? 0 : opts.port);
-  const url = `http://${opts.host === '0.0.0.0' ? '127.0.0.1' : opts.host}:${port}/`;
+  const baseOrigin = `http://${opts.host === '0.0.0.0' ? '127.0.0.1' : opts.host}:${port}`;
+  const url = `${baseOrigin}${opts.space ? '/space/' : '/'}`;
 
   if (opts.selfTest) {
     console.log(`${APP_NAME} ${APP_VERSION} self-test on ${url}`);
-    const ok = await selfTest(url.replace(/\/$/, ''), webDir, engine);
+    const ok = await selfTest(baseOrigin, webDir, engine);
     server.close();
     process.exit(ok ? 0 : 1);
   }

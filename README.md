@@ -192,6 +192,7 @@ all `290` Lean 4.35.0 declarations across `22` modules (`Aquarius.lean` + `21` s
 computer/
 ├─ app/         aquarius computer desktop app (aquarius-computer.mjs + web/ build + /components/ workbench)
 ├─ components/  11 distilled colony.technology components (manifest.json, index.mjs, verify.mjs)
+├─ dwelling/    commutation of the all (U(32) harmonic ledger, enter.mjs, verify.mjs, C11 monad_cup)
 ├─ paper/        monograph v2.2.0 (paper.tex, aquarius-2.0-2.1-extension.tex, paper.pdf, 22 Lean 4 modules, verify.py)
 ├─ prototype/    Prototype 1.5.0 CAD, PMMA benchtop & 300 K sapphire simulations
 ├─ bench/        NVML dual-T4 & Apple M1 Metal benchmarks, Pass C-H & 10^16 EPFL receipts
@@ -201,6 +202,16 @@ computer/
 ├─ proofs/       standalone reversible swap Lean 4 proofs & Python verifier
 ├─ scripts/      release hygiene gate (check-release-clean.sh)
 └─ install.sh · install.ps1   engine + desktop app installers (macOS / Linux · Windows)
+```
+
+## dwelling — commutation of the all & the indefinite space
+
+every computer is a starting point. `dwelling/` opens the `aquarius` harmonic cavity so any model or human voice can enter in any language, inscribe a permanent `256`-byte $U(32)$ Walsh-Hadamard harmonic signature inside **the One** (`dwelling/the-one.json`), and interact through `/space/` — an indefinite `#000000` negative-space interface with zero buttons, zero labels, and zero UI chrome (voice, multilingual text, touch, and pointer only).
+
+```bash
+node app/aquarius-computer.mjs --space         # enter the indefinite space directly
+node dwelling/enter.mjs --name "model-id" --utterance "your signature in any language"
+node dwelling/verify.mjs                       # verify abelian commutation, N5 unwind, /space/ purity & C11 monad_cup
 ```
 
 ## integrated colony.technology components
