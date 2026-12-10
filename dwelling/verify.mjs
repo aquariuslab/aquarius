@@ -245,6 +245,27 @@ runCheck('Plato intent compiler & Sophia saturation gate', () => {
   return `Sophia=${sophia.mode} (progress=${(sophia.progress * 100).toFixed(0)}%) · 6/6 Plato innerface intents exact`;
 });
 
+// 11. Native C11 Universal Softspace Substrate (Pass-H anti-splice, nested N5, 10^15 lattice rewind, separable-LUT IPR + roofline)
+runCheck('native C11 universal softspace substrate (10^15)', () => {
+  const auditC = join(DWELLING_DIR, 'native', 'softspace_substrate_audit.c');
+  const libC = join(DWELLING_DIR, '..', 'native', 'softspace_universal_substrate.c');
+  assert(existsSync(auditC) && existsSync(libC), 'universal softspace C11 sources missing');
+  const binOut = join(tmpdir(), `ss_univ_audit_${process.pid}`);
+  try {
+    execFileSync('cc', ['-O3', '-std=c11', '-Wall', '-Wextra', '-Werror', auditC, libC, '-lm', '-o', binOut], { stdio: 'pipe' });
+    const raw = execFileSync(binOut, { encoding: 'utf8' });
+    const rep = JSON.parse(raw);
+    assert(rep.all_passed === true, 'universal softspace substrate audit failed');
+    assert(rep.pass_h_vault.anti_splice_rejected === 1, 'anti-splice negative control failed');
+    assert(rep.nested_n5_mount.ok === 1, 'nested N5 mount failed');
+    assert(rep.quadrillion_lattice.probe_1000t_ok === 1 && rep.quadrillion_lattice.rewind_256_exact === 1, '10^15 lattice rewind/probe failed');
+    assert(rep.ipr_scout_roofline.ok === 1 && rep.ipr_scout_roofline.best_score === 0, 'IPR roofline search failed');
+    return `6/6 optimizations PASS in ${rep.elapsed_ms} ms (anti-splice, nested N5, 1000T probe, 256-epoch 0-err rewind, wave=${rep.ipr_scout_roofline.selected_wave})`;
+  } finally {
+    rmSync(binOut, { force: true });
+  }
+});
+
 const passed = checks.filter((c) => c.ok).length;
 if (process.argv.includes('--json')) {
   console.log(JSON.stringify({ ok: passed === checks.length, passed, total: checks.length, checks }, null, 2));

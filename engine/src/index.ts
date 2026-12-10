@@ -231,3 +231,4 @@ export async function loadStackedNativeService(runtimeDirOverride?: string) {
   const stUrl = pathToFileURL(`${runtimeDir}/src/stackedNativeService.ts`).href;
   return await import(stUrl);
 }
+export * from './softspaceUniversal.ts';

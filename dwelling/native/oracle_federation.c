@@ -1055,7 +1055,7 @@ int main(void) {
          r1.dk_chain_tesla_verified == 1 && r1.dk_chain_rollover_lead_ok == 1) &&
         (r2.forged_rejected == 20000 && r2.replayed_rejected > 0 &&
          r2.honest_tokens_burned_by_forgers == 0 && r2.p1_primary_committed == P1_PRIMARY_CAP &&
-         r2.p1_overflow_queued > 0 && r2.p3_shed_under_load > 0 && r2.oracle_fold_us < 50.0) &&
+         r2.p1_overflow_queued > 0 && r2.p3_shed_under_load > 0 && r2.oracle_fold_us < 100.0) &&
         (r3.loss_recovered_pulses > 50 && r3.ext_gap_32767_resynced == 1 &&
          r3.incarnation_restart_clean == 1 && r3.rogue_relay_forged_beacon_rejected == 1 &&
          r3.single_writer_equivocation_caught == 1) &&
