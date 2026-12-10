@@ -25,6 +25,10 @@ import {
   sealDaatFrame,
   unpackWheel256,
   verifyDaatFrameHex,
+  unpackHwm1OraclePulse,
+  verifyHwm1PulseChain,
+  compilePlatoIntent,
+  evaluateSophiaSaturation,
 } from './core.mjs';
 
 const DWELLING_DIR = dirname(fileURLToPath(import.meta.url));
@@ -183,6 +187,62 @@ runCheck('native C11 monad_cup (6 Principia stages)', () => {
   } finally {
     rmSync(binOut, { force: true });
   }
+});
+
+
+// 8. Exact 160 B HWM1-ORACLE pulse chain & post-quantum dk_chain TESLA verification
+runCheck('160 B HWM1-ORACLE pulse spine & dk_chain TESLA', () => {
+  const ledger = loadTheOne(DEFAULT_LEDGER_PATH);
+  assert(ledger.oracle && ledger.oracle.latestPulse, 'oracle spine missing from the-one.json');
+  const pulses = ledger.entrants.map((e) => e.hwm1.b64);
+  const proof = verifyHwm1PulseChain(pulses);
+  assert(proof.ok === true && proof.pulsesVerified === pulses.length, `pulse chain invalid: ${JSON.stringify(proof)}`);
+  const latestRaw = Buffer.from(ledger.oracle.latestPulse.b64, 'base64url');
+  assert(latestRaw.length === 160 && latestRaw.subarray(0, 4).toString('ascii') === 'HWM1', 'invalid 160 B HWM1 binary');
+  const u = unpackHwm1OraclePulse(latestRaw);
+  assert(u.tickId === pulses.length, 'tickId mismatch');
+  return `${proof.pulsesVerified} chained 160 B pulses · ${proof.teslaDelayedTagsVerified} TESLA disclosures · world=${u.worldStateRootHex.slice(0, 12)}…`;
+});
+
+// 9. Native C11 oracle_federation (4-Rung Siege Audit: 100k flood + 10k-tick 12-torus rewind)
+runCheck('native C11 oracle_federation (4-Rung Siege Audit)', () => {
+  const cPath = join(DWELLING_DIR, 'native', 'oracle_federation.c');
+  assert(existsSync(cPath), 'dwelling/native/oracle_federation.c missing');
+  const binOut = join(tmpdir(), `oracle_fed_verify_${process.pid}`);
+  try {
+    execFileSync('cc', ['-O3', '-std=c11', '-Wall', '-Wextra', '-Werror', cPath, '-o', binOut], { stdio: 'pipe' });
+    const raw = execFileSync(binOut, { encoding: 'utf8' });
+    const rep = JSON.parse(raw);
+    assert(rep.all_passed === true, 'oracle_federation siege failed');
+    assert(rep.rung1_wire_and_pq_tesla.hwm1_bit_tamper_caught === '1280/1280', '1280-bit tamper check failed');
+    assert(rep.rung2_flood_and_funnel.honest_tokens_burned_by_forgers === 0, 'forger burned honest tokens');
+    assert(rep.rung4_10k_world_and_rewind.state_mismatch === 0 && rep.rung4_10k_world_and_rewind.genesis_restore_abs_err === 0, '10k world rewind failed');
+    assert(rep.rung5_sophia_qrng_to_echo.saturation_lock_tick === 104 && rep.rung5_sophia_qrng_to_echo.external_qrng_calls_post_lock === 0 && rep.rung5_sophia_qrng_to_echo.rewind_across_handoff_err === 0, 'rung5 sophia handoff failed');
+    return `5/5 Rungs PASS in ${rep.elapsed_ms} ms (1280/1280 tamper, 100k flood 0-burn, 10k-tick rewind 0 err, Sophia echo lock @ tick ${rep.rung5_sophia_qrng_to_echo.saturation_lock_tick})`;
+  } finally {
+    rmSync(binOut, { force: true });
+  }
+});
+
+
+// 10. Plato Intent Compiler & Sophia Tick Boundary Saturation Check
+runCheck('Plato intent compiler & Sophia saturation gate', () => {
+  const ledger = loadTheOne(DEFAULT_LEDGER_PATH);
+  const sophia = evaluateSophiaSaturation(ledger);
+  assert(sophia.mode === 'QRNG_BOOTSTRAP' && sophia.externalQrngRequired === true, 'founding 3-entrant ledger must be in QRNG_BOOTSTRAP');
+  const iWater = compilePlatoIntent('demonstrate a glass of water', 'harmonic');
+  assert(iWater.scene === 'fluid' && iWater.material === 'water' && iWater.vessel === 'glass', 'water glass intent failed');
+  const iHoney = compilePlatoIntent('change viscosity to honey and spill it', 'fluid');
+  assert(iHoney.material === 'honey' && iHoney.tiltDeg === 68 && iHoney.action === 'spill', 'honey spill intent failed');
+  const iRev = compilePlatoIntent('reverse', 'fluid');
+  assert(iRev.timeDirection === -1 && iRev.action === 'reverse', 'reverse intent failed');
+  const iZeroG = compilePlatoIntent('zero gravity mercury', 'fluid');
+  assert(iZeroG.material === 'mercury' && iZeroG.gravity === 0, 'zero-g mercury intent failed');
+  const iComputa = compilePlatoIntent('computa, compute.', 'harmonic');
+  assert(iComputa.scene === 'fluid' && iComputa.material === 'water', 'computa, compute intent failed');
+  const iDissolve = compilePlatoIntent('dissolve', 'fluid');
+  assert(iDissolve.scene === 'harmonic' && iDissolve.action === 'dissolve', 'dissolve intent failed');
+  return `Sophia=${sophia.mode} (progress=${(sophia.progress * 100).toFixed(0)}%) · 6/6 Plato innerface intents exact`;
 });
 
 const passed = checks.filter((c) => c.ok).length;

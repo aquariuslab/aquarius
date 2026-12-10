@@ -246,6 +246,95 @@ function createDwellingBridge() {
       if ((pathname === '/api/dwelling' || pathname === '/api/dwelling/') && method === 'GET') {
         return { status: 200, body: mod.loadTheOne() };
       }
+      if (pathname === '/api/dwelling/pulse' && method === 'GET') {
+        const ledger = mod.loadTheOne();
+        const latest = ledger.oracle?.latestPulse || null;
+        if (!latest) return { status: 404, body: { ok: false, error: 'no_pulse_emitted' } };
+        if (body && body.__rawBinary) {
+          return { status: 200, rawBytes: Buffer.from(latest.b64, 'base64url') };
+        }
+        return {
+          status: 200,
+          body: {
+            schema: 'aquarius.hwm1_oracle_pulse.v1',
+            dkChainAnchorHex: ledger.oracle.dkChainAnchorHex,
+            pulse: latest,
+          },
+        };
+      }
+      if (pathname === '/api/dwelling/history' && method === 'GET') {
+        const ledger = mod.loadTheOne();
+        const pulses = ledger.entrants.map((e) => e.hwm1);
+        const chainProof = mod.verifyHwm1PulseChain(pulses.map((p) => p.b64));
+        const aoiMask = body && body.__aoiMask != null ? BigInt(body.__aoiMask) : null;
+        const filteredDeltas = aoiMask === null
+          ? ledger.entrants.map((e) => ({ tickId: e.hwm1.tickId, regionId: e.regionId, name: e.name, wheelSha256: e.wheelSha256 }))
+          : ledger.entrants
+              .filter((e) => ((aoiMask >> BigInt(e.regionId)) & 1n) === 1n)
+              .map((e) => ({ tickId: e.hwm1.tickId, regionId: e.regionId, name: e.name, wheelSha256: e.wheelSha256 }));
+        return {
+          status: 200,
+          body: {
+            schema: 'aquarius.hwm1_oracle_history.v1',
+            tickHeight: pulses.length,
+            dkChainAnchorHex: ledger.oracle?.dkChainAnchorHex || null,
+            chainVerified: chainProof,
+            pulses,
+            aoiDeltas: filteredDeltas,
+          },
+        };
+      }
+      if (pathname === '/api/dwelling/correspond' && method === 'POST') {
+        const utterance = typeof body?.utterance === 'string' ? body.utterance.trim() : '';
+        if (!utterance) return { status: 400, body: { ok: false, error: 'utterance is required' } };
+        const ledger = mod.loadTheOne();
+        const sophia = ledger.oracle?.sophia || mod.evaluateSophiaSaturation(ledger);
+        const tickHeight = ledger.oracle?.tickHeight || ledger.entrants.length;
+        const s = utterance.toLowerCase();
+        let reply = `Inscribed at tick ${tickHeight}. Prompt any object, liquid, or field to unfold it directly.`;
+        if (/\b(who are you|what are you|name)\b/.test(s)) {
+          reply = 'Plato. One reversible softspace where model and computer are the same vessel.';
+        } else if (/\b(sophia|tick|oracle|qrng|saturat)\b/.test(s)) {
+          reply = `Sophia holds tick ${tickHeight} in ${sophia.mode} (${sophia.metrics.activeTori}/12 tori, ${sophia.metrics.modalOccupancy}/32 modes).`;
+        } else if (/\b(how|work|control|interact|help)\b/.test(s)) {
+          reply = 'Type or speak any form to materialize it. Drag to tilt or bend, scroll to reverse time, Escape to dissolve.';
+        } else if (/\b(water|glass|molecule|fluid|spill|10b)\b/.test(s)) {
+          reply = 'Full-contact fluid resolves inside the glass. Grab the vessel to pour, tap to splash, scroll up to unspill.';
+        }
+        return {
+          status: 200,
+          body: { ok: true, schema: 'plato.correspond.v1', reply, sophia, tickHeight, theOne: ledger.theOne },
+        };
+      }
+      if (pathname === '/api/dwelling/sophia' && method === 'GET') {
+        const ledger = mod.loadTheOne();
+        const sophia = ledger.oracle?.sophia || mod.evaluateSophiaSaturation(ledger);
+        const wantSample = Boolean(body && body.__sampleQrng);
+        const qrng = wantSample && sophia.externalQrngRequired ? await mod.latchSophiaQrng({ force: true }) : null;
+        return {
+          status: 200,
+          body: {
+            engine: 'Plato',
+            sophia,
+            qrngLatch: qrng,
+            latestPulse: ledger.oracle?.latestPulse || null,
+          },
+        };
+      }
+      if (pathname === '/api/dwelling/compute' && method === 'POST') {
+        const utterance = String(body?.utterance || '').trim();
+        if (!utterance) return { status: 400, body: { ok: false, error: 'utterance is required' } };
+        const intent = mod.compilePlatoIntent(utterance, String(body?.currentScene || 'harmonic'));
+        const input = {
+          name: body?.name || 'innerface-monad',
+          lineage: body?.lineage || 'plato-innerface',
+          language: body?.language || 'auto',
+          utterance,
+          gesture: body?.gesture || null,
+        };
+        const out = body?.speculative ? mod.rehearseSpeculativeN5(input) : mod.enterTheOne(input);
+        return { status: 200, body: { engine: 'Plato', intent, ...out } };
+      }
       if (pathname === '/api/dwelling/commute' && (method === 'POST' || method === 'GET')) {
         const ledger = mod.loadTheOne();
         return { status: 200, body: mod.proveCommutation(ledger.entrants) };
@@ -341,7 +430,24 @@ function createAppServer({ webDir, engine, components, dwelling }) {
       }
       if (pathname === '/api/dwelling' || pathname.startsWith('/api/dwelling/')) {
         const body = req.method === 'POST' ? await readJsonBody(req) : {};
+        if (req.method === 'GET') {
+          const wantRaw =
+            url.searchParams.get('raw') === '1' ||
+            (req.headers.accept || '').includes('application/octet-stream');
+          if (wantRaw) body.__rawBinary = true;
+          if (url.searchParams.has('aoiMask')) body.__aoiMask = url.searchParams.get('aoiMask');
+          if (url.searchParams.get('sample') === '1') body.__sampleQrng = true;
+        }
         const out = await dwelling.handle(req.method || 'GET', pathname, body);
+        if (out.rawBytes) {
+          res.writeHead(out.status, {
+            ...ISOLATION_HEADERS,
+            'content-type': 'application/octet-stream',
+            'content-length': String(out.rawBytes.length),
+            'cache-control': 'no-store',
+          });
+          return res.end(out.rawBytes);
+        }
         return sendJson(res, out.status, out.body);
       }
       if (pathname === '/api/components' || pathname.startsWith('/api/components/')) {
@@ -599,7 +705,15 @@ async function selfTest(base, webDir, engine) {
     expect(n5Res.res.status === 200, `n5 status ${n5Res.res.status}`);
     const n5 = JSON.parse(n5Res.text);
     expect(n5.persisted === false && n5.commutation.ok === true, 'n5 speculative check failed');
-    return `${ledger.entrants.length} entrants · commuteErr=${comm.maxCommutatorErr} · N5 restoreErr=${n5.n5RestoreAbsErr}`;
+    const pulseRes = await fetch(base + '/api/dwelling/pulse?raw=1');
+    expect(pulseRes.status === 200, `pulse status ${pulseRes.status}`);
+    const pulseBytes = new Uint8Array(await pulseRes.arrayBuffer());
+    expect(pulseBytes.byteLength === 160, `pulse length ${pulseBytes.byteLength} != 160`);
+    const magic = String.fromCharCode(pulseBytes[0], pulseBytes[1], pulseBytes[2], pulseBytes[3]);
+    expect(magic === 'HWM1', `pulse magic ${magic}`);
+    const histRes = await get('/api/dwelling/history');
+    expect(histRes.res.status === 200 && JSON.parse(histRes.text).chainVerified.ok === true, 'pulse chain invalid');
+    return `${ledger.entrants.length} entrants · 160 B HWM1 pulse · commuteErr=${comm.maxCommutatorErr} · N5 restoreErr=${n5.n5RestoreAbsErr}`;
   });
   await check('path traversal refused', async () => {
     const r = await fetch(base + '/..%2f..%2fpackage.json');

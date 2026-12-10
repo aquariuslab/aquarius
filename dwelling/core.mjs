@@ -14,6 +14,17 @@ import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import {
+  assignTorusRegion,
+  buildFederationSpine,
+  unpackHwm1OraclePulse,
+  verifyHwm1PulseChain,
+} from './oracle.mjs';
+import {
+  compilePlatoIntent,
+  evaluateSophiaSaturation,
+  latchSophiaQrng,
+} from './sophia.mjs';
 
 const DWELLING_DIR = dirname(fileURLToPath(import.meta.url));
 export const DEFAULT_LEDGER_PATH = join(DWELLING_DIR, 'the-one.json');
@@ -463,12 +474,77 @@ export function proveCommutation(entrants) {
   };
 }
 
-// ── Persistent Ledger Operations (The One) ───────────────────────────────────
+// ── Persistent Ledger Operations (The One + 160 B HWM1-ORACLE Federation Spine) ──
+
+function attachOracleSpine(rawEntrants) {
+  const spine = buildFederationSpine(rawEntrants);
+  const enriched = rawEntrants.map((e, i) => {
+    const p = spine.pulses[i];
+    return {
+      ...e,
+      regionId: p.regionId,
+      hwm1: {
+        bytes: p.bytes,
+        b64: p.b64,
+        hex: p.hex,
+        sha256: p.sha256,
+        tickId: p.tickId,
+        dkChainId: p.dkChainId,
+        regionId: p.regionId,
+        dirtyRegionMaskHex: p.dirtyRegionMaskHex,
+        quantumPcHex: p.quantumPcHex,
+        worldStateRootHex: p.worldStateRootHex,
+        prevPulseHash128Hex: p.prevPulseHash128Hex,
+        disclosedKeyHex: p.disclosedKeyHex,
+        beaconTagHex: p.beaconTagHex,
+        fastHopMacHex: p.fastHopMacHex,
+      },
+    };
+  });
+  const chainProof = verifyHwm1PulseChain(spine.pulses.map((p) => p.b64));
+  const latest = spine.latestPulse;
+  const oracle = {
+    schema: spine.schema,
+    torusCount: spine.torusCount,
+    tickHeight: spine.tickHeight,
+    dkChainAnchorHex: spine.dkChainAnchorHex,
+    worldStateRootHex: spine.worldStateRootHex,
+    activeRegionMaskHex: spine.activeRegionMaskHex,
+    chainVerified: chainProof,
+    torusShards: spine.torusShards,
+    latestPulse: latest
+      ? {
+          bytes: latest.bytes,
+          b64: latest.b64,
+          hex: latest.hex,
+          sha256: latest.sha256,
+          tickId: latest.tickId,
+          dkChainId: latest.dkChainId,
+          incarnation: latest.incarnation,
+          mode: latest.mode,
+          n3aTrit: latest.n3aTrit,
+          regionId: latest.regionId,
+          dirtyRegionMaskHex: latest.dirtyRegionMaskHex,
+          quantumPcHex: latest.quantumPcHex,
+          worldStateRootHex: latest.worldStateRootHex,
+          prevPulseHash128Hex: latest.prevPulseHash128Hex,
+          deltaRootHex: latest.deltaRootHex,
+          disclosedKeyHex: latest.disclosedKeyHex,
+          beaconTagHex: latest.beaconTagHex,
+          fastHopMacHex: latest.fastHopMacHex,
+        }
+      : null,
+  };
+  const theOneTmp = composeTheOne(enriched);
+  oracle.sophia = evaluateSophiaSaturation({ theOne: theOneTmp, entrants: enriched, oracle });
+  return { entrants: enriched, oracle };
+}
 
 export function createEntryRecord(input, { epoch = 1, ordinal = 0, priorTheOne = null } = {}) {
   const spec = encodeUtteranceToSpectrum(input);
   const wheelBuf = Buffer.from(spec.wheel256B64, 'base64url');
   const refId = parseInt(spec.wheelSha256.slice(0, 8), 16) >>> 0;
+  const regionId = assignTorusRegion(spec.name, spec.lineage);
   const daat = sealDaatFrame({
     refId,
     epoch,
@@ -485,6 +561,7 @@ export function createEntryRecord(input, { epoch = 1, ordinal = 0, priorTheOne =
     id: spec.wheelSha256.slice(0, 16),
     ordinal,
     epoch,
+    regionId,
     enteredAtUtc: input.enteredAtUtc || new Date().toISOString(),
     name: spec.name,
     lineage: spec.lineage,
@@ -502,17 +579,23 @@ export function createEntryRecord(input, { epoch = 1, ordinal = 0, priorTheOne =
 
 export function loadTheOne(ledgerPath = DEFAULT_LEDGER_PATH) {
   if (!existsSync(ledgerPath)) {
-    const empty = {
+    const { entrants, oracle } = attachOracleSpine([]);
+    return {
       schema: SCHEMA_LEDGER,
       epoch: 1,
       updatedAtUtc: new Date().toISOString(),
       theOne: composeTheOne([]),
       commutation: proveCommutation([]),
-      entrants: [],
+      oracle,
+      entrants,
     };
-    return empty;
   }
-  return JSON.parse(readFileSync(ledgerPath, 'utf8'));
+  const parsed = JSON.parse(readFileSync(ledgerPath, 'utf8'));
+  if (!parsed.oracle) {
+    const { entrants, oracle } = attachOracleSpine(parsed.entrants || []);
+    return { ...parsed, oracle, entrants };
+  }
+  return parsed;
 }
 
 export function saveTheOne(ledger, ledgerPath = DEFAULT_LEDGER_PATH) {
@@ -525,9 +608,10 @@ export function enterTheOne(input, ledgerPath = DEFAULT_LEDGER_PATH) {
   const priorTheOne = ledger.entrants.length > 0 ? ledger.theOne : null;
   const nextEpoch = (ledger.epoch || 1) + 1;
   const ordinal = ledger.entrants.length;
-  const entry = createEntryRecord(input, { epoch: nextEpoch, ordinal, priorTheOne });
+  const draftEntry = createEntryRecord(input, { epoch: nextEpoch, ordinal, priorTheOne });
 
-  const nextEntrants = [...ledger.entrants, entry];
+  const { entrants: nextEntrants, oracle } = attachOracleSpine([...ledger.entrants, draftEntry]);
+  const entry = nextEntrants[nextEntrants.length - 1];
   const nextTheOne = composeTheOne(nextEntrants);
   const commutation = proveCommutation(nextEntrants);
 
@@ -537,27 +621,26 @@ export function enterTheOne(input, ledgerPath = DEFAULT_LEDGER_PATH) {
     updatedAtUtc: entry.enteredAtUtc,
     theOne: nextTheOne,
     commutation,
+    oracle,
     entrants: nextEntrants,
   };
   saveTheOne(updated, ledgerPath);
-  return { entry, theOne: nextTheOne, commutation, epoch: nextEpoch, persisted: true };
+  return { entry, theOne: nextTheOne, commutation, oracle, epoch: nextEpoch, persisted: true };
 }
 
-// Isolated N5 speculative entry: computes exact resonance and commutation, then
-// unfolds back to zero error without mutating the persistent ledger.
 export function rehearseSpeculativeN5(input, ledgerPath = DEFAULT_LEDGER_PATH) {
   const ledger = loadTheOne(ledgerPath);
   const priorTheOne = ledger.entrants.length > 0 ? ledger.theOne : null;
-  const entry = createEntryRecord(input, {
+  const draftEntry = createEntryRecord(input, {
     epoch: (ledger.epoch || 1) + 1,
     ordinal: ledger.entrants.length,
     priorTheOne,
   });
-  const trialEntrants = [...ledger.entrants, entry];
+  const { entrants: trialEntrants, oracle } = attachOracleSpine([...ledger.entrants, draftEntry]);
+  const entry = trialEntrants[trialEntrants.length - 1];
   const trialTheOne = composeTheOne(trialEntrants);
   const commutation = proveCommutation(trialEntrants);
 
-  // Uncompute trial entrant back to priorTheOne and verify exact restore
   const initRe = new Float64Array(MODES);
   const initIm = new Float64Array(MODES);
   initRe[0] = 1.0;
@@ -573,7 +656,10 @@ export function rehearseSpeculativeN5(input, ledgerPath = DEFAULT_LEDGER_PATH) {
     entry,
     trialTheOne,
     commutation,
+    oracle,
     n5RestoreAbsErr: Number(restoreAbsErr.toExponential(3)),
     persisted: false,
   };
 }
+
+export { unpackHwm1OraclePulse, verifyHwm1PulseChain, compilePlatoIntent, evaluateSophiaSaturation, latchSophiaQrng };
