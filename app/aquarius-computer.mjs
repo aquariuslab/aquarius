@@ -306,6 +306,23 @@ function createDwellingBridge() {
           body: { ok: true, schema: 'plato.correspond.v1', reply, sophia, tickHeight, theOne: ledger.theOne },
         };
       }
+      if (pathname === '/api/dwelling/substrate' && method === 'GET') {
+        const subMod = await import(new URL('../engine/dist/softspaceUniversal.js', import.meta.url));
+        let population = 1_000_000_000_000_000n;
+        const popParam = body && typeof body.__population === 'string' ? body.__population : null;
+        if (popParam && /^\d+$/.test(popParam)) {
+          const parsed = BigInt(popParam);
+          if (parsed >= 1n && parsed <= 1_000_000_000_000_000n) population = parsed;
+        }
+        const audit = subMod.runUniversalSubstrateSelfAudit(population);
+        let customProbe = null;
+        const probeParam = body && typeof body.__probe === 'string' ? body.__probe : null;
+        if (probeParam && /^\d+$/.test(probeParam)) {
+          const lat = new subMod.ReversibleIntegerLattice(192, 96, population, 0x4151554152495553n);
+          customProbe = lat.probe(BigInt(probeParam));
+        }
+        return { status: 200, body: { ...audit, customProbe } };
+      }
       if (pathname === '/api/dwelling/sophia' && method === 'GET') {
         const ledger = mod.loadTheOne();
         const sophia = ledger.oracle?.sophia || mod.evaluateSophiaSaturation(ledger);
@@ -437,6 +454,8 @@ function createAppServer({ webDir, engine, components, dwelling }) {
           if (wantRaw) body.__rawBinary = true;
           if (url.searchParams.has('aoiMask')) body.__aoiMask = url.searchParams.get('aoiMask');
           if (url.searchParams.get('sample') === '1') body.__sampleQrng = true;
+          if (url.searchParams.has('population')) body.__population = url.searchParams.get('population');
+          if (url.searchParams.has('probe')) body.__probe = url.searchParams.get('probe');
         }
         const out = await dwelling.handle(req.method || 'GET', pathname, body);
         if (out.rawBytes) {

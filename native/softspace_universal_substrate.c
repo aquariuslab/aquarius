@@ -1,6 +1,4 @@
-/* SPDX-License-Identifier: MIT OR GPL-2.0-only
- * softspace_universal_substrate.c — Form-Agnostic Universal Softspace Engine Implementation
- */
+#define _POSIX_C_SOURCE 200809L
 #include "softspace_universal_substrate.h"
 
 #include <limits.h>
@@ -9,19 +7,26 @@
 #include <string.h>
 #include <time.h>
 
-enum { SS_PREFIX = 0x3f000000u, SS_MANTISSA = 0x007fffffu };
+_Static_assert(sizeof(SsCarrier16) == 16, "Pass-H carriers occupy 16 bytes");
+_Static_assert(INT32_MIN == -INT32_MAX - 1, "two's-complement state words");
 
-static inline uint32_t ss_ror32(uint32_t x, unsigned n) { return (x >> n) | (x << (32u - n)); }
-static inline uint64_t ss_rol64(uint64_t x, unsigned n) { return (x << n) | (x >> (64u - n)); }
+/* ── Pass-H Carrier Primitives & SipHash-2-4 Anti-Splice Macrostate Hash ──── */
 
-static inline uint64_t ss_splitmix64(uint64_t x) {
-    x += UINT64_C(0x9e3779b97f4a7c15);
-    x = (x ^ (x >> 30)) * UINT64_C(0xbf58476d1ce4e5b9);
-    x = (x ^ (x >> 27)) * UINT64_C(0x94d049bb133111eb);
-    return x ^ (x >> 31);
+enum {
+    SS_PREFIX = 0x3f000000u,
+    SS_MANTISSA = 0x007fffffu
+};
+
+static inline uint32_t ss_ror32(uint32_t x, unsigned n) {
+    return (x >> n) | (x << (32u - n));
 }
 
-static inline uint32_t ss_arx_mac32(uint32_t m0, uint32_t m1, uint32_t m2, uint32_t idx, uint32_t key) {
+static inline uint64_t ss_rol64(uint64_t x, unsigned n) {
+    return (x << n) | (x >> (64u - n));
+}
+
+static uint32_t ss_arx_mac32(uint32_t m0, uint32_t m1, uint32_t m2,
+                             uint32_t idx, uint32_t key) {
     uint32_t a = m0 ^ (key + 0x9e3779b9u);
     uint32_t b = m1 ^ (idx * 2654435761u + 0x85ebca6bu);
     uint32_t c = m2 ^ ((key ^ idx) * 2246822519u + 0xc2b2ae35u);
@@ -32,18 +37,24 @@ static inline uint32_t ss_arx_mac32(uint32_t m0, uint32_t m1, uint32_t m2, uint3
     return (a ^ b ^ c) * 0x27d4eb2fu;
 }
 
-static inline SsParticle16 ss_pack56(uint64_t bits, uint32_t trit, uint32_t idx, uint32_t key) {
-    uint32_t lo = (uint32_t)bits ^ (idx * 2654435761u + 0x9e3779b9u);
-    uint32_t hi = ((uint32_t)(bits >> 32) ^ (idx * 2246822519u + 0x85ebca6bu)) & 0xffffffu;
+static SsCarrier16 ss_pack_carrier(uint64_t bits56, uint32_t trit,
+                                   uint32_t idx, uint32_t key) {
+    uint32_t lo = (uint32_t)bits56 ^ (idx * 2654435761u + 0x9e3779b9u);
+    uint32_t hi = ((uint32_t)(bits56 >> 32) ^ (idx * 2246822519u + 0x85ebca6bu)) & 0xffffffu;
     uint32_t parity = (lo ^ hi ^ (trit * 0x5a5u)) & 0x7ffu;
     uint32_t a = lo & SS_MANTISSA;
     uint32_t b = (lo >> 23) | ((hi & 0x3fffu) << 9);
-    uint32_t c = (hi >> 14) | (trit << 10) | (parity << 12);
-    SsParticle16 p = {{ SS_PREFIX | a, SS_PREFIX | b, SS_PREFIX | c, ss_arx_mac32(a, b, c, idx, key) }};
+    uint32_t c = (hi >> 14) | ((trit & 3u) << 10) | (parity << 12);
+    SsCarrier16 p = {{
+        SS_PREFIX | a,
+        SS_PREFIX | b,
+        SS_PREFIX | c,
+        ss_arx_mac32(a, b, c, idx, key)
+    }};
     return p;
 }
 
-static inline uint64_t ss_extract56(SsParticle16 p, uint32_t idx) {
+static uint64_t ss_extract_carrier(SsCarrier16 p, uint32_t idx) {
     uint32_t a = p.w[0] & SS_MANTISSA;
     uint32_t b = p.w[1] & SS_MANTISSA;
     uint32_t c = p.w[2] & SS_MANTISSA;
@@ -52,7 +63,8 @@ static inline uint64_t ss_extract56(SsParticle16 p, uint32_t idx) {
     return (uint64_t)lo | ((uint64_t)(hi & 0xffffffu) << 32);
 }
 
-static inline int ss_valid56(SsParticle16 p, uint32_t trit, uint32_t idx, uint32_t key) {
+static int ss_valid_carrier(SsCarrier16 p, uint32_t trit,
+                            uint32_t idx, uint32_t key) {
     uint32_t a = p.w[0] & SS_MANTISSA;
     uint32_t b = p.w[1] & SS_MANTISSA;
     uint32_t c = p.w[2] & SS_MANTISSA;
@@ -62,20 +74,20 @@ static inline int ss_valid56(SsParticle16 p, uint32_t trit, uint32_t idx, uint32
         && ((p.w[1] & ~SS_MANTISSA) == SS_PREFIX)
         && ((p.w[2] & ~SS_MANTISSA) == SS_PREFIX)
         && (((c >> 10) & 3u) == trit)
-        && ((c >> 12) == ((lo ^ hi ^ (trit * 0x5a5u)) & 0x7ffu))
+        && ((c >> 12) == ((lo ^ hi ^ (trit * 0x5a5u)) & 2047u))
         && (p.w[3] == ss_arx_mac32(a, b, c, idx, key));
 }
 
-static inline SsParticle16 ss_xor16(SsParticle16 a, SsParticle16 b) {
-    SsParticle16 out;
-    for (int i = 0; i < 4; ++i) out.w[i] = a.w[i] ^ b.w[i];
-    return out;
+static inline SsCarrier16 ss_xor_carrier(SsCarrier16 a, SsCarrier16 b) {
+    for (int i = 0; i < 4; ++i) a.w[i] ^= b.w[i];
+    return a;
 }
 
-/* Ordered SipHash-2-4 macrostate accumulator (prevents cross-branch particle splicing) */
-typedef struct { uint64_t a, b, c, d, bytes; } SsSipHash;
+typedef struct {
+    uint64_t a, b, c, d, bytes;
+} SsSipHash;
 
-static inline SsSipHash ss_sip_start(uint32_t key) {
+static SsSipHash ss_hash_start(uint32_t key) {
     uint64_t k0 = ((uint64_t)key << 32) | (key ^ 0xa511e9b3u);
     uint64_t k1 = ((uint64_t)(key ^ 0x63d83595u) << 32) | (key * 0x9e3779b9u);
     SsSipHash h = {
@@ -88,125 +100,120 @@ static inline SsSipHash ss_sip_start(uint32_t key) {
     return h;
 }
 
-static inline void ss_sip_round(SsSipHash *h) {
+static void ss_hash_round(SsSipHash *h) {
     h->a += h->b; h->b = ss_rol64(h->b, 13) ^ h->a; h->a = ss_rol64(h->a, 32);
     h->c += h->d; h->d = ss_rol64(h->d, 16) ^ h->c;
     h->a += h->d; h->d = ss_rol64(h->d, 21) ^ h->a;
     h->c += h->b; h->b = ss_rol64(h->b, 17) ^ h->c; h->c = ss_rol64(h->c, 32);
 }
 
-static inline void ss_sip_word(SsSipHash *h, uint64_t w) {
+static void ss_hash_word(SsSipHash *h, uint64_t w) {
     h->d ^= w;
-    ss_sip_round(h);
-    ss_sip_round(h);
+    ss_hash_round(h);
+    ss_hash_round(h);
     h->a ^= w;
     h->bytes += 8;
 }
 
-static inline uint64_t ss_sip_finish(SsSipHash h) {
-    ss_sip_word(&h, h.bytes << 56);
-    h.c ^= 0xffu;
-    for (int i = 0; i < 4; ++i) ss_sip_round(&h);
+static uint64_t ss_hash_finish(SsSipHash h) {
+    ss_hash_word(&h, h.bytes << 56);
+    h.c ^= 0xff;
+    for (int i = 0; i < 4; ++i) ss_hash_round(&h);
     return h.a ^ h.b ^ h.c ^ h.d;
 }
 
-static inline void ss_sip_particle(SsSipHash *h, SsParticle16 p) {
-    ss_sip_word(h, (uint64_t)p.w[0] | ((uint64_t)p.w[1] << 32));
-    ss_sip_word(h, (uint64_t)p.w[2] | ((uint64_t)p.w[3] << 32));
+static void ss_hash_carrier(SsSipHash *h, SsCarrier16 p) {
+    ss_hash_word(h, (uint64_t)p.w[0] | ((uint64_t)p.w[1] << 32));
+    ss_hash_word(h, (uint64_t)p.w[2] | ((uint64_t)p.w[3] << 32));
 }
 
-static inline uint32_t ss_page_key(uint32_t key, uint32_t domain, uint32_t epoch) {
-    return ss_arx_mac32(domain, epoch, 0x5641554cu, 0, key);
-}
-
-static inline SsSipHash ss_page_hash(const SsPassHVault *v, uint32_t epoch) {
-    SsSipHash h = ss_sip_start(v->key);
-    ss_sip_word(&h, (uint64_t)v->domain | ((uint64_t)epoch << 32));
-    ss_sip_word(&h, (uint64_t)v->nbytes);
+static SsSipHash ss_page_hash(const SsVault *v, uint32_t epoch) {
+    SsSipHash h = ss_hash_start(v->key);
+    ss_hash_word(&h, (uint64_t)v->domain | ((uint64_t)epoch << 32));
+    ss_hash_word(&h, (uint64_t)v->nbytes);
     return h;
 }
 
-static void ss_make_header(const SsPassHVault *v, uint32_t epoch, uint64_t tag, SsParticle16 h[3]) {
+static uint32_t ss_page_key(uint32_t key, uint32_t domain, uint32_t epoch) {
+    return ss_arx_mac32(domain, epoch, 0x5641554cu, 0, key);
+}
+
+static void ss_make_header(const SsVault *v, uint32_t epoch,
+                           uint64_t tag, SsCarrier16 h[3]) {
     uint32_t key = ss_page_key(v->key, v->domain, epoch) ^ 0x438461c5u;
-    h[0] = ss_pack56((uint64_t)(uint32_t)v->nbytes | ((uint64_t)(v->domain & 0xffffffu) << 32), 2, 0, key);
-    h[1] = ss_pack56((uint64_t)(v->domain >> 24) | ((uint64_t)epoch << 8) | ((tag & 0xffffu) << 40), 2, 1, key);
-    h[2] = ss_pack56((tag >> 16) | (UINT64_C(1) << 48), 2, 2, key);
+    h[0] = ss_pack_carrier((uint64_t)v->nbytes | ((uint64_t)(v->domain & 0xffffffu) << 32), 2, 0, key);
+    h[1] = ss_pack_carrier((uint64_t)(v->domain >> 24) | ((uint64_t)epoch << 8) | ((tag & 65535u) << 40), 2, 1, key);
+    h[2] = ss_pack_carrier((tag >> 16) | (UINT64_C(1) << 48), 2, 2, key);
 }
 
-static inline size_t ss_group_count(size_t n) { return (n / 7u) + ((n % 7u) != 0u); }
-static inline int ss_size_valid(size_t n) { return n > 0u && n <= UINT32_MAX && ss_group_count(n) <= SIZE_MAX / 16u; }
-static inline int ss_vault_shape(const SsPassHVault *v, size_t n) {
-    return v && ss_size_valid(n) && n == v->nbytes && ss_group_count(n) == v->count && v->particles && v->scratch;
+static size_t ss_group_count(size_t n) { return n / 7u + (n % 7u != 0u); }
+static int ss_size_valid(size_t n) { return n > 0 && n <= UINT32_MAX && ss_group_count(n) <= SIZE_MAX / 16u; }
+static int ss_vault_shape(const SsVault *v, size_t n) {
+    return v && ss_size_valid(n) && n == v->nbytes && ss_group_count(n) == v->count
+        && v->particles && v->scratch;
 }
 
-static inline size_t ss_group_len(size_t n, size_t i) {
-    size_t left = n - 7u * i;
-    return left < 7u ? left : 7u;
-}
-
-static inline uint64_t ss_load7(const uint8_t *p, size_t n) {
+static uint64_t ss_load_payload7(const uint8_t *p, size_t n) {
     uint64_t x = 0;
     for (size_t i = 0; i < n; ++i) x |= (uint64_t)p[i] << (i * 8u);
     return x;
 }
 
-static inline void ss_store7(uint8_t *p, size_t n, uint64_t x) {
+static void ss_store_payload7(uint8_t *p, size_t n, uint64_t x) {
     for (size_t i = 0; i < n; ++i) p[i] = (uint8_t)(x >> (i * 8u));
 }
 
-static void ss_materialize(SsPassHVault *v, uint32_t epoch, const uint8_t *data,
-                           SsParticle16 *out, SsParticle16 header[3], int as_delta) {
+static size_t ss_group_len(size_t n, size_t i) {
+    size_t left = n - 7u * i;
+    return left < 7u ? left : 7u;
+}
+
+static void ss_materialize(SsVault *v, uint32_t epoch, const uint8_t *data,
+                           SsCarrier16 *out, SsCarrier16 header[3], int as_delta) {
     uint32_t key = ss_page_key(v->key, v->domain, epoch);
     SsSipHash h = ss_page_hash(v, epoch);
     for (size_t i = 0; i < v->count; ++i) {
-        SsParticle16 p = ss_pack56(ss_load7(data + 7u * i, ss_group_len(v->nbytes, i)), 0, (uint32_t)i, key);
-        ss_sip_particle(&h, p);
-        out[i] = as_delta ? ss_xor16(v->particles[i], p) : p;
+        SsCarrier16 p = ss_pack_carrier(ss_load_payload7(data + 7u * i, ss_group_len(v->nbytes, i)), 0, (uint32_t)i, key);
+        ss_hash_carrier(&h, p);
+        out[i] = as_delta ? ss_xor_carrier(v->particles[i], p) : p;
     }
-    ss_make_header(v, epoch, ss_sip_finish(h), header);
+    ss_make_header(v, epoch, ss_hash_finish(h), header);
     v->traffic.logical_written += v->nbytes;
     v->traffic.carrier_written += (v->count + 3u) * 16u;
     if (as_delta) v->traffic.carrier_read += v->count * 16u;
 }
 
-static int ss_authentic(SsPassHVault *v, uint32_t epoch, const SsParticle16 header[3],
-                        const SsParticle16 *delta) {
+static int ss_authentic(SsVault *v, uint32_t epoch, const SsCarrier16 header[3],
+                        const SsCarrier16 *delta) {
     uint32_t key = ss_page_key(v->key, v->domain, epoch);
     SsSipHash h = ss_page_hash(v, epoch);
     for (size_t i = 0; i < v->count; ++i) {
-        SsParticle16 p = delta ? ss_xor16(v->particles[i], delta[i]) : v->particles[i];
-        if (!ss_valid56(p, 0, (uint32_t)i, key)) {
+        SsCarrier16 p = v->particles[i];
+        if (delta) p = ss_xor_carrier(p, delta[i]);
+        if (!ss_valid_carrier(p, 0, (uint32_t)i, key)) {
             v->traffic.carrier_read += (i + 1u) * 16u * (delta ? 2u : 1u);
             return 0;
         }
-        ss_sip_particle(&h, p);
+        ss_hash_carrier(&h, p);
     }
-    SsParticle16 expected[3];
-    ss_make_header(v, epoch, ss_sip_finish(h), expected);
+    SsCarrier16 expected[3];
+    ss_make_header(v, epoch, ss_hash_finish(h), expected);
     v->traffic.carrier_read += v->count * 16u * (delta ? 2u : 1u) + sizeof(expected);
     return memcmp(header, expected, sizeof(expected)) == 0;
 }
 
-static void ss_publish_delta(SsPassHVault *v, const SsParticle16 *delta,
-                             const SsParticle16 header[3], uint32_t epoch) {
-    for (size_t i = 0; i < v->count; ++i) v->particles[i] = ss_xor16(v->particles[i], delta[i]);
-    memcpy(v->header, header, sizeof(v->header));
-    v->epoch = epoch;
-    v->traffic.carrier_read += v->count * 32u + sizeof(v->header);
-    v->traffic.carrier_written += v->count * 16u + sizeof(v->header);
-}
-
-int ss_vault_init(SsPassHVault *v, const void *data, size_t n, uint32_t domain, uint32_t epoch, uint32_t key) {
+int ss_vault_init(SsVault *v, const void *data, size_t n, uint32_t domain,
+                  uint32_t epoch, uint32_t key) {
     if (!v || !data || !ss_size_valid(n) || v->particles || v->scratch) return 0;
-    SsPassHVault next;
+    SsVault next;
     memset(&next, 0, sizeof(next));
     next.count = ss_group_count(n);
     next.nbytes = n;
     next.domain = domain;
     next.epoch = epoch;
     next.key = key;
-    next.particles = (SsParticle16 *)malloc(next.count * sizeof(*next.particles));
-    next.scratch = (SsParticle16 *)malloc(next.count * sizeof(*next.scratch));
+    next.particles = malloc(next.count * sizeof(*next.particles));
+    next.scratch = malloc(next.count * sizeof(*next.scratch));
     if (!next.particles || !next.scratch) {
         ss_vault_free(&next);
         return 0;
@@ -216,96 +223,114 @@ int ss_vault_init(SsPassHVault *v, const void *data, size_t n, uint32_t domain, 
     return 1;
 }
 
-void ss_vault_free(SsPassHVault *v) {
+void ss_vault_free(SsVault *v) {
     if (!v) return;
     free(v->scratch);
     free(v->particles);
     memset(v, 0, sizeof(*v));
 }
 
-int ss_vault_read(SsPassHVault *v, uint32_t expected_epoch, void *out, size_t n) {
+int ss_vault_read(SsVault *v, uint32_t expected_epoch, void *out, size_t n) {
     if (!out || !ss_vault_shape(v, n) || v->epoch != expected_epoch || !ss_authentic(v, expected_epoch, v->header, NULL)) {
         return 0;
     }
     uint8_t *dst = (uint8_t *)out;
     for (size_t i = 0; i < v->count; ++i) {
-        ss_store7(dst + 7u * i, ss_group_len(n, i), ss_extract56(v->particles[i], (uint32_t)i));
+        ss_store_payload7(dst + 7u * i, ss_group_len(n, i), ss_extract_carrier(v->particles[i], (uint32_t)i));
     }
     v->traffic.logical_read += n;
     v->traffic.carrier_read += v->count * 16u;
     return 1;
 }
 
-int ss_vault_commit(SsPassHVault *v, uint32_t from, uint32_t to, const void *data, size_t n) {
-    if (!data || !ss_vault_shape(v, n) || v->epoch != from || !ss_authentic(v, from, v->header, NULL)) return 0;
-    SsParticle16 next_hdr[3];
-    ss_materialize(v, to, (const uint8_t *)data, v->scratch, next_hdr, 1);
-    ss_publish_delta(v, v->scratch, next_hdr, to);
+static void ss_publish(SsVault *v, const SsCarrier16 *delta,
+                       const SsCarrier16 header[3], uint32_t epoch) {
+    for (size_t i = 0; i < v->count; ++i) {
+        v->particles[i] = ss_xor_carrier(v->particles[i], delta[i]);
+    }
+    memcpy(v->header, header, sizeof(v->header));
+    v->epoch = epoch;
+    v->traffic.carrier_read += v->count * 32u + sizeof(v->header);
+    v->traffic.carrier_written += v->count * 16u + sizeof(v->header);
+}
+
+int ss_vault_commit(SsVault *v, uint32_t from_epoch, uint32_t to_epoch,
+                    const void *data, size_t n) {
+    if (!data || !ss_vault_shape(v, n) || v->epoch != from_epoch || !ss_authentic(v, from_epoch, v->header, NULL)) {
+        return 0;
+    }
+    SsCarrier16 next[3];
+    ss_materialize(v, to_epoch, (const uint8_t *)data, v->scratch, next, 1);
+    ss_publish(v, v->scratch, next, to_epoch);
     return 1;
 }
 
-int ss_patch_make(SsPassHVault *v, SsN2Patch *p, uint32_t from, uint32_t to, const void *data, size_t n) {
-    if (!p || p->delta || !data || !ss_vault_shape(v, n) || v->epoch != from || !ss_authentic(v, from, v->header, NULL)) {
+int ss_patch_make(SsVault *v, SsPatch *p, uint32_t from_epoch, uint32_t to_epoch,
+                  const void *data, size_t n) {
+    if (!p || p->delta || !data || !ss_vault_shape(v, n) || v->epoch != from_epoch
+        || !ss_authentic(v, from_epoch, v->header, NULL)) {
         return 0;
     }
-    SsN2Patch next;
+    SsPatch next;
     memset(&next, 0, sizeof(next));
-    next.delta = (SsParticle16 *)malloc(v->count * sizeof(*next.delta));
+    next.delta = malloc(v->count * sizeof(*next.delta));
     if (!next.delta) return 0;
     next.nbytes = n;
     next.count = v->count;
     next.domain = v->domain;
-    next.from = from;
-    next.to = to;
+    next.from_epoch = from_epoch;
+    next.to_epoch = to_epoch;
     memcpy(next.before, v->header, sizeof(next.before));
-    ss_materialize(v, to, (const uint8_t *)data, next.delta, next.after, 1);
+    ss_materialize(v, to_epoch, (const uint8_t *)data, next.delta, next.after, 1);
     *p = next;
     return 1;
 }
 
-int ss_patch_toggle(SsPassHVault *v, const SsN2Patch *p) {
-    if (!p || !p->delta || !ss_vault_shape(v, p->nbytes) || v->count != p->count || v->domain != p->domain) return 0;
-    const SsParticle16 *target = NULL;
-    uint32_t target_epoch = 0;
-    if (v->epoch == p->from && memcmp(v->header, p->before, sizeof(v->header)) == 0) {
+int ss_patch_toggle(SsVault *v, const SsPatch *p) {
+    if (!p || !p->delta || !ss_vault_shape(v, p->nbytes) || v->count != p->count || v->domain != p->domain) {
+        return 0;
+    }
+    const SsCarrier16 *target;
+    uint32_t epoch;
+    if (v->epoch == p->from_epoch && memcmp(v->header, p->before, sizeof(v->header)) == 0) {
         target = p->after;
-        target_epoch = p->to;
-    } else if (v->epoch == p->to && memcmp(v->header, p->after, sizeof(v->header)) == 0) {
+        epoch = p->to_epoch;
+    } else if (v->epoch == p->to_epoch && memcmp(v->header, p->after, sizeof(v->header)) == 0) {
         target = p->before;
-        target_epoch = p->from;
+        epoch = p->from_epoch;
     } else {
         return 0;
     }
-    if (!ss_authentic(v, v->epoch, v->header, NULL) || !ss_authentic(v, target_epoch, target, p->delta)) {
+    if (!ss_authentic(v, v->epoch, v->header, NULL) || !ss_authentic(v, epoch, target, p->delta)) {
         return 0;
     }
-    ss_publish_delta(v, p->delta, target, target_epoch);
+    ss_publish(v, p->delta, target, epoch);
     return 1;
 }
 
-void ss_patch_free(SsN2Patch *p) {
+void ss_patch_free(SsPatch *p) {
     if (!p) return;
     free(p->delta);
     memset(p, 0, sizeof(*p));
 }
 
-/* 4. Zero-Framebuffer 512-Carrier Block-Ring Boundary Observation */
-static __attribute__((noinline)) int ss_observe_block(const SsParticle16 *p, uint8_t *dst, size_t n,
-                                                      uint32_t first, uint32_t key) {
+static __attribute__((noinline)) int ss_observe_block(const SsCarrier16 *p, uint8_t *dst,
+                                                      size_t n, uint32_t first, uint32_t key) {
     size_t count = ss_group_count(n);
     for (size_t j = 0; j < count; ++j) {
         uint32_t idx = first + (uint32_t)j;
-        if (!ss_valid56(p[j], 1, idx, key)) return 0;
-        ss_store7(dst + 7u * j, ss_group_len(n, j), ss_extract56(p[j], idx));
+        if (!ss_valid_carrier(p[j], 1, idx, key)) return 0;
+        ss_store_payload7(dst + 7u * j, ss_group_len(n, j), ss_extract_carrier(p[j], idx));
     }
     return 1;
 }
 
-int ss_observe_boundary_ring(uint8_t *buf, size_t n, uint32_t epoch, uint32_t key, SsTraffic *traffic) {
+int ss_observe_ring(uint8_t *buf, size_t n, uint32_t domain, uint32_t epoch,
+                    uint32_t key, SsTraffic *traffic) {
     enum { BLOCK = 512 };
     if (!buf || !ss_size_valid(n)) return 0;
-    SsParticle16 ring[BLOCK];
-    uint32_t k = ss_page_key(key, 0x52474232u, epoch) ^ (uint32_t)n;
+    SsCarrier16 ring[BLOCK];
+    uint32_t k = ss_page_key(key, domain, epoch) ^ (uint32_t)n;
     size_t start = 0;
     while (start < n) {
         size_t bytes = n - start;
@@ -313,7 +338,7 @@ int ss_observe_boundary_ring(uint8_t *buf, size_t n, uint32_t epoch, uint32_t ke
         size_t count = ss_group_count(bytes);
         uint32_t first = (uint32_t)(start / 7u);
         for (size_t j = 0; j < count; ++j) {
-            ring[j] = ss_pack56(ss_load7(buf + start + 7u * j, ss_group_len(bytes, j)), 1, first + (uint32_t)j, k);
+            ring[j] = ss_pack_carrier(ss_load_payload7(buf + start + 7u * j, ss_group_len(bytes, j)), 1, first + (uint32_t)j, k);
         }
         if (!ss_observe_block(ring, buf + start, bytes, first, k)) return 0;
         if (traffic) {
@@ -327,144 +352,172 @@ int ss_observe_boundary_ring(uint8_t *buf, size_t n, uint32_t epoch, uint32_t ke
     return 1;
 }
 
-/* 3. Nested Two-Carrier N5 Speculative Branching */
-int ss_n5_root_init(SsN5Root *root, uint64_t word, uint32_t key) {
+/* ── 2. Nested Two-Carrier N5 Speculative Branch Mounting ──────────────────── */
+
+int ss_branch_root_init(SsBranchRoot *root, uint64_t word, uint32_t key) {
     if (!root) return 0;
     root->key = key;
-    root->p[0] = ss_pack56(word & UINT64_C(0x00ffffffffffffff), 2, 0, key);
-    root->p[1] = ss_pack56(word >> 56, 2, 1, key);
+    root->p[0] = ss_pack_carrier(word & UINT64_C(0x00ffffffffffffff), 2, 0, key);
+    root->p[1] = ss_pack_carrier(word >> 56, 2, 1, key);
     return 1;
 }
 
-int ss_n5_root_read(const SsN5Root *root, uint64_t *word) {
-    if (!root || !word || !ss_valid56(root->p[0], 2, 0, root->key) || !ss_valid56(root->p[1], 2, 1, root->key)) {
+int ss_branch_read_root(const SsBranchRoot *root, uint64_t *word) {
+    if (!root || !word || !ss_valid_carrier(root->p[0], 2, 0, root->key)
+        || !ss_valid_carrier(root->p[1], 2, 1, root->key)) {
         return 0;
     }
-    uint64_t hi = ss_extract56(root->p[1], 1);
+    uint64_t hi = ss_extract_carrier(root->p[1], 1);
     if (hi > 255u) return 0;
-    *word = ss_extract56(root->p[0], 0) | (hi << 56);
+    *word = ss_extract_carrier(root->p[0], 0) | (hi << 56);
     return 1;
 }
 
-static inline uint32_t ss_n5_trial_tag(const SsN5Root *root, uint32_t id, uint64_t word) {
-    return ss_arx_mac32((uint32_t)word, (uint32_t)(word >> 32), root->p[0].w[3] ^ root->p[1].w[3], id, root->key);
+static uint32_t ss_trial_tag(const SsBranchRoot *root, uint32_t id, uint64_t word) {
+    return ss_arx_mac32((uint32_t)word, (uint32_t)(word >> 32),
+                        root->p[0].w[3] ^ root->p[1].w[3], id, root->key);
 }
 
-int ss_n5_open(const SsN5Root *root, uint64_t xor_delta, uint32_t id, SsN5Branch *b) {
-    uint64_t base = 0;
-    if (!b || !ss_n5_root_read(root, &base)) return 0;
+int ss_branch_open(const SsBranchRoot *root, uint64_t xor_delta, uint32_t id, SsBranch *b) {
+    uint64_t base;
+    if (!b || !ss_branch_read_root(root, &base)) return 0;
     uint64_t word = base ^ xor_delta;
-    SsN5Root proposal;
-    if (!ss_n5_root_init(&proposal, word, root->key)) return 0;
-    for (unsigned i = 0; i < 2; ++i) b->overlay[i] = ss_xor16(proposal.p[i], root->p[i]);
+    SsBranchRoot proposal;
+    if (!ss_branch_root_init(&proposal, word, root->key)) return 0;
+    for (unsigned i = 0; i < 2; ++i) {
+        b->overlay[i] = ss_xor_carrier(proposal.p[i], root->p[i]);
+    }
     b->id = id;
-    b->tag = ss_n5_trial_tag(root, id, word);
+    b->tag = ss_trial_tag(root, id, word);
     b->live = 1;
     return 1;
 }
 
-static int ss_n5_open_view(const SsN5Root *root, const SsN5Branch *b, SsN5Root *view, uint64_t *word) {
-    uint64_t base = 0;
-    if (!b || !b->live || !ss_n5_root_read(root, &base)) return 0;
+static int ss_open_view(const SsBranchRoot *root, const SsBranch *b,
+                        SsBranchRoot *view, uint64_t *word) {
+    uint64_t base;
+    if (!b || !b->live || !ss_branch_read_root(root, &base)) return 0;
     view->key = root->key;
-    for (unsigned i = 0; i < 2; ++i) view->p[i] = ss_xor16(root->p[i], b->overlay[i]);
-    return ss_n5_root_read(view, word) && b->tag == ss_n5_trial_tag(root, b->id, *word);
+    for (unsigned i = 0; i < 2; ++i) {
+        view->p[i] = ss_xor_carrier(root->p[i], b->overlay[i]);
+    }
+    return ss_branch_read_root(view, word) && b->tag == ss_trial_tag(root, b->id, *word);
 }
 
-int ss_n5_value(const SsN5Root *root, const SsN5Branch *b, uint64_t *word) {
-    SsN5Root view;
-    uint64_t proposal = 0;
-    if (!word || !ss_n5_open_view(root, b, &view, &proposal)) return 0;
+int ss_branch_value(const SsBranchRoot *root, const SsBranch *b, uint64_t *word) {
+    SsBranchRoot view;
+    uint64_t proposal;
+    if (!word || !ss_open_view(root, b, &view, &proposal)) return 0;
     *word = proposal;
     return 1;
 }
 
-int ss_n5_mount(const SsN5Root *root, const SsN5Branch *parent, SsN5Root *nested) {
-    uint64_t word = 0;
-    if (!nested || nested == root || !ss_n5_value(root, parent, &word)) return 0;
-    uint32_t nested_key = ss_arx_mac32(root->key, parent->id, parent->tag, 0x4e355049u, 0x54494445u);
-    return ss_n5_root_init(nested, word, nested_key);
+int ss_branch_mount(const SsBranchRoot *root, const SsBranch *parent, SsBranchRoot *nested) {
+    uint64_t word;
+    if (!nested || nested == root || !ss_branch_value(root, parent, &word)) return 0;
+    uint32_t key = ss_arx_mac32(root->key, parent->id, parent->tag, 0x4e355049u, 0x534f4654u);
+    return ss_branch_root_init(nested, word, key);
 }
 
-int ss_n5_close(const SsN5Root *root, SsN5Branch *b) {
-    SsN5Root view;
-    uint64_t word = 0;
-    if (!ss_n5_open_view(root, b, &view, &word)) return 0;
-    for (unsigned i = 0; i < 2; ++i) view.p[i] = ss_xor16(view.p[i], b->overlay[i]);
+int ss_branch_close(const SsBranchRoot *root, SsBranch *b) {
+    SsBranchRoot view;
+    uint64_t word;
+    if (!ss_open_view(root, b, &view, &word)) return 0;
+    for (unsigned i = 0; i < 2; ++i) {
+        view.p[i] = ss_xor_carrier(view.p[i], b->overlay[i]);
+    }
     if (memcmp(view.p, root->p, sizeof(view.p)) != 0) return 0;
     memset(b, 0, sizeof(*b));
     return 1;
 }
 
-int ss_n5_commit(SsN5Root *root, SsN5Branch *b) {
-    uint64_t winner = 0;
-    if (!b || !ss_n5_value(root, b, &winner) || !ss_n5_close(root, b)) return 0;
-    SsN5Root next;
-    ss_n5_root_init(&next, winner, root->key);
-    volatile SsParticle16 overlay[2];
-    for (int i = 0; i < 2; ++i) overlay[i] = ss_xor16(root->p[i], next.p[i]);
+int ss_branch_commit(SsBranchRoot *root, SsBranch *b) {
+    uint64_t winner;
+    if (!b || !ss_branch_value(root, b, &winner) || !ss_branch_close(root, b)) return 0;
+    SsBranchRoot next;
+    ss_branch_root_init(&next, winner, root->key);
+    volatile SsCarrier16 overlay[2];
+    for (int i = 0; i < 2; ++i) overlay[i] = ss_xor_carrier(root->p[i], next.p[i]);
     for (int i = 0; i < 2; ++i) {
-        SsParticle16 ov;
-        for (int j = 0; j < 4; ++j) ov.w[j] = overlay[i].w[j];
-        root->p[i] = ss_xor16(root->p[i], ov);
+        SsCarrier16 ov = overlay[i];
+        root->p[i] = ss_xor_carrier(root->p[i], ov);
     }
     return 1;
 }
 
-/* 5. Exact Pairwise-Odd Reversible Integer Field Lattice & 10^15 Addressing */
-enum { SS_Q22_SHIFT = 22, SS_SUBSTEPS = 2 };
-#define SS_Q22_SCALE ((double)(UINT32_C(1) << SS_Q22_SHIFT))
+/* ── 3. Pairwise-Odd Reversible Integer Lattice & 10^15+ Procedural Probes ── */
 
-static inline int32_t ss_u32_to_i32(uint32_t bits) {
+enum { SS_SUBSTEPS = 2, SS_HEIGHT_BITS = 22 };
+#define SS_HEIGHT_SCALE (UINT32_C(1) << SS_HEIGHT_BITS)
+
+static inline uint64_t ss_splitmix64(uint64_t x) {
+    x += UINT64_C(0x9e3779b97f4a7c15);
+    x = (x ^ (x >> 30)) * UINT64_C(0xbf58476d1ce4e5b9);
+    x = (x ^ (x >> 27)) * UINT64_C(0x94d049bb133111eb);
+    return x ^ (x >> 31);
+}
+
+static inline int32_t ss_word_i32(uint32_t bits) {
     int32_t r;
     memcpy(&r, &bits, sizeof(r));
     return r;
 }
 
-static inline uint32_t ss_odd_flux(int32_t neighbor, int32_t center) {
-    /* Strictly odd in (neighbor, center): flux(a,b) == -flux(b,a), conserving exact momentum sum */
-    return (uint32_t)(((int64_t)neighbor - (int64_t)center) / 4);
+static inline int ss_clamp_i(int x, int n) {
+    return x < 0 ? 0 : (x >= n ? n - 1 : x);
 }
 
-int ss_lattice_init(SsReversibleLattice *lat, uint32_t nx, uint32_t nz, uint64_t population, uint64_t seed) {
-    if (!lat || nx < 2 || nz < 2 || population == 0) return 0;
+int ss_lattice_init(SsLattice *lat, uint32_t nx, uint32_t nz,
+                    uint64_t population, uint64_t seed) {
+    if (!lat || nx < 4 || nz < 4 || nx > 8192 || nz > 8192 || population == 0) return 0;
     memset(lat, 0, sizeof(*lat));
     uint32_t cells = nx * nz;
-    lat->field = (int32_t *)calloc(cells, sizeof(int32_t));
-    lat->momentum = (int32_t *)calloc(cells, sizeof(int32_t));
-    if (!lat->field || !lat->momentum) {
-        ss_lattice_free(lat);
-        return 0;
-    }
     lat->nx = nx;
     lat->nz = nz;
     lat->cells = cells;
     lat->population = population;
     lat->seed = seed;
-    lat->epoch = 0;
+    lat->potential = calloc(cells, sizeof(int32_t));
+    lat->momentum = calloc(cells, sizeof(int32_t));
+    if (!lat->potential || !lat->momentum) {
+        ss_lattice_free(lat);
+        return 0;
+    }
 
-    double phase = (double)(ss_splitmix64(seed) >> 40) * (6.283185307179586 / 16777216.0);
+    const double cell_m = 1.0 / (double)nz;
+    const double phase = (double)(ss_splitmix64(seed) >> 40) * (6.283185307179586 / 16777216.0);
+    const double cx = 0.61 + 0.045 * cos(phase);
+    const double cz = 0.62 + 0.040 * sin(phase);
+
     for (uint32_t z = 0; z < nz; ++z) {
         for (uint32_t x = 0; x < nx; ++x) {
-            double u = ((double)x + 0.5) / (double)nx;
-            double v = ((double)z + 0.5) / (double)nz;
-            double h = 0.285
-                     + 0.045 * cos(6.283185307179586 * u + phase) * cos(6.283185307179586 * v)
-                     + 0.018 * sin(12.566370614359172 * (u - v) - 0.5 * phase);
-            lat->field[z * nx + x] = (int32_t)llround(h * SS_Q22_SCALE);
+            double X = ((double)x + 0.5) * cell_m;
+            double Z = ((double)z + 0.5) * cell_m;
+            double bend = X + 0.085 * sin(5.0 * Z + 0.3) - 0.52;
+            double r = hypot(X - cx, Z - cz);
+            double fan = 0.065 * exp(-(bend * bend) / (0.070 * 0.070))
+                       - 0.030 * exp(-((bend + 0.10) * (bend + 0.10)) / (0.085 * 0.085));
+            double ring = 0.036 * exp(-((r - 0.205) * (r - 0.205)) / (0.047 * 0.047))
+                        - 0.022 * exp(-((r - 0.132) * (r - 0.132)) / (0.050 * 0.050));
+            double swell = 0.018 * cos(7.2 * X - 5.0 * Z + 0.27 * phase)
+                         + 0.009 * cos(12.0 * X + 11.2 * Z - 0.13 * phase);
+            double ripples = 0.0060 * cos(28.0 * X + 21.0 * Z + phase)
+                           + 0.0035 * cos(45.0 * X - 24.0 * Z);
+            double h = 0.285 + fan + ring + swell + ripples;
+            lat->potential[z * nx + x] = (int32_t)llround(h * (double)SS_HEIGHT_SCALE);
         }
     }
-    /* Pairwise opposite impulses launch waves while holding total momentum == 0 exactly */
-    int32_t base_q = (int32_t)(0.285 * SS_Q22_SCALE);
+
+    /* Pairwise equal-and-opposite initial impulses keep total momentum identically 0 */
     for (uint32_t z = 0; z < nz; ++z) {
         for (uint32_t x = 0; x < nx; ++x) {
             uint32_t i = z * nx + x;
-            int32_t imp = (lat->field[i] - base_q) / 3;
-            if (x + 1 < nx) {
+            int32_t imp = (lat->potential[i] - (int32_t)(0.285 * (double)SS_HEIGHT_SCALE)) / 3;
+            if (x + 1u < nx) {
                 lat->momentum[i] -= imp;
-                lat->momentum[i + 1] += imp;
+                lat->momentum[i + 1u] += imp;
             }
-            if (z + 1 < nz) {
+            if (z + 1u < nz) {
                 lat->momentum[i] -= imp / 5;
                 lat->momentum[i + nx] += imp / 5;
             }
@@ -473,314 +526,655 @@ int ss_lattice_init(SsReversibleLattice *lat, uint32_t nx, uint32_t nz, uint64_t
     return 1;
 }
 
-void ss_lattice_free(SsReversibleLattice *lat) {
+void ss_lattice_free(SsLattice *lat) {
     if (!lat) return;
-    free(lat->field);
+    free(lat->potential);
     free(lat->momentum);
     memset(lat, 0, sizeof(*lat));
 }
 
-static void ss_lattice_kick(SsReversibleLattice *lat, int forward) {
+static inline uint32_t ss_odd_flux(int32_t neighbor, int32_t center) {
+    return (uint32_t)(((int64_t)neighbor - (int64_t)center) / 4);
+}
+
+static void ss_kick(SsLattice *lat, int forward) {
+    const int32_t *h = lat->potential;
     const uint32_t nx = lat->nx, nz = lat->nz;
-    const int32_t *f = lat->field;
     for (uint32_t z = 0; z < nz; ++z) {
         uint32_t row = z * nx;
         uint32_t north = z > 0 ? row - nx : row;
-        uint32_t south = (z + 1 < nz) ? row + nx : row;
+        uint32_t south = z + 1u < nz ? row + nx : row;
         for (uint32_t x = 0; x < nx; ++x) {
             uint32_t i = row + x;
-            int32_t c = f[i];
-            uint32_t delta = ss_odd_flux(f[row + (x > 0 ? x - 1 : x)], c)
-                           + ss_odd_flux(f[row + (x + 1 < nx ? x + 1 : x)], c)
-                           + ss_odd_flux(f[north + x], c)
-                           + ss_odd_flux(f[south + x], c);
+            int32_t center = h[i];
+            uint32_t delta = ss_odd_flux(h[row + (x > 0 ? x - 1u : x)], center)
+                           + ss_odd_flux(h[row + (x + 1u < nx ? x + 1u : x)], center)
+                           + ss_odd_flux(h[north + x], center)
+                           + ss_odd_flux(h[south + x], center);
             uint32_t old = (uint32_t)lat->momentum[i];
-            lat->momentum[i] = ss_u32_to_i32(forward ? (old + delta) : (old - delta));
+            lat->momentum[i] = ss_word_i32(forward ? old + delta : old - delta);
         }
     }
 }
 
-static void ss_lattice_drift(SsReversibleLattice *lat, int forward) {
+static void ss_drift(SsLattice *lat, int forward) {
     for (uint32_t i = 0; i < lat->cells; ++i) {
-        uint32_t f = (uint32_t)lat->field[i];
+        uint32_t h = (uint32_t)lat->potential[i];
         uint32_t p = (uint32_t)lat->momentum[i];
-        lat->field[i] = ss_u32_to_i32(forward ? (f + p) : (f - p));
+        lat->potential[i] = ss_word_i32(forward ? h + p : h - p);
     }
 }
 
-void ss_lattice_step(SsReversibleLattice *lat, int direction) {
+void ss_lattice_step(SsLattice *lat, int direction) {
     if (!lat || (direction != 1 && direction != -1)) return;
     int fwd = direction > 0;
     for (int sub = 0; sub < SS_SUBSTEPS; ++sub) {
         if (fwd) {
-            ss_lattice_kick(lat, 1);
-            ss_lattice_drift(lat, 1);
+            ss_kick(lat, 1);
+            ss_drift(lat, 1);
         } else {
-            ss_lattice_drift(lat, 0);
-            ss_lattice_kick(lat, 0);
+            ss_drift(lat, 0);
+            ss_kick(lat, 0);
         }
     }
-    lat->epoch += (uint32_t)direction;
+    lat->epoch = (uint32_t)((int64_t)lat->epoch + direction);
 }
 
-static inline uint64_t ss_cell_first_id(uint64_t pop, uint32_t cells, uint32_t cell) {
-    uint64_t base = pop / cells;
-    uint32_t rem = (uint32_t)(pop % cells);
-    return (uint64_t)cell * base + (cell < rem ? cell : rem);
-}
-
-void ss_lattice_cell_range(const SsReversibleLattice *lat, uint32_t cell, uint64_t *lo, uint64_t *hi) {
-    if (!lat || cell >= lat->cells) {
-        if (lo) *lo = 0;
-        if (hi) *hi = 0;
-        return;
-    }
-    if (lo) *lo = ss_cell_first_id(lat->population, lat->cells, cell);
-    if (hi) *hi = ss_cell_first_id(lat->population, lat->cells, cell + 1);
-}
-
-static inline uint32_t ss_id_to_cell(uint64_t pop, uint32_t cells, uint64_t id) {
-    uint64_t base = pop / cells;
-    uint64_t rem = pop % cells;
-    uint64_t split = (base + 1u) * rem;
-    return (uint32_t)(id < split ? (id / (base + 1u)) : (rem + (id - split) / base));
-}
-
-SsEntityProbe ss_lattice_probe(const SsReversibleLattice *lat, uint64_t id) {
-    if (!lat || id >= lat->population) {
-        return (SsEntityProbe){ 0.0, 0.0, 0.0, UINT64_MAX, 0 };
-    }
-    uint32_t cell = ss_id_to_cell(lat->population, lat->cells, id);
-    uint64_t lo = ss_cell_first_id(lat->population, lat->cells, cell);
-    uint64_t hi = ss_cell_first_id(lat->population, lat->cells, cell + 1);
-    /* Subtract cell first ID in exact 64-bit integer arithmetic before double conversion */
-    double level = ((double)(id - lo) + 0.5) / (double)(hi - lo);
-    uint64_t bits = ss_splitmix64(id ^ lat->seed);
-    double u = ((double)(bits & 0xffffffu) + 0.5) / 16777216.0;
-    double v = ((double)((bits >> 24) & 0xffffffu) + 0.5) / 16777216.0;
-    uint32_t cx = cell % lat->nx;
-    uint32_t cz = cell / lat->nx;
-    double height = (double)lat->field[cell] / SS_Q22_SCALE;
-    return (SsEntityProbe){
-        ((double)cx + u) / (double)lat->nx,
-        height * level,
-        ((double)cz + v) / (double)lat->nz,
-        id,
-        cell
-    };
-}
-
-int64_t ss_lattice_momentum_sum(const SsReversibleLattice *lat) {
-    if (!lat) return 0;
+int64_t ss_lattice_total_momentum(const SsLattice *lat) {
     int64_t sum = 0;
     for (uint32_t i = 0; i < lat->cells; ++i) sum += lat->momentum[i];
     return sum;
 }
 
-/* 6. Separable Quadratic 8x256 LUT + Nested N5 IPR Scout Frontier + Roofline */
-void ss_lut_build_quadratic(SsSeparableLut *lut, const uint8_t target[8], uint64_t seed) {
-    if (!lut) return;
-    for (unsigned c = 0; c < 8; ++c) {
-        uint64_t w = 1000u + (ss_splitmix64(seed + c * 97u) % 900u);
+int64_t ss_lattice_total_potential(const SsLattice *lat) {
+    int64_t sum = 0;
+    for (uint32_t i = 0; i < lat->cells; ++i) sum += lat->potential[i];
+    return sum;
+}
+
+static inline uint64_t ss_first_id(const SsLattice *lat, uint32_t cell) {
+    const uint64_t base = lat->population / lat->cells;
+    const uint32_t rem = (uint32_t)(lat->population % lat->cells);
+    return (uint64_t)cell * base + (cell < rem ? cell : rem);
+}
+
+void ss_lattice_cell_range(const SsLattice *lat, uint32_t cell,
+                           uint64_t *lo, uint64_t *hi) {
+    if (!lat || cell >= lat->cells) {
+        if (lo) *lo = 0;
+        if (hi) *hi = 0;
+        return;
+    }
+    if (lo) *lo = ss_first_id(lat, cell);
+    if (hi) *hi = ss_first_id(lat, cell + 1u);
+}
+
+uint32_t ss_lattice_entity_cell(const SsLattice *lat, uint64_t id) {
+    const uint64_t base = lat->population / lat->cells;
+    const uint64_t rem = lat->population % lat->cells;
+    const uint64_t split = (base + 1u) * rem;
+    return (uint32_t)(id < split ? id / (base + 1u) : rem + (id - split) / base);
+}
+
+static inline double ss_local_unit(uint64_t bits) {
+    return ((double)(bits & UINT32_C(0xffffff)) + 0.5) / 16777216.0;
+}
+
+static void ss_gradients(const SsLattice *lat, int x, int z,
+                         float *dx, float *dz, float *crest) {
+    const int nx = (int)lat->nx, nz = (int)lat->nz;
+    const double cell_m = 1.0 / (double)nz;
+    int cell = z * nx + x;
+    double west = lat->potential[z * nx + ss_clamp_i(x - 1, nx)];
+    double east = lat->potential[z * nx + ss_clamp_i(x + 1, nx)];
+    double north = lat->potential[ss_clamp_i(z - 1, nz) * nx + x];
+    double south = lat->potential[ss_clamp_i(z + 1, nz) * nx + x];
+    const double gscale = 0.5 / (cell_m * (double)SS_HEIGHT_SCALE);
+    *dx = (float)((east - west) * gscale);
+    *dz = (float)((south - north) * gscale);
+    *crest = (float)((4.0 * lat->potential[cell] - west - east - north - south)
+                     / (cell_m * cell_m * (double)SS_HEIGHT_SCALE));
+}
+
+typedef struct {
+    uint32_t cell;
+    uint64_t first;
+    uint64_t end;
+    double inv_count;
+    double height;
+    double shear_x;
+    double shear_z;
+    double cell_m;
+} SsCellObs;
+
+static SsCellObs ss_observe_cell(const SsLattice *lat, uint32_t cell) {
+    float dx, dz, crest;
+    ss_gradients(lat, (int)(cell % lat->nx), (int)(cell / lat->nx), &dx, &dz, &crest);
+    uint64_t first = ss_first_id(lat, cell);
+    uint64_t end = ss_first_id(lat, cell + 1u);
+    uint64_t span = end > first ? (end - first) : 1u;
+    return (SsCellObs){
+        cell, first, end,
+        1.0 / (double)span,
+        (double)lat->potential[cell] / (double)SS_HEIGHT_SCALE,
+        (double)dx / (1.0 + fabs((double)dx)),
+        (double)dz / (1.0 + fabs((double)dz)),
+        1.0 / (double)lat->nz
+    };
+}
+
+static SsEntityProbe ss_probe_lane(const SsLattice *lat, const SsCellObs *c, uint64_t id) {
+    /* Exact 64-bit integer subtraction BEFORE double conversion keeps sub-micrometre
+     * neighbor separation intact even at ID 999,999,999,999,999 (10^15). */
+    uint64_t local_idx = id - c->first;
+    double level = ((double)local_idx + 0.5) * c->inv_count;
+    uint64_t bits = ss_splitmix64(id ^ lat->seed);
+    double u = ss_local_unit(bits);
+    double v = ss_local_unit(bits >> 24);
+    u -= c->shear_x * level * u * (1.0 - u);
+    v -= c->shear_z * level * v * (1.0 - v);
+    return (SsEntityProbe){
+        ((double)(c->cell % lat->nx) + u) * c->cell_m,
+        c->height * level,
+        ((double)(c->cell / lat->nx) + v) * c->cell_m,
+        id,
+        c->cell
+    };
+}
+
+SsEntityProbe ss_lattice_probe(const SsLattice *lat, uint64_t id) {
+    if (!lat || id >= lat->population) {
+        return (SsEntityProbe){0.0, 0.0, 0.0, UINT64_MAX, UINT32_MAX};
+    }
+    SsCellObs c = ss_observe_cell(lat, ss_lattice_entity_cell(lat, id));
+    return ss_probe_lane(lat, &c, id);
+}
+
+size_t ss_lattice_probe_span(const SsLattice *lat, uint64_t first,
+                             size_t count, SsEntityProbe *out) {
+    if (!lat || !out || first >= lat->population) return 0;
+    uint64_t avail = lat->population - first;
+    if (avail < count) count = (size_t)avail;
+    size_t done = 0;
+    while (done < count) {
+        uint64_t id = first + done;
+        SsCellObs c = ss_observe_cell(lat, ss_lattice_entity_cell(lat, id));
+        size_t run = count - done;
+        if (c.end > id && (c.end - id) < run) run = (size_t)(c.end - id);
+        if (run == 0) run = 1;
+        for (size_t j = 0; j < run; ++j) {
+            out[done + j] = ss_probe_lane(lat, &c, id + j);
+        }
+        done += run;
+    }
+    return done;
+}
+
+void ss_lattice_surface(const SsLattice *lat, int x, int z, SsCellSurface *out) {
+    if (!lat || !out) return;
+    x = ss_clamp_i(x, (int)lat->nx);
+    z = ss_clamp_i(z, (int)lat->nz);
+    int cell = z * (int)lat->nx + x;
+    float crest;
+    ss_gradients(lat, x, z, &out->dx, &out->dz, &crest);
+    out->value = (float)lat->potential[cell] / (float)SS_HEIGHT_SCALE;
+    out->speed = fabsf((float)lat->momentum[cell]) * ((SS_SUBSTEPS * 30.0f) / (float)SS_HEIGHT_SCALE);
+    float convex = fmaxf(0.0f, crest);
+    float slope = fabsf(out->dx) + fabsf(out->dz);
+    out->compression = fminf(1.0f, convex * (0.025f + 0.015f * slope) + 0.11f * out->speed);
+    uint64_t end = ss_first_id(lat, (uint32_t)cell + 1u);
+    float grain = 0.0f;
+    for (unsigned j = 0; j < 4; ++j) {
+        uint64_t probe_id = end > (1u + 97u * j) ? (end - 1u - 97u * j) : 0u;
+        uint64_t bits = ss_splitmix64(probe_id ^ lat->seed);
+        float u = (float)ss_local_unit(bits), v = (float)ss_local_unit(bits >> 24);
+        grain += (u + v) * 0.5f + ((u - 0.5f) * out->dx + (v - 0.5f) * out->dz) * 0.15f;
+    }
+    out->grain = fmaxf(0.0f, fminf(1.0f, grain * 0.25f));
+}
+
+/* ── 4. Hermite-Secant Adaptive Reconstruction & Nested-N5 IPR Scout Search ── */
+
+static inline float ss_lerp(float a, float b, float t) {
+    return a + (b - a) * t;
+}
+
+static inline float ss_hermite_slope(float h0, float h1, float m0, float m1,
+                                     float t, float spacing) {
+    float secant = (h1 - h0) / spacing;
+    return 6.0f * t * (1.0f - t) * secant
+         + (1.0f - 4.0f * t + 3.0f * t * t) * m0
+         + (3.0f * t * t - 2.0f * t) * m1;
+}
+
+SsPolicy64 ss_baseline_policy(void) {
+    return (SsPolicy64){{0, 100, 0, 100, 0, 100, 0, 100}};
+}
+
+SsReconBasis ss_recon_basis(const SsCellSurface q[4], float u, float v,
+                            float dx_m, float dz_m) {
+    float sx = ss_lerp(ss_lerp(q[0].dx, q[1].dx, u), ss_lerp(q[2].dx, q[3].dx, u), v);
+    float sz = ss_lerp(ss_lerp(q[0].dz, q[1].dz, u), ss_lerp(q[2].dz, q[3].dz, u), v);
+    float hx = ss_lerp(
+        ss_hermite_slope(q[0].value, q[1].value, q[0].dx, q[1].dx, u, dx_m),
+        ss_hermite_slope(q[2].value, q[3].value, q[2].dx, q[3].dx, u, dx_m), v);
+    float hz = ss_lerp(
+        ss_hermite_slope(q[0].value, q[2].value, q[0].dz, q[2].dz, v, dz_m),
+        ss_hermite_slope(q[1].value, q[3].value, q[1].dz, q[3].dz, v, dz_m), u);
+    float energy = 0.0f;
+    for (int i = 0; i < 4; ++i) {
+        float ex = q[i].dx - sx, ez = q[i].dz - sz;
+        energy += 0.25f * (ex * ex + ez * ez);
+    }
+    float var = sqrtf(energy);
+    unsigned ctx = (unsigned)(var > 0.025f) + (unsigned)(var > 0.10f) + (unsigned)(var > 0.35f);
+    SsReconBasis b = {sx, sz, 1.25f * (hx - sx), 1.25f * (hz - sz), 0.05f * var, 1.15f * var, ctx};
+    return b;
+}
+
+SsReconstruction ss_apply_policy(const SsPolicy64 *p, const SsReconBasis *b) {
+    float blend = (float)p->p[2u * b->context] * (1.0f / 255.0f);
+    float width = (float)p->p[2u * b->context + 1u] * (1.0f / 255.0f);
+    SsReconstruction out = {
+        b->dx + blend * b->dx_span,
+        b->dz + blend * b->dz_span,
+        b->roughness + width * b->roughness_span
+    };
+    return out;
+}
+
+enum {
+    SS_TRAIN = 0, SS_VAL = 1, SS_TEST = 2, SS_SPLITS = 3,
+    SS_SAMPLES = 240, SS_ELITES = 24, SS_NICHES = 8, SS_FINALISTS = SS_ELITES + SS_NICHES
+};
+
+typedef struct {
+    SsReconBasis basis;
+    float dx, dz, width;
+} SsObsSample;
+
+typedef struct {
+    SsObsSample sample[SS_SPLITS][SS_SAMPLES];
+    uint64_t lut[8][256];
+} SsDataset;
+
+typedef struct {
+    uint32_t id;
+    uint64_t word;
+    uint64_t score;
+} SsCandidate;
+
+typedef struct {
+    SsCandidate elite[SS_FINALISTS];
+    SsCandidate niche[SS_NICHES];
+    unsigned filled;
+    SsBranchRoot root;
+    uint64_t base;
+    SsIprStats stats;
+} SsSearchState;
+
+typedef struct {
+    SsBranch branch;
+    uint64_t score;
+    uint32_t id;
+} SsScoutSlot;
+
+static uint64_t ss_policy_to_word(const SsPolicy64 *p) {
+    uint64_t w = 0;
+    for (unsigned i = 0; i < 8; ++i) w |= (uint64_t)p->p[i] << (8u * i);
+    return w;
+}
+
+static SsPolicy64 ss_word_to_policy(uint64_t w) {
+    SsPolicy64 p;
+    for (unsigned i = 0; i < 8; ++i) p.p[i] = (uint8_t)(w >> (8u * i));
+    return p;
+}
+
+static void ss_measure_sample(const SsLattice *lat, SsObsSample *s, uint64_t rnd) {
+    unsigned stride = 2u << ((rnd >> 40) % 3u);
+    int x0 = 2 + (int)((uint32_t)rnd % (lat->nx - stride - 4u));
+    int z0 = 2 + (int)((uint32_t)(rnd >> 32) % (lat->nz - stride - 4u));
+    unsigned i = 1u + (unsigned)((rnd >> 16) % (stride - 1u));
+    unsigned j = 1u + (unsigned)((rnd >> 24) % (stride - 1u));
+    SsCellSurface q[4], center;
+    for (int k = 0; k < 4; ++k) {
+        ss_lattice_surface(lat, x0 + (k & 1) * (int)stride, z0 + (k >> 1) * (int)stride, &q[k]);
+    }
+    ss_lattice_surface(lat, x0 + (int)i, z0 + (int)j, &center);
+    s->dx = center.dx;
+    s->dz = center.dz;
+    float cell_m = 1.0f / (float)lat->nz;
+    s->basis = ss_recon_basis(q, (float)i / (float)stride, (float)j / (float)stride,
+                              (float)stride * cell_m, (float)stride * cell_m);
+    int reach = stride > 4u ? 2 : 1;
+    double sx = 0, sz = 0, n2 = 0;
+    for (int zz = -1; zz <= 1; ++zz) {
+        for (int xx = -1; xx <= 1; ++xx) {
+            SsCellSurface obs;
+            ss_lattice_surface(lat, x0 + (int)i + xx * reach, z0 + (int)j + zz * reach, &obs);
+            sx += obs.dx;
+            sz += obs.dz;
+            n2 += (double)obs.dx * obs.dx + (double)obs.dz * obs.dz;
+        }
+    }
+    s->width = (float)sqrt(fmax(0.0, n2 / 9.0 - (sx * sx + sz * sz) / 81.0));
+}
+
+static int ss_build_dataset(SsDataset *ds, uint64_t seed) {
+    memset(ds, 0, sizeof(*ds));
+    const uint32_t epochs[SS_SPLITS][3] = {{2, 10, 22}, {5, 15, 30}, {8, 19, 38}};
+    for (unsigned sp = 0; sp < SS_SPLITS; ++sp) {
+        SsLattice lat, orig;
+        uint64_t sc = ss_splitmix64(seed + (uint64_t)sp * UINT64_C(0x9e3779b97f4a7c15));
+        if (!ss_lattice_init(&lat, 96, 48, SS_QUADRILLION, sc)) return 0;
+        if (!ss_lattice_init(&orig, 96, 48, SS_QUADRILLION, sc)) { ss_lattice_free(&lat); return 0; }
+        for (unsigned t = 0; t < 3; ++t) {
+            while (lat.epoch < epochs[sp][t]) ss_lattice_step(&lat, 1);
+            for (unsigned k = 0; k < SS_SAMPLES / 3; ++k) {
+                unsigned idx = t * (SS_SAMPLES / 3) + k;
+                ss_measure_sample(&lat, &ds->sample[sp][idx], ss_splitmix64(sc ^ (idx + UINT64_C(0x100000000))));
+            }
+        }
+        while (lat.epoch > 0) ss_lattice_step(&lat, -1);
+        int match = (memcmp(lat.potential, orig.potential, lat.cells * sizeof(int32_t)) == 0)
+                 && (memcmp(lat.momentum, orig.momentum, lat.cells * sizeof(int32_t)) == 0);
+        ss_lattice_free(&lat);
+        ss_lattice_free(&orig);
+        if (!match) return 0;
+    }
+
+    double coeff[8][3] = {{0}};
+    for (unsigned i = 0; i < SS_SAMPLES; ++i) {
+        const SsObsSample *s = &ds->sample[SS_TRAIN][i];
+        const SsReconBasis *b = &s->basis;
+        unsigned ch = 2u * b->context;
+        double ex = b->dx - s->dx, ez = b->dz - s->dz, er = b->roughness - s->width;
+        coeff[ch][0] += ex * ex + ez * ez;
+        coeff[ch][1] += ex * b->dx_span + ez * b->dz_span;
+        coeff[ch][2] += (double)b->dx_span * b->dx_span + (double)b->dz_span * b->dz_span;
+        coeff[ch + 1u][0] += er * er;
+        coeff[ch + 1u][1] += er * b->roughness_span;
+        coeff[ch + 1u][2] += (double)b->roughness_span * b->roughness_span;
+    }
+    for (unsigned ch = 0; ch < 8; ++ch) {
         for (unsigned v = 0; v < 256; ++v) {
-            int64_t diff = (int64_t)v - (int64_t)target[c];
-            lut->lut[c][v] = (uint64_t)(diff * diff) * w;
+            double t = (double)v / 255.0;
+            double err = coeff[ch][0] + t * (2.0 * coeff[ch][1] + t * coeff[ch][2]);
+            ds->lut[ch][v] = (uint64_t)(fmax(err, 0.0) * 1073741824.0 + 0.5);
         }
     }
-}
-
-static inline uint64_t ss_lut_score(const SsSeparableLut *lut, uint64_t word) {
-    uint64_t s = 0;
-    for (unsigned c = 0; c < 8; ++c) {
-        s += lut->lut[c][(uint8_t)word];
-        word >>= 8;
-    }
-    return s;
-}
-
-static double ss_now_ms(void) {
-    struct timespec ts;
-    clock_gettime(CLOCK_MONOTONIC, &ts);
-    return (double)ts.tv_sec * 1e3 + (double)ts.tv_nsec * 1e-6;
-}
-
-typedef struct { uint32_t id; uint64_t word, score; } SsCand;
-typedef struct { SsN5Branch br; uint64_t score; uint32_t id; } SsScoutSlot;
-
-int ss_ipr_search(const SsSeparableLut *lut, uint64_t base_word, unsigned wave,
-                  unsigned scouts, uint64_t seed, SsIprReport *report) {
-    if (!lut || !report || wave == 0 || wave > 4096 || scouts == 0) return 0;
-    memset(report, 0, sizeof(*report));
-    report->selected_wave = wave;
-    report->base_score = ss_lut_score(lut, base_word);
-
-    SsN5Root root;
-    if (!ss_n5_root_init(&root, base_word, (uint32_t)ss_splitmix64(seed))) return 0;
-
-    SsScoutSlot *slots = (SsScoutSlot *)calloc(wave, sizeof(*slots));
-    if (!slots) return 0;
-
-    enum { ELITES = 16 };
-    SsCand elite[ELITES];
-    for (unsigned i = 0; i < ELITES; ++i) elite[i] = (SsCand){ UINT32_MAX, base_word, UINT64_MAX };
-
-    /* Seal the elite frontier in a Pass-H vault between waves */
-    SsPassHVault frontier;
-    memset(&frontier, 0, sizeof(frontier));
-    uint32_t f_epoch = 0;
-    if (!ss_vault_init(&frontier, elite, sizeof(elite), 0x49505246u, 0, root.key)) {
-        free(slots);
-        return 0;
-    }
-
-    int ok = 1;
-    for (unsigned first = 0; first < scouts && ok; first += wave) {
-        unsigned n = (scouts - first < wave) ? (scouts - first) : wave;
-        if (!ss_vault_read(&frontier, f_epoch, elite, sizeof(elite))) { ok = 0; break; }
-
-        for (unsigned k = 0; k < n; ++k) {
-            slots[k].id = first + k;
-            uint64_t w = ss_splitmix64(seed + slots[k].id);
-            if (!ss_n5_open(&root, w ^ base_word, slots[k].id, &slots[k].br)) { ok = 0; break; }
-            uint64_t val = 0;
-            if (!ss_n5_value(&root, &slots[k].br, &val)) { ok = 0; break; }
-            slots[k].score = ss_lut_score(lut, val);
-
-            /* Local one-channel reconsideration inside the wave */
-            unsigned dim = slots[k].id & 7u;
-            int step = (slots[k].id & 8u) ? 23 : -23;
-            uint8_t prev_b = (uint8_t)(val >> (8u * dim));
-            int next_b = (int)prev_b + step;
-            if (next_b < 0 || next_b > 255) next_b = (int)prev_b - step;
-            uint64_t alt = val ^ ((uint64_t)(prev_b ^ (uint8_t)next_b) << (8u * dim));
-
-            if (!ss_n5_close(&root, &slots[k].br)) { ++report->rollback_failures; ok = 0; break; }
-            ++report->rollbacks;
-            if (!ss_n5_open(&root, alt ^ base_word, slots[k].id, &slots[k].br)) { ok = 0; break; }
-            uint64_t prop = 0;
-            if (!ss_n5_value(&root, &slots[k].br, &prop)) { ok = 0; break; }
-            uint64_t s2 = ss_lut_score(lut, prop);
-            if (s2 < slots[k].score) { slots[k].score = s2; val = prop; }
-            if (!ss_n5_close(&root, &slots[k].br)) { ++report->rollback_failures; ok = 0; break; }
-            ++report->rollbacks;
-
-            report->proposals_digest ^= ss_splitmix64(val ^ slots[k].score ^ ((uint64_t)slots[k].id << 32));
-            if (slots[k].score < elite[ELITES - 1].score) {
-                unsigned pos = ELITES - 1;
-                elite[pos] = (SsCand){ slots[k].id, val, slots[k].score };
-                while (pos > 0 && elite[pos].score < elite[pos - 1].score) {
-                    SsCand tmp = elite[pos - 1];
-                    elite[pos - 1] = elite[pos];
-                    elite[pos] = tmp;
-                    --pos;
-                }
-            }
-        }
-        report->scouts += n;
-        report->evaluations += 2u * n;
-        if (ok && !ss_vault_commit(&frontier, f_epoch, f_epoch + 1u, elite, sizeof(elite))) { ok = 0; break; }
-        memset(elite, 0, sizeof(elite));
-        ++report->frontier_commits;
-        ++f_epoch;
-    }
-
-    if (ok && !ss_vault_read(&frontier, f_epoch, elite, sizeof(elite))) ok = 0;
-    ss_vault_free(&frontier);
-    free(slots);
-    if (!ok) return 0;
-
-    /* Nested N5 parent -> child hybrid crossover & signed coordinate refinement */
-    uint64_t best = elite[0].word;
-    uint64_t best_score = elite[0].score;
-    uint32_t ticket = 0x80000000u;
-
-    for (unsigned i = 1; i < ELITES && elite[i].id != UINT32_MAX; ++i) {
-        for (unsigned pair = 0; pair < 4; ++pair) {
-            uint64_t mask = UINT64_C(0xffff) << (16u * pair);
-            uint64_t child_w = (best & ~mask) | (elite[i].word & mask);
-            SsN5Branch parent_b, child_b;
-            SsN5Root nested;
-            uint64_t prop = 0;
-            if (!ss_n5_open(&root, best ^ base_word, ticket, &parent_b) ||
-                !ss_n5_mount(&root, &parent_b, &nested) ||
-                !ss_n5_open(&nested, child_w ^ best, ticket, &child_b) ||
-                !ss_n5_value(&nested, &child_b, &prop)) return 0;
-            uint64_t sc = ss_lut_score(lut, prop);
-            ++report->evaluations;
-            if (!ss_n5_close(&nested, &child_b) || !ss_n5_close(&root, &parent_b)) {
-                ++report->rollback_failures;
-                return 0;
-            }
-            ++report->rollbacks;
-            ++report->nested_unfolds;
-            if (sc < best_score) { best_score = sc; best = prop; }
-            ++ticket;
-        }
-    }
-
-    for (int step = 32; step > 0; step >>= 1) {
-        for (unsigned j = 0; j < 8; ++j) {
-            uint64_t orig = best;
-            int p = (uint8_t)(orig >> (8u * j));
-            for (int sign = -1; sign <= 1; sign += 2) {
-                int v = p + sign * step;
-                if (v < 0 || v > 255) continue;
-                uint64_t child_w = orig ^ ((uint64_t)((uint8_t)p ^ (uint8_t)v) << (8u * j));
-                SsN5Branch parent_b, child_b;
-                SsN5Root nested;
-                uint64_t prop = 0;
-                if (!ss_n5_open(&root, orig ^ base_word, ticket, &parent_b) ||
-                    !ss_n5_mount(&root, &parent_b, &nested) ||
-                    !ss_n5_open(&nested, child_w ^ orig, ticket, &child_b) ||
-                    !ss_n5_value(&nested, &child_b, &prop)) return 0;
-                uint64_t sc = ss_lut_score(lut, prop);
-                ++report->evaluations;
-                if (!ss_n5_close(&nested, &child_b) || !ss_n5_close(&root, &parent_b)) {
-                    ++report->rollback_failures;
-                    return 0;
-                }
-                ++report->rollbacks;
-                ++report->nested_unfolds;
-                if (sc < best_score) { best_score = sc; best = prop; }
-                ++ticket;
-            }
-        }
-    }
-
-    /* Commit winner cleanly onto authenticated root */
-    SsN5Branch commit_b;
-    uint64_t committed = 0;
-    if (!ss_n5_open(&root, best ^ base_word, UINT32_MAX, &commit_b) ||
-        !ss_n5_commit(&root, &commit_b) ||
-        !ss_n5_root_read(&root, &committed) ||
-        committed != best) return 0;
-
-    report->best_word = best;
-    report->best_score = best_score;
     return 1;
 }
 
-unsigned ss_roofline_calibrate_wave(const SsSeparableLut *lut, uint64_t seed, double *best_ms_out) {
-    static const unsigned WAVES[5] = { 32, 64, 128, 256, 512 };
-    unsigned best_wave = 64;
-    double best_ms = 1e9;
-    SsIprReport tmp;
-    for (unsigned wi = 0; wi < 5; ++wi) {
-        double samples[3];
-        for (int r = 0; r < 3; ++r) {
-            double t0 = ss_now_ms();
-            (void)ss_ipr_search(lut, UINT64_C(0x6464646464646464), WAVES[wi], 2048, seed, &tmp);
-            samples[r] = ss_now_ms() - t0;
-        }
-        /* median of 3 */
-        if (samples[0] > samples[1]) { double x = samples[0]; samples[0] = samples[1]; samples[1] = x; }
-        if (samples[1] > samples[2]) { double x = samples[1]; samples[1] = samples[2]; samples[2] = x; }
-        if (samples[0] > samples[1]) { double x = samples[0]; samples[0] = samples[1]; samples[1] = x; }
-        if (samples[1] < best_ms) {
-            best_ms = samples[1];
-            best_wave = WAVES[wi];
+static inline uint64_t ss_lut_loss(const SsDataset *ds, uint64_t word) {
+    uint64_t sum = 0;
+    for (unsigned c = 0; c < 8; ++c) {
+        sum += ds->lut[c][(uint8_t)word];
+        word >>= 8;
+    }
+    return sum;
+}
+
+static double ss_direct_loss(const SsDataset *ds, unsigned split, uint64_t word) {
+    SsPolicy64 p = ss_word_to_policy(word);
+    double loss = 0.0;
+    for (unsigned i = 0; i < SS_SAMPLES; ++i) {
+        const SsObsSample *a = &ds->sample[split][i];
+        SsReconstruction r = ss_apply_policy(&p, &a->basis);
+        double ex = r.dx - a->dx, ez = r.dz - a->dz, er = r.roughness - a->width;
+        loss += ex * ex + ez * ez + er * er;
+    }
+    return loss / (double)SS_SAMPLES;
+}
+
+static int ss_better(SsCandidate a, SsCandidate b) {
+    return a.score < b.score || (a.score == b.score && a.id < b.id);
+}
+
+static void ss_shortlist(SsSearchState *s, SsCandidate c) {
+    unsigned ni = (unsigned)(((c.word >> 7) & 1u) | (((c.word >> 31) & 1u) << 1) | (((c.word >> 55) & 1u) << 2));
+    if (ss_better(c, s->niche[ni])) s->niche[ni] = c;
+    unsigned pos = s->filled;
+    if (pos >= SS_FINALISTS) {
+        if (!ss_better(c, s->elite[pos - 1u])) return;
+        --pos;
+    } else {
+        ++s->filled;
+    }
+    while (pos > 0 && ss_better(c, s->elite[pos - 1u])) {
+        s->elite[pos] = s->elite[pos - 1u];
+        --pos;
+    }
+    s->elite[pos] = c;
+}
+
+static int ss_scout_wave(SsSearchState *s, const SsDataset *ds, SsScoutSlot *slots,
+                         unsigned begin, unsigned n, uint64_t seed) {
+    for (unsigned k = 0; k < n; ++k) {
+        SsScoutSlot *a = &slots[k];
+        a->id = begin + k;
+        uint64_t word = ss_splitmix64(seed + a->id);
+        if (!ss_branch_open(&s->root, word ^ s->base, a->id, &a->branch)) return 0;
+        uint64_t val;
+        if (!ss_branch_value(&s->root, &a->branch, &val)) return 0;
+        a->score = ss_lut_loss(ds, val);
+    }
+    for (unsigned k = 0; k < n; ++k) {
+        SsScoutSlot *a = &slots[k];
+        uint64_t old, score = a->score;
+        if (!ss_branch_value(&s->root, &a->branch, &old)) return 0;
+        unsigned dim = a->id & 7u;
+        int step = (a->id & 8u) ? 23 : -23;
+        uint8_t prev = (uint8_t)(old >> (8u * dim));
+        int nxt = (int)prev + step;
+        if (nxt < 0 || nxt > 255) nxt = (int)prev - step;
+        uint64_t alt = old ^ ((uint64_t)(prev ^ (uint8_t)nxt) << (8u * dim));
+        if (!ss_branch_close(&s->root, &a->branch)) { ++s->stats.rollback_failures; return 0; }
+        ++s->stats.rollbacks;
+        if (!ss_branch_open(&s->root, alt ^ s->base, a->id, &a->branch)) return 0;
+        uint64_t prop;
+        if (!ss_branch_value(&s->root, &a->branch, &prop)) return 0;
+        uint64_t rscore = ss_lut_loss(ds, prop);
+        if (rscore < score) { score = rscore; old = prop; }
+        if (!ss_branch_close(&s->root, &a->branch)) { ++s->stats.rollback_failures; return 0; }
+        ++s->stats.rollbacks;
+        ss_shortlist(s, (SsCandidate){a->id, old, score});
+        s->stats.proposals_digest ^= ss_splitmix64(old ^ score ^ ((uint64_t)a->id << 32));
+    }
+    s->stats.scouts += n;
+    s->stats.evaluations += 2u * n;
+    return 1;
+}
+
+static int ss_nested_trial(SsSearchState *s, const SsDataset *ds, uint64_t parent_word,
+                           uint64_t child_word, uint32_t id, double *loss) {
+    SsBranch parent, child;
+    SsBranchRoot nested;
+    uint64_t proposal;
+    if (!ss_branch_open(&s->root, parent_word ^ s->base, id, &parent)
+        || !ss_branch_mount(&s->root, &parent, &nested)
+        || !ss_branch_open(&nested, child_word ^ parent_word, id, &child)
+        || !ss_branch_value(&nested, &child, &proposal)) {
+        return 0;
+    }
+    *loss = ss_direct_loss(ds, SS_TRAIN, proposal);
+    ++s->stats.evaluations;
+    if (!ss_branch_close(&nested, &child) || !ss_branch_close(&s->root, &parent)) {
+        ++s->stats.rollback_failures;
+        return 0;
+    }
+    ++s->stats.rollbacks;
+    ++s->stats.nested_unfolds;
+    return isfinite(*loss);
+}
+
+int ss_ipr_search(SsPolicy64 *winner, SsIprStats *stats,
+                  unsigned wave, unsigned total_scouts, uint64_t seed) {
+    if (!winner || !stats || wave == 0 || wave > 4096 || total_scouts == 0) return 0;
+    SsDataset *ds = malloc(sizeof(*ds));
+    if (!ds) return 0;
+    if (!ss_build_dataset(ds, seed)) { free(ds); return 0; }
+
+    SsSearchState s;
+    memset(&s, 0, sizeof(s));
+    for (unsigned i = 0; i < SS_NICHES; ++i) {
+        s.niche[i] = (SsCandidate){UINT32_MAX, 0, UINT64_MAX};
+    }
+    SsPolicy64 base_pol = ss_baseline_policy();
+    s.base = ss_policy_to_word(&base_pol);
+    if (!ss_branch_root_init(&s.root, s.base, (uint32_t)ss_splitmix64(seed))) {
+        free(ds);
+        return 0;
+    }
+
+    SsScoutSlot *slots = calloc(wave, sizeof(*slots));
+    if (!slots) { free(ds); return 0; }
+
+    /* Seal elite/niche frontier into an authenticated Pass-H vault between waves */
+    SsVault frontier = {0};
+    size_t fsize = offsetof(SsSearchState, root);
+    uint32_t epoch = 0;
+    int ok = ss_vault_init(&frontier, &s, fsize, 0x49505246u, 0, s.root.key);
+    for (unsigned first = 0; first < total_scouts && ok; first += wave) {
+        unsigned n = (total_scouts - first < wave) ? (total_scouts - first) : wave;
+        if (!ss_vault_read(&frontier, epoch, &s, fsize)) { ok = 0; break; }
+        ok = ss_scout_wave(&s, ds, slots, first, n, seed);
+        if (ok) ok = ss_vault_commit(&frontier, epoch, epoch + 1u, &s, fsize);
+        memset(&s, 0, fsize);
+        ++epoch;
+    }
+    if (ok) ok = ss_vault_read(&frontier, epoch, &s, fsize);
+    s.stats.frontier_commits = epoch;
+    ss_vault_free(&frontier);
+    free(slots);
+    if (!ok) { free(ds); return 0; }
+
+    /* Promote finalists (niche diversity + top elites) & run nested-N5 hybrid crossover + refinement */
+    SsCandidate list[SS_FINALISTS];
+    unsigned fn = 0;
+    for (unsigned i = 0; i < SS_NICHES; ++i) {
+        if (s.niche[i].id != UINT32_MAX) list[fn++] = s.niche[i];
+    }
+    for (unsigned i = 0; i < s.filled && fn < SS_FINALISTS; ++i) {
+        unsigned j = 0;
+        while (j < fn && list[j].id != s.elite[i].id) ++j;
+        if (j == fn) list[fn++] = s.elite[i];
+    }
+
+    uint32_t ticket = UINT32_C(0x80000000);
+    uint64_t best = s.base;
+    double best_loss = ss_direct_loss(ds, SS_TRAIN, best);
+    for (unsigned i = 0; i < fn; ++i) {
+        double loss;
+        if (!ss_nested_trial(&s, ds, best, list[i].word, ticket++, &loss)) { free(ds); return 0; }
+        if (loss < best_loss) { best = list[i].word; best_loss = loss; }
+    }
+    for (unsigned i = 0; i < fn; ++i) {
+        for (unsigned ctx = 0; ctx < 4; ++ctx) {
+            uint64_t mask = UINT64_C(0xffff) << (16u * ctx);
+            uint64_t child = (best & ~mask) | (list[i].word & mask);
+            double loss;
+            if (!ss_nested_trial(&s, ds, best, child, ticket++, &loss)) { free(ds); return 0; }
+            if (loss < best_loss) { best = child; best_loss = loss; }
         }
     }
-    if (best_ms_out) *best_ms_out = best_ms;
-    return best_wave;
+    for (int step = 32; step > 0; step >>= 1) {
+        for (unsigned j = 0; j < 8; ++j) {
+            uint64_t orig = best;
+            int pv = (uint8_t)(orig >> (8u * j));
+            for (int sign = -1; sign <= 1; sign += 2) {
+                int v = pv + sign * step;
+                if (v < 0 || v > 255) continue;
+                uint64_t child = orig ^ ((uint64_t)(pv ^ v) << (8u * j));
+                double loss;
+                if (!ss_nested_trial(&s, ds, orig, child, ticket++, &loss)) { free(ds); return 0; }
+                if (loss < best_loss) { best = child; best_loss = loss; }
+            }
+        }
+    }
+
+    s.stats.base_train = ss_direct_loss(ds, SS_TRAIN, s.base);
+    s.stats.base_validation = ss_direct_loss(ds, SS_VAL, s.base);
+    s.stats.winner_train = ss_direct_loss(ds, SS_TRAIN, best);
+    s.stats.winner_validation = ss_direct_loss(ds, SS_VAL, best);
+    if (s.stats.winner_train < s.stats.base_train && s.stats.winner_validation < s.stats.base_validation) {
+        SsBranch b;
+        if (!ss_branch_open(&s.root, best ^ s.base, UINT32_MAX, &b)
+            || !ss_branch_commit(&s.root, &b)) {
+            free(ds);
+            return 0;
+        }
+        s.stats.committed = 1;
+    } else {
+        best = s.base;
+        s.stats.winner_train = s.stats.base_train;
+        s.stats.winner_validation = s.stats.base_validation;
+    }
+    s.stats.base_test = ss_direct_loss(ds, SS_TEST, s.base);
+    s.stats.winner_test = ss_direct_loss(ds, SS_TEST, best);
+
+    uint64_t readback = 0;
+    if (!ss_branch_read_root(&s.root, &readback) || readback != best) {
+        free(ds);
+        return 0;
+    }
+
+    *winner = ss_word_to_policy(best);
+    *stats = s.stats;
+    free(ds);
+    return 1;
+}
+
+static double ss_now_sec(void) {
+    struct timespec ts;
+    clock_gettime(CLOCK_MONOTONIC, &ts);
+    return (double)ts.tv_sec + (double)ts.tv_nsec * 1e-9;
+}
+
+int ss_calibrate_wave(SsWaveRoofReport *report, uint64_t seed) {
+    if (!report) return 0;
+    memset(report, 0, sizeof(*report));
+    SsDataset *ds = malloc(sizeof(*ds));
+    if (!ds) return 0;
+    if (!ss_build_dataset(ds, seed)) { free(ds); return 0; }
+
+    const unsigned waves[7] = {16, 32, 64, 128, 256, 512, 1024};
+    const unsigned bench_scouts = 8192;
+    uint64_t expected_digest = 0;
+
+    for (unsigned t = 0; t < 7; ++t) {
+        unsigned w = waves[t];
+        report->trial_waves[t] = w;
+        SsScoutSlot *slots = calloc(w, sizeof(*slots));
+        if (!slots) { free(ds); return 0; }
+
+        SsSearchState s;
+        memset(&s, 0, sizeof(s));
+        for (unsigned i = 0; i < SS_NICHES; ++i) s.niche[i] = (SsCandidate){UINT32_MAX, 0, UINT64_MAX};
+        SsPolicy64 base_pol = ss_baseline_policy();
+        s.base = ss_policy_to_word(&base_pol);
+        ss_branch_root_init(&s.root, s.base, (uint32_t)ss_splitmix64(seed));
+
+        double t0 = ss_now_sec();
+        for (unsigned first = 0; first < bench_scouts; first += w) {
+            unsigned n = (bench_scouts - first < w) ? (bench_scouts - first) : w;
+            if (!ss_scout_wave(&s, ds, slots, first, n, seed)) { free(slots); free(ds); return 0; }
+        }
+        double elapsed = fmax(1e-6, ss_now_sec() - t0);
+        free(slots);
+
+        if (t == 0) expected_digest = s.stats.proposals_digest;
+        else if (s.stats.proposals_digest != expected_digest) { free(ds); return 0; }
+
+        double rate = (double)bench_scouts / elapsed;
+        report->trial_rates[t] = rate;
+        if (rate > report->best_agents_per_sec) {
+            report->best_agents_per_sec = rate;
+            report->selected_wave = w;
+        }
+    }
+
+    free(ds);
+    return 1;
 }

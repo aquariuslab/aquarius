@@ -1,0 +1,66 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  ReversibleIntegerLattice,
+  SoftspacePassHVault,
+  n5Close,
+  n5Commit,
+  n5Mount,
+  n5Open,
+  n5RootInit,
+  n5RootRead,
+  n5Value,
+  observeBoundaryRing,
+  runIprScoutWaveSearch,
+  runUniversalSubstrateSelfAudit,
+} from '../src/softspaceUniversal.js';
+
+test('Universal Softspace Substrate: Pass-H anti-splice, nested N5, 512-carrier ring, 10^15 lattice rewind, and Hermite IPR', () => {
+  const audit = runUniversalSubstrateSelfAudit(1_000_000_000_000_000n);
+  assert.equal(audit.ok, true);
+  assert.equal(audit.passHVault.toggledFwd, true);
+  assert.equal(audit.passHVault.toggledBack, true);
+  assert.equal(audit.passHVault.spliceRejected, true);
+  assert.equal(audit.nestedN5.ok, true);
+  assert.equal(audit.boundaryRing.ok, true);
+  assert.equal(audit.quadrillionLattice.population, '1000000000000000');
+  assert.equal(audit.quadrillionLattice.momentumSum0, '0');
+  assert.equal(audit.quadrillionLattice.momentumSum64, '0');
+  assert.equal(audit.quadrillionLattice.rewindBitMismatches, 0);
+  assert.equal(audit.iprScoutSearch.ok, true);
+  assert.ok(audit.iprScoutSearch.nestedUnfolds > 0);
+  assert.ok(audit.iprScoutSearch.winnerValLoss <= audit.iprScoutSearch.baseValLoss);
+
+  // Verify 1000T cell range & last-parcel probe on canonical 192 x 96 lattice (18,432 cells)
+  const lat = new ReversibleIntegerLattice(192, 96, 1_000_000_000_000_000n, 0x20261210n);
+  const pLast = lat.probe(999_999_999_999_999n);
+  const pPrev = lat.probe(999_999_999_999_998n);
+  assert.ok(pLast && pPrev);
+  assert.equal(pLast.cell, 18431);
+  assert.ok(pLast.y > pPrev.y);
+
+  // Verify nested N5 commit & readback
+  const root = n5RootInit(0x1122334455667788n, 0xabcdef01);
+  const parent = n5Open(root, 0x000000000000ffffn, 3);
+  assert.ok(parent);
+  const nested = n5Mount(root, parent);
+  assert.ok(nested);
+  const child = n5Open(nested, 0x00000000ffff0000n, 9);
+  assert.ok(child);
+  assert.equal(n5Value(nested, child), 0x1122334455667788n ^ 0xffffffffn);
+  assert.equal(n5Close(nested, child), true);
+  assert.equal(n5Commit(root, parent), true);
+  assert.equal(n5RootRead(root), 0x1122334455667788n ^ 0xffffn);
+
+  // Verify Pass-H commit & block-ring integrity
+  const raw = new Uint8Array([1, 2, 3, 4, 5, 6, 7, 8, 9]);
+  const next = new Uint8Array([9, 8, 7, 6, 5, 4, 3, 2, 1]);
+  const v = new SoftspacePassHVault(raw, 0x54455354, 0, 0x77777777);
+  assert.equal(v.commit(0, 1, next), true);
+  assert.deepEqual(v.read(1), next);
+  const ring = observeBoundaryRing(next.slice(), 1, 0x77777777);
+  assert.equal(ring.ok, true);
+
+  const ipr = runIprScoutWaveSearch(0x51a70f10n, 16, 128);
+  assert.equal(ipr.ok, true);
+});

@@ -9,7 +9,7 @@ LIB_DIR  := ../lib
 BIN_DIR  := ../bin
 
 CXXFLAGS := -O3 -std=c++17 -fPIC -Wall -Wextra -I$(INC_DIR)
-CFLAGS   := -O3 -std=c11 -Wall -Wextra -I$(INC_DIR)
+CFLAGS   := -O3 -std=c11 -fPIC -Wall -Wextra -I$(INC_DIR)
 
 ifeq ($(UNAME_S),Darwin)
   SHARED_LIB   := $(LIB_DIR)/libaquarius.dylib
@@ -17,11 +17,12 @@ ifeq ($(UNAME_S),Darwin)
   APP_LDFLAGS  := -L$(LIB_DIR) -laquarius -Wl,-rpath,@executable_path/../lib
 else
   SHARED_LIB   := $(LIB_DIR)/libaquarius.so
-  SHARED_FLAGS := -shared -Wl,-soname,libaquarius.so -ldl
-  APP_LDFLAGS  := -L$(LIB_DIR) -laquarius -Wl,-rpath,'$$ORIGIN/../lib'
+  SHARED_FLAGS := -shared -Wl,-soname,libaquarius.so -ldl -lm
+  APP_LDFLAGS  := -L$(LIB_DIR) -laquarius -Wl,-rpath,'$$ORIGIN/../lib' -lm
 endif
 
-EXAMPLE_BIN := $(BIN_DIR)/native_c_app
+SUBSTRATE_OBJ := $(LIB_DIR)/softspace_universal_substrate.o
+EXAMPLE_BIN   := $(BIN_DIR)/native_c_app
 
 .PHONY: all lib app clean
 
@@ -31,13 +32,17 @@ lib: $(SHARED_LIB)
 
 app: $(EXAMPLE_BIN)
 
-$(SHARED_LIB): aquarius_c_sdk.cpp $(INC_DIR)/aquarius.h
+$(SUBSTRATE_OBJ): softspace_universal_substrate.c $(INC_DIR)/softspace_universal_substrate.h
 	@mkdir -p $(LIB_DIR)
-	$(CXX) $(CXXFLAGS) $(SHARED_FLAGS) aquarius_c_sdk.cpp -o $(SHARED_LIB)
+	$(CC) $(CFLAGS) -c softspace_universal_substrate.c -o $(SUBSTRATE_OBJ)
+
+$(SHARED_LIB): aquarius_c_sdk.cpp $(SUBSTRATE_OBJ) $(INC_DIR)/aquarius.h $(INC_DIR)/softspace_universal_substrate.h
+	@mkdir -p $(LIB_DIR)
+	$(CXX) $(CXXFLAGS) $(SHARED_FLAGS) aquarius_c_sdk.cpp $(SUBSTRATE_OBJ) -o $(SHARED_LIB)
 
 $(EXAMPLE_BIN): ../examples/native_c_app.c $(SHARED_LIB) $(INC_DIR)/aquarius.h
 	@mkdir -p $(BIN_DIR)
 	$(CC) $(CFLAGS) ../examples/native_c_app.c $(APP_LDFLAGS) -o $(EXAMPLE_BIN)
 
 clean:
-	rm -f $(LIB_DIR)/libaquarius.dylib $(LIB_DIR)/libaquarius.so $(EXAMPLE_BIN)
+	rm -f $(LIB_DIR)/libaquarius.dylib $(LIB_DIR)/libaquarius.so $(SUBSTRATE_OBJ) $(EXAMPLE_BIN)

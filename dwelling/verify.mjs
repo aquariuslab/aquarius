@@ -245,22 +245,25 @@ runCheck('Plato intent compiler & Sophia saturation gate', () => {
   return `Sophia=${sophia.mode} (progress=${(sophia.progress * 100).toFixed(0)}%) · 6/6 Plato innerface intents exact`;
 });
 
-// 11. Native C11 Universal Softspace Substrate (Pass-H anti-splice, nested N5, 10^15 lattice rewind, separable-LUT IPR + roofline)
+// 11. Native C11 Universal Softspace Substrate (Pass-H anti-splice, nested N5, 10^15 4096-epoch lattice rewind, Hermite IPR + roofline)
 runCheck('native C11 universal softspace substrate (10^15)', () => {
   const auditC = join(DWELLING_DIR, 'native', 'softspace_substrate_audit.c');
   const libC = join(DWELLING_DIR, '..', 'native', 'softspace_universal_substrate.c');
+  const incDir = join(DWELLING_DIR, '..', 'include');
   assert(existsSync(auditC) && existsSync(libC), 'universal softspace C11 sources missing');
   const binOut = join(tmpdir(), `ss_univ_audit_${process.pid}`);
   try {
-    execFileSync('cc', ['-O3', '-std=c11', '-Wall', '-Wextra', '-Werror', auditC, libC, '-lm', '-o', binOut], { stdio: 'pipe' });
+    execFileSync('cc', ['-O3', '-std=c11', '-Wall', '-Wextra', '-Werror', `-I${incDir}`, auditC, libC, '-lm', '-o', binOut], { stdio: 'pipe' });
     const raw = execFileSync(binOut, { encoding: 'utf8' });
     const rep = JSON.parse(raw);
     assert(rep.all_passed === true, 'universal softspace substrate audit failed');
-    assert(rep.pass_h_vault.anti_splice_rejected === 1, 'anti-splice negative control failed');
-    assert(rep.nested_n5_mount.ok === 1, 'nested N5 mount failed');
-    assert(rep.quadrillion_lattice.probe_1000t_ok === 1 && rep.quadrillion_lattice.rewind_256_exact === 1, '10^15 lattice rewind/probe failed');
-    assert(rep.ipr_scout_roofline.ok === 1 && rep.ipr_scout_roofline.best_score === 0, 'IPR roofline search failed');
-    return `6/6 optimizations PASS in ${rep.elapsed_ms} ms (anti-splice, nested N5, 1000T probe, 256-epoch 0-err rewind, wave=${rep.ipr_scout_roofline.selected_wave})`;
+    assert(rep.pass_h_vault.anti_splice_caught === 1 && rep.pass_h_vault.n2_patch_toggle === 1, 'Pass-H anti-splice / N2 patch failed');
+    assert(rep.ring_observer.ok === 1, '512-carrier block-ring observer failed');
+    assert(rep.nested_n5_branch.ok === 1, 'nested N5 branch mount failed');
+    assert(rep.reversible_lattice_1000t.probe_999999999999999_ok === 1 && rep.reversible_lattice_1000t.epochs_4096_rewind_exact === 1 && rep.reversible_lattice_1000t.momentum_drift === 0, '10^15 4096-epoch lattice rewind/probe failed');
+    assert(rep.ipr_scout_search.ok === 1 && rep.ipr_scout_search.rollback_failures === 0 && rep.ipr_scout_search.winner_test < rep.ipr_scout_search.base_test, 'IPR Hermite scout search failed');
+    assert(rep.wave_roofline.ok === 1, 'wave roofline calibration failed');
+    return `6/6 C11 pillars PASS in ${rep.elapsed_ms} ms (1000T probe, 4096-epoch 0-err rewind, IPR test ${rep.ipr_scout_search.base_test.toFixed(4)}->${rep.ipr_scout_search.winner_test.toFixed(4)}, ${(rep.wave_roofline.agents_per_sec / 1e6).toFixed(1)}M scouts/s)`;
   } finally {
     rmSync(binOut, { force: true });
   }

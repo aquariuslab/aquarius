@@ -1,0 +1,209 @@
+#ifndef SOFTSPACE_UNIVERSAL_SUBSTRATE_H
+#define SOFTSPACE_UNIVERSAL_SUBSTRATE_H
+
+/*
+ * Aquarius Universal Softspace & Softerspace Substrate (C11)
+ *
+ * Form-agnostic upstream foundation shared across the Aquarius Computer:
+ *   1. Pass-H 16-byte carriers (56-bit payload, IEEE-754 mantissa whitening,
+ *      2-bit N3a status trit, 11-bit parity, 4-round keyed ARX MAC32) +
+ *      SipHash-2-4 ordered macrostate anti-splice vault & involutory N2 patches.
+ *   2. Nested two-carrier N5 speculative branch mounting (parent -> child
+ *      counterfactual cavities with exact zero-residual unfold & volatile
+ *      carrier-XOR commit).
+ *   3. Zero-framebuffer 512-carrier block-ring boundary observation.
+ *   4. Pairwise-odd exact reversible integer coupled lattice (zero momentum
+ *      drift, bit-exact 0-history forward/reverse epochs) + arbitrary
+ *      quadrillion-scale (10^15+) O(1) integer-partitioned entity addressing.
+ *   5. Hermite-secant adaptive reconstruction basis + separable quadratic LUT
+ *      nested-N5 IPR scout optimizer + single-thread cache wave calibration.
+ */
+
+#include <stddef.h>
+#include <stdint.h>
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+/* ── 1. Pass-H Carrier, Anti-Splice Vault & Involutory N2 Patch ────────────── */
+
+typedef struct {
+    _Alignas(16) uint32_t w[4];
+} SsCarrier16;
+
+typedef struct {
+    uint64_t logical_read;
+    uint64_t logical_written;
+    uint64_t carrier_read;
+    uint64_t carrier_written;
+} SsTraffic;
+
+typedef struct {
+    SsCarrier16 header[3];
+    SsCarrier16 *particles;
+    SsCarrier16 *scratch;
+    size_t nbytes;
+    size_t count;
+    uint32_t domain;
+    uint32_t epoch;
+    uint32_t key;
+    SsTraffic traffic;
+} SsVault;
+
+typedef struct {
+    SsCarrier16 before[3];
+    SsCarrier16 after[3];
+    SsCarrier16 *delta;
+    size_t count;
+    size_t nbytes;
+    uint32_t domain;
+    uint32_t from_epoch;
+    uint32_t to_epoch;
+} SsPatch;
+
+int ss_vault_init(SsVault *v, const void *data, size_t n, uint32_t domain,
+                  uint32_t epoch, uint32_t key);
+void ss_vault_free(SsVault *v);
+int ss_vault_read(SsVault *v, uint32_t expected_epoch, void *out, size_t n);
+int ss_vault_commit(SsVault *v, uint32_t from_epoch, uint32_t to_epoch,
+                    const void *data, size_t n);
+
+int ss_patch_make(SsVault *v, SsPatch *p, uint32_t from_epoch, uint32_t to_epoch,
+                  const void *data, size_t n);
+int ss_patch_toggle(SsVault *v, const SsPatch *p);
+void ss_patch_free(SsPatch *p);
+
+/* Zero-framebuffer 512-carrier block-ring boundary observer */
+int ss_observe_ring(uint8_t *buf, size_t n, uint32_t domain, uint32_t epoch,
+                    uint32_t key, SsTraffic *traffic);
+
+/* ── 2. Nested Two-Carrier N5 Speculative Branch Mounting ──────────────────── */
+
+typedef struct {
+    SsCarrier16 p[2];
+    uint32_t key;
+} SsBranchRoot;
+
+typedef struct {
+    SsCarrier16 overlay[2];
+    uint32_t id;
+    uint32_t tag;
+    int live;
+} SsBranch;
+
+int ss_branch_root_init(SsBranchRoot *root, uint64_t word, uint32_t key);
+int ss_branch_read_root(const SsBranchRoot *root, uint64_t *word);
+int ss_branch_open(const SsBranchRoot *root, uint64_t xor_delta, uint32_t id, SsBranch *b);
+int ss_branch_value(const SsBranchRoot *root, const SsBranch *b, uint64_t *word);
+int ss_branch_mount(const SsBranchRoot *root, const SsBranch *parent, SsBranchRoot *nested);
+int ss_branch_close(const SsBranchRoot *root, SsBranch *b);
+int ss_branch_commit(SsBranchRoot *root, SsBranch *b);
+
+/* ── 3. Reversible Pairwise-Odd Integer Lattice & 10^15+ Procedural Probes ── */
+
+#define SS_QUADRILLION UINT64_C(1000000000000000)
+
+typedef struct {
+    uint32_t epoch;
+    uint32_t nx;
+    uint32_t nz;
+    uint32_t cells;
+    uint64_t population; /* unconstrained: 1 .. 10^15+ */
+    uint64_t seed;
+    int32_t *potential;  /* Q10.22 fixed-point field */
+    int32_t *momentum;   /* exact pairwise-odd conserved conjugate field */
+} SsLattice;
+
+typedef struct {
+    double x;
+    double y;
+    double z;
+    uint64_t id;
+    uint32_t cell;
+} SsEntityProbe;
+
+typedef struct {
+    float value;
+    float dx;
+    float dz;
+    float speed;
+    float compression;
+    float grain;
+} SsCellSurface;
+
+int ss_lattice_init(SsLattice *lat, uint32_t nx, uint32_t nz,
+                    uint64_t population, uint64_t seed);
+void ss_lattice_free(SsLattice *lat);
+void ss_lattice_step(SsLattice *lat, int direction); /* +1 forward, -1 exact inverse */
+int64_t ss_lattice_total_momentum(const SsLattice *lat);
+int64_t ss_lattice_total_potential(const SsLattice *lat);
+
+void ss_lattice_cell_range(const SsLattice *lat, uint32_t cell,
+                           uint64_t *lo, uint64_t *hi);
+uint32_t ss_lattice_entity_cell(const SsLattice *lat, uint64_t id);
+SsEntityProbe ss_lattice_probe(const SsLattice *lat, uint64_t id);
+size_t ss_lattice_probe_span(const SsLattice *lat, uint64_t first,
+                             size_t count, SsEntityProbe *out);
+void ss_lattice_surface(const SsLattice *lat, int x, int z, SsCellSurface *out);
+
+/* ── 4. Hermite-Secant Adaptive Reconstruction & Nested-N5 IPR Scout Search ── */
+
+typedef struct {
+    uint8_t p[8]; /* 4 variation contexts x (slope_blend, footprint_width) */
+} SsPolicy64;
+
+typedef struct {
+    float dx;
+    float dz;
+    float dx_span;
+    float dz_span;
+    float roughness;
+    float roughness_span;
+    unsigned context; /* 0..3 local variation regime */
+} SsReconBasis;
+
+typedef struct {
+    float dx;
+    float dz;
+    float roughness;
+} SsReconstruction;
+
+typedef struct {
+    uint64_t scouts;
+    uint64_t evaluations;
+    uint64_t rollbacks;
+    uint64_t rollback_failures;
+    uint32_t nested_unfolds;
+    uint32_t frontier_commits;
+    uint32_t committed;
+    uint64_t proposals_digest;
+    double base_train;
+    double winner_train;
+    double base_validation;
+    double winner_validation;
+    double base_test;
+    double winner_test;
+} SsIprStats;
+
+typedef struct {
+    unsigned selected_wave;
+    double best_agents_per_sec;
+    unsigned trial_waves[7];
+    double trial_rates[7];
+} SsWaveRoofReport;
+
+SsPolicy64 ss_baseline_policy(void);
+SsReconBasis ss_recon_basis(const SsCellSurface q[4], float u, float v,
+                            float dx_m, float dz_m);
+SsReconstruction ss_apply_policy(const SsPolicy64 *p, const SsReconBasis *b);
+
+int ss_ipr_search(SsPolicy64 *winner, SsIprStats *stats,
+                  unsigned wave, unsigned total_scouts, uint64_t seed);
+int ss_calibrate_wave(SsWaveRoofReport *report, uint64_t seed);
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif /* SOFTSPACE_UNIVERSAL_SUBSTRATE_H */

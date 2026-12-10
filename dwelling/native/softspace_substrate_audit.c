@@ -1,10 +1,5 @@
-/* SPDX-License-Identifier: MIT OR GPL-2.0-only
- * softspace_substrate_audit.c — Silicon Verification of All 6 Universal Softspace Optimizations
- *
- * Compiles with: cc -O3 -std=c11 -Wall -Wextra -Werror
- *   dwelling/native/softspace_substrate_audit.c native/softspace_universal_substrate.c -lm
- */
-#include "../../native/softspace_universal_substrate.h"
+#define _POSIX_C_SOURCE 200809L
+#include "../../include/softspace_universal_substrate.h"
 
 #include <math.h>
 #include <stdio.h>
@@ -21,131 +16,158 @@ static double now_ms(void) {
 int main(void) {
     double t0 = now_ms();
 
-    /* 1. Pass-H Exact Byte Vault, N2 Involutory Patch, and Cross-Branch Anti-Splice Control */
-    uint8_t state_a[256], state_b[256], readback[256];
-    for (size_t i = 0; i < sizeof(state_a); ++i) {
-        state_a[i] = (uint8_t)((i * 37u + 11u) & 0xffu);
-        state_b[i] = (uint8_t)((i * 73u + 193u) & 0xffu);
+    /* 1. Pass-H Exact Byte Vault, N2 Involutory Patch & SipHash-2-4 Anti-Splice */
+    uint8_t msg_a[317], msg_b[317], msg_c[317], out[317];
+    for (size_t i = 0; i < sizeof(msg_a); ++i) {
+        msg_a[i] = (uint8_t)((i * 37u + 11u) & 0xffu);
+        msg_b[i] = (uint8_t)((i * 91u + 53u) & 0xffu);
+        msg_c[i] = (uint8_t)((i * 149u + 7u) & 0xffu);
     }
-    SsPassHVault v1 = {0}, v2 = {0};
-    SsN2Patch patch = {0};
-    int vault_ok = ss_vault_init(&v1, state_a, sizeof(state_a), 0x504c4154u, 0, 0x51a70123u)
-                && ss_vault_init(&v2, state_b, sizeof(state_b), 0x504c4154u, 0, 0x51a70123u)
-                && ss_vault_read(&v1, 0, readback, sizeof(readback))
-                && memcmp(readback, state_a, sizeof(state_a)) == 0
-                && ss_patch_make(&v1, &patch, 0, 1, state_b, sizeof(state_b))
-                && ss_patch_toggle(&v1, &patch)
-                && ss_vault_read(&v1, 1, readback, sizeof(readback))
-                && memcmp(readback, state_b, sizeof(state_b)) == 0
-                && ss_patch_toggle(&v1, &patch)
-                && ss_vault_read(&v1, 0, readback, sizeof(readback))
-                && memcmp(readback, state_a, sizeof(state_a)) == 0;
 
-    /* Negative control: splice one individually valid particle from branch v2 into v1 at same epoch */
-    SsParticle16 saved_p = v1.particles[5];
-    v1.particles[5] = v2.particles[5];
-    int splice_rejected = !ss_vault_read(&v1, 0, readback, sizeof(readback));
-    v1.particles[5] = saved_p;
-    int restored_after_splice = ss_vault_read(&v1, 0, readback, sizeof(readback))
-                             && memcmp(readback, state_a, sizeof(state_a)) == 0;
+    SsVault va = {0}, vc = {0};
+    int vault_ok = ss_vault_init(&va, msg_a, sizeof(msg_a), 0x534f4654u, 1, 0x12345678u)
+                && ss_vault_init(&vc, msg_c, sizeof(msg_c), 0x534f4654u, 1, 0x12345678u);
+    vault_ok = vault_ok && ss_vault_read(&va, 1, out, sizeof(out))
+            && memcmp(out, msg_a, sizeof(msg_a)) == 0;
+
+    /* Single-bit tamper rejection */
+    va.particles[3].w[1] ^= 1u;
+    int bit_tamper_caught = (ss_vault_read(&va, 1, out, sizeof(out)) == 0);
+    va.particles[3].w[1] ^= 1u;
+
+    /* Cross-branch valid-carrier splice rejection (SipHash-2-4 ordered macrostate seal) */
+    SsCarrier16 saved = va.particles[5];
+    va.particles[5] = vc.particles[5]; /* individually valid carrier at same idx/domain/epoch/key! */
+    int splice_caught = (ss_vault_read(&va, 1, out, sizeof(out)) == 0);
+    va.particles[5] = saved;
+    ss_vault_free(&vc);
+
+    /* Involutory N2 XOR patch toggle (1 -> 2 -> 1) */
+    SsPatch patch = {0};
+    int patch_ok = ss_patch_make(&va, &patch, 1, 2, msg_b, sizeof(msg_b))
+                && ss_patch_toggle(&va, &patch)
+                && ss_vault_read(&va, 2, out, sizeof(out))
+                && memcmp(out, msg_b, sizeof(msg_b)) == 0
+                && ss_patch_toggle(&va, &patch)
+                && ss_vault_read(&va, 1, out, sizeof(out))
+                && memcmp(out, msg_a, sizeof(msg_a)) == 0;
     ss_patch_free(&patch);
-    ss_vault_free(&v1);
-    ss_vault_free(&v2);
+    ss_vault_free(&va);
 
-    /* 2. Zero-Framebuffer 512-Carrier Block-Ring Boundary Observation */
-    uint8_t frame_buf[4096];
-    uint8_t frame_orig[4096];
-    for (size_t i = 0; i < sizeof(frame_buf); ++i) frame_buf[i] = frame_orig[i] = (uint8_t)((i * 19u) & 0xffu);
+    /* 2. Zero-Framebuffer 512-Carrier Block-Ring Boundary Observer */
+    uint8_t frame[12345], frame_ref[12345];
+    for (size_t i = 0; i < sizeof(frame); ++i) {
+        frame[i] = frame_ref[i] = (uint8_t)((i * 19u + 3u) & 0xffu);
+    }
     SsTraffic ring_traffic = {0};
-    int ring_ok = ss_observe_boundary_ring(frame_buf, sizeof(frame_buf), 7, 0x99887766u, &ring_traffic)
-               && memcmp(frame_buf, frame_orig, sizeof(frame_buf)) == 0
-               && ring_traffic.logical_read == sizeof(frame_buf)
-               && ring_traffic.carrier_read >= sizeof(frame_buf);
+    int ring_ok = ss_observe_ring(frame, sizeof(frame), 0x52494e47u, 7, 0x99aabbccu, &ring_traffic)
+               && memcmp(frame, frame_ref, sizeof(frame)) == 0
+               && ring_traffic.logical_read == sizeof(frame)
+               && ring_traffic.carrier_read > sizeof(frame);
 
-    /* 3. Nested Two-Carrier N5 Speculative Branch Mount + Exact Unfold + Tamper Rejection */
-    SsN5Root root = {0}, nested = {0};
-    SsN5Branch parent = {0}, child = {0};
-    uint64_t val = 0, root_after = 0;
-    int nested_ok = ss_n5_root_init(&root, UINT64_C(0x0102030405060708), 0x13579bdfu)
-                 && ss_n5_open(&root, UINT64_C(0x00ff00ff00ff00ff), 11, &parent)
-                 && ss_n5_mount(&root, &parent, &nested)
-                 && ss_n5_open(&nested, UINT64_C(0x1111000011110000), 22, &child)
-                 && ss_n5_value(&nested, &child, &val)
-                 && val == (UINT64_C(0x0102030405060708) ^ UINT64_C(0x00ff00ff00ff00ff) ^ UINT64_C(0x1111000011110000))
-                 && ss_n5_close(&nested, &child)
-                 && ss_n5_close(&root, &parent)
-                 && ss_n5_root_read(&root, &root_after)
-                 && root_after == UINT64_C(0x0102030405060708);
+    /* 3. Nested Two-Carrier N5 Speculative Branch Mounting & Zero-Residual Unfold */
+    SsBranchRoot root = {0}, nested = {0};
+    SsBranch parent = {0}, child = {0};
+    uint64_t base_w = UINT64_C(0x1122334455667788);
+    uint64_t parent_w = UINT64_C(0x8877665544332211);
+    uint64_t child_w = UINT64_C(0xa5a5f0f012345678);
+    uint64_t read_w = 0, root_after = 0;
+    int nested_ok = ss_branch_root_init(&root, base_w, 0x42424242u)
+                 && ss_branch_open(&root, parent_w ^ base_w, 7, &parent)
+                 && ss_branch_mount(&root, &parent, &nested)
+                 && ss_branch_open(&nested, child_w ^ parent_w, 19, &child)
+                 && ss_branch_value(&nested, &child, &read_w) && (read_w == child_w)
+                 && ss_branch_close(&nested, &child)
+                 && ss_branch_close(&root, &parent)
+                 && ss_branch_read_root(&root, &root_after) && (root_after == base_w);
+    /* Commit winning branch via volatile carrier-XOR */
+    nested_ok = nested_ok
+             && ss_branch_open(&root, child_w ^ base_w, 99, &child)
+             && ss_branch_commit(&root, &child)
+             && ss_branch_read_root(&root, &root_after) && (root_after == child_w);
 
-    /* 4. Exact Pairwise-Odd Reversible Integer Lattice (192x96) + 10^15 Addressing + 512-Epoch Rewind */
-    const uint64_t POP_1000T = UINT64_C(1000000000000000);
-    SsReversibleLattice lat = {0};
-    int lat_init_ok = ss_lattice_init(&lat, 192, 96, POP_1000T, UINT64_C(0x4151554152495553));
-    size_t field_bytes = (size_t)lat.cells * sizeof(int32_t);
-    int32_t *init_field = (int32_t *)malloc(field_bytes);
-    int32_t *init_mom = (int32_t *)malloc(field_bytes);
-    memcpy(init_field, lat.field, field_bytes);
-    memcpy(init_mom, lat.momentum, field_bytes);
+    /* 4. Pairwise-Odd Reversible Integer Lattice (4,096 epochs) & 10^15 Quadrillion Probes */
+    SsLattice lat = {0}, ref_lat = {0};
+    int lat_ok = ss_lattice_init(&lat, 192, 96, SS_QUADRILLION, UINT64_C(0x20261210))
+              && ss_lattice_init(&ref_lat, 192, 96, SS_QUADRILLION, UINT64_C(0x20261210));
+    int64_t p0 = ss_lattice_total_momentum(&lat);
+    for (int e = 0; e < 4096; ++e) ss_lattice_step(&lat, 1);
+    int64_t p_mid = ss_lattice_total_momentum(&lat);
 
-    int64_t mom_sum_0 = ss_lattice_momentum_sum(&lat);
-    for (int e = 0; e < 256; ++e) ss_lattice_step(&lat, 1);
-    int64_t mom_sum_256 = ss_lattice_momentum_sum(&lat);
+    /* Verify contiguous 10^15 partition & last-parcel probe at epoch 4,096 */
+    uint64_t total_partition = 0, prev_hi = 0;
+    int partition_ok = 1;
+    for (uint32_t c = 0; c < lat.cells; ++c) {
+        uint64_t lo = 0, hi = 0;
+        ss_lattice_cell_range(&lat, c, &lo, &hi);
+        if (lo != prev_hi || hi <= lo) { partition_ok = 0; break; }
+        total_partition += (hi - lo);
+        prev_hi = hi;
+    }
+    partition_ok = partition_ok && (total_partition == SS_QUADRILLION);
 
-    /* Probe last two entities at 10^15 boundary (exact cell-base subtraction preserves neighbor separation) */
-    SsEntityProbe p_last = ss_lattice_probe(&lat, POP_1000T - 1u);
-    SsEntityProbe p_prev = ss_lattice_probe(&lat, POP_1000T - 2u);
-    SsEntityProbe p_oob  = ss_lattice_probe(&lat, POP_1000T);
-    uint64_t c0_lo = 0, c0_hi = 0, clast_lo = 0, clast_hi = 0;
+    SsEntityProbe penult = ss_lattice_probe(&lat, SS_QUADRILLION - 2u);
+    SsEntityProbe last_p = ss_lattice_probe(&lat, SS_QUADRILLION - 1u);
+    int probe_1000t_ok = (last_p.id == SS_QUADRILLION - 1u)
+                      && (last_p.cell == lat.cells - 1u)
+                      && (last_p.y > penult.y) /* monotonic vertical separation at 10^15! */
+                      && isfinite(last_p.x) && isfinite(last_p.z);
+
+    /* Cross-column span probe across cell 0->1 boundary */
+    uint64_t c0_lo = 0, c0_hi = 0;
     ss_lattice_cell_range(&lat, 0, &c0_lo, &c0_hi);
-    ss_lattice_cell_range(&lat, lat.cells - 1u, &clast_lo, &clast_hi);
-    int quad_probe_ok = (c0_lo == 0) && (clast_hi == POP_1000T)
-                     && (p_last.id == POP_1000T - 1u) && (p_prev.id == POP_1000T - 2u)
-                     && (p_last.cell == lat.cells - 1u)
-                     && (p_last.y > p_prev.y) && (p_oob.id == UINT64_MAX);
+    SsEntityProbe span[4];
+    size_t span_n = ss_lattice_probe_span(&lat, c0_hi - 2u, 4, span);
+    probe_1000t_ok = probe_1000t_ok && (span_n == 4)
+                  && (span[1].cell == 0u) && (span[2].cell == 1u);
 
-    for (int e = 0; e < 256; ++e) ss_lattice_step(&lat, -1);
+    /* Rewind all 4,096 epochs bit-for-bit with 0 B external history */
+    for (int e = 0; e < 4096; ++e) ss_lattice_step(&lat, -1);
     int rewind_exact = (lat.epoch == 0)
-                    && memcmp(lat.field, init_field, field_bytes) == 0
-                    && memcmp(lat.momentum, init_mom, field_bytes) == 0;
-    free(init_field);
-    free(init_mom);
+                    && (p0 == 0 && p_mid == 0)
+                    && (memcmp(lat.potential, ref_lat.potential, lat.cells * sizeof(int32_t)) == 0)
+                    && (memcmp(lat.momentum, ref_lat.momentum, lat.cells * sizeof(int32_t)) == 0);
     ss_lattice_free(&lat);
+    ss_lattice_free(&ref_lat);
 
-    /* 5. Separable Quadratic 8x256 LUT + Nested N5 IPR Scout Frontier + Roofline Auto-Calibration */
-    SsSeparableLut lut;
-    const uint8_t target[8] = { 42, 187, 13, 240, 99, 155, 7, 211 };
-    ss_lut_build_quadratic(&lut, target, UINT64_C(0x504c41544f));
-    double roof_ms = 0.0;
-    unsigned best_wave = ss_roofline_calibrate_wave(&lut, UINT64_C(0x504c41544f), &roof_ms);
-    SsIprReport rep = {0};
-    int ipr_ok = ss_ipr_search(&lut, UINT64_C(0x6464646464646464), best_wave, 8192, UINT64_C(0x504c41544f), &rep)
-              && rep.rollback_failures == 0
-              && rep.nested_unfolds > 0
-              && rep.frontier_commits > 0
-              && rep.best_score == 0;
+    /* 5. Separable-LUT + Nested-N5 IPR Scout Search & Cache Wave Calibration */
+    SsPolicy64 winner = {{0}};
+    SsIprStats ipr = {0};
+    int ipr_ok = ss_ipr_search(&winner, &ipr, 64, 16384, UINT64_C(0x51a70f10))
+              && (ipr.rollback_failures == 0)
+              && (ipr.nested_unfolds > 0)
+              && (ipr.committed == 1)
+              && (ipr.winner_train < ipr.base_train)
+              && (ipr.winner_validation < ipr.base_validation)
+              && (ipr.winner_test < ipr.base_test);
 
-    int all_pass = vault_ok && splice_rejected && restored_after_splice
-                && ring_ok && nested_ok && lat_init_ok
-                && (mom_sum_0 == 0) && (mom_sum_256 == 0)
-                && quad_probe_ok && rewind_exact && ipr_ok;
+    SsWaveRoofReport roof = {0};
+    int roof_ok = ss_calibrate_wave(&roof, UINT64_C(0x51a70f10))
+               && (roof.selected_wave >= 16 && roof.selected_wave <= 1024)
+               && (roof.best_agents_per_sec > 10000.0);
 
     double elapsed_ms = now_ms() - t0;
+    int all_pass = vault_ok && bit_tamper_caught && splice_caught && patch_ok
+                && ring_ok && nested_ok && lat_ok && partition_ok && probe_1000t_ok
+                && rewind_exact && ipr_ok && roof_ok;
+
     printf("{\n");
-    printf("  \"schema\": \"aquarius.softspace.universal_substrate_audit.v1\",\n");
+    printf("  \"schema\": \"aquarius.softspace.universal_substrate.audit.v1\",\n");
     printf("  \"all_passed\": %s,\n", all_pass ? "true" : "false");
     printf("  \"elapsed_ms\": %.3f,\n", elapsed_ms);
-    printf("  \"pass_h_vault\": {\"roundtrip_and_n2_patch\": %d, \"anti_splice_rejected\": %d, \"restored_clean\": %d},\n",
-           vault_ok, splice_rejected, restored_after_splice);
-    printf("  \"boundary_ring\": {\"ok\": %d, \"logical_bytes\": %llu, \"carrier_bytes\": %llu},\n",
+    printf("  \"pass_h_vault\": {\"roundtrip\": %d, \"bit_tamper_caught\": %d, \"anti_splice_caught\": %d, \"n2_patch_toggle\": %d},\n",
+           vault_ok, bit_tamper_caught, splice_caught, patch_ok);
+    printf("  \"ring_observer\": {\"ok\": %d, \"logical_bytes\": %llu, \"carrier_bytes\": %llu},\n",
            ring_ok, (unsigned long long)ring_traffic.logical_read, (unsigned long long)ring_traffic.carrier_read);
-    printf("  \"nested_n5_mount\": {\"ok\": %d},\n", nested_ok);
-    printf("  \"quadrillion_lattice\": {\"population\": %llu, \"cells\": 18432, \"momentum_sum_0\": %lld, \"momentum_sum_256\": %lld, \"probe_1000t_ok\": %d, \"rewind_256_exact\": %d},\n",
-           (unsigned long long)POP_1000T, (long long)mom_sum_0, (long long)mom_sum_256, quad_probe_ok, rewind_exact);
-    printf("  \"ipr_scout_roofline\": {\"ok\": %d, \"selected_wave\": %u, \"roof_ms\": %.3f, \"scouts\": %llu, \"rollbacks\": %llu, \"nested_unfolds\": %llu, \"frontier_commits\": %llu, \"base_score\": %llu, \"best_score\": %llu}\n",
-           ipr_ok, best_wave, roof_ms,
-           (unsigned long long)rep.scouts, (unsigned long long)rep.rollbacks,
-           (unsigned long long)rep.nested_unfolds, (unsigned long long)rep.frontier_commits,
-           (unsigned long long)rep.base_score, (unsigned long long)rep.best_score);
+    printf("  \"nested_n5_branch\": {\"ok\": %d},\n", nested_ok);
+    printf("  \"reversible_lattice_1000t\": {\"population\": %llu, \"partition_exact\": %d, \"probe_999999999999999_ok\": %d, \"last_y_m\": %.9f, \"momentum_drift\": %lld, \"epochs_4096_rewind_exact\": %d},\n",
+           (unsigned long long)SS_QUADRILLION, partition_ok, probe_1000t_ok, last_p.y, (long long)p_mid, rewind_exact);
+    printf("  \"ipr_scout_search\": {\"ok\": %d, \"scouts\": %llu, \"nested_unfolds\": %u, \"frontier_commits\": %u, \"rollback_failures\": %llu, \"base_val\": %.6f, \"winner_val\": %.6f, \"base_test\": %.6f, \"winner_test\": %.6f},\n",
+           ipr_ok, (unsigned long long)ipr.scouts, ipr.nested_unfolds, ipr.frontier_commits,
+           (unsigned long long)ipr.rollback_failures, ipr.base_validation, ipr.winner_validation, ipr.base_test, ipr.winner_test);
+    printf("  \"wave_roofline\": {\"ok\": %d, \"selected_wave\": %u, \"agents_per_sec\": %.1f}\n",
+           roof_ok, roof.selected_wave, roof.best_agents_per_sec);
     printf("}\n");
+
     return all_pass ? 0 : 1;
 }
