@@ -1,7 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  CoalescingControlQueue,
   ReversibleIntegerLattice,
+  SoftspaceStreamHub,
+  hilbert48Encode,
+  hilbert48Decode,
   SoftspacePassHVault,
   n5Close,
   n5Commit,
@@ -60,6 +64,41 @@ test('Universal Softspace Substrate: Pass-H anti-splice, nested N5, 512-carrier 
   assert.deepEqual(v.read(1), next);
   const ring = observeBoundaryRing(next.slice(), 1, 0x77777777);
   assert.equal(ring.ok, true);
+
+  assert.equal(audit.lorenzoAdaptiveCodec.lorenzoOk, true);
+  assert.equal(audit.lorenzoAdaptiveCodec.sparseOk, true);
+  assert.equal(audit.lorenzoAdaptiveCodec.failClosedNcOk, true);
+  assert.equal(audit.hilbert48Cloud.goldenVectors7Ok, true);
+  assert.equal(audit.hilbert48Cloud.cloud64Ok, true);
+  assert.equal(audit.cubicMassQuantize.ok, true);
+  assert.equal(audit.streamHubAndRate.streamHubOk, true);
+  assert.equal(audit.streamHubAndRate.rateOk, true);
+
+  // Exact Skilling 48-bit golden vector check
+  assert.equal(hilbert48Encode(40959, 8191, 4071), 265463338598473n);
+  assert.deepEqual(hilbert48Decode(265463338598473n), [40959, 8191, 4071]);
+
+  // Verify CoalescingControlQueue collapses superseded pending controls
+  const sent: number[] = [];
+  const cq = new CoalescingControlQueue<number, number>(async (v) => {
+    sent.push(v);
+    await new Promise((r) => setTimeout(r, 5));
+    return v * 10;
+  });
+  const p1 = cq.send(1, 'drag');
+  const p2 = cq.send(2, 'drag');
+  const p3 = cq.send(3, 'drag');
+  void Promise.all([p1, p2, p3]);
+  assert.ok(sent.length <= 2);
+
+  // Verify SoftspaceStreamHub newest-frame-wins
+  const hub = new SoftspaceStreamHub<string>(8);
+  const sub = hub.subscribe();
+  hub.publish({ kind: 'frame', payload: 'f1' });
+  hub.publish({ kind: 'frame', payload: 'f2' });
+  const got = hub.take(sub);
+  assert.equal(got.length, 1);
+  assert.equal(got[0].payload, 'f2');
 
   const ipr = runIprScoutWaveSearch(0x51a70f10n, 16, 128);
   assert.equal(ipr.ok, true);

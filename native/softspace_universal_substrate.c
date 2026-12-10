@@ -1178,3 +1178,473 @@ int ss_calibrate_wave(SsWaveRoofReport *report, uint64_t seed) {
     free(ds);
     return 1;
 }
+
+/* ── 5. 3D Lorenzo Reversible Predictor & Adaptive Sparse/Delta Field Codec ── */
+
+static inline size_t ss_varint_len(uint64_t v) {
+    size_t n = 1u;
+    while (v >= 0x80u) { v >>= 7; ++n; }
+    return n;
+}
+
+static inline size_t ss_varint_put(uint8_t *p, uint64_t v) {
+    size_t n = 0;
+    while (v >= 0x80u) {
+        p[n++] = (uint8_t)((v & 0x7fu) | 0x80u);
+        v >>= 7;
+    }
+    p[n++] = (uint8_t)v;
+    return n;
+}
+
+/* Shortest-form unsigned LEB128 decoder (at most 7 bytes / 49 bits, rejects overlong zeros) */
+static int ss_varint_get(const uint8_t *in, size_t len, size_t *pos, uint64_t *val) {
+    uint64_t out = 0;
+    unsigned shift = 0;
+    for (unsigned i = 0; i < 7u; ++i) {
+        if (*pos >= len) return 0;
+        uint8_t b = in[(*pos)++];
+        /* Reject non-minimal trailing zero byte after a continuation byte */
+        if (i > 0 && b == 0) return 0;
+        out |= (uint64_t)(b & 0x7fu) << shift;
+        if ((b & 0x80u) == 0) {
+            *val = out;
+            return 1;
+        }
+        shift += 7u;
+    }
+    return 0; /* > 7 bytes rejected fail-closed */
+}
+
+void ss_field_lorenzo_encode(const uint8_t *field, uint8_t *residuals,
+                             uint32_t gx, uint32_t gy, uint32_t gz) {
+    if (!field || !residuals || !gx || !gy || !gz) return;
+    size_t stride_y = gx;
+    size_t stride_z = (size_t)gx * gy;
+    for (uint32_t k = 0; k < gz; ++k) {
+        for (uint32_t j = 0; j < gy; ++j) {
+            size_t row = (size_t)k * stride_z + (size_t)j * stride_y;
+            for (uint32_t i = 0; i < gx; ++i) {
+                size_t idx = row + i;
+                int p = 0;
+                if (i > 0) p += field[idx - 1u];
+                if (j > 0) p += field[idx - stride_y];
+                if (k > 0) p += field[idx - stride_z];
+                if (i > 0 && j > 0) p -= field[idx - 1u - stride_y];
+                if (i > 0 && k > 0) p -= field[idx - 1u - stride_z];
+                if (j > 0 && k > 0) p -= field[idx - stride_y - stride_z];
+                if (i > 0 && j > 0 && k > 0) p += field[idx - 1u - stride_y - stride_z];
+                residuals[idx] = (uint8_t)(((int)field[idx] - p) & 0xff);
+            }
+        }
+    }
+}
+
+void ss_field_lorenzo_decode(const uint8_t *residuals, uint8_t *field,
+                             uint32_t gx, uint32_t gy, uint32_t gz) {
+    if (!residuals || !field || !gx || !gy || !gz) return;
+    size_t stride_y = gx;
+    size_t stride_z = (size_t)gx * gy;
+    size_t n = stride_z * gz;
+    if (field != residuals) memcpy(field, residuals, n);
+
+    /* Three commuting mod-256 prefix sums along x, then y, then z */
+    for (uint32_t k = 0; k < gz; ++k) {
+        for (uint32_t j = 0; j < gy; ++j) {
+            size_t row = (size_t)k * stride_z + (size_t)j * stride_y;
+            uint8_t acc = 0;
+            for (uint32_t i = 0; i < gx; ++i) {
+                acc = (uint8_t)(acc + field[row + i]);
+                field[row + i] = acc;
+            }
+        }
+    }
+    for (uint32_t k = 0; k < gz; ++k) {
+        size_t plane = (size_t)k * stride_z;
+        for (uint32_t j = 1; j < gy; ++j) {
+            size_t cur = plane + (size_t)j * stride_y;
+            size_t prev = cur - stride_y;
+            for (uint32_t i = 0; i < gx; ++i) {
+                field[cur + i] = (uint8_t)(field[cur + i] + field[prev + i]);
+            }
+        }
+    }
+    for (uint32_t k = 1; k < gz; ++k) {
+        size_t cur = (size_t)k * stride_z;
+        size_t prev = cur - stride_z;
+        for (size_t idx = 0; idx < stride_z; ++idx) {
+            field[cur + idx] = (uint8_t)(field[cur + idx] + field[prev + idx]);
+        }
+    }
+}
+
+size_t ss_field_encode_adaptive(const uint8_t *field, uint32_t gx, uint32_t gy, uint32_t gz,
+                                uint8_t *out, size_t out_cap, SsFieldCoding *coding_out) {
+    if (!field || !out || !gx || !gy || !gz) return 0;
+    size_t n = (size_t)gx * gy * gz;
+    size_t nonzero = 0;
+    size_t gap_bytes = 0;
+    size_t prev_idx = 0;
+    for (size_t idx = 0; idx < n; ++idx) {
+        if (field[idx] != 0) {
+            uint64_t gap = (nonzero == 0) ? (uint64_t)idx : (uint64_t)(idx - prev_idx - 1u);
+            gap_bytes += ss_varint_len(gap);
+            prev_idx = idx;
+            ++nonzero;
+        }
+    }
+    size_t sparse_len = ss_varint_len((uint64_t)nonzero) + gap_bytes + nonzero;
+    if (sparse_len < n / 4u) {
+        if (out_cap < sparse_len) return 0;
+        size_t pos = ss_varint_put(out, (uint64_t)nonzero);
+        prev_idx = 0;
+        size_t seen = 0;
+        for (size_t idx = 0; idx < n; ++idx) {
+            if (field[idx] != 0) {
+                uint64_t gap = (seen == 0) ? (uint64_t)idx : (uint64_t)(idx - prev_idx - 1u);
+                pos += ss_varint_put(out + pos, gap);
+                prev_idx = idx;
+                ++seen;
+            }
+        }
+        for (size_t idx = 0; idx < n; ++idx) {
+            if (field[idx] != 0) out[pos++] = field[idx];
+        }
+        if (coding_out) *coding_out = SS_FIELD_SPARSE_VARINT;
+        return pos;
+    }
+
+    if (out_cap < n) return 0;
+    ss_field_lorenzo_encode(field, out, gx, gy, gz);
+    if (coding_out) *coding_out = SS_FIELD_DELTA_LORENZO;
+    return n;
+}
+
+int ss_field_decode_adaptive(const uint8_t *in, size_t in_len, SsFieldCoding coding,
+                             uint32_t gx, uint32_t gy, uint32_t gz, uint8_t *field_out) {
+    if (!in || !field_out || !gx || !gy || !gz) return 0;
+    size_t n = (size_t)gx * gy * gz;
+    if (coding == SS_FIELD_DELTA_LORENZO) {
+        if (in_len != n) return 0;
+        ss_field_lorenzo_decode(in, field_out, gx, gy, gz);
+        return 1;
+    }
+    if (coding != SS_FIELD_SPARSE_VARINT) return 0;
+
+    memset(field_out, 0, n);
+    size_t pos = 0;
+    uint64_t k_cnt = 0;
+    if (!ss_varint_get(in, in_len, &pos, &k_cnt) || k_cnt > (uint64_t)n) return 0;
+
+    size_t *indices = k_cnt > 0 ? (size_t *)malloc((size_t)k_cnt * sizeof(size_t)) : NULL;
+    if (k_cnt > 0 && !indices) return 0;
+
+    uint64_t cur = 0;
+    for (uint64_t i = 0; i < k_cnt; ++i) {
+        uint64_t gap = 0;
+        if (!ss_varint_get(in, in_len, &pos, &gap)) { free(indices); return 0; }
+        uint64_t idx = (i == 0) ? gap : (cur + 1u + gap);
+        if (idx >= (uint64_t)n) { free(indices); return 0; }
+        indices[i] = (size_t)idx;
+        cur = idx;
+    }
+    if (pos + (size_t)k_cnt != in_len) { free(indices); return 0; }
+    for (uint64_t i = 0; i < k_cnt; ++i) {
+        uint8_t v = in[pos++];
+        if (v == 0) { free(indices); return 0; } /* zero value forbidden in sparse coding */
+        field_out[indices[i]] = v;
+    }
+    free(indices);
+    return 1;
+}
+
+/* ── 6. 48-Bit Branch-Free Skilling 3D Hilbert Delta-Varint Cloud Codec ───── */
+
+static inline uint64_t ss_spread3(uint64_t v) {
+    v &= UINT64_C(0xffff);
+    v = (v | (v << 32)) & UINT64_C(0x001F00000000FFFF);
+    v = (v | (v << 16)) & UINT64_C(0x001F0000FF0000FF);
+    v = (v | (v << 8))  & UINT64_C(0x100F00F00F00F00F);
+    v = (v | (v << 4))  & UINT64_C(0x10C30C30C30C30C3);
+    v = (v | (v << 2))  & UINT64_C(0x1249249249249249);
+    return v;
+}
+
+static inline uint32_t ss_compact3(uint64_t v) {
+    v &= UINT64_C(0x1249249249249249);
+    v = (v | (v >> 2))  & UINT64_C(0x10C30C30C30C30C3);
+    v = (v | (v >> 4))  & UINT64_C(0x100F00F00F00F00F);
+    v = (v | (v >> 8))  & UINT64_C(0x001F0000FF0000FF);
+    v = (v | (v >> 16)) & UINT64_C(0x001F00000000FFFF);
+    v = (v | (v >> 32)) & UINT64_C(0x000000000000FFFF);
+    return (uint32_t)v;
+}
+
+uint64_t ss_hilbert48_encode(uint32_t qx, uint32_t qy, uint32_t qz) {
+    uint32_t x[3] = { qx & 0xffffu, qy & 0xffffu, qz & 0xffffu };
+    for (uint32_t q = 1u << 15; q > 1u; q >>= 1) {
+        uint32_t p = q - 1u;
+        for (int i = 0; i < 3; ++i) {
+            uint32_t set = 0u - (uint32_t)((x[i] & q) != 0u);
+            uint32_t t = (x[0] ^ x[i]) & p & ~set;
+            x[0] ^= t ^ (p & set);
+            x[i] ^= t;
+        }
+    }
+    x[1] ^= x[0];
+    x[2] ^= x[1];
+    uint32_t t = 0u;
+    for (uint32_t q = 1u << 15; q > 1u; q >>= 1) {
+        t ^= (q - 1u) & (0u - (uint32_t)((x[2] & q) != 0u));
+    }
+    x[0] ^= t; x[1] ^= t; x[2] ^= t;
+    return (ss_spread3(x[0]) << 2) | (ss_spread3(x[1]) << 1) | ss_spread3(x[2]);
+}
+
+void ss_hilbert48_decode(uint64_t key48, uint32_t *qx, uint32_t *qy, uint32_t *qz) {
+    uint32_t x[3] = {
+        ss_compact3(key48 >> 2),
+        ss_compact3(key48 >> 1),
+        ss_compact3(key48)
+    };
+    uint32_t t = x[2] >> 1;
+    x[2] ^= x[1];
+    x[1] ^= x[0];
+    x[0] ^= t;
+    for (uint32_t q = 2u; q != (1u << 16); q <<= 1) {
+        uint32_t p = q - 1u;
+        for (int i = 2; i >= 0; --i) {
+            uint32_t set = 0u - (uint32_t)((x[i] & q) != 0u);
+            uint32_t sw = (x[0] ^ x[i]) & p & ~set;
+            x[0] ^= sw ^ (p & set);
+            x[i] ^= sw;
+        }
+    }
+    if (qx) *qx = x[0] & 0xffffu;
+    if (qy) *qy = x[1] & 0xffffu;
+    if (qz) *qz = x[2] & 0xffffu;
+}
+
+static inline uint32_t ss_quantize_unit16(float v) {
+    if (!isfinite(v) || v <= 0.0f) return 0u;
+    if (v >= 1.0f) return 65535u;
+    double q = floor((double)v * 65535.0 + 0.5);
+    return q >= 65535.0 ? 65535u : (uint32_t)q;
+}
+
+static int ss_cmp_u64(const void *a, const void *b) {
+    uint64_t va = *(const uint64_t *)a;
+    uint64_t vb = *(const uint64_t *)b;
+    return (va > vb) - (va < vb);
+}
+
+size_t ss_cloud_encode_hilbert(const float *xyz_unit, size_t count,
+                               uint8_t *out, size_t out_cap) {
+    if (!out || (count > 0 && !xyz_unit)) return 0;
+    if (count == 0) return 0;
+    uint64_t *keys = (uint64_t *)malloc(count * sizeof(uint64_t));
+    if (!keys) return 0;
+    for (size_t i = 0; i < count; ++i) {
+        keys[i] = ss_hilbert48_encode(
+            ss_quantize_unit16(xyz_unit[3u * i]),
+            ss_quantize_unit16(xyz_unit[3u * i + 1u]),
+            ss_quantize_unit16(xyz_unit[3u * i + 2u]));
+    }
+    qsort(keys, count, sizeof(uint64_t), ss_cmp_u64);
+    size_t pos = 0;
+    uint64_t prev = 0;
+    for (size_t i = 0; i < count; ++i) {
+        uint64_t diff = (i == 0) ? keys[0] : (keys[i] - prev);
+        size_t need = ss_varint_len(diff);
+        if (pos + need > out_cap) { free(keys); return 0; }
+        pos += ss_varint_put(out + pos, diff);
+        prev = keys[i];
+    }
+    free(keys);
+    return pos;
+}
+
+int ss_cloud_decode_hilbert(const uint8_t *in, size_t in_len, size_t expected_count,
+                            float *xyz_unit_out) {
+    if ((expected_count > 0 && (!in || !xyz_unit_out))) return 0;
+    size_t pos = 0;
+    uint64_t key = 0;
+    const uint64_t limit48 = UINT64_C(1) << 48;
+    for (size_t i = 0; i < expected_count; ++i) {
+        uint64_t diff = 0;
+        if (!ss_varint_get(in, in_len, &pos, &diff)) return 0;
+        key = (i == 0) ? diff : (key + diff);
+        if (key >= limit48) return 0;
+        uint32_t qx = 0, qy = 0, qz = 0;
+        ss_hilbert48_decode(key, &qx, &qy, &qz);
+        xyz_unit_out[3u * i]      = (float)((double)qx / 65535.0);
+        xyz_unit_out[3u * i + 1u] = (float)((double)qy / 65535.0);
+        xyz_unit_out[3u * i + 2u] = (float)((double)qz / 65535.0);
+    }
+    return pos == in_len ? 1 : 0;
+}
+
+/* ── 7. Cubic Kernel + Largest-Remainder Mass Apportionment + 99p Quantize ── */
+
+double ss_cubic_kernel_weight(double u) {
+    double a = fabs(u);
+    if (a >= 1.0) return 0.0;
+    double t = 1.0 - a * a;
+    return t * t * t;
+}
+
+int ss_field_apportion_quantize(const double *density, size_t cells, uint64_t target_mass,
+                                uint32_t *counts_out, uint8_t *field_u8_out,
+                                SsQuantizeReport *report) {
+    if (!density || !counts_out || !field_u8_out || cells == 0) return 0;
+    if (target_mass > (uint64_t)UINT32_MAX * (uint64_t)cells) return 0;
+
+    if (target_mass == 0) {
+        memset(counts_out, 0, cells * sizeof(uint32_t));
+        memset(field_u8_out, 0, cells);
+        if (report) {
+            *report = (SsQuantizeReport){0, 0, 0, 0, 1.0, 0.2 / 255.0, 1, 1};
+        }
+        return 1;
+    }
+
+    double sum_d = 0.0;
+    for (size_t i = 0; i < cells; ++i) {
+        if (!isfinite(density[i]) || density[i] < 0.0) return 0;
+        sum_d += density[i];
+    }
+    if (sum_d <= 0.0) return 0;
+
+    /* 65,536-bin largest-remainder apportionment guarantees sum(counts) == target_mass identically */
+    enum { FRAC_BINS = 65536 };
+    uint32_t *bins = (uint32_t *)calloc(FRAC_BINS, sizeof(uint32_t));
+    uint16_t *cell_bin = (uint16_t *)malloc(cells * sizeof(uint16_t));
+    if (!bins || !cell_bin) { free(bins); free(cell_bin); return 0; }
+
+    double norm = (double)target_mass / sum_d;
+    uint64_t floor_sum = 0;
+    for (size_t i = 0; i < cells; ++i) {
+        double scaled = density[i] * norm;
+        double fl = floor(scaled);
+        if (fl > (double)(UINT32_MAX - 1u)) { free(bins); free(cell_bin); return 0; }
+        uint32_t c = (uint32_t)fl;
+        counts_out[i] = c;
+        floor_sum += c;
+        double frac = scaled - fl;
+        uint32_t b = 0;
+        if (frac > 0.0) {
+            double bd = floor(frac * (double)(FRAC_BINS - 1));
+            b = bd >= (double)(FRAC_BINS - 1) ? (FRAC_BINS - 1u) : (uint32_t)(bd + 1.0);
+            bins[b]++;
+        }
+        cell_bin[i] = (uint16_t)b;
+    }
+
+    if (floor_sum > target_mass) { free(bins); free(cell_bin); return 0; }
+    uint64_t rem = target_mass - floor_sum;
+
+    /* Locate single global threshold bin from top down */
+    int thresh_bin = FRAC_BINS;
+    uint64_t above = 0;
+    if (rem > 0) {
+        for (int b = FRAC_BINS - 1; b >= 1; --b) {
+            if (above + bins[b] >= rem) {
+                thresh_bin = b;
+                break;
+            }
+            above += bins[b];
+        }
+    }
+    uint64_t take_at_thresh = rem > above ? (rem - above) : 0;
+
+    uint64_t apportioned = 0;
+    uint32_t max_c = 0;
+    size_t occupied = 0;
+    for (size_t i = 0; i < cells; ++i) {
+        int b = cell_bin[i];
+        if (rem > 0 && (b > thresh_bin || (b == thresh_bin && take_at_thresh > 0))) {
+            counts_out[i] += 1u;
+            if (b == thresh_bin) --take_at_thresh;
+        }
+        uint32_t c = counts_out[i];
+        apportioned += c;
+        if (c > max_c) max_c = c;
+        if (c > 0) ++occupied;
+    }
+    free(bins);
+    free(cell_bin);
+
+    if (apportioned != target_mass) return 0;
+
+    /* 99th-percentile scale (two-pass exact 16-bit half-histogram over occupied cells) */
+    uint32_t p99 = max_c;
+    if (occupied > 0) {
+        size_t target_rank = (occupied * 990u) / 1000u;
+        if (target_rank >= occupied) target_rank = occupied - 1u;
+        uint32_t *hi_hist = (uint32_t *)calloc(65536, sizeof(uint32_t));
+        uint32_t *lo_hist = (uint32_t *)calloc(65536, sizeof(uint32_t));
+        if (!hi_hist || !lo_hist) { free(hi_hist); free(lo_hist); return 0; }
+        for (size_t i = 0; i < cells; ++i) {
+            uint32_t c = counts_out[i];
+            if (c > 0) hi_hist[c >> 16]++;
+        }
+        size_t acc = 0;
+        uint32_t win_hi = 0;
+        for (uint32_t h = 0; h < 65536u; ++h) {
+            if (acc + hi_hist[h] > target_rank) { win_hi = h; break; }
+            acc += hi_hist[h];
+        }
+        for (size_t i = 0; i < cells; ++i) {
+            uint32_t c = counts_out[i];
+            if (c > 0 && (c >> 16) == win_hi) lo_hist[c & 0xffffu]++;
+        }
+        for (uint32_t l = 0; l < 65536u; ++l) {
+            if (acc + lo_hist[l] > target_rank) { p99 = (win_hi << 16) | l; break; }
+            acc += lo_hist[l];
+        }
+        free(hi_hist);
+        free(lo_hist);
+    }
+
+    double scale = (p99 <= 255u) ? 1.0 : ((double)p99 / 255.0);
+    int used_p99 = 1;
+
+    /* Quantize & check mass rule item 3: |sum(v * scale) - target_mass| <= cells * scale / 2 */
+    double quant_sum = 0.0;
+    for (size_t i = 0; i < cells; ++i) {
+        double q = floor((double)counts_out[i] / scale + 0.5);
+        uint8_t v = q >= 255.0 ? 255u : (uint8_t)q;
+        field_u8_out[i] = v;
+        quant_sum += (double)v * scale;
+    }
+
+    double bound = 0.5 * (double)cells * scale;
+    if (fabs(quant_sum - (double)target_mass) > bound) {
+        /* Fallback to max-count scale so nothing saturates and mass rule item 3 holds strictly */
+        scale = (max_c <= 255u) ? 1.0 : ((double)max_c / 255.0);
+        used_p99 = 0;
+        quant_sum = 0.0;
+        for (size_t i = 0; i < cells; ++i) {
+            double q = floor((double)counts_out[i] / scale + 0.5);
+            uint8_t v = q >= 255.0 ? 255u : (uint8_t)q;
+            field_u8_out[i] = v;
+            quant_sum += (double)v * scale;
+        }
+        bound = 0.5 * (double)cells * scale;
+    }
+
+    int mass_ok = (apportioned == target_mass) && (fabs(quant_sum - (double)target_mass) <= bound + 1e-6);
+    if (report) {
+        *report = (SsQuantizeReport){
+            target_mass,
+            apportioned,
+            max_c,
+            p99,
+            scale,
+            0.2 / scale / 255.0,
+            used_p99,
+            mass_ok
+        };
+    }
+    return mass_ok;
+}

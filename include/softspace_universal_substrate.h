@@ -202,6 +202,62 @@ int ss_ipr_search(SsPolicy64 *winner, SsIprStats *stats,
                   unsigned wave, unsigned total_scouts, uint64_t seed);
 int ss_calibrate_wave(SsWaveRoofReport *report, uint64_t seed);
 
+/* ── 5. 3D Lorenzo Reversible Predictor & Adaptive Sparse/Delta Field Codec ── */
+
+typedef enum {
+    SS_FIELD_DELTA_LORENZO = 0,
+    SS_FIELD_SPARSE_VARINT = 1
+} SsFieldCoding;
+
+void ss_field_lorenzo_encode(const uint8_t *field, uint8_t *residuals,
+                             uint32_t gx, uint32_t gy, uint32_t gz);
+void ss_field_lorenzo_decode(const uint8_t *residuals, uint8_t *field,
+                             uint32_t gx, uint32_t gy, uint32_t gz);
+
+/* Encodes field adaptively (sparse when sparse_bytes < n/4, else 3D Lorenzo delta).
+ * Returns encoded byte length, or 0 if out_cap is insufficient. */
+size_t ss_field_encode_adaptive(const uint8_t *field, uint32_t gx, uint32_t gy, uint32_t gz,
+                                uint8_t *out, size_t out_cap, SsFieldCoding *coding_out);
+/* Fail-closed decoder: rejects non-minimal varints, out-of-range indices, zero sparse values,
+ * or trailing bytes. Returns 1 on exact decode, 0 on rejection. */
+int ss_field_decode_adaptive(const uint8_t *in, size_t in_len, SsFieldCoding coding,
+                             uint32_t gx, uint32_t gy, uint32_t gz, uint8_t *field_out);
+
+/* ── 6. 48-Bit Branch-Free Skilling 3D Hilbert Delta-Varint Cloud Codec ───── */
+
+uint64_t ss_hilbert48_encode(uint32_t qx, uint32_t qy, uint32_t qz);
+void ss_hilbert48_decode(uint64_t key48, uint32_t *qx, uint32_t *qy, uint32_t *qz);
+
+/* Sorts ascending 48-bit Hilbert keys from normalized [0..1]^3 float triples (x,y,z)
+ * and writes ascending delta-LEB128 varints. Returns encoded byte length or 0 on error. */
+size_t ss_cloud_encode_hilbert(const float *xyz_unit, size_t count,
+                               uint8_t *out, size_t out_cap);
+int ss_cloud_decode_hilbert(const uint8_t *in, size_t in_len, size_t expected_count,
+                            float *xyz_unit_out);
+
+/* ── 7. Cubic Kernel + Largest-Remainder Mass Apportionment + 99p Quantize ── */
+
+typedef struct {
+    uint64_t active_mass;
+    uint64_t apportioned_mass;
+    uint32_t max_count;
+    uint32_t p99_count;
+    double scale;
+    double iso_threshold;
+    int used_p99;
+    int mass_rule_ok;
+} SsQuantizeReport;
+
+double ss_cubic_kernel_weight(double u);
+
+/* Exact largest-remainder apportionment of real cell densities into integer counts
+ * summing identically to target_mass (tolerance 0), followed by 99th-percentile scale
+ * quantization with automatic max-scale fallback if saturated excess would breach the
+ * mass bound |sum(v*scale) - target_mass| <= cells * scale / 2. */
+int ss_field_apportion_quantize(const double *density, size_t cells, uint64_t target_mass,
+                                uint32_t *counts_out, uint8_t *field_u8_out,
+                                SsQuantizeReport *report);
+
 #ifdef __cplusplus
 }
 #endif

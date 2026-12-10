@@ -146,13 +146,102 @@ int main(void) {
                && (roof.selected_wave >= 16 && roof.selected_wave <= 1024)
                && (roof.best_agents_per_sec > 10000.0);
 
+    /* 6. 3D Lorenzo Reversible Predictor + Adaptive Sparse/Delta Field Codec */
+    const uint32_t fgx = 16, fgy = 16, fgz = 8;
+    const size_t fn = (size_t)fgx * fgy * fgz;
+    uint8_t dense_f[16 * 16 * 8], sparse_f[16 * 16 * 8], enc_buf[16 * 16 * 8 + 64], dec_f[16 * 16 * 8];
+    for (uint32_t k = 0; k < fgz; ++k) {
+        for (uint32_t j = 0; j < fgy; ++j) {
+            for (uint32_t i = 0; i < fgx; ++i) {
+                dense_f[k * 256u + j * 16u + i] = (uint8_t)((120 + (int)(i * 3) + (int)(j * 2) - (int)(k * 4)) & 0xff);
+            }
+        }
+    }
+    memset(sparse_f, 0, fn);
+    sparse_f[5] = 42; sparse_f[317] = 199; sparse_f[1024] = 7; sparse_f[2047] = 255;
+
+    SsFieldCoding c_dense = SS_FIELD_SPARSE_VARINT, c_sparse = SS_FIELD_DELTA_LORENZO;
+    size_t dense_len = ss_field_encode_adaptive(dense_f, fgx, fgy, fgz, enc_buf, sizeof(enc_buf), &c_dense);
+    int lorenzo_ok = (c_dense == SS_FIELD_DELTA_LORENZO) && (dense_len == fn)
+                  && ss_field_decode_adaptive(enc_buf, dense_len, c_dense, fgx, fgy, fgz, dec_f)
+                  && (memcmp(dense_f, dec_f, fn) == 0);
+
+    size_t sparse_len = ss_field_encode_adaptive(sparse_f, fgx, fgy, fgz, enc_buf, sizeof(enc_buf), &c_sparse);
+    int sparse_ok = (c_sparse == SS_FIELD_SPARSE_VARINT) && (sparse_len > 0 && sparse_len < fn / 4u)
+                 && ss_field_decode_adaptive(enc_buf, sparse_len, c_sparse, fgx, fgy, fgz, dec_f)
+                 && (memcmp(sparse_f, dec_f, fn) == 0);
+
+    /* Fail-closed negative controls: reject non-minimal LEB128 varint (0x81, 0x00) and zero sparse value */
+    uint8_t bad_varint[4] = {0x81u, 0x00u, 0x05u, 0x2au};
+    uint8_t bad_zero_val[3] = {0x01u, 0x05u, 0x00u};
+    int codec_nc_ok = (ss_field_decode_adaptive(bad_varint, sizeof(bad_varint), SS_FIELD_SPARSE_VARINT, fgx, fgy, fgz, dec_f) == 0)
+                   && (ss_field_decode_adaptive(bad_zero_val, sizeof(bad_zero_val), SS_FIELD_SPARSE_VARINT, fgx, fgy, fgz, dec_f) == 0);
+
+    /* 7. 48-Bit Branch-Free Skilling 3D Hilbert Golden Vectors & Delta-Varint Cloud Codec */
+    const struct { uint32_t x, y, z; uint64_t expected; } h_vecs[7] = {
+        {0u, 0u, 0u, UINT64_C(0)},
+        {1u, 0u, 0u, UINT64_C(7)},
+        {0u, 1u, 0u, UINT64_C(3)},
+        {0u, 0u, 1u, UINT64_C(1)},
+        {4096u, 8192u, 1234u, UINT64_C(4092343964842)},
+        {40959u, 8191u, 4071u, UINT64_C(265463338598473)},
+        {65535u, 65535u, 65535u, UINT64_C(201053554793325)}
+    };
+    int hilbert_vectors_ok = 1;
+    for (int i = 0; i < 7; ++i) {
+        uint64_t k = ss_hilbert48_encode(h_vecs[i].x, h_vecs[i].y, h_vecs[i].z);
+        uint32_t dx = 0, dy = 0, dz = 0;
+        ss_hilbert48_decode(k, &dx, &dy, &dz);
+        if (k != h_vecs[i].expected || dx != h_vecs[i].x || dy != h_vecs[i].y || dz != h_vecs[i].z) {
+            hilbert_vectors_ok = 0;
+        }
+    }
+    float cloud_in[128 * 3], cloud_out[128 * 3];
+    for (size_t i = 0; i < 128; ++i) {
+        cloud_in[3u * i]      = (float)(((i * 37u) % 128u) / 127.0);
+        cloud_in[3u * i + 1u] = (float)(((i * 73u) % 128u) / 127.0);
+        cloud_in[3u * i + 2u] = (float)(((i * 19u) % 128u) / 127.0);
+    }
+    uint8_t cloud_wire[128 * 8];
+    size_t cloud_bytes = ss_cloud_encode_hilbert(cloud_in, 128, cloud_wire, sizeof(cloud_wire));
+    int cloud_ok = hilbert_vectors_ok && (cloud_bytes > 0 && cloud_bytes < 128u * 12u)
+                && ss_cloud_decode_hilbert(cloud_wire, cloud_bytes, 128, cloud_out);
+
+    /* 8. Cubic Kernel + Exact Largest-Remainder Mass Apportionment + 99p Spike Immunity + Mass Guard */
+    double dens_cells[1024];
+    uint32_t app_counts[1024];
+    uint8_t quant_u8[1024];
+    for (size_t i = 0; i < 1024; ++i) {
+        double u = ((double)(i % 32) - 15.5) / 16.0;
+        dens_cells[i] = 2.0 + 3.0 * ss_cubic_kernel_weight(u);
+    }
+    /* Case A: localized spike within mass bound -> 99p scale preserves normal cells (scale=1) while saturating spike at 255 */
+    dens_cells[512] = 520.0;
+    uint64_t target_mass = 4000u;
+    SsQuantizeReport qrep = {0};
+    int p99_ok = ss_field_apportion_quantize(dens_cells, 1024, target_mass, app_counts, quant_u8, &qrep)
+              && (qrep.apportioned_mass == target_mass)
+              && (qrep.mass_rule_ok == 1)
+              && (qrep.used_p99 == 1)
+              && (quant_u8[512] == 255u)
+              && (quant_u8[10] > 0u);
+    /* Case B: extreme pile-up exceeding mass bound -> auto fallback to max-scale preserves mass rule item 3 */
+    dens_cells[512] = 6000.0;
+    SsQuantizeReport qrep_fb = {0};
+    int fallback_ok = ss_field_apportion_quantize(dens_cells, 1024, 9500u, app_counts, quant_u8, &qrep_fb)
+                   && (qrep_fb.apportioned_mass == 9500u)
+                   && (qrep_fb.mass_rule_ok == 1)
+                   && (qrep_fb.used_p99 == 0);
+    int mass_quant_ok = p99_ok && fallback_ok;
+
     double elapsed_ms = now_ms() - t0;
     int all_pass = vault_ok && bit_tamper_caught && splice_caught && patch_ok
                 && ring_ok && nested_ok && lat_ok && partition_ok && probe_1000t_ok
-                && rewind_exact && ipr_ok && roof_ok;
+                && rewind_exact && ipr_ok && roof_ok
+                && lorenzo_ok && sparse_ok && codec_nc_ok && cloud_ok && mass_quant_ok;
 
     printf("{\n");
-    printf("  \"schema\": \"aquarius.softspace.universal_substrate.audit.v1\",\n");
+    printf("  \"schema\": \"aquarius.softspace.universal_substrate.audit.v2\",\n");
     printf("  \"all_passed\": %s,\n", all_pass ? "true" : "false");
     printf("  \"elapsed_ms\": %.3f,\n", elapsed_ms);
     printf("  \"pass_h_vault\": {\"roundtrip\": %d, \"bit_tamper_caught\": %d, \"anti_splice_caught\": %d, \"n2_patch_toggle\": %d},\n",
@@ -165,8 +254,14 @@ int main(void) {
     printf("  \"ipr_scout_search\": {\"ok\": %d, \"scouts\": %llu, \"nested_unfolds\": %u, \"frontier_commits\": %u, \"rollback_failures\": %llu, \"base_val\": %.6f, \"winner_val\": %.6f, \"base_test\": %.6f, \"winner_test\": %.6f},\n",
            ipr_ok, (unsigned long long)ipr.scouts, ipr.nested_unfolds, ipr.frontier_commits,
            (unsigned long long)ipr.rollback_failures, ipr.base_validation, ipr.winner_validation, ipr.base_test, ipr.winner_test);
-    printf("  \"wave_roofline\": {\"ok\": %d, \"selected_wave\": %u, \"agents_per_sec\": %.1f}\n",
+    printf("  \"wave_roofline\": {\"ok\": %d, \"selected_wave\": %u, \"agents_per_sec\": %.1f},\n",
            roof_ok, roof.selected_wave, roof.best_agents_per_sec);
+    printf("  \"lorenzo_adaptive_codec\": {\"lorenzo_ok\": %d, \"sparse_ok\": %d, \"sparse_bytes\": %zu, \"fail_closed_nc_ok\": %d},\n",
+           lorenzo_ok, sparse_ok, sparse_len, codec_nc_ok);
+    printf("  \"hilbert48_cloud\": {\"golden_vectors_7_ok\": %d, \"cloud_128_ok\": %d, \"wire_bytes\": %zu},\n",
+           hilbert_vectors_ok, cloud_ok, cloud_bytes);
+    printf("  \"cubic_mass_quantize\": {\"ok\": %d, \"apportioned_mass\": %llu, \"p99_count\": %u, \"max_count\": %u, \"scale\": %.4f, \"used_p99\": %d}\n",
+           mass_quant_ok, (unsigned long long)qrep.apportioned_mass, qrep.p99_count, qrep.max_count, qrep.scale, qrep.used_p99);
     printf("}\n");
 
     return all_pass ? 0 : 1;
