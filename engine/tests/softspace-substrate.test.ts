@@ -19,10 +19,15 @@ import {
   runUniversalSubstrateSelfAudit,
 } from '../src/softspaceUniversal.js';
 import {
+  MAX_MONAD_PATHWAYS,
   absorbImmersionTurn,
+  composePathways,
   createFoundingMonadIdentity,
   nextImmersionActivity,
+  packIdentityCrystal,
   selfTrainPathwayN5,
+  spectrumCosine,
+  unpackIdentityCrystal,
 } from '../src/monadPathways.js';
 import {
   compileLegacyToSoftspace,
@@ -149,4 +154,58 @@ test('Monad Persistent Identity, Unaware Immersion Curriculum, N5 Self-Train & B
   assert.equal(agent.n5Verified, true);
   assert.equal(agent.ir.roundTripVerified, true);
   assert.ok(agent.exported.code.includes('def '));
+
+  // 512-pathway associative links, composePathways hybrid synthesis, and Pass-H MCRY crystal round-trip + fail-closed tamper rejection
+  assert.equal(MAX_MONAD_PATHWAYS, 512);
+  const resonant = selfTrainPathwayN5(
+    trained.identity,
+    'glass water vessel wave interference',
+    'refractive glass cup tumbler liquid meniscus standing wave cymatics ripple',
+    'self_train',
+    undefined,
+    64
+  );
+  assert.ok(Array.isArray(resonant.pathway.links));
+  assert.ok((resonant.pathway.links?.length ?? 0) > 0);
+  assert.ok((resonant.pathway.links?.length ?? 0) <= 4);
+  for (const lk of resonant.pathway.links ?? []) {
+    assert.ok(lk.weight >= 0.32);
+  }
+
+  const p0 = resonant.identity.pathways[0];
+  const p1 = resonant.identity.pathways[1];
+  const composed = composePathways(resonant.identity, 'refractive acoustic standing liquid', p0, p1);
+  assert.ok(composed.links?.some((l) => l.relation === 'composition' && l.targetId === p0.id));
+  assert.ok(composed.links?.some((l) => l.relation === 'composition' && l.targetId === p1.id));
+  assert.ok(spectrumCosine(composed.spectrum, p0.spectrum) > 0.3);
+  assert.ok(spectrumCosine(composed.spectrum, p1.spectrum) > 0.3);
+
+  const withModule = {
+    ...resonant.identity,
+    savedModules: [
+      {
+        moduleId: agent.ir.moduleId,
+        sourceLanguage: agent.ir.sourceLanguage,
+        kbFootprint: agent.ir.kbFootprint,
+        symbolsCount: agent.ir.symbols.length,
+        sealHex: agent.ir.vaultHeaderHex,
+        updatedAt: '2026-12-10T21:00:00.000Z',
+        irJson: JSON.stringify(agent.ir),
+      },
+    ],
+  };
+  const crystal = packIdentityCrystal(withModule);
+  assert.equal(String.fromCharCode(crystal[0], crystal[1], crystal[2], crystal[3]), 'MCRY');
+  const unpacked = unpackIdentityCrystal(crystal);
+  assert.ok(unpacked);
+  assert.equal(unpacked.identityId, withModule.identityId);
+  assert.equal(unpacked.pathways.length, withModule.pathways.length);
+  assert.equal(unpacked.savedModules?.[0]?.moduleId, agent.ir.moduleId);
+
+  // 1-bit tamper in preamble, 48 B SipHash header, and carrier payload must all fail closed (negative_control)
+  for (const offset of [4, 24, crystal.length - 3]) {
+    const altered = crystal.slice();
+    altered[offset] ^= 0x01;
+    assert.equal(unpackIdentityCrystal(altered), null);
+  }
 });

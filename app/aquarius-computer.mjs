@@ -319,6 +319,85 @@ function createDwellingBridge() {
         }
         return { status: 200, body: id };
       }
+      if (pathname === '/api/dwelling/crystal' && method === 'GET') {
+        const mMod = await import(new URL('../engine/dist/monadPathways.js', import.meta.url));
+        const idPath = join(dirname(fileURLToPath(import.meta.url)), '..', 'dwelling', 'monad-identity.json');
+        let id = null;
+        if (existsSync(idPath)) {
+          try { id = JSON.parse(readFileSync(idPath, 'utf8')); } catch {}
+        }
+        if (!id || id.schema !== 'plato.monad.identity.v1') {
+          id = mMod.createFoundingMonadIdentity('plato-local-monad');
+          writeFileSync(idPath, JSON.stringify(id, null, 2) + '\n', 'utf8');
+        }
+        const crystal = mMod.packIdentityCrystal(id);
+        return { status: 200, rawBytes: Buffer.from(crystal.buffer, crystal.byteOffset, crystal.byteLength) };
+      }
+      if (pathname === '/api/dwelling/crystal' && method === 'POST') {
+        const mMod = await import(new URL('../engine/dist/monadPathways.js', import.meta.url));
+        const idPath = join(dirname(fileURLToPath(import.meta.url)), '..', 'dwelling', 'monad-identity.json');
+        const raw = body?.__rawBytes instanceof Uint8Array ? body.__rawBytes : null;
+        const imported = raw ? mMod.unpackIdentityCrystal(raw) : null;
+        if (!imported) {
+          return { status: 400, body: { ok: false, error: 'crystal_seal_invalid' } };
+        }
+        let current = null;
+        if (existsSync(idPath)) {
+          try { current = JSON.parse(readFileSync(idPath, 'utf8')); } catch {}
+        }
+        if (!current || current.schema !== 'plato.monad.identity.v1') {
+          current = mMod.createFoundingMonadIdentity('plato-local-monad');
+        }
+        const pMap = new Map();
+        for (const p of current.pathways || []) pMap.set(p.id, p);
+        for (const rp of imported.pathways || []) {
+          const existing = pMap.get(rp.id);
+          if (!existing || rp.imprintCount > existing.imprintCount || rp.fitness > existing.fitness) {
+            pMap.set(rp.id, rp);
+          }
+        }
+        const pathways = Array.from(pMap.values()).slice(0, mMod.MAX_MONAD_PATHWAYS || 512);
+        const modMap = new Map();
+        for (const m of current.savedModules || []) modMap.set(m.moduleId, m);
+        for (const rm of imported.savedModules || []) {
+          const existing = modMap.get(rm.moduleId);
+          if (!existing || (rm.updatedAt || '') >= (existing.updatedAt || '')) {
+            modMap.set(rm.moduleId, rm);
+          }
+        }
+        const savedModules = Array.from(modMap.values()).slice(0, mMod.MAX_SAVED_IR_MODULES || 64);
+        const totalImprints = Math.max(current.totalImprints || 0, imported.totalImprints || 0, pathways.length);
+        const horizonA = BigInt(current.virtualHorizonExplored || '0');
+        const horizonB = BigInt(imported.virtualHorizonExplored || '0');
+        const nextBase = {
+          schema: 'plato.monad.identity.v1',
+          identityId: current.identityId,
+          createdAt: current.createdAt,
+          updatedAt: new Date().toISOString(),
+          epoch: Math.max(current.epoch || 1, imported.epoch || 1),
+          stageProgress: mMod.computeStageProgress(pathways, totalImprints),
+          totalImprints,
+          totalSelfTrainBranches: Math.max(current.totalSelfTrainBranches || 0, imported.totalSelfTrainBranches || 0),
+          virtualHorizonExplored: (horizonA > horizonB ? horizonA : horizonB).toString(),
+          internetAbsorptions: Math.max(current.internetAbsorptions || 0, imported.internetAbsorptions || 0),
+          pathways,
+          ...(savedModules.length > 0 ? { savedModules } : {}),
+        };
+        const merged = { ...nextBase, vaultSealHex: mMod.computeIdentityVaultSeal(nextBase) };
+        writeFileSync(idPath, JSON.stringify(merged, null, 2) + '\n', 'utf8');
+        return {
+          status: 200,
+          body: {
+            ok: true,
+            schema: 'plato.monad.crystal.import.v1',
+            importedPathways: imported.pathways.length,
+            totalPathways: merged.pathways.length,
+            savedModules: savedModules.length,
+            epoch: merged.epoch,
+            vaultSealHex: merged.vaultSealHex,
+          },
+        };
+      }
       if (pathname === '/api/dwelling/immerse' && method === 'GET') {
         const mMod = await import(new URL('../engine/dist/monadPathways.js', import.meta.url));
         const idPath = join(dirname(fileURLToPath(import.meta.url)), '..', 'dwelling', 'monad-identity.json');
@@ -515,6 +594,17 @@ function sendJson(res, status, body, extra = {}) {
   res.end(text);
 }
 
+async function readRawBody(req, limit = 8 << 20) {
+  const chunks = [];
+  let size = 0;
+  for await (const chunk of req) {
+    size += chunk.length;
+    if (size > limit) throw Object.assign(new Error('request body too large'), { status: 413 });
+    chunks.push(chunk);
+  }
+  return new Uint8Array(Buffer.concat(chunks));
+}
+
 async function readJsonBody(req, limit = 1 << 20) {
   if (req.method === 'GET' || req.method === 'HEAD') return {};
   const chunks = [];
@@ -569,7 +659,12 @@ function createAppServer({ webDir, engine, components, dwelling }) {
         return sendJson(res, out.status, out.body);
       }
       if (pathname === '/api/dwelling' || pathname.startsWith('/api/dwelling/')) {
-        const body = req.method === 'POST' ? await readJsonBody(req) : {};
+        const body =
+          req.method === 'POST'
+            ? pathname === '/api/dwelling/crystal'
+              ? { __rawBytes: await readRawBody(req) }
+              : await readJsonBody(req)
+            : {};
         if (req.method === 'GET') {
           const wantRaw =
             url.searchParams.get('raw') === '1' ||
