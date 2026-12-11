@@ -1,0 +1,293 @@
+{
+  "schema": "aquarius.crystal.exam.v1",
+  "gateG3_passed": true,
+  "remoteModelCalls": 0,
+  "crystalPath": "dwelling/neon-base-crystal.mcry",
+  "crystalBytes": 1583780,
+  "vaultSealHex": "c25e4f91d354d5fe4fbeb521",
+  "crystalProfile": {
+    "pathways": 64,
+    "monolayers": 57,
+    "zipperMorphisms": 54,
+    "operators": 54,
+    "siliconVerifiedOperators": 15,
+    "twinningPlanes": 53,
+    "critics": 54,
+    "autopoieticGrowths": 3
+  },
+  "integrity": {
+    "mcryUnpackOk": true,
+    "mcryTamperRejected": true,
+    "sovereignDiverged": true,
+    "scooTwinRecallOk": true,
+    "scooTamperRejected": true
+  },
+  "latency": {
+    "avgMs": 1.26,
+    "maxMs": 2.7,
+    "perceptivelyInstant": true
+  },
+  "suiteA_retention": {
+    "passed": 12,
+    "total": 12,
+    "results": [
+      {
+        "id": "ret-01",
+        "ok": true,
+        "elapsedMs": 2.7,
+        "matchedFacets": 2,
+        "matchedOperators": 3,
+        "twinningBridges": 3,
+        "criticLoss": "0.010245 -> 0.000017"
+      },
+      {
+        "id": "ret-02",
+        "ok": true,
+        "elapsedMs": 1.36,
+        "matchedFacets": 2,
+        "matchedOperators": 3,
+        "twinningBridges": 3,
+        "criticLoss": "0.060323 -> 0.011352"
+      },
+      {
+        "id": "ret-03",
+        "ok": true,
+        "elapsedMs": 1.25,
+        "matchedFacets": 2,
+        "matchedOperators": 3,
+        "twinningBridges": 3,
+        "criticLoss": "0.016489 -> 0.000018"
+      },
+      {
+        "id": "ret-04",
+        "ok": true,
+        "elapsedMs": 1.18,
+        "matchedFacets": 2,
+        "matchedOperators": 3,
+        "twinningBridges": 3,
+        "criticLoss": "0.020336 -> 0.000243"
+      },
+      {
+        "id": "ret-05",
+        "ok": true,
+        "elapsedMs": 1.09,
+        "matchedFacets": 2,
+        "matchedOperators": 3,
+        "twinningBridges": 3,
+        "criticLoss": "0.032314 -> 0.002784"
+      },
+      {
+        "id": "ret-06",
+        "ok": true,
+        "elapsedMs": 0.95,
+        "matchedFacets": 2,
+        "matchedOperators": 3,
+        "twinningBridges": 3,
+        "criticLoss": "0.029698 -> 0.001564"
+      },
+      {
+        "id": "ret-07",
+        "ok": true,
+        "elapsedMs": 2.34,
+        "matchedFacets": 2,
+        "matchedOperators": 3,
+        "twinningBridges": 3,
+        "criticLoss": "0.01516 -> 0.000027",
+        "codeRoundTripExact": true
+      },
+      {
+        "id": "ret-08",
+        "ok": true,
+        "elapsedMs": 1.58,
+        "matchedFacets": 2,
+        "matchedOperators": 3,
+        "twinningBridges": 3,
+        "criticLoss": "0.027824 -> 0.004023",
+        "codeRoundTripExact": true
+      },
+      {
+        "id": "ret-09",
+        "ok": true,
+        "elapsedMs": 1.6,
+        "matchedFacets": 2,
+        "matchedOperators": 3,
+        "twinningBridges": 3,
+        "criticLoss": "0.017601 -> 0.000015",
+        "codeRoundTripExact": true
+      },
+      {
+        "id": "ret-10",
+        "ok": true,
+        "elapsedMs": 1.09,
+        "matchedFacets": 2,
+        "matchedOperators": 3,
+        "twinningBridges": 3,
+        "criticLoss": "0.026434 -> 0.001201"
+      },
+      {
+        "id": "ret-11",
+        "ok": true,
+        "elapsedMs": 0.99,
+        "matchedFacets": 2,
+        "matchedOperators": 3,
+        "twinningBridges": 3,
+        "criticLoss": "0.022105 -> 0.002231"
+      },
+      {
+        "id": "ret-12",
+        "ok": true,
+        "elapsedMs": 0.97,
+        "matchedFacets": 2,
+        "matchedOperators": 3,
+        "twinningBridges": 3,
+        "criticLoss": "0.00768 -> 0.000018"
+      }
+    ]
+  },
+  "suiteB_novelty": {
+    "passed": 12,
+    "total": 12,
+    "results": [
+      {
+        "id": "nov-01",
+        "title": "Superconducting Golden Mercury Cathedral in Zero Gravity",
+        "ok": true,
+        "elapsedMs": 1.01,
+        "usedComposition": true,
+        "branchesEvaluated": 155,
+        "nestedUnfolds": 59,
+        "twinningBridges": 3,
+        "topology": "lattice"
+      },
+      {
+        "id": "nov-02",
+        "title": "Acoustic Diamond Prism Waterfall with Floor Caustics",
+        "ok": true,
+        "elapsedMs": 1.04,
+        "usedComposition": true,
+        "branchesEvaluated": 155,
+        "nestedUnfolds": 59,
+        "twinningBridges": 3,
+        "topology": "vessel"
+      },
+      {
+        "id": "nov-03",
+        "title": "Bioluminescent Magnetic Jellyfish Murmuration",
+        "ok": true,
+        "elapsedMs": 0.97,
+        "usedComposition": true,
+        "branchesEvaluated": 155,
+        "nestedUnfolds": 59,
+        "twinningBridges": 3,
+        "topology": "ribbon"
+      },
+      {
+        "id": "nov-04",
+        "title": "Nautilus Thermal Convection Spiral in Amber Honey",
+        "ok": true,
+        "elapsedMs": 0.96,
+        "usedComposition": true,
+        "branchesEvaluated": 156,
+        "nestedUnfolds": 60,
+        "twinningBridges": 3,
+        "topology": "surface"
+      },
+      {
+        "id": "nov-05",
+        "title": "Relativistic Silk Membrane Orbiting a Dark Photon Ring",
+        "ok": true,
+        "elapsedMs": 0.96,
+        "usedComposition": true,
+        "branchesEvaluated": 158,
+        "nestedUnfolds": 62,
+        "twinningBridges": 3,
+        "topology": "filaments"
+      },
+      {
+        "id": "nov-06",
+        "title": "Bilateral Zero-Erasure C11 Ring Scheduler -> Python Export",
+        "ok": true,
+        "elapsedMs": 1.29,
+        "usedComposition": true,
+        "branchesEvaluated": 157,
+        "nestedUnfolds": 61,
+        "twinningBridges": 3,
+        "topology": "lattice",
+        "exportedFilename": "novel_nov_06.py",
+        "codeRoundTripExact": true
+      },
+      {
+        "id": "nov-07",
+        "title": "Unseen Python Harmonic Filter -> C11 Native Export",
+        "ok": true,
+        "elapsedMs": 1.24,
+        "usedComposition": true,
+        "branchesEvaluated": 153,
+        "nestedUnfolds": 57,
+        "twinningBridges": 3,
+        "topology": "lattice",
+        "exportedFilename": "novel_nov_07.c",
+        "codeRoundTripExact": true
+      },
+      {
+        "id": "nov-08",
+        "title": "Unseen TypeScript Spatial Hash -> Lossless Original Recovery",
+        "ok": true,
+        "elapsedMs": 1.39,
+        "usedComposition": true,
+        "branchesEvaluated": 156,
+        "nestedUnfolds": 60,
+        "twinningBridges": 3,
+        "topology": "ribbon",
+        "exportedFilename": "novel_nov_08.ts",
+        "codeRoundTripExact": true
+      },
+      {
+        "id": "nov-09",
+        "title": "Standalone Interactive Web Export of Emergent Acoustic Glass",
+        "ok": true,
+        "elapsedMs": 1.22,
+        "usedComposition": true,
+        "branchesEvaluated": 155,
+        "nestedUnfolds": 59,
+        "twinningBridges": 3,
+        "topology": "vessel",
+        "exportedFilename": "novel_nov_09.html",
+        "codeRoundTripExact": true
+      },
+      {
+        "id": "nov-10",
+        "title": "Diagnose & Resolve Unseen 64-Bit Timestamp Wraparound in Stream Hub",
+        "ok": true,
+        "elapsedMs": 1.05,
+        "usedComposition": true,
+        "branchesEvaluated": 156,
+        "nestedUnfolds": 60,
+        "twinningBridges": 3,
+        "topology": "ribbon"
+      },
+      {
+        "id": "nov-11",
+        "title": "Architectural Swiss Cutaway of a 12-Torus Post-Quantum Synchronizer",
+        "ok": true,
+        "elapsedMs": 0.99,
+        "usedComposition": true,
+        "branchesEvaluated": 156,
+        "nestedUnfolds": 60,
+        "twinningBridges": 3,
+        "topology": "lattice"
+      },
+      {
+        "id": "nov-12",
+        "title": "Autonomous Double-Slit Superfluid Vortex Bridge",
+        "ok": true,
+        "elapsedMs": 0.94,
+        "usedComposition": true,
+        "branchesEvaluated": 155,
+        "nestedUnfolds": 59,
+        "twinningBridges": 3,
+        "topology": "lattice"
+      }
+    ]
+  }
+}

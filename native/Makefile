@@ -22,6 +22,7 @@ else
 endif
 
 SUBSTRATE_OBJ := $(LIB_DIR)/softspace_universal_substrate.o
+OPTICS_OBJ    := $(LIB_DIR)/softspace_optics_wasm.o
 EXAMPLE_BIN   := $(BIN_DIR)/native_c_app
 
 .PHONY: all lib app clean
@@ -36,13 +37,17 @@ $(SUBSTRATE_OBJ): softspace_universal_substrate.c $(INC_DIR)/softspace_universal
 	@mkdir -p $(LIB_DIR)
 	$(CC) $(CFLAGS) -c softspace_universal_substrate.c -o $(SUBSTRATE_OBJ)
 
-$(SHARED_LIB): aquarius_c_sdk.cpp $(SUBSTRATE_OBJ) $(INC_DIR)/aquarius.h $(INC_DIR)/softspace_universal_substrate.h
+$(OPTICS_OBJ): softspace_optics_wasm.c $(INC_DIR)/softspace_optics_wasm.h
 	@mkdir -p $(LIB_DIR)
-	$(CXX) $(CXXFLAGS) $(SHARED_FLAGS) aquarius_c_sdk.cpp $(SUBSTRATE_OBJ) -o $(SHARED_LIB)
+	$(CC) $(CFLAGS) -c softspace_optics_wasm.c -o $(OPTICS_OBJ)
+
+$(SHARED_LIB): aquarius_c_sdk.cpp $(SUBSTRATE_OBJ) $(OPTICS_OBJ) $(INC_DIR)/aquarius.h $(INC_DIR)/softspace_universal_substrate.h $(INC_DIR)/softspace_optics_wasm.h
+	@mkdir -p $(LIB_DIR)
+	$(CXX) $(CXXFLAGS) $(SHARED_FLAGS) aquarius_c_sdk.cpp $(SUBSTRATE_OBJ) $(OPTICS_OBJ) -o $(SHARED_LIB)
 
 $(EXAMPLE_BIN): ../examples/native_c_app.c $(SHARED_LIB) $(INC_DIR)/aquarius.h
 	@mkdir -p $(BIN_DIR)
 	$(CC) $(CFLAGS) ../examples/native_c_app.c $(APP_LDFLAGS) -o $(EXAMPLE_BIN)
 
 clean:
-	rm -f $(LIB_DIR)/libaquarius.dylib $(LIB_DIR)/libaquarius.so $(SUBSTRATE_OBJ) $(EXAMPLE_BIN)
+	rm -f $(LIB_DIR)/libaquarius.dylib $(LIB_DIR)/libaquarius.so $(SUBSTRATE_OBJ) $(OPTICS_OBJ) $(EXAMPLE_BIN)

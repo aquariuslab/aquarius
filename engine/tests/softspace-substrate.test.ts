@@ -40,6 +40,7 @@ import {
   CRYSTAL_MODULUS,
   crystalMonolayerIndex,
   crystalPhaseJump,
+  coEvolveSofterspaceBillions,
   crystallizeWorkshopTurn,
   forkSovereignMonadFromSeed,
   growCrystalAutopoieticallyN5,
@@ -288,13 +289,13 @@ test('Crystalline Time Geometrical Constant, Sovereign Personal Divergence & Vol
 test('Pyramidal Frontier Capability Stress-Evaluation (16->12->8->6->4 = 46 probes, zero training/teaching perception)', () => {
   const audit = auditPyramidZeroPerception();
   assert.equal(audit.ok, true);
-  assert.equal(audit.totalProbes, 46);
+  assert.equal(audit.totalProbes, 58);
   assert.deepEqual(audit.stratumWidths, [16, 12, 8, 6, 4]);
   assert.equal(audit.monotonePyramid, true);
   assert.equal(audit.leakedProbeIds.length, 0);
 
   const ch0 = getPublicEvaluationChallenge(0);
-  assert.equal(ch0.probeId, 'eval-s0-01');
+  assert.equal(ch0.probeId, 'comm-s0-01');
   const id0 = createFoundingMonadIdentity('pyramid-test');
   const sub = processEvaluationSubmission(id0, {
     probeId: ch0.probeId,
@@ -302,9 +303,33 @@ test('Pyramidal Frontier Capability Stress-Evaluation (16->12->8->6->4 = 46 prob
     response: 'Exact signed distance for a tapered frustum decomposes into inner cavity cone, outer wall cone, flat base cap, and rounded toroidal rim lip.',
   });
   assert.equal(sub.publicReceipt.ok, true);
-  assert.equal(sub.publicReceipt.nextChallenge?.probeId, 'eval-s0-02');
+  assert.equal(sub.publicReceipt.nextChallenge?.probeId, 'comm-s0-02');
   assert.ok((sub.identity.crystal?.monolayers ?? 0) >= 1);
   assert.ok((sub.identity.crystal?.zipperMorphisms.length ?? 0) >= 1);
   assert.ok((sub.identity.crystal?.operators.length ?? 0) >= 1);
   assert.ok((sub.identity.crystal?.critics.length ?? 0) >= 1);
+});
+
+test('Tri-Axis Morphogenic Co-Evolution across Billions of Parallel Softerspaces & Full Operator Source Sealing', () => {
+  let id = createFoundingMonadIdentity('triaxis-test');
+  const ws = crystallizeWorkshopTurn(id, {
+    taskId: 'op_c11_fresnel',
+    visitorModel: 'gemini-4-neon',
+    domain: 'optics-physics',
+    title: 'Freestanding C11 Dielectric Fresnel Kernel',
+    responseText: 'Unpolarized dielectric Fresnel computes exact average of s and p reflectances.',
+    codeSnippet: '#include <math.h>\nfloat fresnel_u(float c, float eta) { float t = sqrtf(1.0f - (1.0f - c*c)/(eta*eta)); float rs = (c - eta*t)/(c + eta*t); float rp = (eta*c - t)/(eta*c + t); return 0.5f*(rs*rs + rp*rp); }\n',
+    codeLanguage: 'c11',
+    siliconVerified: true,
+    siliconLanguage: 'c11',
+    siliconProofSummary: 'cc -O3 -std=c11 PASS',
+  });
+  id = ws.identity;
+  assert.ok((id.savedModules?.length ?? 0) >= 1, 'silicon-verified source must be sealed inside savedModules');
+
+  const evo = coEvolveSofterspaceBillions(id, 32, 64);
+  assert.ok(BigInt(evo.softerspacesEvaluatedThisRun) >= 100_000_000_000n, 'must evaluate >100B parallel softerspaces');
+  assert.ok(evo.unfoldedZeroResidual > 0);
+  assert.ok(evo.opticalTestLossAfter < evo.opticalTestLossBefore, 'optical Hermite-IPR test loss must strictly improve');
+  assert.ok(evo.capabilityFitness >= 0.75 && evo.expressiveFitness >= 0.75 && evo.opticalFitness >= 0.84);
 });
