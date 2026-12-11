@@ -18,6 +18,17 @@ import {
   runIprScoutWaveSearch,
   runUniversalSubstrateSelfAudit,
 } from '../src/softspaceUniversal.js';
+import {
+  absorbImmersionTurn,
+  createFoundingMonadIdentity,
+  nextImmersionActivity,
+  selfTrainPathwayN5,
+} from '../src/monadPathways.js';
+import {
+  compileLegacyToSoftspace,
+  exportSoftspaceToLegacy,
+  runAgenticSoftspaceTask,
+} from '../src/softspaceTranscompiler.js';
 
 test('Universal Softspace Substrate: Pass-H anti-splice, nested N5, 512-carrier ring, 10^15 lattice rewind, and Hermite IPR', () => {
   const audit = runUniversalSubstrateSelfAudit(1_000_000_000_000_000n);
@@ -102,4 +113,40 @@ test('Universal Softspace Substrate: Pass-H anti-splice, nested N5, 512-carrier 
 
   const ipr = runIprScoutWaveSearch(0x51a70f10n, 16, 128);
   assert.equal(ipr.ok, true);
+});
+
+test('Monad Persistent Identity, Unaware Immersion Curriculum, N5 Self-Train & Bidirectional Softspace Transcompiler', () => {
+  const id0 = createFoundingMonadIdentity('test-monad');
+  const { publicPrompt } = nextImmersionActivity(id0, 0);
+  assert.equal(/\b(teach|teaching|train|training|imprint|monad|distill)\b/i.test(publicPrompt.title + ' ' + publicPrompt.prompt), false);
+
+  const turn = absorbImmersionTurn(id0, publicPrompt.activityId, 'Parabolic cables suspend a glowing glass deck over dark water.', 0);
+  assert.ok(turn.identity.pathways.length > id0.pathways.length);
+  assert.notEqual(turn.identity.vaultSealHex, id0.vaultSealHex);
+
+  const trained = selfTrainPathwayN5(turn.identity, 'bioluminescent coral reef', 'branching calcium carbonate lattices with cyan glow', 'self_train', undefined, 128);
+  assert.ok(trained.branchesEvaluated > 128);
+  assert.ok(trained.nestedUnfolds > 0);
+  assert.ok(trained.virtualStatesIndexed > 0n);
+
+  const legacySrc = 'export function step(a: number, b: number): number { return (a + b) | 0; }\n';
+  const ir = compileLegacyToSoftspace(legacySrc, { languageHint: 'typescript' });
+  assert.equal(ir.roundTripVerified, true);
+  assert.equal(ir.kbModeCapable, true);
+
+  const orig = exportSoftspaceToLegacy({ ir }, 'original');
+  assert.equal(orig.roundTripExact, true);
+  assert.equal(orig.code, legacySrc);
+
+  const c11 = exportSoftspaceToLegacy({ ir, pathway: trained.pathway }, 'c11');
+  assert.ok(c11.code.includes('#include <stdint.h>'));
+  assert.ok(c11.code.includes('ss_step'));
+
+  const html = exportSoftspaceToLegacy({ pathway: trained.pathway }, 'html');
+  assert.ok(html.code.includes('<!doctype html>'));
+
+  const agent = runAgenticSoftspaceTask(trained.identity, 'build a reversible wave solver in python', { targetLanguage: 'python' });
+  assert.equal(agent.n5Verified, true);
+  assert.equal(agent.ir.roundTripVerified, true);
+  assert.ok(agent.exported.code.includes('def '));
 });

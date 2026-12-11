@@ -1648,3 +1648,271 @@ int ss_field_apportion_quantize(const double *density, size_t cells, uint64_t ta
     }
     return mass_ok;
 }
+
+/* ── 8. Kilobyte-Scale Bidirectional Pass-H Softspace IR Container (AQSS) ── */
+
+static inline void ss_put_u32_le(uint8_t *p, uint32_t v) {
+    p[0] = (uint8_t)(v & 0xffu);
+    p[1] = (uint8_t)((v >> 8) & 0xffu);
+    p[2] = (uint8_t)((v >> 16) & 0xffu);
+    p[3] = (uint8_t)((v >> 24) & 0xffu);
+}
+
+static inline uint32_t ss_get_u32_le(const uint8_t *p) {
+    return (uint32_t)p[0]
+         | ((uint32_t)p[1] << 8)
+         | ((uint32_t)p[2] << 16)
+         | ((uint32_t)p[3] << 24);
+}
+
+size_t ss_ir_pack(const uint8_t *src, size_t src_len, uint32_t domain,
+                  uint32_t epoch, uint32_t key, uint8_t *out, size_t out_cap) {
+    if (!src || !out || !ss_size_valid(src_len)) return 0;
+    size_t count = ss_group_count(src_len);
+    size_t total = 20u + 48u + count * 16u;
+    if (out_cap < total) return 0;
+
+    SsVault v;
+    memset(&v, 0, sizeof(v));
+    if (!ss_vault_init(&v, src, src_len, domain, epoch, key)) return 0;
+
+    /* 20 B AQSS container preamble */
+    out[0] = 'A'; out[1] = 'Q'; out[2] = 'S'; out[3] = 'S';
+    ss_put_u32_le(out + 4, (uint32_t)src_len);
+    ss_put_u32_le(out + 8, domain);
+    ss_put_u32_le(out + 12, epoch);
+    ss_put_u32_le(out + 16, key);
+
+    /* 48 B SipHash-2-4 sealed macrostate header (3 carriers) */
+    size_t pos = 20u;
+    for (int i = 0; i < 3; ++i) {
+        for (int j = 0; j < 4; ++j) {
+            ss_put_u32_le(out + pos, v.header[i].w[j]);
+            pos += 4u;
+        }
+    }
+    /* count * 16 B Pass-H carriers */
+    for (size_t i = 0; i < count; ++i) {
+        for (int j = 0; j < 4; ++j) {
+            ss_put_u32_le(out + pos, v.particles[i].w[j]);
+            pos += 4u;
+        }
+    }
+
+    ss_vault_free(&v);
+    return pos;
+}
+
+size_t ss_ir_unpack(const uint8_t *packed, size_t packed_len,
+                    uint8_t *out, size_t out_cap) {
+    if (!packed || !out || packed_len < 68u) return 0;
+    if (packed[0] != 'A' || packed[1] != 'Q' || packed[2] != 'S' || packed[3] != 'S') return 0;
+    uint32_t src_len = ss_get_u32_le(packed + 4);
+    uint32_t domain  = ss_get_u32_le(packed + 8);
+    uint32_t epoch   = ss_get_u32_le(packed + 12);
+    uint32_t key     = ss_get_u32_le(packed + 16);
+    if (!ss_size_valid(src_len) || out_cap < src_len) return 0;
+    size_t count = ss_group_count(src_len);
+    size_t expected = 20u + 48u + count * 16u;
+    if (packed_len != expected) return 0;
+
+    SsVault v;
+    memset(&v, 0, sizeof(v));
+    v.nbytes = src_len;
+    v.count = count;
+    v.domain = domain;
+    v.epoch = epoch;
+    v.key = key;
+    v.particles = (SsCarrier16 *)malloc(count * sizeof(SsCarrier16));
+    v.scratch = (SsCarrier16 *)malloc(count * sizeof(SsCarrier16));
+    if (!v.particles || !v.scratch) {
+        ss_vault_free(&v);
+        return 0;
+    }
+
+    size_t pos = 20u;
+    for (int i = 0; i < 3; ++i) {
+        for (int j = 0; j < 4; ++j) {
+            v.header[i].w[j] = ss_get_u32_le(packed + pos);
+            pos += 4u;
+        }
+    }
+    for (size_t i = 0; i < count; ++i) {
+        for (int j = 0; j < 4; ++j) {
+            v.particles[i].w[j] = ss_get_u32_le(packed + pos);
+            pos += 4u;
+        }
+    }
+
+    int ok = ss_vault_read(&v, epoch, out, src_len);
+    ss_vault_free(&v);
+    return ok ? (size_t)src_len : 0;
+}
+
+/* ── 9. Pure Native 4K/8K Tiled Photorealistic Optical Boundary Kernel ───── */
+
+static inline float ss_aces_tonemap(float x) {
+    float a = 2.51f, b = 0.03f, c = 2.43f, d = 0.59f, e = 0.14f;
+    float y = (x * (a * x + b)) / (x * (c * x + d) + e);
+    return y < 0.0f ? 0.0f : (y > 1.0f ? 1.0f : y);
+}
+
+static inline float ss_clamp01(float x) {
+    return x < 0.0f ? 0.0f : (x > 1.0f ? 1.0f : x);
+}
+
+static void ss_studio_env(float dx, float dy, float dz, float out_rgb[3]) {
+    /* Pure dark studio ceiling with two calibrated procedural softboxes + rim glow */
+    float sky = ss_clamp01(dy * 0.5f + 0.5f);
+    float r = 0.018f + 0.032f * sky;
+    float g = 0.022f + 0.038f * sky;
+    float b = 0.028f + 0.046f * sky;
+
+    /* Warm key softbox (upper left) */
+    float kdot = dx * -0.52f + dy * 0.78f + dz * 0.35f;
+    if (kdot > 0.72f) {
+        float s = ss_clamp01((kdot - 0.72f) / 0.24f);
+        float w = s * s * (3.0f - 2.0f * s) * 2.45f;
+        r += w * 1.04f; g += w * 0.98f; b += w * 0.90f;
+    }
+    /* Cool rim strip (upper right-back) */
+    float rdot = dx * 0.64f + dy * 0.52f + dz * -0.56f;
+    if (rdot > 0.78f) {
+        float s = ss_clamp01((rdot - 0.78f) / 0.20f);
+        float w = s * s * (3.0f - 2.0f * s) * 1.85f;
+        r += w * 0.74f; g += w * 0.92f; b += w * 1.10f;
+    }
+    out_rgb[0] = r; out_rgb[1] = g; out_rgb[2] = b;
+}
+
+int ss_render_optical_tile_rgba(const SsLattice *lat, const SsPolicy64 *policy,
+                                const SsOpticalTileSpec *spec, uint8_t *rgba_out) {
+    if (!lat || !spec || !rgba_out || !spec->full_width || !spec->full_height
+        || !spec->tile_w || !spec->tile_h) {
+        return 0;
+    }
+    SsPolicy64 pol = policy ? *policy : ss_baseline_policy();
+    float ior = spec->ior > 1.01f ? spec->ior : 1.333f;
+    float f0 = ((ior - 1.0f) / (ior + 1.0f));
+    f0 = f0 * f0;
+
+    float cy = cosf(spec->yaw), sy = sinf(spec->yaw);
+    float cp = cosf(spec->pitch), sp = sinf(spec->pitch);
+    float aspect = (float)spec->full_width / (float)spec->full_height;
+    float cell_m = 1.0f / (float)lat->nz;
+
+    /* Camera position orbiting the center (0.5, 0.28, 0.5) of the reversible lattice */
+    float cam_dist = 1.75f;
+    float cam_x = 0.5f + cam_dist * sy * cp;
+    float cam_y = 0.30f + cam_dist * sp;
+    float cam_z = 0.5f + cam_dist * cy * cp;
+
+    /* Camera basis (forward, right, up) */
+    float fx = 0.5f - cam_x, fy = 0.22f - cam_y, fz = 0.5f - cam_z;
+    float fl = sqrtf(fx * fx + fy * fy + fz * fz);
+    fx /= fl; fy /= fl; fz /= fl;
+    float rx = fz, ry = 0.0f, rz = -fx;
+    float rl = sqrtf(rx * rx + rz * rz);
+    if (rl > 1e-6f) { rx /= rl; rz /= rl; } else { rx = 1.0f; rz = 0.0f; }
+    float ux = ry * fz - rz * fy;
+    float uy = rz * fx - rx * fz;
+    float uz = rx * fy - ry * fx;
+
+    for (uint32_t ty = 0; ty < spec->tile_h; ++ty) {
+        uint32_t py = spec->tile_y + ty;
+        float ndc_y = 1.0f - 2.0f * (((float)py + 0.5f) / (float)spec->full_height);
+        for (uint32_t tx = 0; tx < spec->tile_w; ++tx) {
+            uint32_t px = spec->tile_x + tx;
+            float ndc_x = (2.0f * (((float)px + 0.5f) / (float)spec->full_width) - 1.0f) * aspect;
+
+            float ddx = fx + ndc_x * 0.55f * rx + ndc_y * 0.55f * ux;
+            float ddy = fy + ndc_x * 0.55f * ry + ndc_y * 0.55f * uy;
+            float ddz = fz + ndc_x * 0.55f * rz + ndc_y * 0.55f * uz;
+            float dl = sqrtf(ddx * ddx + ddy * ddy + ddz * ddz);
+            ddx /= dl; ddy /= dl; ddz /= dl;
+
+            float out_r = 0.0f, out_g = 0.0f, out_b = 0.0f;
+
+            /* Intersect mean optical surface plane y = 0.285 and refine via Hermite-secant normal */
+            if (ddy < -1e-4f) {
+                float t_hit = (0.285f - cam_y) / ddy;
+                if (t_hit > 0.05f && t_hit < 12.0f) {
+                    float hx = cam_x + ddx * t_hit;
+                    float hz = cam_z + ddz * t_hit;
+                    float rad = hypotf(hx - 0.5f, hz - 0.5f);
+                    /* Smooth radial studio fade into pure #000000 negative space */
+                    if (rad < 1.15f) {
+                        float vignette = ss_clamp01(1.0f - (rad - 0.58f) / 0.57f);
+                        vignette = vignette * vignette * (3.0f - 2.0f * vignette);
+
+                        float gx_f = ss_clamp01(hx) * (float)(lat->nx - 2u);
+                        float gz_f = ss_clamp01(hz) * (float)(lat->nz - 2u);
+                        int ix = (int)gx_f;
+                        int iz = (int)gz_f;
+                        SsCellSurface q[4];
+                        ss_lattice_surface(lat, ix, iz, &q[0]);
+                        ss_lattice_surface(lat, ix + 1, iz, &q[1]);
+                        ss_lattice_surface(lat, ix, iz + 1, &q[2]);
+                        ss_lattice_surface(lat, ix + 1, iz + 1, &q[3]);
+
+                        SsReconBasis basis = ss_recon_basis(q, gx_f - (float)ix, gz_f - (float)iz, cell_m, cell_m);
+                        SsReconstruction rec = ss_apply_policy(&pol, &basis);
+
+                        /* Surface normal from reconstructed Hermite slope */
+                        float nx = -rec.dx, ny = 1.0f, nz = -rec.dz;
+                        float nl = sqrtf(nx * nx + ny * ny + nz * nz);
+                        nx /= nl; ny /= nl; nz /= nl;
+
+                        /* Schlick Fresnel */
+                        float ndotv = ss_clamp01(-(ddx * nx + ddy * ny + ddz * nz));
+                        float fresnel = f0 + (1.0f - f0) * powf(1.0f - ndotv, 5.0f);
+
+                        /* Mirror reflection into dual studio softboxes */
+                        float dot2 = 2.0f * (ddx * nx + ddy * ny + ddz * nz);
+                        float rfx = ddx - dot2 * nx;
+                        float rfy = ddy - dot2 * ny;
+                        float rfz = ddz - dot2 * nz;
+                        float env_rgb[3];
+                        ss_studio_env(rfx, rfy, rfz, env_rgb);
+
+                        /* Analytical Snell refraction + Beer-Lambert absorption + caustic lens */
+                        float eta = 1.0f / ior;
+                        float k_snell = 1.0f - eta * eta * (1.0f - ndotv * ndotv);
+                        float path_len = (0.285f + q[0].value * 0.45f) / fmaxf(0.25f, sqrtf(fmaxf(0.05f, k_snell)));
+                        float tr_r = expf(-spec->absorption[0] * path_len);
+                        float tr_g = expf(-spec->absorption[1] * path_len);
+                        float tr_b = expf(-spec->absorption[2] * path_len);
+
+                        /* Caustic focusing from local curvature & compression */
+                        float caustic = 0.08f + 0.58f * ss_clamp01(q[0].compression * 1.4f + rec.roughness * 0.65f);
+                        float floor_r = caustic * tr_r;
+                        float floor_g = caustic * tr_g * 1.08f;
+                        float floor_b = caustic * tr_b * 1.16f;
+
+                        /* Sharp studio glint on high-curvature crests */
+                        float hx_l = -0.45f - ddx, hy_l = 0.80f - ddy, hz_l = 0.35f - ddz;
+                        float hl = sqrtf(hx_l * hx_l + hy_l * hy_l + hz_l * hz_l);
+                        float spec_glint = powf(ss_clamp01((nx * hx_l + ny * hy_l + nz * hz_l) / hl), 96.0f) * 1.8f;
+
+                        out_r = ((1.0f - fresnel) * floor_r + fresnel * env_rgb[0] + spec_glint) * vignette;
+                        out_g = ((1.0f - fresnel) * floor_g + fresnel * env_rgb[1] + spec_glint * 0.98f) * vignette;
+                        out_b = ((1.0f - fresnel) * floor_b + fresnel * env_rgb[2] + spec_glint * 0.96f) * vignette;
+                    }
+                }
+            }
+
+            /* ACES filmic tone map + sRGB gamma 2.2 */
+            float mr = powf(ss_aces_tonemap(out_r), 1.0f / 2.2f);
+            float mg = powf(ss_aces_tonemap(out_g), 1.0f / 2.2f);
+            float mb = powf(ss_aces_tonemap(out_b), 1.0f / 2.2f);
+
+            size_t off = ((size_t)ty * spec->tile_w + tx) * 4u;
+            rgba_out[off]     = (uint8_t)(mr * 255.0f + 0.5f);
+            rgba_out[off + 1] = (uint8_t)(mg * 255.0f + 0.5f);
+            rgba_out[off + 2] = (uint8_t)(mb * 255.0f + 0.5f);
+            rgba_out[off + 3] = 255u;
+        }
+    }
+    return 1;
+}
+

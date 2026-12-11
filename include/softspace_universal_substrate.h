@@ -258,6 +258,41 @@ int ss_field_apportion_quantize(const double *density, size_t cells, uint64_t ta
                                 uint32_t *counts_out, uint8_t *field_u8_out,
                                 SsQuantizeReport *report);
 
+/* ── 8. Kilobyte-Scale Bidirectional Pass-H Softspace IR Container (AQSS) ── */
+
+/* Packs arbitrary legacy source / IR bytes into a self-verifying Pass-H AQSS
+ * container (16 B header + 48 B SipHash macrostate header + ceil(n/7)*16 B carriers).
+ * Runs inside < 32 KB on legacy hardware. Returns packed length or 0 on error. */
+size_t ss_ir_pack(const uint8_t *src, size_t src_len, uint32_t domain,
+                  uint32_t epoch, uint32_t key, uint8_t *out, size_t out_cap);
+
+/* Fail-closed unpack & SipHash-2-4 anti-splice verification back to exact original bytes.
+ * Returns unpacked byte count (exact == src_len) or 0 on tamper/rejection. */
+size_t ss_ir_unpack(const uint8_t *packed, size_t packed_len,
+                    uint8_t *out, size_t out_cap);
+
+/* ── 9. Pure Native 4K/8K Tiled Photorealistic Optical Boundary Kernel ───── */
+
+typedef struct {
+    uint32_t full_width;   /* e.g. 3840 (4K) or 7680 (8K) */
+    uint32_t full_height;  /* e.g. 2160 (4K) or 4320 (8K) */
+    uint32_t tile_x;
+    uint32_t tile_y;
+    uint32_t tile_w;       /* tile fits cleanly in < 16 KB RAM on oldest hardware */
+    uint32_t tile_h;
+    float ior;             /* refractive index (e.g. 1.333 water, 1.49 honey, 1.50 glass) */
+    float absorption[3];   /* Beer-Lambert RGB extinction */
+    float yaw;
+    float pitch;
+} SsOpticalTileSpec;
+
+/* Evaluates exact analytical Snell refraction, Schlick Fresnel, Beer-Lambert absorption,
+ * dual studio softboxes, caustic lensing, and ACES filmic tone mapping over a tile of a
+ * 4K/8K viewport using only the reversible integer lattice + Hermite-secant policy.
+ * Zero GPU required; tile RAM stays under 16 KB even when rendering 8K plates. */
+int ss_render_optical_tile_rgba(const SsLattice *lat, const SsPolicy64 *policy,
+                                const SsOpticalTileSpec *spec, uint8_t *rgba_out);
+
 #ifdef __cplusplus
 }
 #endif

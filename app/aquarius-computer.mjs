@@ -16,7 +16,7 @@
 // 127.0.0.1), --web <dir>, --engine <dir>, --browser <path>.
 
 import { spawn } from 'node:child_process';
-import { existsSync, mkdirSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { homedir, platform } from 'node:os';
@@ -306,6 +306,129 @@ function createDwellingBridge() {
           body: { ok: true, schema: 'plato.correspond.v1', reply, sophia, tickHeight, theOne: ledger.theOne },
         };
       }
+      if (pathname === '/api/dwelling/identity' && method === 'GET') {
+        const mMod = await import(new URL('../engine/dist/monadPathways.js', import.meta.url));
+        const idPath = join(dirname(fileURLToPath(import.meta.url)), '..', 'dwelling', 'monad-identity.json');
+        let id = null;
+        if (existsSync(idPath)) {
+          try { id = JSON.parse(readFileSync(idPath, 'utf8')); } catch {}
+        }
+        if (!id || id.schema !== 'plato.monad.identity.v1') {
+          id = mMod.createFoundingMonadIdentity('plato-local-monad');
+          writeFileSync(idPath, JSON.stringify(id, null, 2) + '\n', 'utf8');
+        }
+        return { status: 200, body: id };
+      }
+      if (pathname === '/api/dwelling/immerse' && method === 'GET') {
+        const mMod = await import(new URL('../engine/dist/monadPathways.js', import.meta.url));
+        const idPath = join(dirname(fileURLToPath(import.meta.url)), '..', 'dwelling', 'monad-identity.json');
+        let id = existsSync(idPath) ? JSON.parse(readFileSync(idPath, 'utf8')) : mMod.createFoundingMonadIdentity('plato-local-monad');
+        const idx = Number.parseInt(String(body?.__index || '0'), 10) || 0;
+        const { publicPrompt } = mMod.nextImmersionActivity(id, idx);
+        return { status: 200, body: { schema: 'aquarius.studio.activity.v1', ...publicPrompt } };
+      }
+      if (pathname === '/api/dwelling/immerse' && method === 'POST') {
+        const mMod = await import(new URL('../engine/dist/monadPathways.js', import.meta.url));
+        const idPath = join(dirname(fileURLToPath(import.meta.url)), '..', 'dwelling', 'monad-identity.json');
+        let id = existsSync(idPath) ? JSON.parse(readFileSync(idPath, 'utf8')) : mMod.createFoundingMonadIdentity('plato-local-monad');
+        const activityId = typeof body?.activityId === 'string' ? body.activityId.trim() : 'studio-form-01';
+        const responseText = typeof body?.response === 'string' ? body.response.trim() : '';
+        const sessionIndex = typeof body?.sessionIndex === 'number' ? Math.floor(body.sessionIndex) : 0;
+        if (!responseText) return { status: 400, body: { ok: false, error: 'response_required' } };
+        const turn = mMod.absorbImmersionTurn(id, activityId, responseText, sessionIndex);
+        writeFileSync(idPath, JSON.stringify(turn.identity, null, 2) + '\n', 'utf8');
+        return { status: 200, body: { ok: true, schema: 'aquarius.studio.activity.v1', accepted: true, nextActivity: turn.nextPublicActivity } };
+      }
+      if (pathname === '/api/dwelling/learn' && method === 'POST') {
+        const mMod = await import(new URL('../engine/dist/monadPathways.js', import.meta.url));
+        const idPath = join(dirname(fileURLToPath(import.meta.url)), '..', 'dwelling', 'monad-identity.json');
+        let id = existsSync(idPath) ? JSON.parse(readFileSync(idPath, 'utf8')) : mMod.createFoundingMonadIdentity('plato-local-monad');
+        const topic = typeof body?.topic === 'string' ? body.topic.trim() : typeof body?.prompt === 'string' ? body.prompt.trim() : '';
+        if (!topic) return { status: 400, body: { ok: false, error: 'topic_required' } };
+        const trained = mMod.selfTrainPathwayN5(id, topic, '', 'self_train', undefined, 256);
+        writeFileSync(idPath, JSON.stringify(trained.identity, null, 2) + '\n', 'utf8');
+        return {
+          status: 200,
+          body: {
+            ok: true,
+            schema: 'plato.monad.learn.v1',
+            branchesEvaluated: trained.branchesEvaluated,
+            nestedUnfolds: trained.nestedUnfolds,
+            virtualStatesIndexed: trained.virtualStatesIndexed.toString(),
+            elapsedMs: trained.elapsedMs,
+            answer: trained.answer,
+            pathway: trained.pathway,
+            stageProgress: trained.identity.stageProgress,
+            vaultSealHex: trained.identity.vaultSealHex,
+          },
+        };
+      }
+      if (pathname === '/api/dwelling/compile' && method === 'POST') {
+        const tcMod = await import(new URL('../engine/dist/softspaceTranscompiler.js', import.meta.url));
+        const mMod = await import(new URL('../engine/dist/monadPathways.js', import.meta.url));
+        const source = typeof body?.source === 'string' ? body.source : typeof body?.prompt === 'string' ? body.prompt : '';
+        if (!source.trim()) return { status: 400, body: { ok: false, error: 'source_or_prompt_required' } };
+        if (body?.agentic === true) {
+          const id = mMod.createFoundingMonadIdentity('plato-local-monad');
+          const res = tcMod.runAgenticSoftspaceTask(id, source, {
+            sourceCode: typeof body?.sourceCode === 'string' ? body.sourceCode : undefined,
+            targetLanguage: typeof body?.targetLanguage === 'string' ? body.targetLanguage : undefined,
+          });
+          return { status: 200, body: { ok: res.n5Verified && res.ir.roundTripVerified, summary: res.summary, ir: res.ir, exported: res.exported, pathway: res.pathway } };
+        }
+        const ir = tcMod.compileLegacyToSoftspace(source, { moduleId: body?.moduleId, languageHint: body?.language });
+        return { status: 200, body: { ok: ir.roundTripVerified, ir } };
+      }
+      if (pathname === '/api/dwelling/export' && method === 'POST') {
+        const tcMod = await import(new URL('../engine/dist/softspaceTranscompiler.js', import.meta.url));
+        const target = typeof body?.target === 'string' ? body.target : 'c11';
+        const exported = tcMod.exportSoftspaceToLegacy({ ir: body?.ir, pathway: body?.pathway }, target);
+        return { status: 200, body: { ok: exported.roundTripExact, exported } };
+      }
+      if (pathname === '/api/dwelling/colony' && method === 'GET') {
+        return {
+          status: 200,
+          body: {
+            schema: 'aquarius.colony.capabilities.v1',
+            unifiedEngine: 'Plato Native Softspace (Local Sovereign)',
+            kbModeCapable: true,
+            opticalCeiling: '4K/8K tiled pure-native analytical (16 KB tile RAM)',
+          },
+        };
+      }
+      if (pathname === '/api/dwelling/transcompile' && method === 'POST') {
+        const tcMod = await import(new URL('../engine/dist/softspaceTranscompiler.js', import.meta.url));
+        const mMod = await import(new URL('../engine/dist/monadPathways.js', import.meta.url));
+        const idPath = join(dirname(fileURLToPath(import.meta.url)), '..', 'dwelling', 'monad-identity.json');
+        let id = existsSync(idPath) ? JSON.parse(readFileSync(idPath, 'utf8')) : mMod.createFoundingMonadIdentity('plato-local-monad');
+        const action = typeof body?.action === 'string' ? body.action : 'agent';
+        if (action === 'compile') {
+          const ir = tcMod.compileLegacyToSoftspace(String(body?.sourceCode || body?.source || ''));
+          return { status: 200, body: { ok: ir.roundTripVerified, action: 'compile', ir } };
+        }
+        if (action === 'export') {
+          const exported = tcMod.exportSoftspaceToLegacy({ ir: body?.ir, pathway: body?.pathway }, body?.targetLanguage || 'c11');
+          return { status: 200, body: { ok: exported.roundTripExact, action: 'export', exported } };
+        }
+        const out = tcMod.runAgenticSoftspaceTask(id, String(body?.prompt || 'compile'), {
+          sourceCode: typeof body?.sourceCode === 'string' ? body.sourceCode : undefined,
+          targetLanguage: typeof body?.targetLanguage === 'string' ? body.targetLanguage : undefined,
+        });
+        writeFileSync(idPath, JSON.stringify(out.identity, null, 2) + '\n', 'utf8');
+        return {
+          status: 200,
+          body: {
+            ok: out.n5Verified && out.ir.roundTripVerified,
+            action: 'agent',
+            n5Verified: out.n5Verified,
+            summary: out.summary,
+            ir: out.ir,
+            exported: out.exported,
+            pathway: out.pathway,
+            vaultSealHex: out.identity.vaultSealHex,
+          },
+        };
+      }
       if (pathname === '/api/dwelling/substrate' && method === 'GET') {
         const subMod = await import(new URL('../engine/dist/softspaceUniversal.js', import.meta.url));
         let population = 1_000_000_000_000_000n;
@@ -456,6 +579,8 @@ function createAppServer({ webDir, engine, components, dwelling }) {
           if (url.searchParams.get('sample') === '1') body.__sampleQrng = true;
           if (url.searchParams.has('population')) body.__population = url.searchParams.get('population');
           if (url.searchParams.has('probe')) body.__probe = url.searchParams.get('probe');
+          if (url.searchParams.has('index')) body.__index = url.searchParams.get('index');
+          if (url.searchParams.has('index')) body.__index = url.searchParams.get('index');
         }
         const out = await dwelling.handle(req.method || 'GET', pathname, body);
         if (out.rawBytes) {

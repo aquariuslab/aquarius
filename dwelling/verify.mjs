@@ -266,7 +266,9 @@ runCheck('native C11 universal softspace substrate (10^15)', () => {
     assert(rep.lorenzo_adaptive_codec.lorenzo_ok === 1 && rep.lorenzo_adaptive_codec.sparse_ok === 1 && rep.lorenzo_adaptive_codec.fail_closed_nc_ok === 1, '3D Lorenzo / sparse codec failed');
     assert(rep.hilbert48_cloud.golden_vectors_7_ok === 1 && rep.hilbert48_cloud.cloud_128_ok === 1, '48-bit Skilling Hilbert cloud codec failed');
     assert(rep.cubic_mass_quantize.ok === 1 && rep.cubic_mass_quantize.used_p99 === 1, 'cubic kernel largest-remainder 99p quantization failed');
-    return `9/9 C11 pillars PASS in ${rep.elapsed_ms} ms (1000T probe, 4096-epoch 0-err rewind, IPR test ${rep.ipr_scout_search.base_test.toFixed(4)}->${rep.ipr_scout_search.winner_test.toFixed(4)}, ${(rep.wave_roofline.agents_per_sec / 1e6).toFixed(1)}M scouts/s)`;
+    assert(rep.aqss_ir_container.ok === 1 && rep.aqss_ir_container.tamper_caught === 1, 'AQSS Pass-H IR container failed');
+    assert(rep.optical_4k_tile.ok === 1 && rep.optical_4k_tile.tile_bytes === 16384 && rep.optical_4k_tile.lit_pixels > 2000, '4K 16KB optical tile kernel failed');
+    return `11/11 C11 pillars PASS in ${rep.elapsed_ms} ms (1000T probe, 4096-epoch 0-err rewind, IPR test ${rep.ipr_scout_search.base_test.toFixed(4)}->${rep.ipr_scout_search.winner_test.toFixed(4)}, ${(rep.wave_roofline.agents_per_sec / 1e6).toFixed(1)}M scouts/s)`;
   } finally {
     rmSync(binOut, { force: true });
   }
