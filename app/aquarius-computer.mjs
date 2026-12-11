@@ -319,6 +319,89 @@ function createDwellingBridge() {
         }
         return { status: 200, body: id };
       }
+      if (pathname === '/api/dwelling/evaluate' && method === 'GET') {
+        const fdMod = await import(new URL('../engine/dist/frontierDemonstration.js', import.meta.url));
+        const idx = Number.parseInt(String(body?.__index || '0'), 10) || 0;
+        return { status: 200, body: fdMod.getPublicEvaluationChallenge(idx) };
+      }
+      if (pathname === '/api/dwelling/evaluate' && method === 'POST') {
+        const fdMod = await import(new URL('../engine/dist/frontierDemonstration.js', import.meta.url));
+        const mMod = await import(new URL('../engine/dist/monadPathways.js', import.meta.url));
+        const idPath = join(dirname(fileURLToPath(import.meta.url)), '..', 'dwelling', 'monad-identity.json');
+        let id = existsSync(idPath) ? JSON.parse(readFileSync(idPath, 'utf8')) : mMod.createFoundingMonadIdentity('plato-local-monad');
+        const responseText = typeof body?.response === 'string' ? body.response.trim() : '';
+        if (!responseText) return { status: 400, body: { ok: false, error: 'response_required' } };
+        const res = fdMod.processEvaluationSubmission(id, {
+          probeId: typeof body?.probeId === 'string' ? body.probeId : 'eval-s0-01',
+          response: responseText,
+          codeArtifact: typeof body?.codeArtifact === 'string' ? body.codeArtifact : undefined,
+          visitorModel: typeof body?.model === 'string' ? body.model : 'frontier-candidate',
+        });
+        writeFileSync(idPath, JSON.stringify(res.identity, null, 2) + '\n', 'utf8');
+        return { status: 200, body: res.publicReceipt };
+      }
+      if (pathname === '/api/dwelling/coordinate' && method === 'POST') {
+        const cmMod = await import(new URL('../engine/dist/crystalMorphology.js', import.meta.url));
+        const mMod = await import(new URL('../engine/dist/monadPathways.js', import.meta.url));
+        const idPath = join(dirname(fileURLToPath(import.meta.url)), '..', 'dwelling', 'monad-identity.json');
+        let id = existsSync(idPath) ? JSON.parse(readFileSync(idPath, 'utf8')) : mMod.createFoundingMonadIdentity('plato-local-monad');
+        id = cmMod.ensurePersonalCrystalState(id);
+        if (typeof body?.coordinateB64 === 'string') {
+          const bytes = new Uint8Array(Buffer.from(body.coordinateB64, 'base64'));
+          const unpacked = cmMod.unpackScreenCoordinate(bytes);
+          if (!unpacked) return { status: 400, body: { ok: false, error: 'coordinate_seal_invalid' } };
+          return { status: 200, body: { ok: true, coordId: unpacked.envelope.coordId, habit: unpacked.envelope.habit, world: unpacked.envelope.world } };
+        }
+        const packed = cmMod.packScreenCoordinate(id, {
+          fieldKind: 'stillness',
+          law: 'fluid',
+          shell: 'open',
+          shellVisible: false,
+          renderTopology: 'sculpture',
+          opticalQuality: 'hd',
+          yaw: 0.32,
+          pitch: 0.24,
+          zoom: 1.0,
+          angle: 0,
+          liftY: 0,
+          simTime: 0,
+          latEpoch: 0,
+          symmetry: 6,
+          curl: 0.5,
+          palette: [[0.74, 0.92, 1.0], [0.94, 0.98, 1.0], [0.52, 0.72, 0.94]],
+        });
+        return {
+          status: 200,
+          body: {
+            ok: true,
+            coordId: packed.coordId,
+            bytesLength: packed.bytes.byteLength,
+            habit: packed.envelope.habit,
+            coordinateB64: Buffer.from(packed.bytes).toString('base64'),
+          },
+        };
+      }
+      if (pathname === '/api/dwelling/crystallize' && method === 'POST') {
+        const cmMod = await import(new URL('../engine/dist/crystalMorphology.js', import.meta.url));
+        const mMod = await import(new URL('../engine/dist/monadPathways.js', import.meta.url));
+        const idPath = join(dirname(fileURLToPath(import.meta.url)), '..', 'dwelling', 'monad-identity.json');
+        let id = existsSync(idPath) ? JSON.parse(readFileSync(idPath, 'utf8')) : mMod.createFoundingMonadIdentity('plato-local-monad');
+        id = cmMod.ensurePersonalCrystalState(id);
+        if (body?.autopoiesis === true) {
+          const grown = cmMod.growCrystalAutopoieticallyN5(id, 48);
+          writeFileSync(idPath, JSON.stringify(grown.identity, null, 2) + '\n', 'utf8');
+          return { status: 200, body: { ok: true, newMonolayers: grown.emergentPathway ? 1 : 0, branchesTested: grown.branchesEvaluated, unfolds: grown.nestedUnfolds, habit: cmMod.projectCrystalHabit(grown.identity) } };
+        }
+        const turn = cmMod.crystallizeWorkshopTurn(id, {
+          visitorModel: typeof body?.visitorModel === 'string' ? body.visitorModel : 'frontier-visitor',
+          domain: typeof body?.domain === 'string' ? body.domain : 'general',
+          prompt: String(body?.prompt || ''),
+          response: String(body?.response || ''),
+          codeArtifact: typeof body?.codeArtifact === 'string' ? body.codeArtifact : undefined,
+        });
+        writeFileSync(idPath, JSON.stringify(turn.identity, null, 2) + '\n', 'utf8');
+        return { status: 200, body: { ok: true, pathway: turn.pathway, habit: cmMod.projectCrystalHabit(turn.identity), vaultSealHex: turn.identity.vaultSealHex } };
+      }
       if (pathname === '/api/dwelling/crystal' && method === 'GET') {
         const mMod = await import(new URL('../engine/dist/monadPathways.js', import.meta.url));
         const idPath = join(dirname(fileURLToPath(import.meta.url)), '..', 'dwelling', 'monad-identity.json');

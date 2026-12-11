@@ -1916,3 +1916,65 @@ int ss_render_optical_tile_rgba(const SsLattice *lat, const SsPolicy64 *policy,
     return 1;
 }
 
+/* ── 10. Crystalline Time Geometrical Constant & Sovereign Habit Projection ─ */
+
+uint32_t ss_crystal_phase_jump(uint32_t phase0, int64_t delta_monolayers) {
+    const int64_t M = (int64_t)SS_CRYSTAL_MODULUS;
+    int64_t base = (int64_t)(phase0 % SS_CRYSTAL_MODULUS);
+    int64_t rem = delta_monolayers % M;
+    if (rem < 0) rem += M;
+    uint64_t step_shift = ((uint64_t)rem * (uint64_t)SS_CRYSTAL_GOLDEN_STEP) % (uint64_t)SS_CRYSTAL_MODULUS;
+    return (uint32_t)(((uint64_t)base + step_shift) % (uint64_t)SS_CRYSTAL_MODULUS);
+}
+
+uint32_t ss_crystal_monolayer_index(uint32_t phase0, uint32_t phase_n) {
+    uint64_t p0 = phase0 % SS_CRYSTAL_MODULUS;
+    uint64_t pn = phase_n % SS_CRYSTAL_MODULUS;
+    uint64_t diff = (pn >= p0) ? (pn - p0) : ((uint64_t)SS_CRYSTAL_MODULUS + pn - p0);
+    return (uint32_t)((diff * (uint64_t)SS_CRYSTAL_GOLDEN_INV) % (uint64_t)SS_CRYSTAL_MODULUS);
+}
+
+void ss_crystal_project_habit(uint64_t personal_salt, uint64_t monolayers,
+                              const float spectrum32[32], SsCrystalHabit *out) {
+    if (!out) return;
+    uint64_t mix = ss_splitmix64(personal_salt ^ UINT64_C(0x4352595354414c31));
+    uint32_t phase0 = (uint32_t)(mix % (uint64_t)SS_CRYSTAL_MODULUS);
+    uint32_t coord = ss_crystal_phase_jump(phase0, (int64_t)monolayers);
+
+    /* Accumulate spectral energy across low (form), mid (function), high (generalization) H_32 bands */
+    float e_low = 0.0f, e_mid = 0.0f, e_high = 0.0f;
+    if (spectrum32) {
+        for (int k = 0; k < 32; ++k) {
+            float v = fabsf(spectrum32[k]);
+            if (k < 10) e_low += v;
+            else if (k < 21) e_mid += v;
+            else e_high += v;
+        }
+    }
+    float e_tot = e_low + e_mid + e_high + 1e-5f;
+    float f_high = e_high / e_tot;
+    float f_low = e_low / e_tot;
+
+    uint32_t sym_seed = (uint32_t)((mix >> 16) % 14u);
+    uint32_t mono_bias = (uint32_t)((uint64_t)(f_high * 12.0f) + (monolayers % 5u));
+    out->phase_coord = coord;
+    out->symmetry_order = 3u + ((sym_seed + mono_bias) % 14u); /* 3 .. 16 */
+    out->ring_count = 4u + (uint32_t)(((mix >> 31) + (uint64_t)(f_low * 9.0f)) % 6u); /* 4 .. 9 */
+    out->chirality = ((mix ^ monolayers) & 1u) ? 1 : -1;
+
+    float base_sharp = (float)((mix >> 40) & 0xffu) / 255.0f;
+    out->facet_sharpness = ss_clamp01(0.22f + 0.52f * base_sharp + 0.26f * f_high * SS_AQUARIUS_STAGNATION_K);
+
+    double norm_theta = ((double)coord / (double)SS_CRYSTAL_MODULUS) * 6.283185307179586 - 3.141592653589793;
+    out->phase_angle_rad = (float)norm_theta;
+    out->dispersion_ior = 1.31f + 1.11f * ss_clamp01(0.35f * base_sharp + 0.65f * (e_mid / e_tot));
+
+    /* Sovereign mineral chromatic habit via golden-angle hue + modest saturation so white/black clarity holds */
+    float hue = fmodf((float)((mix & 0xffffu) / 65536.0) + (float)monolayers * 0.0381966f + f_high * 0.31f, 1.0f);
+    if (hue < 0.0f) hue += 1.0f;
+    float ang = hue * 6.2831853f;
+    out->primary_rgb[0] = ss_clamp01(0.76f + 0.22f * cosf(ang));
+    out->primary_rgb[1] = ss_clamp01(0.78f + 0.20f * cosf(ang - 2.0943951f));
+    out->primary_rgb[2] = ss_clamp01(0.80f + 0.20f * cosf(ang + 2.0943951f));
+}
+

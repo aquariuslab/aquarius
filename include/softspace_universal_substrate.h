@@ -293,6 +293,33 @@ typedef struct {
 int ss_render_optical_tile_rgba(const SsLattice *lat, const SsPolicy64 *policy,
                                 const SsOpticalTileSpec *spec, uint8_t *rgba_out);
 
+/* ── 10. Crystalline Time Geometrical Constant & Sovereign Habit Projection ─ */
+
+/* Exact bijective Z_M crystalline phase ring (M = 2^18 * 3^2 * 5^4 = 1,474,560,000).
+ * Golden phyllotaxis generator STEP = floor(M * (3 - sqrt(5)) / 2) = 563,231,801.
+ * gcd(STEP, M) == 1 and (STEP * INV) mod M == 1 (INV = 1,185,608,201), making
+ * crystalline monolayer time an exact O(1)-jumpable, zero-drift abelian group. */
+#define SS_CRYSTAL_MODULUS     UINT32_C(1474560000)
+#define SS_CRYSTAL_GOLDEN_STEP UINT32_C(563231801)
+#define SS_CRYSTAL_GOLDEN_INV  UINT32_C(1185608201)
+#define SS_AQUARIUS_STAGNATION_K 0.7071067811865475f /* r* / R = 1 / sqrt(2) */
+
+typedef struct {
+    uint32_t phase_coord;      /* Z_M coordinate */
+    uint32_t symmetry_order;   /* 3 .. 16 crystallographic symmetry */
+    uint32_t ring_count;       /* 4 .. 9 concentric stillness facets */
+    int32_t  chirality;        /* +1 or -1 rotational handedness */
+    float    facet_sharpness;  /* 0.0 (organic harmonic) .. 1.0 (polygonal crystal) */
+    float    phase_angle_rad;  /* (-pi, pi] */
+    float    dispersion_ior;   /* 1.31 .. 2.42 refractive dispersion */
+    float    primary_rgb[3];   /* sovereign mineral chromatic habit [0..1] */
+} SsCrystalHabit;
+
+uint32_t ss_crystal_phase_jump(uint32_t phase0, int64_t delta_monolayers);
+uint32_t ss_crystal_monolayer_index(uint32_t phase0, uint32_t phase_n);
+void ss_crystal_project_habit(uint64_t personal_salt, uint64_t monolayers,
+                              const float spectrum32[32], SsCrystalHabit *out);
+
 #ifdef __cplusplus
 }
 #endif

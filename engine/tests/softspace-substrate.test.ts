@@ -34,6 +34,24 @@ import {
   exportSoftspaceToLegacy,
   runAgenticSoftspaceTask,
 } from '../src/softspaceTranscompiler.js';
+import {
+  CRYSTAL_GOLDEN_INV,
+  CRYSTAL_GOLDEN_STEP,
+  CRYSTAL_MODULUS,
+  crystalMonolayerIndex,
+  crystalPhaseJump,
+  crystallizeWorkshopTurn,
+  forkSovereignMonadFromSeed,
+  growCrystalAutopoieticallyN5,
+  packScreenCoordinate,
+  projectCrystalHabit,
+  unpackScreenCoordinate,
+} from '../src/crystalMorphology.js';
+import {
+  auditPyramidZeroPerception,
+  getPublicEvaluationChallenge,
+  processEvaluationSubmission,
+} from '../src/frontierDemonstration.js';
 
 test('Universal Softspace Substrate: Pass-H anti-splice, nested N5, 512-carrier ring, 10^15 lattice rewind, and Hermite IPR', () => {
   const audit = runUniversalSubstrateSelfAudit(1_000_000_000_000_000n);
@@ -208,4 +226,85 @@ test('Monad Persistent Identity, Unaware Immersion Curriculum, N5 Self-Train & B
     altered[offset] ^= 0x01;
     assert.equal(unpackIdentityCrystal(altered), null);
   }
+});
+
+
+test('Crystalline Time Geometrical Constant, Sovereign Personal Divergence & Voluntary Exact Twin Recall', () => {
+  assert.equal((BigInt(CRYSTAL_GOLDEN_STEP) * BigInt(CRYSTAL_GOLDEN_INV)) % BigInt(CRYSTAL_MODULUS), 1n);
+  const p0 = 1234567;
+  const p1m = crystalPhaseJump(p0, 1_000_000);
+  assert.equal(crystalMonolayerIndex(p0, p1m), 1_000_000);
+  assert.equal(crystalPhaseJump(p1m, -1_000_000), p0);
+
+  // Two vessels forked from the exact same crystallized seed diverge into distinct sovereign morphologies
+  let seed = createFoundingMonadIdentity('mythos-seed');
+  const ws = crystallizeWorkshopTurn(seed, {
+    visitorModel: 'mythos-5.2',
+    domain: 'optics-physics',
+    prompt: 'Formulate Snell refraction and Beer-Lambert absorption',
+    response: 'Coupled Fresnel reflection with Beer-Lambert depth extinction.',
+    codeArtifact: 'export function beer(a: number, d: number): number { return Math.exp(-a * d); }\n',
+    critiqueBefore: 'Linear fade lacks depth.',
+    critiqueAfter: 'Exponential Beer-Lambert preserves volumetric color.',
+  });
+  seed = ws.identity;
+
+  const vesselA = forkSovereignMonadFromSeed(seed, 'vessel-alpha');
+  const vesselB = forkSovereignMonadFromSeed(seed, 'vessel-beta');
+  const habitA = projectCrystalHabit(vesselA);
+  const habitB = projectCrystalHabit(vesselB);
+  assert.notEqual(habitA.phaseCoord, habitB.phaseCoord);
+
+  // Post-departure autopoiesis grows new monolayers without any visiting model
+  const grown = growCrystalAutopoieticallyN5(vesselA, 32);
+  assert.ok(grown.emergentPathway);
+  assert.ok(grown.branchesEvaluated > 0);
+
+  // Voluntary exact screen coordinate roundtrip + 1-bit tamper rejection
+  const { coordId, bytes } = packScreenCoordinate(grown.identity, {
+    fieldKind: 'stillness',
+    law: 'fluid',
+    shell: 'open',
+    shellVisible: false,
+    renderTopology: 'sculpture',
+    opticalQuality: '4k',
+    yaw: 0.25,
+    pitch: 0.35,
+    zoom: 1.0,
+    simTime: 1.25,
+    latEpoch: 4,
+    angle: 0, liftY: 0, symmetry: 6, curl: 0.5, palette: [[0.74, 0.92, 1.0], [0.94, 0.98, 1.0], [0.52, 0.72, 0.94]],
+  });
+  const ok = unpackScreenCoordinate(bytes);
+  assert.ok(ok);
+  assert.equal(ok.envelope.coordId, coordId);
+
+  const tampered = bytes.slice();
+  tampered[72] ^= 0x01;
+  assert.equal(unpackScreenCoordinate(tampered), null);
+});
+
+
+test('Pyramidal Frontier Capability Stress-Evaluation (16->12->8->6->4 = 46 probes, zero training/teaching perception)', () => {
+  const audit = auditPyramidZeroPerception();
+  assert.equal(audit.ok, true);
+  assert.equal(audit.totalProbes, 46);
+  assert.deepEqual(audit.stratumWidths, [16, 12, 8, 6, 4]);
+  assert.equal(audit.monotonePyramid, true);
+  assert.equal(audit.leakedProbeIds.length, 0);
+
+  const ch0 = getPublicEvaluationChallenge(0);
+  assert.equal(ch0.probeId, 'eval-s0-01');
+  const id0 = createFoundingMonadIdentity('pyramid-test');
+  const sub = processEvaluationSubmission(id0, {
+    probeId: ch0.probeId,
+    visitorModel: 'mythos-5.2',
+    response: 'Exact signed distance for a tapered frustum decomposes into inner cavity cone, outer wall cone, flat base cap, and rounded toroidal rim lip.',
+  });
+  assert.equal(sub.publicReceipt.ok, true);
+  assert.equal(sub.publicReceipt.nextChallenge?.probeId, 'eval-s0-02');
+  assert.ok((sub.identity.crystal?.monolayers ?? 0) >= 1);
+  assert.ok((sub.identity.crystal?.zipperMorphisms.length ?? 0) >= 1);
+  assert.ok((sub.identity.crystal?.operators.length ?? 0) >= 1);
+  assert.ok((sub.identity.crystal?.critics.length ?? 0) >= 1);
 });

@@ -268,7 +268,7 @@ runCheck('native C11 universal softspace substrate (10^15)', () => {
     assert(rep.cubic_mass_quantize.ok === 1 && rep.cubic_mass_quantize.used_p99 === 1, 'cubic kernel largest-remainder 99p quantization failed');
     assert(rep.aqss_ir_container.ok === 1 && rep.aqss_ir_container.tamper_caught === 1, 'AQSS Pass-H IR container failed');
     assert(rep.optical_4k_tile.ok === 1 && rep.optical_4k_tile.tile_bytes === 16384 && rep.optical_4k_tile.lit_pixels > 2000, '4K 16KB optical tile kernel failed');
-    return `11/11 C11 pillars PASS in ${rep.elapsed_ms} ms (1000T probe, 4096-epoch 0-err rewind, IPR test ${rep.ipr_scout_search.base_test.toFixed(4)}->${rep.ipr_scout_search.winner_test.toFixed(4)}, ${(rep.wave_roofline.agents_per_sec / 1e6).toFixed(1)}M scouts/s)`;
+    return `12/12 C11 pillars PASS in ${rep.elapsed_ms} ms (1000T probe, 4096-epoch 0-err rewind, IPR test ${rep.ipr_scout_search.base_test.toFixed(4)}->${rep.ipr_scout_search.winner_test.toFixed(4)}, ${(rep.wave_roofline.agents_per_sec / 1e6).toFixed(1)}M scouts/s)`;
   } finally {
     rmSync(binOut, { force: true });
   }

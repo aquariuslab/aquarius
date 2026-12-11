@@ -258,15 +258,34 @@ int main(void) {
     opt_ok = opt_ok && (lit_pixels > 2000u);
     ss_lattice_free(&opt_lat);
 
+    /* 11. Crystalline Time Geometrical Constant (Z_M golden generator) & Sovereign Habit Divergence */
+    int crystal_inv_ok = (((uint64_t)SS_CRYSTAL_GOLDEN_STEP * (uint64_t)SS_CRYSTAL_GOLDEN_INV) % (uint64_t)SS_CRYSTAL_MODULUS) == 1u;
+    uint32_t c_phase0 = 7771234u;
+    uint32_t c_phase1m = ss_crystal_phase_jump(c_phase0, 1000000);
+    uint32_t c_phase_back = ss_crystal_phase_jump(c_phase1m, -1000000);
+    uint32_t c_idx_recovered = ss_crystal_monolayer_index(c_phase0, c_phase1m);
+    int crystal_jump_ok = (c_phase_back == c_phase0) && (c_idx_recovered == 1000000u);
+
+    float spec_demo[32];
+    for (int k = 0; k < 32; ++k) spec_demo[k] = (float)(k + 1) * 0.03125f;
+    SsCrystalHabit habit_a = {0}, habit_b = {0}, habit_a_twin = {0};
+    ss_crystal_project_habit(UINT64_C(0x1111222233334444), 42u, spec_demo, &habit_a);
+    ss_crystal_project_habit(UINT64_C(0x9999aaaabbbbcccc), 42u, spec_demo, &habit_b);
+    ss_crystal_project_habit(UINT64_C(0x1111222233334444), 42u, spec_demo, &habit_a_twin);
+    int crystal_sovereign_diverged = (habit_a.phase_coord != habit_b.phase_coord)
+        && (habit_a.symmetry_order != habit_b.symmetry_order || habit_a.ring_count != habit_b.ring_count);
+    int crystal_twin_exact = (memcmp(&habit_a, &habit_a_twin, sizeof(SsCrystalHabit)) == 0);
+    int crystal_time_ok = crystal_inv_ok && crystal_jump_ok && crystal_sovereign_diverged && crystal_twin_exact;
+
     double elapsed_ms = now_ms() - t0;
     int all_pass = vault_ok && bit_tamper_caught && splice_caught && patch_ok
                 && ring_ok && nested_ok && lat_ok && partition_ok && probe_1000t_ok
                 && rewind_exact && ipr_ok && roof_ok
                 && lorenzo_ok && sparse_ok && codec_nc_ok && cloud_ok && mass_quant_ok
-                && ir_ok && ir_tamper_caught && opt_ok;
+                && ir_ok && ir_tamper_caught && opt_ok && crystal_time_ok;
 
     printf("{\n");
-    printf("  \"schema\": \"aquarius.softspace.universal_substrate.audit.v3\",\n");
+    printf("  \"schema\": \"aquarius.softspace.universal_substrate.audit.v4\",\n");
     printf("  \"all_passed\": %s,\n", all_pass ? "true" : "false");
     printf("  \"elapsed_ms\": %.3f,\n", elapsed_ms);
     printf("  \"pass_h_vault\": {\"roundtrip\": %d, \"bit_tamper_caught\": %d, \"anti_splice_caught\": %d, \"n2_patch_toggle\": %d},\n",
@@ -289,8 +308,10 @@ int main(void) {
            mass_quant_ok, (unsigned long long)qrep.apportioned_mass, qrep.p99_count, qrep.max_count, qrep.scale, qrep.used_p99);
     printf("  \"aqss_ir_container\": {\"ok\": %d, \"packed_bytes\": %zu, \"tamper_caught\": %d},\n",
            ir_ok, ir_len, ir_tamper_caught);
-    printf("  \"optical_4k_tile\": {\"ok\": %d, \"full_resolution\": \"3840x2160\", \"tile_bytes\": 16384, \"lit_pixels\": %llu}\n",
+    printf("  \"optical_4k_tile\": {\"ok\": %d, \"full_resolution\": \"3840x2160\", \"tile_bytes\": 16384, \"lit_pixels\": %llu},\n",
            opt_ok, (unsigned long long)lit_pixels);
+    printf("  \"crystalline_time\": {\"ok\": %d, \"golden_inv_exact\": %d, \"monolayer_1m_jump_exact\": %d, \"sovereign_diverged\": %d, \"twin_recall_exact\": %d}\n",
+           crystal_time_ok, crystal_inv_ok, crystal_jump_ok, crystal_sovereign_diverged, crystal_twin_exact);
     printf("}\n");
 
     return all_pass ? 0 : 1;

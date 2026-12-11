@@ -235,3 +235,6 @@ export * from './softspaceUniversal.ts';
 
 export * from './monadPathways.ts';
 export * from './softspaceTranscompiler.ts';
+
+export * from './crystalMorphology.ts';
+export * from './frontierDemonstration.ts';
